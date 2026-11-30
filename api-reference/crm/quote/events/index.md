@@ -9,7 +9,9 @@ Choose a tool for developing with an AI agent:
 
 {% endnote %}
 
-Events allow applications to respond to changes in almost real-time: receiving notifications about the creation, updating, or deletion of estimates. The methods for working with estimates are collected in the section [Estimates](../index.md).
+Events allow applications to respond to changes in almost real-time: receiving notifications about the creation, updating, or deletion of [estimates](../index.md).
+
+Changes to custom fields are tracked through [custom field events for estimates](../user-field/events/index.md).
 
 Detailed information on working with events is described in the article [Concept and Benefits of Event Processing](../../../events/index.md).
 
@@ -26,11 +28,39 @@ An example of a handler code for the event is described in the article [How to T
 
 ## What the Handler Receives
 
-Estimate events do not pass the entire object — the handler receives only the identifier by which the estimate can be requested with a method.
+The `data.FIELDS.ID` field contains the estimate identifier. Other estimate fields are not passed in `data.FIELDS`.
 
-The `data.FIELDS.ID` field contains the estimate identifier. The rest of the data is returned by the method [crm.quote.get](../crm-quote-get.md) or by the universal method [crm.item.get](../../universal/crm-item-get.md) with `entityTypeId = 7`. After an estimate is deleted, its data can no longer be retrieved by identifier, so only the identifier itself is available in the `onCrmQuoteDelete` handler.
+You can retrieve the estimate data using the method [crm.quote.get](../crm-quote-get.md) or [crm.item.get](../../universal/crm-item-get.md) with `entityTypeId = 7`. Reading requires the corresponding permissions. After an estimate is deleted, its data can no longer be retrieved by identifier.
 
-The `onCrmQuoteUpdate` event does not report which fields were changed. To track a change to a specific field, retain the previous state of the estimate on your side and compare it with the response of [crm.quote.get](../crm-quote-get.md).
+The [onCrmQuoteUpdate](./on-crm-quote-update.md) event does not report which fields were changed.
+
+Example of `onCrmQuoteAdd` event data:
+
+```json
+{
+    "event": "ONCRMQUOTEADD",
+    "event_handler_id": "747",
+    "data": {
+        "FIELDS": {
+            "ID": "71"
+        }
+    },
+    "ts": "1743678788",
+    "auth": {
+        "access_token": "s6p6eclrvim6da22ft9ch94ekreb52lv",
+        "expires_in": "3600",
+        "scope": "crm",
+        "domain": "some-domain.bitrix24.com",
+        "server_endpoint": "https://oauth.bitrix.info/rest/",
+        "status": "L",
+        "client_endpoint": "https://some-domain.bitrix24.com/rest/",
+        "member_id": "a223c6b3710f85df22e9377d6c4f7553",
+        "application_token": "51856fefc120afa4b628cc82d3935cce"
+    }
+}
+```
+
+Bitrix24 sends the request with content-type `application/x-www-form-urlencoded`, and all values are transmitted as strings.
 
 ## Server Availability for Sending and Receiving Events
 
@@ -40,7 +70,7 @@ The `onCrmQuoteUpdate` event does not report which fields were changed. To track
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can subscribe: any user
+> Who can subscribe: any user. Administrator permissions are required for offline events
 
 #|
 || **Event** | **Triggered** ||

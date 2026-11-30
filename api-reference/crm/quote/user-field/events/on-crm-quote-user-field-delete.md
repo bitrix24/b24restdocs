@@ -11,9 +11,15 @@ Choose a tool for developing with an AI agent:
 
 > Scope: [`crm`](../../../../scopes/permissions.md)
 >
-> Who can subscribe: any user
+> Who can subscribe: any user. Administrator permissions are required for offline events
 
-The event `ONCRMQUOTEUSERFIELDDELETE` will trigger when a custom field for estimates is deleted.
+The event `ONCRMQUOTEUSERFIELDDELETE` is triggered when a custom field for estimates is deleted.
+
+{% note info "" %}
+
+Events will not be sent to the application until the installation is complete. [Check the application installation](../../../../../settings/app-installation/installation-finish.md).
+
+{% endnote %}
 
 ## What the Handler Receives
 
@@ -27,7 +33,7 @@ Data is transmitted as a POST request {.b24-info}
         "FIELDS": {
             "ID": "6841",
             "ENTITY_ID": "CRM_QUOTE",
-            "FIELD_NAME": "UF_CRM_6710EFCA2D1C0"
+            "FIELD_NAME": "UF_CRM_QUOTE_1743678817"
         }
     },
     "ts": "1743678847",
@@ -40,7 +46,6 @@ Data is transmitted as a POST request {.b24-info}
         "status": "L",
         "client_endpoint": "https://some-domain.bitrix24.com/rest/",
         "member_id": "a223c6b3710f85df22e9377d6c4f7553",
-        "refresh_token": "4s386p3q0tr8dy89xvmt96234v3dljg8",
         "application_token": "51856fefc120afa4b628cc82d3935cce"
     }
 }
@@ -66,7 +71,7 @@ The structure is described [below](#fields) ||
 || **ts**
 [`timestamp`](../../../../data-types.md) | Date and time of the event sent from the [event queue](../../../../events/index.md) ||
 || **auth**
-[`object`](../../../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
+[`object`](../../../../data-types.md) | Object containing authorization parameters and information about the Bitrix24 account where the event occurred.
 
 The structure is described [below](#auth) ||
 |#
@@ -79,18 +84,22 @@ The structure is described [below](#auth) ||
 || **ID**
 [`integer`](../../../../data-types.md) | Identifier of the deleted custom field ||
 || **ENTITY_ID**
-[`string`](../../../../data-types.md) | Identifier of the object to which the custom field belonged. In this case — `CRM_QUOTE` ||
+[`userFieldEntityId`](../../../data-types.md#object_type) | Type of CRM object to which the custom field was attached. In this case — `CRM_QUOTE` ||
 || **FIELD_NAME**
-[`string`](../../../../data-types.md) | Name of the deleted custom field ||
+[`string`](../../../../data-types.md) | Code of the deleted custom field ||
 |#
 
 ### Parameter auth {#auth}
 
 {% include notitle [Auth parameters in events](../../../../../_includes/auth-params-in-events.md) %}
 
+For this event, `refresh_token` is not passed.
+
 ## Continue Learning
 
 - [{#T}](../../../../events/index.md)
 - [{#T}](../../../../events/event-bind.md)
+- [{#T}](./index.md)
 - [{#T}](./on-crm-quote-user-field-add.md)
 - [{#T}](./on-crm-quote-user-field-update.md)
+- [{#T}](./on-crm-quote-user-field-set-enum-values.md)
