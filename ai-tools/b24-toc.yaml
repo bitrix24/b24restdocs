@@ -14,3 +14,5 @@ items:
         href: vibecode-collaboration.md
   - name: MCP Server for AI
     href: mcp.md
+  - name: Rules for an AI Agent
+    href: agent-rules.md
