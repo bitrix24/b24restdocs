@@ -31,7 +31,7 @@ The task template identifier can be obtained when [creating a new template](./ta
 
 The fields and value types correspond to the description on the [Task Template Fields](./fields.md) page.
 
-Pass only the fields that need to be changed. The template creator does not change: `CREATED_BY` from the request is ignored. Templates for new employees are an exception. The method also ignores an empty `TITLE` value.
+Pass only the fields that need to be changed. The template creator does not change: `CREATED_BY` from the request is ignored. Templates for new employees with `TPARAM_TYPE: 1` are an exception: in them, `CREATED_BY` changes the creator. An empty value or `0` in `CREATED_BY` returns the `TASKS_TEMPLATE_AUTHOR_CREATOR_INVALID` error. Only an administrator can specify another employee; otherwise, the method returns the `TASKS_TEMPLATE_AUTHOR_ASSIGN_OTHER_DENIED` error. The method also ignores an empty `TITLE` value.
 
 `TASK_ID` can be changed only if the user can edit both the new and the previous task ||
 |#
@@ -383,6 +383,8 @@ HTTP Status: **400**
 || `400` | `100` | Could not find value for parameter {templateId} | Required parameter `templateId` is missing ||
 || `400` | `100` | Invalid value {`value`} to match with parameter {templateId}. Should be value of type int. | `templateId` is not a number or is an empty string ||
 || `400` | `100` | Could not find value for parameter {fields} | Required parameter `fields` is missing ||
+|| `400` | `TASKS_TEMPLATE_AUTHOR_CREATOR_INVALID` | Select an employee | In a template for new employees, `CREATED_BY` is empty or `0` ||
+|| `400` | `TASKS_TEMPLATE_AUTHOR_ASSIGN_OTHER_DENIED` | Only a Bitrix24 administrator can assign another employee as the template task owner | In a template for new employees, a user without administrator permissions specified another employee in `CREATED_BY` ||
 || `400` | `0` | Internal server error. | `REPLICATE: "Y"` is passed without `REPLICATE_PARAMS`. The recurrence flag is saved anyway ||
 |#
 

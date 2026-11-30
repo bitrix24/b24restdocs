@@ -45,13 +45,13 @@ Boolean fields accept and return `true` or `false`. The string values `Y` and `N
 || **creatorId**
 [`integer`](../data-types.md) | Creator identifier, a required field for [creating a task](./tasks-task-add-rest-v3.md). The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `creator` object instead ||
 || **creator**
-[`object`](#user) | Creator. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+[`object`](#user) | Creator. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md) ||
 || **created**
 [`datetime`](../data-types.md) | Creation date in ISO 8601 format. The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); it is absent from the [tasks.task.get](./tasks-task-get-rest-v3.md) response ||
 || **responsibleId**
 [`integer`](../data-types.md) | Assignee identifier, a required field for [creating a task](./tasks-task-add-rest-v3.md). The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `responsible` object instead ||
 || **responsible**
-[`object`](#user) | Assignee. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+[`object`](#user) | Assignee. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md) ||
 || **deadline**
 [```datetime | null```](../data-types.md) | Deadline in ISO 8601 format, for example, `2025-12-31T23:59:59+02:00` ||
 || **needsControl**
@@ -67,13 +67,13 @@ Boolean fields accept and return `true` or `false`. The string values `Y` and `N
 || **groupId**
 [`integer`](../data-types.md) | Group/project identifier. To work with groups, use the methods [sonet_group.*](../sonet-group/index.md). The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `group` object instead ||
 || **group**
-[`object`](#group) | Group/project. An object of type [group](#group). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+[`object`](#group) | Group/project. An object of type [group](#group). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md) ||
 || **stageId**
 [`integer`](../data-types.md) | Stage identifier. Use if the task is in a group/project. The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `stage` object instead.
 
 When the task is updated, the stage must exist and belong to the task's group; otherwise, [tasks.task.update](./tasks-task-update-rest-v3.md) returns the `TASKS_STAGE_NOT_FOUND` or `TASKS_STAGE_DIFFERENT_STAGES` error ||
 || **stage**
-[`object`](#stage) | Stage. An object of type [stage](#stage). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+[`object`](#stage) | Stage. An object of type [stage](#stage). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md). In the [tasks.task.list](./tasks-task-list-rest-v3.md) response, `id` is `0` for a Scrum task outside the active sprint ||
 || **epicId**
 [```integer | null```](../data-types.md) | Epic identifier. To work with epics, use the methods [tasks.api.scrum.epic.*](../sonet-group/scrum/epic/index.md) ||
 || **storyPoints**
@@ -81,7 +81,7 @@ When the task is updated, the stage must exist and belong to the task's group; o
 || **flowId**
 [`integer`](../data-types.md) | Flow identifier. To work with flows, use the methods [tasks.flow.Flow.*](./flow/index.md). The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `flow` object instead ||
 || **flow**
-[`object`](#flow) | Flow. An object of type [flow](#flow). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+[```object | null```](#flow) | Flow. An object of type [flow](#flow). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md). If the user has no access to the flow, `null` is returned ||
 || **priority**
 [`string`](../data-types.md) | Task priority. Possible values:
 - `high` — high
@@ -147,11 +147,11 @@ Has a value of `null` if there is no parent task ||
 || **changedById**
 [`integer`](../data-types.md) | Identifier of the user who changed the task. The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `changedBy` object instead ||
 || **changedBy**
-[`object`](#user) | Who changed. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+[`object`](#user) | Who changed. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md) ||
 || **statusChangedById**
 [`integer`](../data-types.md) | Identifier of the user who changed the status. The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `statusChangedBy` object instead ||
 || **statusChangedBy**
-[`object`](#user) | Who changed the status. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+[`object`](#user) | Who changed the status. An object of type [user](#user). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md) ||
 || **closedById**
 [`integer`](../data-types.md) | Identifier of the user who closed the task. The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `closedBy` object instead ||
 || **closedBy**
@@ -206,11 +206,11 @@ On read, `P` is returned as `positive`, `N` as `negative`, and `null` as `none` 
 || **requireDeadlineChangeReason**
 [`boolean`](../data-types.md) | Require a reason when the deadline is moved ||
 || **tags**
-[`array<object>`](#tag) | Task tags. An array of objects of type [tag](#tag). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md), for example, `["tags.id", "tags.name"]` ||
+[`array<object>`](#tag) | Task tags. An array of objects of type [tag](#tag). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md), for example, `["tags.id", "tags.name"]` ||
 || **link**
 [`string`](../data-types.md) | Relative link to the task in the Bitrix24 interface, for example, `/company/personal/user/1/tasks/task/view/289/` ||
 || **userFields**
-[`array<object>`](#user-field) | Custom fields of the task. An array of objects of type [custom field](#user-field). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md), for example, `["userFields.key", "userFields.value"]` ||
+[`array<object>`](#user-field) | Custom fields of the task. An array of objects of type [custom field](#user-field). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md), for example, `["userFields.key", "userFields.value"]` ||
 || **rights**
 [`object`](../data-types.md) | Actions of the current user with the task. The key is the action code, and the value is `true` if the action is available. For example, `edit` — edit the task, `complete` — complete, `delegate` — delegate, `changeResponsible` — change the assignee. The full set of keys is in the response example of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
 || **archiveLink**
@@ -223,6 +223,8 @@ On read, `P` is returned as `positive`, `N` as `negative`, and `null` as `none` 
 - `CO_XX` — company
 - `SI_XX` — invoice
 - `TXX_XX` — SPA ||
+|| **crmItems**
+[`array<object>`](#crm-item) | Related CRM objects. An array of objects of type [CRM object](#crm-item). Use for data requests in the `select` parameter of [tasks.task.list](./tasks-task-list-rest-v3.md), for example, `["crmItems.id", "crmItems.type"]`. Deleted CRM objects are not included in the array ||
 || **emailId**
 [`integer`](../data-types.md) | Identifier of the email from which the task was created. The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `email` object instead ||
 || **email**
@@ -308,6 +310,24 @@ Custom fields of a task are created by the methods [task.item.userfield.*](./use
 [`any`](../data-types.md) | Field value. The type depends on the field settings. If the field is empty — `null` ||
 |#
 
+## CRM Object {#crm-item}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../data-types.md) | CRM object identifier ||
+|| **type**
+[`string`](../data-types.md) | CRM object type. Possible values:
+- `deal` — deal
+- `lead` — lead
+- `company` — company
+- `contact` — contact
+- `unknown` — another type, for example, an SPA or an invoice ||
+|| **title**
+[`string`](../data-types.md) | CRM object name ||
+|#
+
 ## File Object {#file}
 
 #|
@@ -351,7 +371,7 @@ Custom fields of a task are created by the methods [task.item.userfield.*](./use
 - `scrum` — Scrum
 - `collab` — collab ||
 || **isVisible**
-[`boolean`](../data-types.md) | Visibility indicator ||
+[```boolean | null```](../data-types.md) | Visibility indicator. If the user has no access to the group, `null` is returned, and of the other object fields only `id`, `name`, `image`, and `type` are returned ||
 |#
 
 ## Stage Object {#stage}

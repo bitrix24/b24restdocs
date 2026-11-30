@@ -29,7 +29,9 @@ Required fields for creating a template:
 - `TITLE` — title of the task template
 - `RESPONSIBLE_ID` — ID of the Participant
 
-If a user without administrator permissions calls the method, this user becomes the template creator, and `CREATED_BY` in `fields` is ignored. An administrator can specify a different creator in `CREATED_BY`. For templates for new employees, `CREATED_BY` is not ignored ||
+If a user without administrator permissions calls the method, this user becomes the template creator, and `CREATED_BY` in `fields` is ignored. An administrator can specify a different creator in `CREATED_BY`. For templates for new employees with `TPARAM_TYPE: 1`, `CREATED_BY` is not ignored:
+- an empty value or `0` returns the `TASKS_TEMPLATE_AUTHOR_CREATOR_INVALID` error
+- another employee, if the method is called by a non-administrator, returns the `TASKS_TEMPLATE_AUTHOR_ASSIGN_OTHER_DENIED` error ||
 |#
 
 If `fields` does not contain `TITLE` or `RESPONSIBLE_ID`, or `RESPONSIBLE_ID` refers to a non-existent user, the method does not create a template and returns `"result": 0` without an error message.
@@ -464,6 +466,8 @@ If saving the template is denied, the method returns `TEMPLATE_SAVE_ACCESS_DENIE
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `100` | Could not find value for parameter {fields} | Required parameter `fields` is missing or empty ||
+|| `400` | `TASKS_TEMPLATE_AUTHOR_CREATOR_INVALID` | Select an employee | In a template for new employees, `CREATED_BY` is empty or `0` ||
+|| `400` | `TASKS_TEMPLATE_AUTHOR_ASSIGN_OTHER_DENIED` | Only a Bitrix24 administrator can assign another employee as the template task owner | In a template for new employees, a user without administrator permissions specified another employee in `CREATED_BY` ||
 || `400` | `0` | Access denied | Insufficient permissions to create a template ||
 || `400` | `0` | Internal server error. | `REPLICATE: "Y"` is passed without `REPLICATE_PARAMS` ||
 |#

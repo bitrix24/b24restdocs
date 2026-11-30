@@ -36,7 +36,14 @@ Access to the data depends on permissions:
 || **select**
 [`array`](../data-types.md) | List of fields to be returned in the response. If `select` is not specified, the method returns only the `id` of the task.
 
-Field names for `select` match the keys of the task object from the [Task object](./fields-rest-v3.md#taskdto) block ||
+Field names for `select` match the keys of the task object from the [Task object](./fields-rest-v3.md#taskdto) block.
+
+The method returns the nested objects `creator`, `responsible`, `accomplices`, `auditors`, `changedBy`, `statusChangedBy`, `group`, `stage`, `flow`, `tags`, `userFields`, and `crmItems`. You can request individual fields of an object, for example, `["group.id", "group.name"]`. The method does not return the `parent`, `chat`, `email`, `elapsedTime`, `source`, and `forkedByTemplate` objects; request them in [tasks.task.get](./tasks-task-get-rest-v3.md).
+
+When related objects are requested, the method takes the user's access into account:
+- a group the user has no access to is returned with only the `id`, `name`, `image`, and `type` fields, and `isVisible` is `null`
+- a flow the user has no access to is returned as `null`
+- for a Scrum task outside the active sprint — in the backlog, a planned sprint, or a completed sprint — `stage.id` is `0` ||
 || **filter**
 [`array`](../data-types.md) | Task filtering conditions in the format:
 - `["field", "operator", value]`
