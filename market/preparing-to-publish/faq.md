@@ -7,7 +7,7 @@ How applications are published and what options and features are available in th
 
 **WHAT IS A PUBLICATION REGION?**
 
-Your application will be published for the Global region (which includes Bitrix24 accounts in different domain zones such as .com, .de, and so on). It is mandatory to provide an English description, while descriptions in other languages are optional. Only free apps are available for publication. Monetization is available via in-app purchases only. You need to fill in the app data and and accept the agreement in the price policy section.
+Your application will be published for the Global region (which includes Bitrix24 accounts in different domain zones such as .com, .de, and so on). It is mandatory to provide an English description, while descriptions in other languages are optional; local-language information can be specified in an additional description. Only free apps are available for publication. Monetization is available via in-app purchases or payment for an external service. You need to fill in the app data and accept the agreement in the price policy section.
 
 **WHAT SOLUTIONS CAN BE PUBLISHED IN BITRIX24 MARKET?**
 

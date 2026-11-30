@@ -7,14 +7,14 @@
 - When creating a new application, select the region where your solution will be available in the future.
 - You can also choose an existing solution that was previously published in another region when adding a solution to a specific region, provided that the pricing policy of your solution is available for both publication regions.
 - To publish a solution, follow these requirements:
-  1. Names, descriptions, icons, screenshots, and other informational materials must be in English and must not mention national domain zones. Links must lead to English-language resources.
+  1. Names, descriptions, icons, screenshots, and other informational materials must be in English. You can add descriptions in other languages as an option, but the English description is required. Materials must not contain Russian-language text, Russian domains, or Russian contact details. If your solution is created for a specific country, state this in the solution card. In this case, links may lead to local-language resources, and national domain zones are allowed.
   2. Contact details:
-     - email on international domains;
-     - a website with an English-language interface;
+     - an email address (a local domain is accepted if the solution card states that your solution is created for a specific country);
+     - a website (an English-language interface is preferred, and a local-language one is accepted if the solution card states that your solution is created for a specific country);
      - an international phone number;
   3. The application interface must be fully localized.
-  4. For in-app purchases, orders must be recorded and paid in USD/EUR.
-  5. The end user license agreement and the privacy policy linked in the solution card must be translated into English and comply with the laws of the country or regions where you distribute your solution.
+  4. If your solution offers in-app purchases or requires payment for an external service, prices must be specified. Prices can be in US dollars, euros, or another currency, in particular if your solution is created for a specific country.
+  5. The end user license agreement and the privacy policy linked in the solution card must be translated into English and comply with the laws of the country or regions where you distribute your solution. If the solution card states that your solution is created for a specific country, a license agreement and a privacy policy in the local language are accepted.
 
 ### B. Solution Card
 
@@ -65,11 +65,11 @@ If you feel that you lack the right tags, please contact the moderators in the c
 
 #### Application Description Block:
 
-1. In the **Application Description** block, a description in English is required. English is the main language of the solution, even if the solution is developed for a specific country. You can add descriptions in other languages as an option for users to choose from.
+1. In the **Application Description** block, a description in English is required. English is the main language of the solution, even if the solution is developed for a specific country, so we recommend keeping the whole description in English. You can add descriptions in other languages as an option for users to choose from; local-language information can be specified in an additional description.
 2. The **Short Description** of the application should contain 1-2 sentences describing the main purpose of your solution.
 3. It is not recommended to duplicate the application title in the short description. Avoid introductory words; formulate the description so that it complements the title. Remember that the short description will be displayed in application lists and should help you attract the user's interest to open your solution card.
 4. The **Complete description** of the solution must clearly and accurately describe who the solution is for, the problems it solves, its main use cases, and the results users can expect. The description must match the current version and actual functionality. **You must indicate in the description the features of the solution that limit or affect how users can use it, in particular:**
-   - Requirements for a specific Bitrix24 tariff plan;
+   - Requirements for a specific Bitrix24 tariff plan (name the plan exactly as it is listed on the Bitrix24 website);
    - The need for additional software for the solution to work;
    - The need to connect/pay for external systems and services, as well as additional functionality of the application (see point 4 below);
    - Specific requirements for user qualifications for installation and operation with the solution;
@@ -85,8 +85,8 @@ If you feel that you lack the right tags, please contact the moderators in the c
    - Keywords and phrases must be separated by commas.
 8. The text in the **"Installation Process Description"** field should include a list of actions necessary for using the solution:
    - If the solution contains settings, indicate where to find them and describe specific options;
-   - If the solution includes integration with an external system/service, specify how the integration is configured within the application and on the external service side; the description should be written for a user who is not familiar with the system/service – links to general user documentation are not sufficient.
-9. The **"Support and Feedback Information"** field must contain all available channels for official communication with clients: e-mail, phone, link to feedback form or helpdesk, social media groups. Be sure to specify the technical support schedule — working days and hours. This field must contain links only to English-language resources (website, helpdesk, etc.).
+   - If the solution includes integration with an external system/service, add a link to that service and specify how the integration is configured within the application and on the external service side; the description should be written for a user who is not familiar with the system/service – links to general user documentation are not sufficient. If the solution card states that your solution is created for a specific country, the external service may have a local-language interface.
+9. The **"Support and Feedback Information"** field must contain all available channels for official communication with clients: e-mail, phone, link to feedback form or helpdesk, social media groups. Be sure to specify the technical support schedule — working days and hours. This field must contain links to English-language resources (website, helpdesk, etc.). If the solution card states that your solution is created for a specific country, links to local-language resources are accepted.
 10. **Icon** - file in JPEG and PNG format (without a transparent background), square, size no less than 250x250 pixels and no more than 650x650 pixels. Low-quality images with blurriness or noticeable pixelation are not allowed.
 
     Do not round the icon corners yourself: Bitrix24 applies rounding automatically. The icon must not contain materials whose distribution is prohibited by applicable law.
