@@ -11,15 +11,13 @@ Choose a tool for working with an AI agent:
 
 Custom fields are fields that can be added or removed from the template.
 
-In the company details editing form, besides the system fields present in any company details record (for example, `Name` or `Comment`), there are other fields (such as Tax ID and `KPP`) that are customizable. The methods in this section are designed to manage the list of such fields for a specific template.
+The company details editing form contains system fields, such as `Name` and `Comment`, and custom fields, such as Tax ID and VAT ID. The methods in this section manage the list of custom fields for a specific template.
 
 Custom fields can be divided into two categories: pre-installed and user-defined.
 
 The set of pre-installed fields is fixed for each supported country. Any such field can be added to a template related to the corresponding country if it is not already present in the template. Pre-installed fields have the prefix `RQ_`.
 
-User-defined fields are added either by the user or through the corresponding [REST methods](../../user-fields/index.md). A created user-defined field can be added to a template. User-defined fields can be added to templates of any supported country. User-defined fields have the prefix `UF_`. If a user-defined field is used in templates for different countries, it is essential to ensure that it has the same meaning and name in the interface for them.
-
-The **FIELD_NAME** field is essentially a reference to an existing field, either pre-installed or user-defined.
+User-defined fields are added by the user or through the corresponding [methods](../../user-fields/index.md). A created field can be added to a template for any supported country. A user-defined field code has the prefix `UF_`. If a field is used in templates for different countries, ensure that its meaning and name in the interface are the same for all countries.
 
 > Quick navigation: [All Methods](#all-methods)
 >
@@ -50,15 +48,15 @@ Required fields are marked with `*`.
 || **ID**
 [`integer`](../../../../data-types.md) | Field identifier. Created automatically and unique within the template ||
 || **FIELD_NAME***
-[`string`](../../../../data-types.md) | Field name ||
+[`string`](../../../../data-types.md) | Code of the pre-installed (`RQ_...`) or user-defined (`UF_...`) field. Available values are returned by the [crm.requisite.preset.field.availabletoadd](./crm-requisite-preset-field-available-to-add.md) method ||
 || **FIELD_TITLE**
-[`string`](../../../../data-types.md) | An alternative name for the field in the requisite.
+[`string`](../../../../data-types.md) | An alternative name for the field in the requisite. An empty value means the standard field name.
 
 The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used ||
 || **SORT**
-[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields ||
+[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields. The default value is `500` ||
 || **IN_SHORT_LIST**
-[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N` ||
+[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N`. The default value is `N` ||
 |#
 
 Use the method [crm.requisite.preset.field.fields](./crm-requisite-preset-field-fields.md) to get a formal description of the fields.
@@ -67,9 +65,10 @@ Use the method [crm.requisite.preset.field.fields](./crm-requisite-preset-field-
 
 > Scope: [`crm`](../../../../scopes/permissions.md)
 >
-> Who can execute the methods: a user with access permissions for contacts and companies
-
-Access permissions for template fields are checked the same way as permissions for the [template](../index.md) itself: reading requires "read" access permission for both contacts and companies, while changing the set of fields requires "add", "edit", or "delete" access permission for both objects.
+> Who can execute the methods:
+> - `get`, `list` — a user with permission to read contacts and companies
+> - `add`, `update`, `delete` — a user with permission to add, edit, or delete contacts and companies, respectively
+> - `availabletoadd`, `fields` — a user with permission to read at least one CRM item or SPA item in a digital workplace
 
 #|
 || **Method** | **Description** ||
@@ -81,3 +80,5 @@ Access permissions for template fields are checked the same way as permissions f
 || [crm.requisite.preset.field.availabletoadd](./crm-requisite-preset-field-available-to-add.md) | Returns fields available for addition to the specified requisites template ||
 || [crm.requisite.preset.field.fields](./crm-requisite-preset-field-fields.md) | Returns a formal description of a configurable template field ||
 |#
+
+The development of the `get` and `list` methods has been halted. To retrieve the set of fields in a template, use the REST 3.0 method [crm.&lt;type&gt;.requisite.preset.get](../../../rest-v3/requisites/crm-entity-requisite-preset-get-rest-v3.md). It does not return template field IDs; use `get` and `list` for those.

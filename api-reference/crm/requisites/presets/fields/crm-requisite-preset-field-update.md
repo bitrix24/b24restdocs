@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "edit" access permission for both contacts and companies
 
-Updates a custom field in the specified template.
+Updates a custom field in the requisite template. Fields not passed in `fields` retain their current values.
 
 ## Method Parameters
 
@@ -22,21 +22,26 @@ Updates a custom field in the specified template.
 #|
 || **Name**
 `type` | **Description** ||
-|| **id***
-[`integer`](../../../../data-types.md) | Identifier of the custom field to be updated. 
+|| **ID***
+[`integer`](../../../../data-types.md) | Identifier of the custom field to be updated. The value must be greater than `0`.
 
 Identifiers of custom fields in the requisite template can be obtained using the [crm.requisite.preset.field.list](./crm-requisite-preset-field-list.md) method. ||
 || **preset***
-[`object`](../../../../data-types.md) | An object containing the identifier of the template to which the custom field is added (e.g., `{"ID": 27}`).
-
-Template identifiers can be obtained using the method [crm.requisite.preset.list](../crm-requisite-preset-list.md) ||
+[`object`](../../../../data-types.md) | An object containing the identifier of the template in which the custom field is updated (e.g., `{"ID": 27}`) [(detailed description)](#preset) ||
 || **fields***
-[`object`](../../../../data-types.md) | An object with fields and their values that need to be updated. The [crm.requisite.preset.field.fields](./crm-requisite-preset-field-fields.md) method allows you to get the description of the fields that can be modified. 
-
-The API requires a value to be specified in the **FIELD_NAME** field. If it does not need to be changed, the current value can be specified. ||
+[`object`](../../../../data-types.md) | An object with fields and their values that need to be updated. The [crm.requisite.preset.field.fields](./crm-requisite-preset-field-fields.md) method allows you to get the description of the fields that can be modified [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter preset {#preset}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID***
+[`integer`](../../../../data-types.md) | Requisite template identifier. The value must be greater than `0`. Template identifiers can be obtained using the method [crm.requisite.preset.list](../crm-requisite-preset-list.md) ||
+|#
+
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../../../_includes/required.md) %}
 
@@ -44,14 +49,13 @@ The API requires a value to be specified in the **FIELD_NAME** field. If it does
 ||  **Name**
 `type` | **Description** ||
 || **FIELD_NAME***
-[`string`](../../../../data-types.md) | Field name. 
+[`string`](../../../../data-types.md) | Code of a pre-installed (`RQ_...`) or user-defined (`UF_...`) field. An empty string is not allowed.
 
 The API requires specifying a value in this field. If it does not need to be changed, you can specify the current ||
 || **FIELD_TITLE**
 [`string`](../../../../data-types.md) | An alternative name for the field in the requisite.
 
-The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used 
-||
+The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used ||
 || **SORT**
 [`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields ||
 || **IN_SHORT_LIST**
@@ -296,7 +300,7 @@ The alternative name is displayed in various forms for filling out requisites. D
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "crm.requisite.preset.field.update", b24.Params{
-    	"id": 1,
+    	"ID": 1,
     	"preset": b24.Params{
     		"ID": 27,
     	},
@@ -344,22 +348,19 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../../data-types.md) | Result of updating the custom field:
-- `true` — updated
-- `false` — not updated 
-||
+[`boolean`](../../../../data-types.md) | `true` — the custom field was updated. On error, the method returns a response with the `error` and `error_description` fields ||
 || **time**
 [`time`](../../../../data-types.md) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
     "error": "",
-    "error_description": "The PresetField with ID '27' is not found"
+    "error_description": "FIELD_NAME is not specified."
 }
 ```
 
@@ -368,11 +369,15 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `The PresetField with ID '1' is not found` | The field with the specified identifier was not found. ||
-|| `The Preset with ID '27' is not found` | Template with the specified identifier not found ||
-|| `ID is not defined or invalid` | The field identifier is not specified or has an invalid value. ||
-|| `Access denied` | Insufficient access permissions to delete the field from the requisite template. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Parameter 'PRESET' is not specified or incorrect.` | The `preset` parameter value is not an object ||
+|| `400` | Empty value | `PRESET[ID] is not defined or invalid.` | The `preset` parameter is not passed, does not contain `ID`, or `preset.ID` is not a positive integer ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The custom field identifier is not specified or has an invalid value ||
+|| `400` | Empty value | `The Preset with ID '27' is not found` | The template with the specified identifier was not found ||
+|| `400` | Empty value | `The PresetField with ID '1' is not found` | The custom field with the specified identifier was not found ||
+|| `400` | Empty value | `FIELD_NAME is not specified.` | The required `FIELD_NAME` field is not passed in the `fields` object ||
+|| `400` | Empty value | `Error when update preset field.` | An empty `FIELD_NAME` string is passed in the `fields` object ||
+|| `400` | Empty value | `Access denied.` | No permission to edit both contacts and companies ||
 |#
 
 {% include [System errors](../../../../../_includes/system-errors.md) %}
@@ -385,3 +390,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-preset-field-list.md)
 - [{#T}](./crm-requisite-preset-field-delete.md)
 - [{#T}](./crm-requisite-preset-field-fields.md)
+- [{#T}](./index.md)

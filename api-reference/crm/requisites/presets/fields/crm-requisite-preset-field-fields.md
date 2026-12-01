@@ -11,9 +11,11 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../../scopes/permissions.md)
 >
-> Who can execute the method: any user
+> Who can execute the method: a user with permission to read at least one CRM item or SPA item in a digital workplace
 
-Returns a formal description of the fields that describe the customizable field of the required template.
+Returns a formal description of the fields that describe the customizable field of the requisite template.
+
+## Method Parameters
 
 No parameters.
 
@@ -285,7 +287,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../../data-types.md) | An object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the field identifier and `value` is the object with [field attributes](#attribute) ||
+[`object`](../../../../data-types.md) | An object in the format `{"FIELD_NAME": {"type": "string", "title": "Name"}}`. The key is the field identifier, and the value is an object with [field attributes](#attribute) ||
 || **time**
 [`time`](../../../../data-types.md) | Information about the request execution time ||
 |#
@@ -298,16 +300,15 @@ HTTP status: **200**
 || **ID**
 [`integer`](../../../../data-types.md) | Field identifier. Created automatically and unique within the template ||
 || **FIELD_NAME**
-[`string`](../../../../data-types.md) | Field name ||
+[`string`](../../../../data-types.md) | Code of a pre-installed (`RQ_...`) or user-defined (`UF_...`) field. The [crm.requisite.preset.field.availabletoadd](./crm-requisite-preset-field-available-to-add.md) method returns the available values ||
 || **FIELD_TITLE**
-[`string`](../../../../data-types.md) | An alternative name for the field in the requisite.
+[`string`](../../../../data-types.md) | An alternative name for the field in the requisite. An empty value means the standard field name.
 
-The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used 
-||
+The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used ||
 || **SORT**
-[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields ||
+[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields. The default value is `500` ||
 || **IN_SHORT_LIST**
-[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N` ||
+[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N`. The default value is `N` ||
 |#
 
 ### Description of Attributes {#attribute}
@@ -340,13 +341,31 @@ The alternative name is displayed in various forms for filling out requisites. D
 || **isDynamic**
 [`boolean`](../../../../data-types.md) | "Custom" attribute. Possible values:
 - true — yes
-- false — no 
+- false — no
 ||
 || **title**
-[`string`](../../../../data-types.md) | Field identifier ||
+[`string`](../../../../data-types.md) | Field name for display ||
 |#
 
 ## Error Handling
+
+HTTP status: **400**
+
+```json
+{
+    "error": "",
+    "error_description": "Access denied."
+}
+```
+
+{% include notitle [error handling](../../../../../_includes/error-info.md) %}
+
+### Possible Error Codes
+
+#|
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Access denied.` | The user has no permission to read any CRM item or SPA item in digital workplaces ||
+|#
 
 {% include [System errors](../../../../../_includes/system-errors.md) %}
 
@@ -358,3 +377,4 @@ The alternative name is displayed in various forms for filling out requisites. D
 - [{#T}](./crm-requisite-preset-field-get.md)
 - [{#T}](./crm-requisite-preset-field-list.md)
 - [{#T}](./crm-requisite-preset-field-delete.md)
+- [{#T}](./index.md)

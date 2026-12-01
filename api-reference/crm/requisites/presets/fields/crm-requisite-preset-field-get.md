@@ -15,11 +15,11 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. Please use the REST 3.0 method [crm.&lt;type&gt;.requisite.preset.get](../../../rest-v3/requisites/crm-entity-requisite-preset-get-rest-v3.md): the template fields are returned in its response. The method does not return the IDs of template fields, so use this method for them.
+The development of this method has been halted. Please use the REST 3.0 method [crm.&lt;type&gt;.requisite.preset.get](../../../rest-v3/requisites/crm-entity-requisite-preset-get-rest-v3.md): the template fields are returned in its response. The REST 3.0 method does not return the IDs of template fields, so use `crm.requisite.preset.field.get` for them.
 
 {% endnote %}
 
-Retrieves the description of a custom field within a company details template by its identifier.
+Retrieves the description of a custom field of the requisite template by its identifier.
 
 ## Method Parameters
 
@@ -28,14 +28,19 @@ Retrieves the description of a custom field within a company details template by
 #|
 || **Name**
 `type` | **Description** ||
-|| **id***
-[`integer`](../../../../data-types.md) | Identifier of the custom field.
-
-Identifiers of custom fields of the requisite template can be obtained using the [crm.requisite.preset.field.list](./crm-requisite-preset-field-list.md) method ||
+|| **ID***
+[`integer`](../../../../data-types.md) | Identifier of the custom field. The value must be greater than `0`. Identifiers can be retrieved using the [crm.requisite.preset.field.list](./crm-requisite-preset-field-list.md) method ||
 || **preset***
-[`object`](../../../../data-types.md) | An object containing the identifier of the template from which the information about the custom field is extracted (for example, `{"ID": 27}`).
+[`object`](../../../../data-types.md) | An object containing the identifier of the template from which the information about the custom field is extracted (for example, `{"ID": 27}`) [(detailed description)](#preset) ||
+|#
 
-Template identifiers can be obtained using the [crm.requisite.preset.list](../crm-requisite-preset-list.md) method ||
+### preset Parameter {#preset}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID***
+[`integer`](../../../../data-types.md) | Identifier of the requisite template. The value must be greater than `0`. Identifiers can be retrieved using the [crm.requisite.preset.list](../crm-requisite-preset-list.md) method ||
 |#
 
 ## Code Examples
@@ -247,7 +252,7 @@ Template identifiers can be obtained using the [crm.requisite.preset.list](../cr
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "crm.requisite.preset.field.get", b24.Params{
-    	"id": 1,
+    	"ID": 1,
     	"preset": b24.Params{
     		"ID": 27,
     	},
@@ -275,14 +280,16 @@ Template identifiers can be obtained using the [crm.requisite.preset.list](../cr
 
 HTTP status: **200**
 
+The example is based on the Unternehmen requisite template. Retrieve the template ID on your Bitrix24 using [crm.requisite.preset.list](../crm-requisite-preset-list.md).
+
 ```json
 {
     "result": {
         "ID": 1,
-        "FIELD_NAME": "RQ_NAME",
-        "FIELD_TITLE": "TEST",
-        "IN_SHORT_LIST": "N",
-        "SORT": 580
+        "FIELD_NAME": "RQ_COMPANY_NAME",
+        "FIELD_TITLE": "Name des Unternehmens",
+        "IN_SHORT_LIST": "Y",
+        "SORT": 510
     },
     "time": {
         "start": 1716826213.057061,
@@ -313,17 +320,17 @@ HTTP status: **200**
 ||  **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../../../data-types.md) | Field identifier. Created automatically and unique within the template 
+[`integer`](../../../../data-types.md) | Field identifier. Created automatically and unique within the template ||
 || **FIELD_NAME**
-[`string`](../../../../data-types.md) | Field name 
+[`string`](../../../../data-types.md) | Code of a pre-installed (`RQ_...`) or user-defined (`UF_...`) field ||
 || **FIELD_TITLE**
-[`string`](../../../../data-types.md) | An alternative name for the field in the requisite.
+[`string`](../../../../data-types.md) | An alternative name for the field in the requisite. If an empty value is saved in the template, the method returns the standard field name.
 
-The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used 
+The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used ||
 || **SORT**
-[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields 
+[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields ||
 || **IN_SHORT_LIST**
-[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N` 
+[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N` ||
 |#
 
 ## Error Handling
@@ -342,10 +349,13 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `The PresetField with ID '1' is not found` | The custom field of the template with the specified identifier was not found ||
-|| `The Preset with ID '27' is not found` | Template with the specified identifier not found ||
-|| `Access denied` | Insufficient access permissions to retrieve the custom field of the template ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The `ID` parameter is not specified, is zero, or is not a positive integer ||
+|| `400` | Empty value | `Parameter 'PRESET' is not specified or incorrect.` | The value of the `preset` parameter is not an object ||
+|| `400` | Empty value | `PRESET[ID] is not defined or invalid.` | The `preset` parameter is not specified, does not contain `ID`, or `preset.ID` is not a positive integer ||
+|| `400` | Empty value | `The Preset with ID '27' is not found` | The template with the specified identifier was not found ||
+|| `400` | Empty value | `The PresetField with ID '1' is not found` | The field with the specified identifier was not found in the provided template ||
+|| `400` | Empty value | `Access denied.` | No permission to read contacts or companies ||
 |#
 
 {% include [System errors](../../../../../_includes/system-errors.md) %}
@@ -358,3 +368,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-preset-field-list.md)
 - [{#T}](./crm-requisite-preset-field-delete.md)
 - [{#T}](./crm-requisite-preset-field-fields.md)
+- [{#T}](./index.md)

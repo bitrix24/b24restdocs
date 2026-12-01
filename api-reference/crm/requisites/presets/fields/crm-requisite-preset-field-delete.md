@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "delete" access permission for both contacts and companies
 
-Deletes a custom field from a company details template.
+Deletes a custom field from a requisite template.
 
 ## Method Parameters
 
@@ -22,14 +22,23 @@ Deletes a custom field from a company details template.
 #|
 || **Name**
 `type` | **Description** ||
-|| **id***
+|| **ID***
 [`integer`](../../../../data-types.md) | Identifier of the custom field to be deleted.
 
 Identifiers of custom fields in the requisite template can be obtained using the [crm.requisite.preset.field.list](./crm-requisite-preset-field-list.md) method. ||
 || **preset***
-[`object`](../../../../data-types.md) | An object containing the identifier of the template from which the custom field is being deleted (for example, `{"ID": 27}`).
+[`object`](../../../../data-types.md) | An object containing the identifier of the template from which the custom field is being deleted [(detailed description)](#preset) ||
+|#
 
-Template identifiers can be obtained using the [crm.requisite.preset.list](../crm-requisite-preset-list.md) method. ||
+### The preset Parameter {#preset}
+
+{% include [Note on required parameters](../../../../../_includes/required.md) %}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID***
+[`integer`](../../../../data-types.md) | Identifier of the requisite template from which the custom field is being deleted. Must be a positive number. Template identifiers can be obtained using the [crm.requisite.preset.list](../crm-requisite-preset-list.md) method ||
 |#
 
 ## Code Examples
@@ -232,7 +241,7 @@ Template identifiers can be obtained using the [crm.requisite.preset.list](../cr
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "crm.requisite.preset.field.delete", b24.Params{
-    	"id": 27,
+    	"ID": 27,
     	"preset": b24.Params{
     		"ID": 1,
     	},
@@ -275,17 +284,14 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../../data-types.md) | Result of deleting the custom field from the template:
-- `true` — deleted
-- `false` — not deleted 
-||
+[`boolean`](../../../../data-types.md) | Request result: `true` — the custom field was deleted from the template. On failure, the method returns an error rather than `false` ||
 || **time**
 [`time`](../../../../data-types.md) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -299,11 +305,16 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `The PresetField with ID '27' is not found` | The field with the specified identifier was not found. ||
-|| `The Preset with ID '1' is not found` | Template with the specified identifier not found ||
-|| `ID is not defined or invalid` | The template identifier is not specified or has an invalid value. ||
-|| `Access denied` | Insufficient access permissions to delete the field from the requisite template. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Parameter 'PRESET' is not specified or incorrect.` | The `preset` parameter value is not an object ||
+|| `400` | Empty value | `PRESET[ID] is not defined or invalid.` | The `preset` parameter is missing, does not contain `ID`, or `preset.ID` is not a positive integer ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The custom field identifier is missing or invalid ||
+|| `400` | Empty value | `The Preset with ID '1' is not found` | Template was not found ||
+|| `400` | Empty value | `The PresetField with ID '27' is not found` | The custom field was not found in the template ||
+|| `400` | Empty value | `Access denied.` | Insufficient permissions to delete both contacts and companies ||
+|| `400` | Empty value | `Deleted preset field. Error when updated Requisite` | Failed to retain the template settings after deleting the field ||
+|| `400` | Empty value | `Error when deleted preset field.` | Failed to delete the field from the template settings ||
+|| `400` | Empty value | `Failed to delete. General error.` | General deletion error ||
 |#
 
 {% include [System errors](../../../../../_includes/system-errors.md) %}
@@ -316,3 +327,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-preset-field-get.md)
 - [{#T}](./crm-requisite-preset-field-list.md)
 - [{#T}](./crm-requisite-preset-field-fields.md)
+- [{#T}](./index.md)

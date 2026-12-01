@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "add" access permission for both contacts and companies
 
-Adds a custom field to a company details template. Use the [crm.requisite.preset.field.availabletoadd](./crm-requisite-preset-field-available-to-add.md) method to retrieve the fields available for addition to the template.
+Adds a custom field to a requisite template.
 
 Before adding a user-defined field `UF_...` to the template, you must create it using the [crm.requisite.userfield.add](../../user-fields/crm-requisite-userfield-add.md) method or ensure that it already exists.
 
@@ -24,15 +24,24 @@ Before adding a user-defined field `UF_...` to the template, you must create it 
 #|
 || **Name**
 `type` | **Description** ||
-|| **preset***
-[`object`](../../../../data-types.md) | An object containing the identifier of the template to which the custom field is added (e.g., `{"ID": 27}`).
-
-Template identifiers can be obtained using the method [crm.requisite.preset.list](../crm-requisite-preset-list.md) ||
-|| **fields***
+|| **[preset](#preset)***
+[`object`](../../../../data-types.md) | An object containing the identifier of the template to which the custom field is added (e.g., `{"ID": 27}`) ||
+|| **[fields](#fields)***
 [`object`](../../../../data-types.md) | A set of fields — an object of the form `{"field": "value"[, ...]}` for adding the custom field to the template ||
 |#
 
-### Parameter fields
+### Parameter preset {#preset}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID***
+[`integer`](../../../../data-types.md) | The requisite template ID. A positive integer.
+
+Template identifiers can be obtained using the method [crm.requisite.preset.list](../crm-requisite-preset-list.md) ||
+|#
+
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../../../_includes/required.md) %}
 
@@ -40,16 +49,16 @@ Template identifiers can be obtained using the method [crm.requisite.preset.list
 ||  **Name**
 `type` | **Description** ||
 || **FIELD_NAME***
-[`string`](../../../../data-types.md) | The name of the field. ||
+[`string`](../../../../data-types.md) | The code of a pre-installed or user-defined field. The [crm.requisite.preset.field.availabletoadd](./crm-requisite-preset-field-available-to-add.md) method returns the values available for this template ||
 || **FIELD_TITLE**
-[`string`](../../../../data-types.md) | An alternative name for the field in the requisite.
+[`string`](../../../../data-types.md) | An alternative name for the field in the requisite. The default value is an empty string. If the alternative name matches the standard field name, the method stores an empty string.
 
 The alternative name is displayed in various forms for filling out requisites. Depending on the specific form, the alternative name may or may not be used
 ||
 || **SORT**
-[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields ||
+[`integer`](../../../../data-types.md) | Sorting. The order in the list of template fields. The default value is `500` ||
 || **IN_SHORT_LIST**
-[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N` ||
+[`char`](../../../../data-types.md) | Show in the short list. Deprecated field, currently not used. Retained for backward compatibility. Can take values `Y` or `N`. The default value is `N` ||
 |#
 
 ## Code Examples
@@ -340,7 +349,7 @@ HTTP status: **200**
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -354,10 +363,13 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `The field 'RQ_NAME' can not be added` | The field cannot be added. The field may already exist in the template or it is not available for the country to which the template belongs ||
-|| `The Preset with ID '27' is not found` | Template with the specified identifier not found ||
-|| `Access denied` | Insufficient access permissions to add the custom field to the requisite template ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Parameter 'PRESET' is not specified or incorrect.` | The `preset` parameter value is not an object ||
+|| `400` | Empty value | `PRESET[ID] is not defined or invalid.` | The `preset` parameter is not specified, does not contain `ID`, or `preset.ID` is not a positive integer ||
+|| `400` | Empty value | `FIELD_NAME is not specified.` | The field code is not specified ||
+|| `400` | Empty value | `The field 'RQ_NAME' can not be added.` | The field already exists in the template or is not available for the template country ||
+|| `400` | Empty value | `The Preset with ID '27' is not found` | Template was not found ||
+|| `400` | Empty value | `Access denied.` | The user has no permission to add contacts and companies ||
 |#
 
 {% include [System errors](../../../../../_includes/system-errors.md) %}
@@ -370,3 +382,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-preset-field-list.md)
 - [{#T}](./crm-requisite-preset-field-delete.md)
 - [{#T}](./crm-requisite-preset-field-fields.md)
+- [{#T}](./index.md)
