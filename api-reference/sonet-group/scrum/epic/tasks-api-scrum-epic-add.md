@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with permission to view, edit, and create project tasks
+> Who can execute the method: a user with permission to view, edit, and create project tasks. Scrum stakeholders cannot create epics, even if they are allowed to create tasks
 
 This method adds an epic to Scrum.
 
@@ -436,7 +436,7 @@ HTTP Status: **400**
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `0` | Group id not found | `groupId` was not passed ||
 || `400` | `0` | Name not found | The `name` was not passed, or an empty string was passed ||
-|| `400` | `0` | Access denied | The user has no access to the tasks of the group, or a group with this `groupId` does not exist ||
+|| `400` | `0` | Access denied | The user has no access to the tasks of the group, a group with this `groupId` does not exist, or the user is a Scrum stakeholder ||
 || `400` | `0` | createdBy user not found | The user from `createdBy` does not exist ||
 || `400` | `0` | Epic not created | Failed to save the epic, for example, the name is longer than 255 characters or the color is longer than 18 characters ||
 || `400` | `0` | Epic files not attached | The epic was created, but the files could not be attached ||

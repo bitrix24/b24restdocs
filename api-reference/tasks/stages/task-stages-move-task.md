@@ -323,7 +323,7 @@ HTTP Status: **400**
 
 #| 
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `NOT_FOUND` | Stage was not found | There is no stage with the ID `stageId` ||
+|| `400` | `NOT_FOUND` | Stage was not found | There is no stage with the ID `stageId`. For a Scrum task, the stage does not belong to the Kanban of the group's active sprint ||
 || `400` | `TASK_NOT_FOUND` | The task was not found, or access is denied | There is no task with the ID `id`, or the user does not have access to it ||
 || `400` | `ACCESS_DENIED_MOVE` | You cannot move this task | The user does not have permission to sort tasks in the group, or the stage belongs to another user's "My Planner" ||
 || `400` | `DIFFERENT_STAGES` | Stage and task belong to different groups | The `stageId` stage belongs to the Kanban of a different group than the one the task is in ||

@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user with access to Scrum
+> Who can execute the method: a user with permission to edit Scrum tasks
 
 The method `tasks.api.scrum.sprint.add` adds a sprint to Scrum.
 
@@ -469,7 +469,7 @@ HTTP status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `0` | `Access denied` | No access to the Scrum ||
+|| `400` | `0` | `Access denied` | No permission to edit Scrum tasks ||
 || `400` | `0` | `Group id not found` | The `groupId` field is not passed ||
 || `400` | `0` | `Sprint name is required` | A string consisting only of spaces was passed in `name` ||
 || `400` | `0` | `Unable to add sprint` | Failed to create the sprint, for example, the `name` or `createdBy` field is not passed ||

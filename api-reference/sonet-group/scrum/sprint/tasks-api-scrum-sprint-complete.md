@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../../scopes/permissions.md)
 >
-> Who can execute the method: the Scrum owner or moderator, or a Bitrix24 administrator
+> Who can execute the method: the product owner, a development team member, or a Bitrix24 administrator
 
 The method `tasks.api.scrum.sprint.complete` completes the active sprint of the selected Scrum.
 
@@ -348,7 +348,7 @@ HTTP status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `0` | `Group id not found` | `0` is passed in the `id` parameter ||
-|| `400` | `0` | `Access denied` | The user is neither the owner nor a moderator of the Scrum, or has no access to the Scrum tasks ||
+|| `400` | `0` | `Access denied` | The user is not the product owner, a development team member, or an administrator, or has no access to the Scrum tasks ||
 || `400` | `0` | `Sprint not found` | Active sprint not found in the group ||
 || `400` | `100` | `Could not find value for parameter {id}` | The `id` parameter is not passed ||
 || `400` | `100` | `Invalid value {stringValue} to match with parameter {id}. Should be value of type int` | The `id` parameter is not a number ||

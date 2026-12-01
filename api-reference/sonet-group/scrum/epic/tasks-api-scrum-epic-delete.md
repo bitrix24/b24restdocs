@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user with access to Scrum
+> Who can execute the method: a user with permission to edit Scrum tasks
 
 This method deletes an epic.
 
@@ -287,7 +287,7 @@ HTTP status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `0` | Epic not found | An epic with this `id` does not exist, including when it has already been deleted ||
-|| `400` | `0` | Access denied | The user has no access to the tasks of the group the epic belongs to ||
+|| `400` | `0` | Access denied | The user has no permission to edit the tasks of the group the epic belongs to ||
 || `400` | `0` | Epic not deleted | Failed to delete the epic ||
 || `400` | `100` | Could not find value for parameter {id} | The `id` parameter was not passed ||
 || `400` | `100` | Invalid value {stringValue} to match with parameter {id}. Should be value of type int. | A non-numeric value was passed in `id` ||

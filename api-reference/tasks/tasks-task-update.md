@@ -33,6 +33,10 @@ The task identifier can be obtained when [creating a new task](./tasks-task-add.
 || **fields***
 [`object`](../data-types.md) | Values of the [task fields](./fields.md) to change. Pass only the fields you are changing: fields that are not passed retain their current values. The method ignores unknown fields. If you pass an empty object `{}`, the method changes nothing and returns the task.
 
+In the `DEPENDS_ON` field, pass the full list of IDs of the tasks this task depends on. The method writes only the difference from the current list and takes into account only tasks the user can read. A link to an inaccessible task is neither created nor removed, and no error is returned.
+
+Changing the Kanban stage in `STAGE_ID` requires permission to move the task in the group's Kanban.
+
 You can pass the `SE_PARAMETER` parameter to the method — a list of objects with additional task parameters. Possible values for the `CODE` codes:
 - `1` — deadlines are determined by the deadlines of subtasks
 - `2` — automatically complete the task when subtasks are completed (and vice versa)
@@ -548,6 +552,7 @@ HTTP Status: **400**
 || `400` | `ERROR_CORE` | Tasks cannot use circular references.\u003Cbr\u003E | The `PARENT_ID` field contains the identifier of a subtask `taskId`. A subtask cannot become a parent task ||
 || `400` | `ERROR_CORE` | The planned end date is earlier than the start date.\u003Cbr\u003E | The date and time in the `END_DATE_PLAN` field is earlier than in `START_DATE_PLAN` ||
 || `400` | `ERROR_CORE` | The planned task duration period is too long\u003Cbr\u003E | The value in the `END_DATE_PLAN` field specifies a date that is too far in the future ||
+|| `400` | `ERROR_UNKNOWN_UPDATE_TASK_ERROR` | Access denied to update task stage | A different stage is passed in `STAGE_ID`, and the user has no permission to move the task in the group's Kanban ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

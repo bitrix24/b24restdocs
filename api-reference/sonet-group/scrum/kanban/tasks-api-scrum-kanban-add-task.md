@@ -27,7 +27,7 @@ This method adds a task to the Scrum kanban.
 || **taskId***
 [`integer`](../../../data-types.md) | Identifier of the task. You can obtain the identifier using the method [tasks.task.list](../../../tasks/tasks-task-list.md) ||
 || **stageId***
-[`integer`](../../../data-types.md) | Identifier of the stage. You can obtain the identifier using the method [tasks.api.scrum.kanban.getStages](./tasks-api-scrum-kanban-get-stages.md) ||
+[`integer`](../../../data-types.md) | Identifier of a Kanban stage of the `sprintId` sprint. The sprint must be active. You can obtain the identifier using the method [tasks.api.scrum.kanban.getStages](./tasks-api-scrum-kanban-get-stages.md) ||
 |#
 
 ## Code Examples
@@ -294,7 +294,7 @@ HTTP status: **400**
 || `0` | `Task id not found` | Required field `taskId` is not filled ||
 || `0` | `Stage id not found` | Required field `stageId` is not filled ||
 || `0` | `Sprint not found` | An unknown sprint identifier was provided ||
-|| `0` | `Stage not found` | An unknown stage identifier was provided ||
+|| `0` | `Stage not found` | The `stageId` stage does not exist, does not belong to the Kanban of the `sprintId` sprint, or the sprint is not active ||
 || `0` | `Task not found. The task must be with GROUP_ID` | An unknown task identifier was provided or the task does not belong to the sprint group ||
 || `0` | `Access denied` | Access is denied ||
 || `0` | `System error` | The task could not be added to the stage due to an internal error ||

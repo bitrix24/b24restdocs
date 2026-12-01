@@ -58,7 +58,9 @@ fields: {
 || **entityId**
 `integer` | Identifier of the backlog or sprint.
 
-The parameter is required when adding a task to Scrum. For an existing Scrum task, you can omit it if you do not need to move the task between the backlog and sprints ||
+The parameter is required when adding a task to Scrum. For an existing Scrum task, you can omit it if you do not need to move the task between the backlog and sprints.
+
+Moving requires permission to edit tasks in the project of both the current and the target backlog or sprint. The task must belong to the project from `entityId`. Changing other fields requires permission to edit the task ||
 || **storyPoints**
 `string` | Story Points — a relative estimate of the task's complexity.
 
@@ -359,7 +361,7 @@ HTTP status: **400**
 || `0` | Epic not found | Epic not found ||
 || `0` | Task not found. | Task not found ||
 || `0` | Task not found. The task must be in the project of the entity | The task and the backlog or sprint from `entityId` belong to different projects ||
-|| `0` | Access denied | Access denied ||
+|| `0` | Access denied | The user has no permission to edit the task, and `fields` contains fields other than `entityId`, for example, `epicId` or `storyPoints`. Or, to move the task to `entityId`, the user has no permission to edit tasks in the project of the current or target backlog or sprint ||
 || `0` | Item not created | Task not added to Scrum ||
 || `0` | createdBy user not found | The user specified in `createdBy` was not found ||
 || `0` | modifiedBy user not found | The user specified in `modifiedBy` was not found ||

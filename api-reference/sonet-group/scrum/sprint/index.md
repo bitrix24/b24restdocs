@@ -43,7 +43,11 @@ A sprint goes through the statuses `planned` → `active` → `completed`. A Scr
 
 > Scope: [`task`](../../../scopes/permissions.md)
 >
-> Who can execute the methods: `tasks.api.scrum.sprint.list` and `tasks.api.scrum.sprint.getFields` — any user; `tasks.api.scrum.sprint.start` and `tasks.api.scrum.sprint.complete` — the Scrum owner or moderator, or a Bitrix24 administrator; other methods — any user with access to the Scrum
+> Who can execute the methods:
+> - `tasks.api.scrum.sprint.list` and `tasks.api.scrum.sprint.getFields` — any user
+> - `tasks.api.scrum.sprint.get` — a user with access to the Scrum
+> - `tasks.api.scrum.sprint.add` and `tasks.api.scrum.sprint.update` — a user with permission to edit Scrum tasks. Only the product owner, a development team member, or a Bitrix24 administrator can change the sprint dates and status
+> - `tasks.api.scrum.sprint.start`, `tasks.api.scrum.sprint.complete`, and `tasks.api.scrum.sprint.delete` — the product owner, a development team member, or a Bitrix24 administrator
 
 #|
 || **Method** | **Description** ||

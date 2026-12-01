@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user with access to Scrum
+> Who can execute the method: a user with permission to edit Scrum tasks. Only the product owner, development team members, and an administrator can change the sprint dates and status or move the sprint to another Scrum
 
 The method `tasks.api.scrum.sprint.update` updates a sprint.
 
@@ -40,7 +40,7 @@ You can obtain the identifier using the [tasks.api.scrum.sprint.list](./tasks-ap
 
 You can obtain the identifier using the [socialnetwork.api.workgroup.list](../../socialnetwork-api-workgroup-list.md) method. A group is a Scrum if its `SCRUM_MASTER_ID` field is filled.
 
-A different `groupId` moves the sprint to another Scrum. Only a sprint without tasks can be moved ||
+A different `groupId` moves the sprint to another Scrum. Only a sprint without tasks can be moved. Moving requires access to the target Scrum and permission to manage sprints in both Scrums: the user must be the product owner or a development team member in both Scrums, or an administrator ||
 || **name** 
 [`string`](../../../data-types.md) | Name of the sprint. The method does not accept an empty name or a name consisting only of spaces and returns the `Sprint name is required` error ||
 || **createdBy** 
@@ -451,7 +451,8 @@ HTTP status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `0` | `Access denied` | No access to the Scrum ||
+|| `400` | `0` | `Access denied` | No permission to edit Scrum tasks. Or `status` is passed, and the user is not the product owner, a development team member, or an administrator. Or, to move the sprint to another `groupId`, the user has no access to the target Scrum or no permission to manage sprints in one of the Scrums ||
+|| `400` | `0` | `Error changing sprint dates.` | `dateStart` or `dateEnd` is passed, and the user is not the product owner, a development team member, or an administrator ||
 || `400` | `0` | `Sprint id not found` | `0` is passed in the `id` parameter ||
 || `400` | `0` | `Sprint not found` | The sprint with the specified `id` is not found ||
 || `400` | `0` | `Sprint name is required` | An empty string or a string consisting only of spaces was passed in `name` ||

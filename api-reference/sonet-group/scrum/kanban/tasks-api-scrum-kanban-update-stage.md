@@ -23,7 +23,7 @@ This method changes the stage of the Scrum Kanban.
 || **Name**
 `type` | **Description** ||
 || **stageId***
-[`integer`](../../../data-types.md) | Identifier of the stage. You can obtain the identifier using the method [tasks.api.scrum.kanban.getStages](./tasks-api-scrum-kanban-get-stages.md) ||
+[`integer`](../../../data-types.md) | Identifier of a Kanban stage of the active sprint. You can obtain the identifier using the method [tasks.api.scrum.kanban.getStages](./tasks-api-scrum-kanban-get-stages.md) ||
 || **fields***
 [`object`](../../../data-types.md) | Fields corresponding to the available list of fields [tasks.api.scrum.kanban.getFields](./tasks-api-scrum-kanban-get-fields.md) (detailed description provided [below](#parameter-fields)) ||
 |#
@@ -336,7 +336,7 @@ HTTP status: **400**
 #|
 || **Code** | **Description** | **Value** ||
 || `0` | `Stage id not found` | Required field `stageId` is not filled ||
-|| `0` | `Stage not found` | An unknown stage identifier `stageId` was provided ||
+|| `0` | `Stage not found` | The `stageId` stage does not exist or is not a Kanban stage of the active sprint, for example, a Kanban stage of a regular group ||
 || `0` | `Incorrect sprintId value` | An unknown sprint identifier was provided or no access to the sprint ||
 || `0` | `Access denied` | Access is denied ||
 || `0` | `System error` | The stage could not be updated due to an internal error ||

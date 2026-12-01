@@ -25,7 +25,7 @@ The stage will not be deleted if it contains tasks.
 || **Name**
 `type` | **Description** ||
 || **stageId***
-[`integer`](../../../data-types.md) | Identifier of the stage. You can obtain the identifier using the method [tasks.api.scrum.kanban.getStages](./tasks-api-scrum-kanban-get-stages.md) ||
+[`integer`](../../../data-types.md) | Identifier of a Kanban stage of the active sprint. You can obtain the identifier using the method [tasks.api.scrum.kanban.getStages](./tasks-api-scrum-kanban-get-stages.md) ||
 |#
 
 ## Code Examples
@@ -272,7 +272,7 @@ HTTP status: **400**
 #|
 || **Code** | **Description** | **Value** ||
 || `0` | `Stage id not found` | Required field `stageId` is not filled ||
-|| `0` | `Stage not found` | An unknown stage identifier `stageId` was provided ||
+|| `0` | `Stage not found` | The `stageId` stage does not exist or is not a Kanban stage of the active sprint, for example, a Kanban stage of a regular group ||
 || `0` | `Stage has tasks` | The stage has tasks and cannot be deleted ||
 || `0` | `Access denied` | Access is denied ||
 || `0` | `System error` | The stage could not be deleted due to an internal error ||

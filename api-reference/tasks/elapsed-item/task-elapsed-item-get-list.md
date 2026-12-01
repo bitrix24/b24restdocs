@@ -23,7 +23,9 @@ The method `task.elapseditem.getlist` returns a list of time tracking records fo
 || **taskId**
 [`integer`](../../data-types.md) | Task identifier.
 
-The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list method](../tasks-task-list.md) ||
+The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list method](../tasks-task-list.md).
+
+If `taskId` is not passed, the method returns records for all tasks the user can read. An administrator receives records for all tasks ||
 || **order**
 [`object`](../../data-types.md) | Object for sorting the result [(detailed description)](#order) ||
 || **filter**
@@ -160,7 +162,7 @@ Before the name of the filtered field, you can specify the type of filtering:
 || **Name**
 `type` | **Description** ||
 || **nPageSize**
-[`integer`](../../data-types.md) | Number of items per page. To limit the load on pagination, a limit of 50 records is imposed ||
+[`integer`](../../data-types.md) | Number of items per page. To limit the load on pagination, a limit of 50 records is imposed. A value less than `1` is treated as `1` ||
 || **iNumPage**
 [`integer`](../../data-types.md) | Page number in pagination ||
 |#

@@ -33,6 +33,8 @@ Check which required custom fields are set for tasks in your Bitrix24. All requi
 
 {% endnote %}
 
+In the `DEPENDS_ON` field, pass an array of IDs of the tasks this task depends on. The method takes into account only tasks the user can read: a link to an inaccessible task is not created, and no error is returned.
+
 You can pass the parameter `SE_PARAMETER` to the method — a list of objects with additional task parameters. Possible values for `CODE`:
 - `1` — deadlines are determined by the deadlines of subtasks
 - `2` — automatically complete the task when subtasks are completed (and vice versa)
@@ -554,6 +556,8 @@ HTTP Status: **400**
 || `ERROR_CORE` | Task specified in the "Parent Task" field not found | The ID specified in `PARENT_ID` does not correspond to an existing task ||
 || `ERROR_CORE` | The end date in scheduling is earlier than the start date | The date and time in the `END_DATE_PLAN` field is earlier than in `START_DATE_PLAN` ||
 || `ERROR_CORE` | The specified task duration is too long | The date in the `END_DATE_PLAN` field is too far in the future ||
+|| `NOT_FOUND` | Stage was not found | The stage from `STAGE_ID` does not exist or, in Scrum, does not belong to the Kanban of the active sprint. The method ignores an empty `STAGE_ID` ||
+|| `DIFFERENT_STAGES` | Stage and task belong to different groups | The stage from `STAGE_ID` belongs to the Kanban of another group, not the group from `GROUP_ID` ||
 |#
 
 {% include [System Errors](../../_includes/system-errors.md) %}
