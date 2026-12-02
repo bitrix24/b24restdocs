@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user with read access to the task
 
-The method `tasks.task.favorite.add` adds a task to Favorites.
+The method `tasks.task.favorite.add` adds a task to the current user's Favorites.
 
 ## Method Parameters
 
@@ -25,8 +25,18 @@ The method `tasks.task.favorite.add` adds a task to Favorites.
 || **taskId*** 
 [`integer`](../../data-types.md) | Task identifier.
 
+The method accepts the identifier only as `taskId`, not as `id`.
+
 The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list](../tasks-task-list.md) method ||
 |#
+
+{% note warning "" %}
+
+The method toggles the Favorites flag. If the task is already in Favorites, the call removes it from there and also returns `true`. Before the call, check the task's `favorite` field using [tasks.task.get](../tasks-task-get.md): call the method only if the value is `N`.
+
+{% endnote %}
+
+The method does not add subtasks to Favorites. To retrieve the list of tasks in Favorites, use [tasks.task.list](../tasks-task-list.md) with the `"FAVORITE": "Y"` filter.
 
 ## Code Examples
 
@@ -251,7 +261,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Returns `true` if the task was successfully added to favorites ||
+[`boolean`](../../data-types.md) | Returns `true` after the Favorites flag is toggled. The value does not indicate whether the task was added to or removed from Favorites. You can check the result in the `favorite` field of [tasks.task.get](../tasks-task-get.md) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -272,15 +282,17 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Value** ||
-|| `0` | wrong task id | The value in the `taskId` parameter is of an incorrect type ||
-|| `1` | Task not found or not accessible | The task was not found or the user does not have access to the task ||
-|| `100` | CTaskItem All parameters in the constructor must have real class type | The required parameter `taskId` is missing ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for {taskId} | The `taskId` parameter is not provided, or the identifier is passed in the `id` parameter ||
+|| `400` | `0` | wrong task id | `taskId` is not a positive number, for example, `abc` or `0` ||
+|| `400` | `1` | Task not found or not accessible | The task is not found or the user does not have read access to it. For an administrator, the method returns `true` without an error for a nonexistent identifier ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./tasks-task-favorite-remove.md)
+- [{#T}](../tasks-task-get.md)
+- [{#T}](../tasks-task-list.md)

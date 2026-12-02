@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The method `humanresources.node.member.move` transfers employees to the specified department or team: it removes them from all departments they belong to and keeps them only in the target one.
+The method `humanresources.node.member.move` transfers employees to the specified department or team.
 
 ## Method Parameters
 
@@ -35,7 +35,7 @@ The identifier can be obtained using the [humanresources.node.list](../node/huma
 || **userIds*** 
 [`array`](../../data-types.md) | A non-empty array of user identifiers to be transferred, for example `[12, 18]`.
 
-The method works only with employees — users who already belong to at least one department. The method skips identifiers of other users, such as non-existent users or extranet users without a department, without an error.
+The method works only with users who already belong to at least one department in the company structure. The method skips other identifiers, such as non-existent ones, without an error.
 
 User identifiers can be obtained using the [user.get](../../user/user-get.md) method ||
 || **role** 
@@ -58,7 +58,9 @@ Default: `MEMBER_EMPLOYEE` for department and `MEMBER_TEAM_EMPLOYEE` for team. A
 
 {% note warning "" %}
 
-The method removes the employee from all their departments, even if the target object is a team. To add an employee to a team or another department while keeping their current departments, use the [humanresources.node.member.add](./humanresources-node-member-add.md) method
+The method removes the employee from all their departments, even if the target object is a team. To add an employee to a team or another department while keeping their current departments, use the [humanresources.node.member.add](./humanresources-node-member-add.md) method.
+
+After a move to a team, the employee does not belong to any department, so the `add`, `set`, and `move` methods skip them. To return the employee to a department, pass the department ID in the `UF_DEPARTMENT` field using the [user.update](../../user/user-update.md) method
 
 {% endnote %}
 
@@ -326,7 +328,7 @@ HTTP Status: **200**
 || **result** 
 [`object`](../../data-types.md) | Object containing the operation result ||
 || **success** 
-[`boolean`](../../data-types.md) | Value `true` if the request passed validation and the method saved the changes. The method returns `true` even if some identifiers are skipped because the users are not employees ||
+[`boolean`](../../data-types.md) | Value `true` if the request passed validation and the method saved the changes. The method returns `true` even if some identifiers are skipped because the users do not belong to any department ||
 || **time** 
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#

@@ -11,11 +11,19 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../scopes/permissions.md)
 >
-> Who can execute the method: 
-> - any user with access to edit the task
-> - Creator, Participant, and other Participants of the task
+> Who can execute the method:
+> - an administrator
+> - the task creator, assignee, or participant
+> - a supervisor of the creator, assignee, or participant
+> - a user with permission to edit tasks in the task's group or project
 
-The method `tasks.task.complete` moves the task to the Completed status.
+The method `tasks.task.complete` completes a task: it moves the task to the Completed or Awaiting Control status.
+
+{% note info "" %}
+
+The method works for a task in any status except `5` — completed. A task in status `4` — awaiting control — can be completed only by the creator, an administrator, or a supervisor of a task member. You can check whether the action is available to the current user in the `action.complete` field of the [tasks.task.get](../tasks-task-get.md) method response.
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -25,10 +33,31 @@ The method `tasks.task.complete` moves the task to the Completed status.
 || **Name**
 `type` | **Description** ||
 || **taskId*** 
-[`integer`](../../data-types.md) | Task identifier. 
+[`integer`](../../data-types.md) | Task identifier, an integer greater than `0`.
 
 The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list method](../tasks-task-list.md) ||
+|| **params**
+[`object`](../../data-types.md) | Additional call parameters [(detailed description)](#params) ||
 |#
+
+### Parameter params {#params}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **PLATFORM**
+[`string`](../../data-types.md) | Platform on whose behalf the task is completed. Possible values:
+- `web` — web version
+- `mobile` — mobile app
+
+If you pass one of these values, the method checks whether the task has a work result when the creator requires one ||
+|#
+
+{% note warning "" %}
+
+Without `params.PLATFORM`, the method does not check the result requirement and completes the task even if the creator requested a work result and the task has none. With `params.PLATFORM`, the check applies to any user, including the creator. You can add a result using the methods in the [Task Results](../result/index.md) section.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -235,17 +264,15 @@ The task identifier can be obtained when [creating a new task](../tasks-task-add
     }
 
     var item struct {
-    	ID          b24.ID `json:"id"`
-    	ParentID    b24.ID `json:"parentId"`
-    	Title       string `json:"title"`
-    	Description string `json:"description"`
-    	Mark        string `json:"mark"`
-    	Priority    string `json:"priority"`
+    	ID     b24.ID `json:"id"`
+    	Title  string `json:"title"`
+    	Status string `json:"status"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.ID, item.ParentID)
+    // New task status: 2 — waiting for execution, 3 — in progress, 4 — awaiting control, 5 — completed, 6 — deferred
+    fmt.Println(item.ID, item.Title, "status:", item.Status)
     ```
 
 {% endlist %}
@@ -610,12 +637,32 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object with response data ||
-|| **task**
-[`object`](../../data-types.md) | Object with [task description](../fields.md) after the operation is performed ||
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **task**
+[`object`](../../data-types.md) | Task data after the status change. The `status` field contains `5` — completed or `4` — awaiting control
+
+The `action` object shows which actions on the task are now available to the current user. For a description of all fields, see [Task Fields](../fields.md) ||
+|#
+
+#### Which Status the Task Receives
+
+The task moves to status `5` — completed — if one of the following conditions is met:
+- task control `taskControl` is disabled in the task
+- the creator and the assignee are the same user
+- the method is called by the creator
+- the creator has been deleted and the method is called by an administrator
+- the task is in status `4` — awaiting control — and the method is called by an administrator or a supervisor of the creator
+
+Otherwise, the task moves to status `4` — awaiting control. The creator accepts the work using [tasks.task.approve](../tasks-task-approve.md) or returns the task for revision using [tasks.task.disapprove](../tasks-task-disapprove.md).
 
 ## Error Handling
 
@@ -623,8 +670,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error":"0",
-    "error_description":"Action on the task is not allowed"
+    "error": "0",
+    "error_description": "This task action is not allowed."
 }
 ```
 
@@ -633,20 +680,27 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Value** ||
-|| `0` | wrong task id | The value of `taskId` is of an incorrect type ||
-|| `0` | Action on the task is not allowed | This error is returned in cases:
-- the task with the specified `ID` does not exist
-- no access to the task
-- no rights to perform the action on the task ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for {taskId} | The required parameter `taskId` is not passed ||
+|| `400` | `0` | wrong task id | The `taskId` parameter contains a value that cannot be converted to an integer greater than `0` ||
+|| `400` | `0` | Action unavailable | This error is returned in cases:
+- the task with the specified `taskId` does not exist
+- the user does not have access to the task ||
+|| `400` | `0` | This task action is not allowed | This error is returned in cases:
+- the task is already in status `5` — completed
+- the user does not have permission to complete the task ||
+|| `400` | `0` | `Task creator requires that you provide a task report.<br> Leave a comment to the task and mark it as a task status summary.` | `params.PLATFORM` is passed with the value `web` or `mobile`, the creator requires a work result, and the task has no result ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./tasks-task-start.md)
 - [{#T}](./tasks-task-pause.md)
 - [{#T}](./tasks-task-defer.md)
 - [{#T}](./tasks-task-renew.md)
+- [{#T}](../tasks-task-get.md)
+- [{#T}](../tasks-task-approve.md)
+- [{#T}](../tasks-task-disapprove.md)

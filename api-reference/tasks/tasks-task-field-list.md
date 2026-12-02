@@ -338,6 +338,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 HTTP Status: **200**
 
+The example shows some of the fields from the `items` array.
+
 ```json
 {
     "result": {
@@ -414,7 +416,6 @@ HTTP Status: **200**
                 "sortable": false,
                 "multiple": false
             },
-            // ...
             {
                 "name": "inMute",
                 "type": "array",

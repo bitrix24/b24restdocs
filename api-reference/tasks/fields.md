@@ -176,7 +176,7 @@ In the [create](./tasks-task-add.md) and [update](./tasks-task-update.md) method
 - `3` — in progress
 - `4` — awaiting control
 - `5` — completed
-- `6` — postponed
+- `6` — deferred
 - `7` — declined. This status is defined in the task model but may be absent from the `values` list returned by `tasks.task.getFields` ||
 || **statusChangedDate**
 [`string`](../data-types.md) | Date of status change in `ISO 8601` format ||

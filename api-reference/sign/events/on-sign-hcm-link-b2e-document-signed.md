@@ -13,13 +13,15 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: a user with access to e-Signature for HR
 
-The `ONSIGNHCMLINKB2EDOCUMENTSIGNED` event is triggered after an e-Signature for HR document linked to HCM Link is signed.
+The `ONSIGNHCMLINKB2EDOCUMENTSIGNED` event is triggered when Bitrix24 retains the signed file of a participant of a B2E document linked to [HCM Link](../hcm-link/index.md).
 
 {% note info "" %}
 
 Events will not be sent to the application until the installation is complete. [Check the application installation](../../../settings/app-installation/installation-finish.md)
 
 {% endnote %}
+
+The event arrives separately for each participant who signed the document. If a participant is not mapped to an employee in HCM Link, the event does not arrive for them.
 
 ## What the Handler Receives
 
@@ -63,7 +65,7 @@ In this case — `ONSIGNHCMLINKB2EDOCUMENTSIGNED` ||
 || **data.id**
 [`integer`](../../data-types.md) | Signing participant identifier. Pass it in the `id` parameter of the [sign.b2e.hcmlink.document.get](../sign-b2e-hcmlink-document-get.md) method to retrieve signed document data ||
 || **data.company**
-[`string`](../../data-types.md) | HCM Link company code ||
+[`string`](../../data-types.md) | HCM Link company code that the application passed in the `company` field when adding the company with the [humanresources.hcmlink.company.add](../hcm-link/humanresources-hcmlink-company-add.md) method ||
 || **ts**
 [`timestamp`](../../data-types.md) | Date and time of the event sent from the [event queue](../../events/index.md) ||
 || **auth**
@@ -76,7 +78,14 @@ The structure is described [below](#auth) ||
 
 {% include notitle [Auth parameters in events](../../../_includes/auth-params-in-events.md) %}
 
+## How to Handle the Event
+
+1. Pass `data.id` in the `id` parameter of the [sign.b2e.hcmlink.document.get](../sign-b2e-hcmlink-document-get.md) method
+2. Download the signed file using the link from the method response and retain it in the HR system of the `data.company` company
+
 ## Continue Learning
+
+- [{#T}](../hcm-link/index.md)
 
 - [{#T}](../../events/index.md)
 - [{#T}](../../events/event-bind.md)

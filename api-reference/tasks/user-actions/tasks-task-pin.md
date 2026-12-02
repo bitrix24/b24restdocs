@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../scopes/permissions.md)
 >
-> Who can execute the method: any user with read access to the task
+> Who can execute the method: any user
 
-The method `tasks.task.pin` pins a task in the current user's task list.
+The method `tasks.task.pin` pins a task in the current user's general task list.
 
 ## Method Parameters
 
@@ -23,10 +23,12 @@ The method `tasks.task.pin` pins a task in the current user's task list.
 || **Name**
 `type` | **Description** ||
 || **id*** 
-[`integer`](../../data-types.md) | Task identifier.
+[`integer`](../../data-types.md) | Task identifier. The method also accepts it as `taskId`.
 
 The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list method](../tasks-task-list.md) ||
 |#
+
+If the task is already pinned, the method does not return an error. Pinning in a group's task list is a separate flag, `isPinnedInGroup`, which the method does not change. To retrieve pinned tasks, use [tasks.task.list](../tasks-task-list.md) with the `"IS_PINNED": "Y"` filter.
 
 ## Code Examples
 
@@ -411,13 +413,20 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object with response data.
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result)
 
-Returns an empty array `"result":[]` if the user does not have access to the task or if the task with the specified `id` does not exist ||
-|| **task**
-[`object`](../../data-types.md) | Object with [task description](../fields.md) after pinning ||
+If the task with the specified `id` does not exist or the user has no read access to it, the method does not return an error: the response contains an empty array `"result": []` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **task**
+[`object`](../../data-types.md) | Object with [task description](../fields.md) after the operation is performed. The `isPinned` field is `Y` ||
 |#
 
 ## Error Handling
@@ -436,9 +445,9 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Value** ||
-|| `0` | wrong task id | The value of the `id` parameter is of an incorrect type ||
-|| `100` | CTaskItem All parameters in the constructor must have real class type | The `id` parameter is not provided ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for {taskId} | The `id` parameter is not provided ||
+|| `400` | `0` | wrong task id | `id` is not a positive number, for example, `abc` or `0` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -447,3 +456,5 @@ HTTP Status: **400**
 
 - [{#T}](./index.md)
 - [{#T}](./tasks-task-unpin.md)
+- [{#T}](../tasks-task-get.md)
+- [{#T}](../tasks-task-list.md)

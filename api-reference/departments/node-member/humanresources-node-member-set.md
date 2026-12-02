@@ -37,7 +37,7 @@ The identifier can be obtained using the [humanresources.node.list](../node/huma
 
 The method adds new participants, updates roles of existing ones, and removes users from the department or team who are not present in the input `userIds` object. If a role is not passed, participants with this role are removed as well. Users are not removed from other departments and teams.
 
-The method works only with employees — users who already belong to at least one department. The method skips identifiers of other users, such as non-existent users or extranet users without a department, without an error.
+The method works only with users who already belong to at least one department in the company structure. The method skips other identifiers, such as non-existent ones, without an error.
 
 An employee cannot be removed from a department if it is their only department. In this case, the method returns the `MEMBER_DELETE_FAILED` error and removes no one. New participants and changed roles are still retained.
 
@@ -363,7 +363,7 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Object containing the result of the operation ||
 || **success**
-[`boolean`](../../data-types.md) | Value `true` if the request passed validation and the method saved the changes. The method returns `true` even if some identifiers are skipped because the users are not employees ||
+[`boolean`](../../data-types.md) | Value `true` if the request passed validation and the method saved the changes. The method returns `true` even if some identifiers are skipped because the users do not belong to any department ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#

@@ -11,6 +11,8 @@ Choose a tool for working with an AI agent:
 
 Events allow applications to receive notifications about changes in the statuses of documents and signing participants.
 
+The e-Signature for HR integration with HR systems through HCM Link sends five more events to the application with the [`humanresources.hcmlink`](../../scopes/permissions.md) scope: `OnHumanResourcesHcmLinkEmployeeListRequested`, `OnHumanResourcesHcmLinkEmployeeListMapped`, `OnHumanResourcesHcmLinkFieldValueRequested`, `OnHumanResourcesHcmLinkPinRequested`, and `OnHumanResourcesHcmLinkSalaryVacationRequested`. When each of them arrives and which methods to respond with is described in [e-Signature Integration with HR Systems](../hcm-link/index.md).
+
 A detailed explanation of working with events is provided in the article [Concept and Benefits of Event Processing](../../events/index.md).
 
 > Quick navigation: [all events](#all-events)

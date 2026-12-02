@@ -35,7 +35,7 @@ The identifier can be obtained using the [humanresources.node.list](../node/huma
 || **userIds*** 
 [`array`](../../data-types.md) | A non-empty array of user identifiers to be added to the department or team, for example `[7, 12, 18]`. If a user is already part of this department or team, the method replaces their role with `role`.
 
-The method works only with employees — users who already belong to at least one department. The method skips identifiers of other users, such as non-existent users or extranet users without a department, without an error.
+The method works only with users who already belong to at least one department in the company structure. The method skips other identifiers, such as non-existent ones, without an error.
 
 User identifiers can be obtained using the [user.get](../../user/user-get.md) method ||
 || **role*** 
@@ -321,7 +321,7 @@ HTTP Status: **200**
 || **success** 
 [`boolean`](../../data-types.md) | Value `true` if the request passed validation and the method saved the changes.
 
-The method returns `true` even if some identifiers from `userIds` are skipped because the users are not employees. To make sure that an employee was added to the department, check the `UF_DEPARTMENT` field using the [user.get](../../user/user-get.md) method ||
+The method returns `true` even if some identifiers from `userIds` are skipped because the users do not belong to any department. To make sure that an employee was added, check the `members` array using the [humanresources.node.get](../node/humanresources-node-get.md) method ||
 || **time** 
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#

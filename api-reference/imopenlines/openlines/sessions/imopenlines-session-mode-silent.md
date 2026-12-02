@@ -13,11 +13,11 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user with access permission to the dialog
 
-The method `imopenlines.session.mode.silent` enables or disables the silent messaging mode in the dialog.
+The method `imopenlines.session.mode.silent` enables or disables silent mode in an open line dialog: the operator's messages stay in Bitrix24 and are not sent to the client.
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted, but it continues to function.
+The development of this method has been halted, but it continues to function. There is no replacement method in the REST API.
 
 {% endnote %}
 
@@ -33,8 +33,19 @@ The development of this method has been halted, but it continues to function.
 
 The identifier can be obtained using the [imopenlines.session.open](./imopenlines-session-open.md) or [imopenlines.dialog.get](./imopenlines-dialog-get.md) methods ||
 || **ACTIVATE**
-[`string`](../../../data-types.md) | Activation flag. `Y` — enable silent mode, any other value disables it. By default, the mode is off ||
+[`string`](../../../data-types.md) | Mode flag:
+
+- `Y` — enable silent mode
+- any other value — disable it
+
+If the parameter is not passed, the method disables the mode ||
 |#
+
+### How Silent Mode Works
+
+Messages that the operator writes in silent mode are not sent to the client in the external channel: the client does not receive them and does not see that the operator is typing. In the Bitrix24 chat, these messages are retained with a hidden mark and are visible to employees with access to the dialog. Silent mode is useful for discussing a request with colleagues right in the dialog.
+
+When the dialog is completed, the mode is turned off.
 
 ## Code Examples
 
@@ -248,7 +259,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Returns `true` if the mode has been applied ||
+[`boolean`](../../../data-types.md) | Returns `true` if the mode was enabled or disabled. The method does not return the current state of the mode ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -260,7 +271,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "CHAT_ID",
-    "error_description": "Chat ID is incorrect"
+    "error_description": "Chat ID is invalid."
 }
 ```
 
@@ -270,8 +281,8 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `CHAT_ID` | The provided chat identifier is incorrect | Empty or invalid `CHAT_ID` ||
-|| `400` | `CHAT_TYPE` | The specified chat is not an open line | The specified chat does not belong to open lines ||
+|| `400` | `CHAT_ID` | Chat ID is invalid | `CHAT_ID` is not passed or equals `0` ||
+|| `400` | `CHAT_TYPE` | This chat is not Open Channel | The chat does not belong to open lines, for example, it is a regular group chat ||
 || `400` | `ACCESS_DENIED` | You cannot open this conversation due to insufficient rights | The current user does not have access to the dialog ||
 || `400` | `USER_ID` | The provided user identifier is incorrect | The user on behalf of whom the method is executed is not defined ||
 |#

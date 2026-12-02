@@ -9,9 +9,13 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-The methods in this section help manage personal task settings: start watching a task, add it to favorites, pin it in the list, and enable silent mode.
+The methods in this section manage the current user's personal task flags: watching, Favorites, pinning in the list, and "Mute" mode.
 
-These methods do not change the task content. They help track updates, find required tasks faster in the list, and disable unnecessary notifications.
+{% note warning "" %}
+
+The [tasks.task.favorite.add](./tasks-task-favorite-add.md) and [tasks.task.favorite.remove](./tasks-task-favorite-remove.md) methods toggle the Favorites flag: calling one again returns the task to its previous state. Check the task's `favorite` field before the call.
+
+{% endnote %}
 
 > Quick links: [all methods](#all-methods)
 > 
@@ -20,22 +24,31 @@ These methods do not change the task content. They help track updates, find requ
 ## Getting Started
 
 1. Get the task identifier using [tasks.task.list](../tasks-task-list.md) or [tasks.task.get](../tasks-task-get.md)
-2. Start watching the task using [tasks.task.startwatch](./tasks-task-start-watch.md) if you want to receive task updates
-3. Stop watching the task using [tasks.task.stopwatch](./tasks-task-stop-watch.md) if you no longer need to track it
-4. Add the task to favorites using [tasks.task.favorite.add](./tasks-task-favorite-add.md) to find it faster in the list
-5. Remove the task from favorites using [tasks.task.favorite.remove](./tasks-task-favorite-remove.md) if it is no longer needed in quick access
-6. Pin the task using [tasks.task.pin](./tasks-task-pin.md) if you want to keep it fixed in the list
-7. Unpin the task using [tasks.task.unpin](./tasks-task-unpin.md) if pinning is no longer required
-8. Enable silent mode using [tasks.task.mute](./tasks-task-mute.md) if you do not need task notifications
-9. Disable silent mode using [tasks.task.unmute](./tasks-task-unmute.md) to receive notifications again
+2. Check the current flag value in the task field listed in the [Task Flags for the Current User](#flags) table
+3. Call the method that turns the flag on or off
+4. Check the result: the watching, pinning, and "Mute" mode methods return the task in `result.task`, and the Favorites methods return `true`
+
+## Task Flags for the Current User {#flags}
+
+Each action is turned on by one method and turned off by its paired method. The current state is returned in the task fields of the [tasks.task.get](../tasks-task-get.md) and [tasks.task.list](../tasks-task-list.md) methods.
+
+#|
+|| **Action** | **Turn on** | **Turn off** | **Task field** ||
+|| Watching | [tasks.task.startwatch](./tasks-task-start-watch.md) | [tasks.task.stopwatch](./tasks-task-stop-watch.md) | `auditors` — the current user is in the auditors array ||
+|| Favorites | [tasks.task.favorite.add](./tasks-task-favorite-add.md) | [tasks.task.favorite.remove](./tasks-task-favorite-remove.md) | `favorite` — `Y` or `N` ||
+|| Pinning in the task list | [tasks.task.pin](./tasks-task-pin.md) | [tasks.task.unpin](./tasks-task-unpin.md) | `isPinned` — `Y` or `N` ||
+|| "Mute" mode | [tasks.task.mute](./tasks-task-mute.md) | [tasks.task.unmute](./tasks-task-unmute.md) | `isMuted` — `Y` or `N` ||
+|#
+
+For field descriptions, see [{#T}](../fields.md).
 
 ## Relation to Other Objects
 
-**Task.** All methods in this section work with an existing task by its identifier. You can get the task identifier and data using [tasks.task.get](../tasks-task-get.md) and [tasks.task.list](../tasks-task-list.md).
+**Task.** All methods work with an existing task by its identifier, passed in the `taskId` or `id` parameter depending on the method.
 
-**User.** The methods perform actions of the current user on the task. The ability to perform an action depends on task access. You can check access using [tasks.task.getaccess](../tasks-task-get-access.md).
+**User.** The methods perform the action on behalf of the current user; you cannot specify another user. Favorites, pinning, and "Mute" mode are visible only to this user. Watching changes the task's `auditors` field, so other participants see the new auditor. You can check access to the task using [tasks.task.getaccess](../tasks-task-get-access.md).
 
-**Task List.** Pinning and favorites help find a task faster in the common list, while silent mode and watching control how you work with task notifications.
+**Task List.** To select tasks by the current user's flags, use the filter of the [tasks.task.list](../tasks-task-list.md) method: `"FAVORITE": "Y"` — tasks in Favorites, `"IS_PINNED": "Y"` — pinned tasks, `"IS_MUTED": "Y"` — tasks in "Mute" mode, `"AUDITOR": <user ID>` — tasks where the user is an auditor. The [tasks.task.pin](./tasks-task-pin.md) method pins a task in the general task list. Pinning in a group's task list is a separate flag, `isPinnedInGroup`, which the methods in this section do not change.
 
 ## Overview of Methods {#all-methods}
 
@@ -45,12 +58,12 @@ These methods do not change the task content. They help track updates, find requ
 
 #|
 || **Method** | **Description** ||
-|| [tasks.task.startwatch](./tasks-task-start-watch.md) | Starts watching a task ||
-|| [tasks.task.stopwatch](./tasks-task-stop-watch.md) | Stops watching a task ||
-|| [tasks.task.favorite.add](./tasks-task-favorite-add.md) | Adds a task to favorites ||
-|| [tasks.task.favorite.remove](./tasks-task-favorite-remove.md) | Removes a task from favorites ||
-|| [tasks.task.pin](./tasks-task-pin.md) | Pins a task in the list ||
-|| [tasks.task.unpin](./tasks-task-unpin.md) | Unpins a task in the list ||
-|| [tasks.task.mute](./tasks-task-mute.md) | Enables silent mode ||
-|| [tasks.task.unmute](./tasks-task-unmute.md) | Disables silent mode ||
+|| [tasks.task.startwatch](./tasks-task-start-watch.md) | Adds the current user to the task auditors ||
+|| [tasks.task.stopwatch](./tasks-task-stop-watch.md) | Removes the current user from the task auditors ||
+|| [tasks.task.favorite.add](./tasks-task-favorite-add.md) | Adds a task to Favorites ||
+|| [tasks.task.favorite.remove](./tasks-task-favorite-remove.md) | Removes a task from Favorites ||
+|| [tasks.task.pin](./tasks-task-pin.md) | Pins a task in the task list ||
+|| [tasks.task.unpin](./tasks-task-unpin.md) | Unpins a task in the task list ||
+|| [tasks.task.mute](./tasks-task-mute.md) | Enables "Mute" mode ||
+|| [tasks.task.unmute](./tasks-task-unmute.md) | Disables "Mute" mode ||
 |#

@@ -11,11 +11,18 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`task`](../../scopes/permissions.md)
 >
-> Who can execute the method: 
-> - any user with access to edit the task
-> - Creator, Participant, and other Participants of the task
+> Who can execute the method:
+> - an administrator
+> - the task creator, assignee, or participant
+> - a user with permission to edit the task
 
-The method `tasks.task.renew` renews a task after it has been completed.
+The method `tasks.task.renew` returns a completed or deferred task to the Waiting for Execution status.
+
+{% note info "" %}
+
+The method works for a task in status `5` — completed or `6` — deferred. A task in status `4` — awaiting control — can be renewed only by an assignee or participant who is not the task creator. You can check whether the action is available to the current user in the `action.renew` field of the [tasks.task.get](../tasks-task-get.md) method response.
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -25,7 +32,7 @@ The method `tasks.task.renew` renews a task after it has been completed.
 || **Name**
 `type` | **Description** ||
 || **taskId*** 
-[`integer`](../../data-types.md) | The identifier of the task. 
+[`integer`](../../data-types.md) | The identifier of the task, an integer greater than `0`.
 
 The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list method](../tasks-task-list.md) ||
 |#
@@ -180,7 +187,7 @@ The task identifier can be obtained when [creating a new task](../tasks-task-add
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
-        echo 'Error deferring task: ' . $e->getMessage();
+        echo 'Error renewing task: ' . $e->getMessage();
     }
     ```
 
@@ -227,11 +234,22 @@ The task identifier can be obtained when [creating a new task](../tasks-task-add
     	return fmt.Errorf("tasks.task.renew: %w", err)
     }
 
-    keys, ok := b24.Keys(res.Result)
+    // The method wraps the response in an object with the "task" key.
+    raw, ok := b24.Unwrap(res.Result, "task")
     if !ok {
-    	return fmt.Errorf("expected an object in the response")
+    	return fmt.Errorf("no task key in the response")
     }
-    fmt.Println("fields in response:", len(keys))
+
+    var item struct {
+    	ID     b24.ID `json:"id"`
+    	Title  string `json:"title"`
+    	Status string `json:"status"`
+    }
+    if err := json.Unmarshal(raw, &item); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    // New task status: 2 — waiting for execution, 3 — in progress, 4 — awaiting control, 5 — completed, 6 — deferred
+    fmt.Println(item.ID, item.Title, "status:", item.Status)
     ```
 
 {% endlist %}
@@ -582,17 +600,17 @@ HTTP Status: **200**
                 ]
             },
             "checkListCanAdd": true
-        },
-        "time": {
-            "start": 1757424671.509725,
-            "finish": 1757424672.203906,
-            "duration": 0.694180965423584,
-            "processing": 0.6726489067077637,
-            "date_start": "2025-09-09T16:31:11+02:00",
-            "date_finish": "2025-09-09T16:31:12+02:00",
-            "operating_reset_at": 1757425271,
-            "operating": 0.6726338863372803
         }
+    },
+    "time": {
+        "start": 1757424671.509725,
+        "finish": 1757424672.203906,
+        "duration": 0.694180965423584,
+        "processing": 0.6726489067077637,
+        "date_start": "2025-09-09T16:31:11+02:00",
+        "date_finish": "2025-09-09T16:31:12+02:00",
+        "operating_reset_at": 1757425271,
+        "operating": 0.6726338863372803
     }
 }
 ```
@@ -603,11 +621,20 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object containing the response data ||
-|| **task**
-[`object`](../../data-types.md) | Object with [task description](../fields.md) after the operation is performed ||
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **task**
+[`object`](../../data-types.md) | Task data after the status change. The `status` field contains `2` — waiting for execution
+
+The `action` object shows which actions on the task are now available to the current user. For a description of all fields, see [Task Fields](../fields.md) ||
 |#
 
 ## Error Handling
@@ -616,8 +643,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error":"1048582",
-    "error_description":"Action on the task is not allowed"
+    "error": "1048582",
+    "error_description": "Action unavailable"
 }
 ```
 
@@ -626,20 +653,22 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Value** ||
-|| `0` | wrong task id | The `taskId` parameter contains an invalid type ||
-|| `1048582` | Action on the task is not allowed | This error is returned in cases:
-- the task with the specified `ID` does not exist
-- no access to the task
-- no rights to perform the action on the task ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for {taskId} | The required parameter `taskId` is not passed ||
+|| `400` | `0` | wrong task id | The `taskId` parameter contains a value that cannot be converted to an integer greater than `0` ||
+|| `400` | `1048582` | Action unavailable | This error is returned in cases:
+- the task with the specified `taskId` does not exist
+- the user does not have access to the task or permission for the action
+- the task is in a status from which the transition is not possible, including when it is already in the target status ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./tasks-task-start.md)
 - [{#T}](./tasks-task-pause.md)
 - [{#T}](./tasks-task-defer.md)
 - [{#T}](./tasks-task-complete.md)
+- [{#T}](../tasks-task-get.md)

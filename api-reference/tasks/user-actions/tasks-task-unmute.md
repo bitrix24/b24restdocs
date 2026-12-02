@@ -28,6 +28,8 @@ The `tasks.task.unmute` method turns off "Mute" mode in the task for the current
 The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list](../tasks-task-list.md) method. ||
 |#
 
+If "Mute" mode is already off, the method does not return an error.
+
 ## Code Examples
 
 {% include [Note on examples](../../../_includes/examples.md) %}
@@ -396,13 +398,20 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object with response data.
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result)
 
-If the task with the specified `id` does not exist or the user has no access to it, the method does not return an error: the response contains an empty array `"result": []` ||
-|| **task**
-[`object`](../../data-types.md) | Object with [task description](../fields.md) after the operation is performed. The `isMuted` field is `N` ||
+If the task with the specified `id` does not exist or the user has no read access to it, the method does not return an error: the response contains an empty array `"result": []` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **task**
+[`object`](../../data-types.md) | Object with [task description](../fields.md) after the operation is performed. The `isMuted` field is `N` ||
 |#
 
 ## Error Handling
@@ -423,7 +432,7 @@ HTTP Status: **400**
 #| 
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `100` | Could not find value for {taskId} | The `id` parameter is not provided ||
-|| `400` | `0` | wrong task id | `id` is not a number, for example, `abc` ||
+|| `400` | `0` | wrong task id | `id` is not a positive number, for example, `abc` or `0` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

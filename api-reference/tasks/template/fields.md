@@ -64,7 +64,7 @@ Default is `1`. The method saves a value outside the list as `1` ||
 - `3` — in progress
 - `4` — awaiting control
 - `5` — completed
-- `6` — postponed
+- `6` — deferred
 
 Default is `2` ||
 || **MULTITASK**

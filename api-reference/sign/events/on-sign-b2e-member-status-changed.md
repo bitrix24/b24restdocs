@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: a user with access to e-Signature for HR
 
-The event `ONSIGNB2EMEMBERSTATUSCHANGED` is triggered when the status of a signing participant changes.
+The event `ONSIGNB2EMEMBERSTATUSCHANGED` is triggered on every status change of a signing participant of a B2E document.
 
 {% note info "" %}
 
@@ -67,11 +67,11 @@ In this case — `ONSIGNB2EMEMBERSTATUSCHANGED` ||
 || **data.documentUid**
 [`string`](../../data-types.md) | Unique document identifier ||
 || **data.companyUid**
-[`string`](../../data-types.md) | Unique company identifier. Returned in the event if the document is signed with the company for which the integration was created ||
+[`string`](../../data-types.md) | Code of the [HCM Link](../hcm-link/index.md) company whose data was used to send the document. Returned if the document is linked to HCM Link ||
 || **data.statusCode**
-[`string`](../../data-types.md) | Status code of the participant ||
+[`string`](../../data-types.md) | Code of the participant's new status. Possible values are described [below](#status) ||
 || **data.statusName**
-[`string`](../../data-types.md) | Name of the participant's status ||
+[`string`](../../data-types.md) | Name of the participant's status. Always returned in English, regardless of the Bitrix24 language ||
 || **ts**
 [`timestamp`](../../data-types.md) | Date and time of the event sent from the [event queue](../../events/index.md) ||
 || **auth**
@@ -80,11 +80,32 @@ In this case — `ONSIGNB2EMEMBERSTATUSCHANGED` ||
 The structure is described [below](#auth) ||
 |#
 
+### Participant Statuses {#status}
+
+#|
+|| **statusCode** | **statusName** | **When it arrives** ||
+|| `wait` | `Pending` | It is not yet the participant's turn to sign the document ||
+|| `ready` | `Signing in progress` | The participant can sign the document, or signing is in progress ||
+|| `done` | `Signed` | The participant has signed the document ||
+|| `refused` | `Refused` | The participant refused to sign the document ||
+|| `stopped` | `Stopped` | Signing is stopped for the participant ||
+|#
+
+The `ready` code covers several internal signing stages. Therefore, the event with `ready` may arrive for the same participant several times in a row.
+
 ### Parameter auth {#auth}
 
 {% include notitle [Auth parameters in events](../../../_includes/auth-params-in-events.md) %}
 
+## How to Handle the Event
+
+To retrieve the document data and the statuses of all its participants, pass `data.documentUid` in the `uid` parameter of the [sign.b2e.document.get](../sign-b2e-document-get.md) method.
+
+A status change of the whole document arrives in a separate event, [OnSignB2eDocumentStatusChanged](./on-sign-b2e-document-status-changed.md).
+
 ## Continue Learning
+
+- [{#T}](../sign-b2e-document-get.md)
 
 - [{#T}](../../events/index.md)
 - [{#T}](../../events/event-bind.md)

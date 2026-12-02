@@ -30,12 +30,12 @@ The methods in this section belong to REST 3.0. The call specifics and response 
    - set the full composition by roles — [humanresources.node.member.set](./humanresources-node-member-set.md). Participants not included in the request are removed from the department or team
    - transfer employees to another place — [humanresources.node.member.move](./humanresources-node-member-move.md). The employees are removed from all their departments and remain only in the target one
    - remove users — [humanresources.node.member.remove](./humanresources-node-member-remove.md). Other participants remain unchanged
-4. Verify the composition of the department or team using the [humanresources.node.get](../node/humanresources-node-get.md) method: pass `members` in `select`. The `add`, `set`, and `move` methods skip unsuitable identifiers without an error, so `success: true` does not guarantee that all users were added
+4. Verify the composition of the department or team using the [humanresources.node.get](../node/humanresources-node-get.md) method: pass `members` in `select`
 
 
 ## Section Limitations
 
-- The `add`, `set`, and `move` methods work only with employees — users who already belong to at least one department. Other identifiers are skipped without an error, and the method still returns `success: true`
+- The `add`, `set`, and `move` methods work only with users who already belong to at least one department in the company structure. Other identifiers are skipped without an error, and the method still returns `success: true`
 - An employee cannot be removed from their only department: the `set` and `remove` methods return an error or a reason for the refusal
 - The [humanresources.node.member.add](./humanresources-node-member-add.md) method assigns a single role for all users from `userIds`.
 - Permissions depend on the object type: a department requires the "Add employees to department" and "Remove employees from department" permissions, and a team requires "Add team members" and "Remove team members". The field methods are available to any user
@@ -49,9 +49,9 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 
 ## Connection with Other Objects
 
-**Departments and Teams.** All methods in this section use `nodeId` — the identifier of the department or team for which the composition of participants is being changed. The `nodeId` is obtained using the [humanresources.node.list](../node/humanresources-node-list.md) method. The department or team data can be verified using the [humanresources.node.get](../node/humanresources-node-get.md) method. To work with the hierarchy of departments and teams, use the methods in the [humanresources.node.*](../node/index.md) section.
+**Departments and Teams.** All methods in this section use `nodeId` — the identifier of the department or team for which the composition of participants is being changed. To work with the hierarchy of departments and teams, use the methods in the [humanresources.node.*](../node/index.md) section.
 
-**Users.** To add, transfer, and remove participants, `userIds` — user identifiers — are used. These can be obtained using the [user.get](../../user/user-get.md) method. In the [humanresources.node.member.add](./humanresources-node-member-add.md) method, `userIds` are passed as a single list, while in [humanresources.node.member.set](./humanresources-node-member-set.md), they are provided as an object with lists by roles.
+**Users.** To add, transfer, and remove participants, `userIds` — user identifiers — are used. In the [humanresources.node.member.add](./humanresources-node-member-add.md) method, `userIds` are passed as a single list, while in [humanresources.node.member.set](./humanresources-node-member-set.md), they are provided as an object with lists by roles.
 
 **Participant Roles.** A role defines a user's position in a department or team: leader, deputy, or employee. Role codes are passed in the `role` parameter of the [humanresources.node.member.add](./humanresources-node-member-add.md) and [humanresources.node.member.move](./humanresources-node-member-move.md) methods and in the keys of the `userIds` object in the [humanresources.node.member.set](./humanresources-node-member-set.md) method. The set of roles depends on the object type: a team role for a department or a department role for a team returns the `INVALID_ROLE` error.
 

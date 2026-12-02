@@ -94,7 +94,7 @@ The field for sorting can take the following values:
     - `3` — in progress
     - `4` — awaiting control
     - `5` — completed
-    - `6` — postponed
+    - `6` — deferred
 - `STATUS` — status for sorting. Corresponds to the `subStatus` field in the response. Similar to `REAL_STATUS`, but has three additional meta-statuses:
     - `-3` — task is almost overdue
     - `-2` — unviewed task
@@ -115,8 +115,12 @@ The field for sorting can take the following values:
 - `SPRINT_ID` — sprint identifier
 - `BACKLOG_ID` — backlog identifier
 - `UF_CRM_TASK` — binding to CRM entities
+- `FAVORITE` — the task is in the current user's Favorites, `Y` or `N`
+- `IS_PINNED` — the task is pinned by the current user in the task list, `Y` or `N`
+- `IS_PINNED_IN_GROUP` — the task is pinned by the current user in the group's task list, `Y` or `N`
+- `IS_MUTED` — "Mute" mode is enabled for the task for the current user, `Y` or `N`
 
-To get tasks from Favorites, pass `"FAVORITE": "Y"` in the filter. `"::SUBFILTER-PARAMS": {"FAVORITE": "Y"}` returns the same list.
+To get tasks from Favorites, pass `"FAVORITE": "Y"` in the filter. `"::SUBFILTER-PARAMS": {"FAVORITE": "Y"}` returns the same list. The Favorites, pinned, and "Mute" mode flags are changed by the methods in the [User Actions on Task](./user-actions/index.md) section.
 
 You can specify the type of filtering before the name of the filterable field:
 - `!` — not equal

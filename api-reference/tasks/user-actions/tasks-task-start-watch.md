@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user with read access to the task
 
-The `tasks.task.startwatch` method adds the current user to the task auditors. If the user is already an auditor, the method does not return an error. To stop watching, use the [tasks.task.stopwatch](./tasks-task-stop-watch.md) method.
+The `tasks.task.startwatch` method adds the current user to the task auditors. To stop watching, use the [tasks.task.stopwatch](./tasks-task-stop-watch.md) method.
 
 ## Method Parameters
 
@@ -27,6 +27,8 @@ The `tasks.task.startwatch` method adds the current user to the task auditors. I
 
 The task identifier can be obtained when [creating a new task](../tasks-task-add.md) or by using the [get task list method](../tasks-task-list.md) ||
 |#
+
+If the user is already an auditor, the method does not return an error. To retrieve tasks where the user is an auditor, use [tasks.task.list](../tasks-task-list.md) with the `"AUDITOR": <user ID>` filter.
 
 ## Code Examples
 
@@ -410,11 +412,18 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object with response data ||
-|| **task**
-[`object`](../../data-types.md) | Object with [task description](../fields.md) after the operation is performed. The current user is in the `auditors` array ||
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **task**
+[`object`](../../data-types.md) | Object with [task description](../fields.md) after the operation is performed. The current user is in the `auditors` array ||
 |#
 
 ## Error Handling
@@ -435,7 +444,7 @@ HTTP Status: **400**
 #| 
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `100` | Could not find value for {taskId} | The `taskId` parameter is not provided ||
-|| `400` | `0` | wrong task id | `taskId` is not a number, for example, `abc` ||
+|| `400` | `0` | wrong task id | `taskId` is not a positive number, for example, `abc` or `0` ||
 || `400` | `1048584` | a:1:{i:0;s:0:"";} | The task is not found or the user does not have read access to it. The error text is a service string without a reason ||
 |#
 

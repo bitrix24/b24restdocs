@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: a user with access to e-Signature for HR
 
-The `ONSIGNB2EDOCUMENTSTATUSCHANGED` event is triggered when a document status changes.
+The `ONSIGNB2EDOCUMENTSTATUSCHANGED` event is triggered when a B2E document moves to the signing, stopped, or signed status.
 
 {% note info "" %}
 
@@ -64,11 +64,11 @@ In this case — `ONSIGNB2EDOCUMENTSTATUSCHANGED` ||
 || **data.documentUid**
 [`string`](../../data-types.md) | Unique document identifier ||
 || **data.companyUid**
-[`string`](../../data-types.md) | Unique company identifier. Returned in the event if the document is signed with the company for which the integration was created ||
+[`string`](../../data-types.md) | Code of the [HCM Link](../hcm-link/index.md) company whose data was used to send the document. Returned if the document is linked to HCM Link ||
 || **data.statusCode**
-[`string`](../../data-types.md) | Document status code ||
+[`string`](../../data-types.md) | Code of the new document status. Possible values are described [below](#status) ||
 || **data.statusName**
-[`string`](../../data-types.md) | Document status name ||
+[`string`](../../data-types.md) | Document status name. Always returned in English, regardless of the Bitrix24 language ||
 || **ts**
 [`timestamp`](../../data-types.md) | Date and time of the event sent from the [event queue](../../events/index.md) ||
 || **auth**
@@ -77,11 +77,30 @@ In this case — `ONSIGNB2EDOCUMENTSTATUSCHANGED` ||
 The structure is described [below](#auth) ||
 |#
 
+### Document Statuses {#status}
+
+#|
+|| **statusCode** | **statusName** | **When it arrives** ||
+|| `signing` | `Signing in progress` | The document is sent to the participants and is being signed ||
+|| `stopped` | `Stopped` | Document signing is stopped ||
+|| `done` | `Signed` | All participants have signed the document ||
+|#
+
+Other document changes, such as creating the document or uploading a file, do not trigger the event.
+
 ### Parameter auth {#auth}
 
 {% include notitle [Auth parameters in events](../../../_includes/auth-params-in-events.md) %}
 
+## How to Handle the Event
+
+The event reports only the code of the new status. To retrieve the document data and the statuses of all participants, pass `data.documentUid` in the `uid` parameter of the [sign.b2e.document.get](../sign-b2e-document-get.md) method.
+
+Statuses of individual participants arrive in the [OnSignB2eMemberStatusChanged](./on-sign-b2e-member-status-changed.md) event.
+
 ## Continue Learning
+
+- [{#T}](../sign-b2e-document-get.md)
 
 - [{#T}](../../events/index.md)
 - [{#T}](../../events/event-bind.md)

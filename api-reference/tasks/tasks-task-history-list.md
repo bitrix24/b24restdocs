@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user with read access to the task
 
-The method `tasks.task.history.list` retrieves the history of changes for a task.
+The method `tasks.task.history.list` retrieves the history of changes for a task: who changed which field and when, with the values before and after the change.
 
 ## Method Parameters
 
@@ -27,18 +27,28 @@ The method `tasks.task.history.list` retrieves the history of changes for a task
 
 The task identifier can be obtained when [creating a new task](./tasks-task-add.md) or by using the [get task list method](./tasks-task-list.md) ||
 || **filter**
-[`object`](../data-types.md) | Filter by event type in the format `{FIELD: 'EVENT'}`. A list of possible values for `FIELD` is described [below](#lists)
-||
+[`object`](../data-types.md) | Filter for history records in the format `{"key": "value"}`. Available keys:
+
+- `FIELD` — event type, for example `"COMMENT"`. Possible values are described [below](#lists). With the `%` prefix, it searches by part of the code: `{"%FIELD": "CHECKLIST"}` returns all checklist events
+- `USER_ID` — identifier of the user who performed the action. The key can be passed with the `>`, `>=`, `<`, or `<=` prefix, for example `{">USER_ID": 0}`
+
+To select several values, pass an array: `{"FIELD": ["COMMENT", "STATUS"]}`. The method ignores keys that are not in the list.
+
+Filtering by the `CREATED_DATE` date returns no records in any date format. To select records for a period, retrieve the history without a date filter and filter the records by the `createdDate` field on your side ||
 || **order**
-[`object`](../data-types.md) | An object for sorting the result in the form `{"field": "sort value", ... }`.
+[`object`](../data-types.md) | Sorting in the format `{"field": "direction"}`.
 
-The sorting direction can take the following values:
+Sort fields: `CREATED_DATE`, `USER_ID`, `FIELD`, `TASK_ID`. Pass field names with underscores, as in the list: the method ignores the `createdDate` key.
 
-- `asc` — ascending
-- `desc` — descending
+Sorting direction:
 
-By default, records are sorted in descending order by creation time, meaning from newest to oldest ||
+- `ASC` — ascending
+- `DESC` — descending. The method treats any value other than `ASC` as `DESC`
+
+By default, records are sorted by `CREATED_DATE` in ascending order, meaning from oldest to newest ||
 |#
+
+The method returns the entire task history in a single request and does not support pagination: the `start` parameter is not needed. To retrieve only some of the records, use `filter`.
 
 ## Code Examples
 
@@ -52,7 +62,7 @@ By default, records are sorted in descending order by creation time, meaning fro
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"taskId":8137,"filter":{"FIELD":"COMMENT"},"order":{"createdDate":"ASC"}}' \
+    -d '{"taskId":8137,"filter":{"FIELD":"COMMENT"},"order":{"CREATED_DATE":"ASC"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/tasks.task.history.list
     ```
 
@@ -62,7 +72,7 @@ By default, records are sorted in descending order by creation time, meaning fro
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"taskId":8137,"filter":{"FIELD":"COMMENT"},"order":{"createdDate":"ASC"},"auth":"**put_access_token_here**"}' \
+    -d '{"taskId":8137,"filter":{"FIELD":"COMMENT"},"order":{"CREATED_DATE":"ASC"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/tasks.task.history.list
     ```
 
@@ -97,18 +107,13 @@ By default, records are sorted in descending order by creation time, meaning fro
     }
 
     try {
-      // tasks.task.history.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // tasks.task.history.list returns the whole task history in one response, no paging
       const response = await $b24.actions.v2.call.make<TaskHistoryResult>({
         method: 'tasks.task.history.list',
         params: {
           taskId: 8137,
           filter: { FIELD: 'COMMENT' },
-          order: { createdDate: 'ASC' },
-          start: 0,
+          order: { CREATED_DATE: 'ASC' },
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -137,18 +142,13 @@ By default, records are sorted in descending order by creation time, meaning fro
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // tasks.task.history.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // tasks.task.history.list returns the whole task history in one response, no paging
           const response = await $b24.actions.v2.call.make({
             method: 'tasks.task.history.list',
             params: {
               taskId: 8137,
               filter: { FIELD: 'COMMENT' },
-              order: { createdDate: 'ASC' },
-              start: 0,
+              order: { CREATED_DATE: 'ASC' },
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -183,9 +183,8 @@ By default, records are sorted in descending order by creation time, meaning fro
                 "FIELD": "COMMENT",
             },
             order={
-                "createdDate": "ASC",
+                "CREATED_DATE": "ASC",
             },
-            start=0,
         ).response
         result = bitrix_response.result
         print(result)
@@ -202,67 +201,6 @@ By default, records are sorted in descending order by creation time, meaning fro
         print(f"Unexpected error: {error}")
     ```
 
-    Example `as_list`
-
-    ```python
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
-
-    try:
-        bitrix_response = client.tasks.task.history.list(
-            task_id=8137,
-            filter={
-                "FIELD": "COMMENT",
-            },
-            order={
-                "createdDate": "ASC",
-            },
-        ).as_list().response
-        result = bitrix_response.result
-        for item in result:
-            print(item)
-    except BitrixAPIError as error:
-        print(
-            "Bitrix API error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
-            sep="\n",
-        )
-    except BitrixSDKException as error:
-        print(f"Bitrix SDK error: {error.message}")
-    except Exception as error:
-        print(f"Unexpected error: {error}")
-    ```
-
-    Example `as_list_fast`
-
-    ```python
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
-
-    try:
-        bitrix_response = client.tasks.task.history.list(
-            task_id=8137,
-            filter={
-                "FIELD": "COMMENT",
-            },
-            order={
-                "createdDate": "ASC",
-            },
-        ).as_list_fast(descending=True).response
-        result = bitrix_response.result
-        for item in result:
-            print(item)
-    except BitrixAPIError as error:
-        print(
-            "Bitrix API error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
-            sep="\n",
-        )
-    except BitrixSDKException as error:
-        print(f"Bitrix SDK error: {error.message}")
-    except Exception as error:
-        print(f"Unexpected error: {error}")
-    ```
 
 - PHP
 
@@ -275,7 +213,7 @@ By default, records are sorted in descending order by creation time, meaning fro
                 [
                     'taskId' => 8137,
                     'filter' => ['FIELD' => 'COMMENT'],
-                    'order' => ['createdDate' => 'ASC']
+                    'order' => ['CREATED_DATE' => 'ASC']
                 ]
             );
 
@@ -300,7 +238,7 @@ By default, records are sorted in descending order by creation time, meaning fro
         {
             taskId: 8137,
             filter: { FIELD: 'COMMENT' },
-            order: {createdDate: 'ASC'},
+            order: {CREATED_DATE: 'ASC'},
         },
         function(result){
             console.info(result.data());
@@ -319,7 +257,7 @@ By default, records are sorted in descending order by creation time, meaning fro
         [
             'taskId' => 8137,
             'filter' => ['FIELD' => 'COMMENT'],
-            'order' => ['createdDate' => 'ASC']
+            'order' => ['CREATED_DATE' => 'ASC']
         ]
     );
 
@@ -338,7 +276,7 @@ By default, records are sorted in descending order by creation time, meaning fro
     		"FIELD": "COMMENT",
     	},
     	"order": b24.Params{
-    		"createdDate": "ASC",
+    		"CREATED_DATE": "ASC",
     	},
     }, b24.WithIdempotent())
     if err != nil {
@@ -504,7 +442,7 @@ HTTP Status: **200**
                     "login": "maria@mysite.com"
                 }
             }
-        ],
+        ]
     },
     "time": {
         "start": 1758798620,
@@ -527,12 +465,12 @@ HTTP Status: **200**
 || **result**
 [`object`](../data-types.md) | The root element of the response. Contains an array `list`, which includes objects with [event descriptions](#lists) for the task.
 
-Returns an empty array `"list":[]` if the task does not exist ||
+The method does not check whether the task exists. For a nonexistent `taskId`, an empty array `"list":[]` is usually returned without an error ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
-#### Objects lists {#lists}
+#### History Record Object {#lists}
 
 #|
 || **Name**
@@ -619,7 +557,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "0",
-    "error_description": "Access denied. (internal error)"
+    "error_description": "wrong task id"
 }
 ```
 
@@ -629,14 +567,15 @@ HTTP Status: **400**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| `100` | CTaskItem All parameters in the constructor must have real class type (internal error) | Required parameter `taskId` is not specified ||
-|| `0` | wrong task id (internal error) | The value of `taskId` is of incorrect type ||
-|| `0` | Access denied. (internal error) | The user does not have access to the task ||
+|| `100` | Could not find value for {taskId} | The required parameter `taskId` is not passed ||
+|| `0` | wrong task id | `taskId` contains a value that is not a positive integer, for example `0` or `abc` ||
+|| `0` | Access denied. | The user does not have read access to the task ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./tasks-task-get.md)
 - [{#T}](./tasks-task-list.md)
+- [{#T}](./status/index.md)

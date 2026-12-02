@@ -263,6 +263,8 @@ The identifier of the task's custom field can be obtained when [creating the fie
 
 HTTP Status: **200**
 
+The example does not show all languages for the field labels.
+
 ```json
 {
     "result": {
@@ -290,24 +292,19 @@ HTTP Status: **200**
             "ar": "",
             "br": "",
             "de": "",
-            "en": "Description of client request",
-            ...
+            "en": "Description of client request"
         },
         "LIST_COLUMN_LABEL": {
-            "en": "Client request",
-            ...
+            "en": "Client request"
         },
         "LIST_FILTER_LABEL": {
-            "en": "Client request",
-            ...
+            "en": "Client request"
         },
         "ERROR_MESSAGE": {
-            "en": "Client request",
-            ...
+            "en": "Client request"
         },
         "HELP_MESSAGE": {
-            "en": "Client request",
-            ...
+            "en": "Client request"
         }
     },
     "total": 0,
