@@ -1,0 +1,17 @@
+title: Work Reports REST 3.0
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Get a List of Work Reports
+    href: timeman-fullreport-list.md
+  - name: Get a List of Work Report Comments
+    href: timeman-fullreport-comment-list.md
+  - name: Get a List of Work Report Fields
+    href: timeman-fullreport-field-list.md
+  - name: Get a Work Report Field
+    href: timeman-fullreport-field-get.md
+  - name: Get a List of Work Report Comment Fields
+    href: timeman-fullreport-comment-field-list.md
+  - name: Get a Work Report Comment Field
+    href: timeman-fullreport-comment-field-get.md

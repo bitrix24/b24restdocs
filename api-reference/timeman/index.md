@@ -22,9 +22,10 @@ Time tracking methods help an app manage an employee's workday and retrieve thei
 3. To retrieve schedule settings, use the [Work Schedule](./schedule/index.md) method
 4. To configure time control and retrieve reports on identified absences, use the [Time Control](./timecontrol/index.md) methods
 5. To check office network IP addresses, use the [Office Networks](./networkrange/index.md) methods
-6. To retrieve work time records in REST 3.0, use the [Work Time Records](./record/index.md) methods
+6. To retrieve work time records and workday comments in REST 3.0, use the [Work Time Records](./record/index.md) methods
+7. To read submitted work reports and their comments in REST 3.0, use the [Work Reports](./fullreport/index.md) methods
 
-If the time tracking tool is disabled in Bitrix24, the workday, schedule, time control, and office network methods, as well as the [timeman.record.list](./record/timeman-record-list.md) method, return the `TIMEMAN_TOOL_DISABLED` error.
+If the time tracking tool is disabled in Bitrix24, the workday, schedule, time control, and office network methods, as well as the REST 3.0 methods for [work time records](./record/index.md) and [work reports](./fullreport/index.md), return the `TIMEMAN_TOOL_DISABLED` error.
 
 ## Workday
 
@@ -74,9 +75,21 @@ Office network methods are related to time control: reports on identified absenc
 
 ## Work Time Records
 
-In [REST 3.0](../rest-v3.md), [timeman.record.*](./record/index.md) methods are available. They return employee work time records and the description of record fields. The methods are called at `/rest/api/`.
+In [REST 3.0](../rest-v3.md), [timeman.record.*](./record/index.md) methods are available. They return employee work time records, workday comments, and the description of record fields. The methods are called at `/rest/api/`.
 
 Work time records show when an employee started and ended the workday, how long breaks took, and how many hours were worked in the selected period. This data helps analyze workload, track unclosed or unconfirmed days, and compare actually worked time.
+
+## Work Reports
+
+A work report is an employee's report to their supervisor on the work done over a day, week, or month. The supervisor reviews the report, rates it, and comments on it in the Feed.
+
+In [REST 3.0](../rest-v3.md), submitted reports and their comments are read by the [timeman.fullreport.*](./fullreport/index.md) methods. The methods do not return report drafts.
+
+{% note tip "User Documentation" %}
+
+- [Work Reports](https://helpdesk.bitrix24.com/open/24770830/)
+
+{% endnote %}
 
 ## Linking to Other Objects
 
@@ -95,6 +108,7 @@ Permissions depend on whose data the method retrieves or changes:
 - a user with the "Anybody's Clock-in And Clock-out" or "Edit All Records" permission — the workday and settings of another employee. A department head who has neither permission cannot manage a subordinate's workday
 - a user with the "Subordination Controlled Read" permission — their own work time records, and for a department head, also the records of their subordinates
 - a user with the "Read All Records" permission — work time records of any employee
+- work reports and their comments, as well as workday comments, are available with the same record read permissions: one's own and subordinates' with the "Subordination Controlled Read" permission, any employee's with the "Read All Records" permission or for an administrator. The REST 3.0 methods for records, reports, and comments are available only to company employees; an extranet user receives the `allowed_only_intranet_user` error
 - a department head — time control reports on their subordinates
 - an administrator — reports on any employee, time control settings, office network ranges, and IP address checks. In cloud Bitrix24, an integrator can also work with time control settings, office network ranges, and IP address checks
 - a user who has access to the full report in the time control settings — reports on any employee
@@ -154,6 +168,21 @@ How to authorize requests is described in [Authorization in REST](../../settings
 #|
 || **Method** | **Description** ||
 || [timeman.record.list](./record/timeman-record-list.md) | Retrieves a list of employee work time records ||
+|| [timeman.record.comment.list](./record/timeman-record-comment-list.md) | Retrieves workday comments ||
 || [timeman.record.field.list](./record/timeman-record-field-list.md) | Retrieves a list of work time record fields ||
 || [timeman.record.field.get](./record/timeman-record-field-get.md) | Retrieves the description of a work time record field ||
+|| [timeman.record.comment.field.list](./record/timeman-record-comment-field-list.md) | Retrieves a list of workday comment fields ||
+|| [timeman.record.comment.field.get](./record/timeman-record-comment-field-get.md) | Retrieves the description of a workday comment field ||
+|#
+
+### Work Reports in REST 3.0
+
+#|
+|| **Method** | **Description** ||
+|| [timeman.fullreport.list](./fullreport/timeman-fullreport-list.md) | Retrieves a list of an employee's submitted work reports ||
+|| [timeman.fullreport.comment.list](./fullreport/timeman-fullreport-comment-list.md) | Retrieves comments on work reports ||
+|| [timeman.fullreport.field.list](./fullreport/timeman-fullreport-field-list.md) | Retrieves a list of work report fields ||
+|| [timeman.fullreport.field.get](./fullreport/timeman-fullreport-field-get.md) | Retrieves the description of a work report field ||
+|| [timeman.fullreport.comment.field.list](./fullreport/timeman-fullreport-comment-field-list.md) | Retrieves a list of work report comment fields ||
+|| [timeman.fullreport.comment.field.get](./fullreport/timeman-fullreport-comment-field-get.md) | Retrieves the description of a work report comment field ||
 |#

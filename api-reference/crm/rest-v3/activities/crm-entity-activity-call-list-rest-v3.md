@@ -655,3 +655,4 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION`, HTTP status: **4
 - [{#T}](./crm-entity-activity-call-get-rest-v3.md)
 - [{#T}](./crm-entity-activity-list-rest-v3.md)
 - [{#T}](./crm-entity-activity-openline-list-rest-v3.md)
+- [{#T}](./crm-entity-activity-sms-list-rest-v3.md)

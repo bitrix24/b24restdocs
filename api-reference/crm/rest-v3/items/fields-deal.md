@@ -151,7 +151,7 @@ Can be edited, filtered, and sorted ||
 || **comments**
 [```string | null```](../../../data-types.md) | Comment on the deal. Supports BB codes, for example, `[b]text[/b]`.
 
-Can be edited. Cannot be filtered or sorted ||
+Can be edited. Can be filtered with the `search` operator — [comment text search](./crm-entity-list-rest-v3.md#comments-search), and checked for emptiness: `=` or `!=` with the `null` value. Cannot be sorted ||
 || **originatorId**
 [```string | null```](../../../data-types.md) | ID of the external system the deal came from. Use together with `originId` to link the deal to an external source.
 

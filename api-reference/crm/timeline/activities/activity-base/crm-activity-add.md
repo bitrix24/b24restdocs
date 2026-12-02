@@ -578,7 +578,8 @@ HTTP status: **400**
 || `400` | Empty value | `Email send error. General error.` | General email sending error ||
 || `400` | Empty value | `The custom activity without provider is not supported in current context.` | No provider was found for the provider activity ||
 || `400` | Empty value | `Use crm.activity.configurable.add for this activity provider` | Use `crm.activity.configurable.add` for configurable activities ||
-|| `400` | Empty value | `Access denied.` | No permission to modify the linked CRM entity ||
+|| `400` | Empty value | `Access denied.` | No permission to modify the linked CRM entity. For an outgoing completed email, also no permission to download a file from `FILES`; the activity is not created ||
+|| `400` | `ACTIVITY_CREATED_EMAIL_NOT_SENT` | `The activity was created, but the email was not sent. Access denied to an attachment.` | The email activity was created but not sent: no permission to download an attachment. The response contains the `activity_id` field with the ID of the created activity and the `email_status` field with the value `not_sent` ||
 || `400` | Empty value | `Application context required.` | An activity with an application provider can only be created in the application context ||
 || `400` | `ERROR_CORE` | `NOTIFY_VALUE is not assigned.<br>` | `NOTIFY_VALUE` was not provided for the selected notification type ||
 |#

@@ -304,6 +304,7 @@ HTTP status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `CODE_EMPTY` | CODE can't be empty | The `CODE` parameter is not provided, or an empty string or `0` is passed ||
+|| `400` | `ERROR_ARGUMENT` | The value of an argument 'CODE' must be of type string | `CODE` is not a string, for example, an array is passed. The response contains the `argument` field with the value `CODE` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

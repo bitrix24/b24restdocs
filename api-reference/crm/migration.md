@@ -66,6 +66,8 @@ https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_y
 
 **Universal methods `crm.item.*`.** In REST 3.0, the object type is part of the method name, so the `entityTypeId` parameter is not needed. For example, `crm.item.add` with `entityTypeId: 2` becomes the `crm.deal.add` method, and `crm.item.list` with `entityTypeId: 1038` becomes the `crm.smartprocess1038.list` method. Product items of an item also get the type in the name: for a deal, `crm.item.productrow.add` becomes `crm.deal.productrow.add`. The segments of all types are listed in the [CRM overview](./index.md#method-name).
 
+**Digital workplaces.** The `crm.automatedsolution.get` and `crm.automatedsolution.list` methods exist in both versions under the same names: [crm.automatedsolution.get](./automated-solution/crm-automated-solution-get-rest-v3.md) and [crm.automatedsolution.list](./automated-solution/crm-automated-solution-list-rest-v3.md). In REST 3.0, the workplace SPAs are returned as `entityTypeId` identifiers in the `primarySmartProcessTypeIds` and `additionalSmartProcessTypeIds` fields, not as type `id` values in the `typeIds` field.
+
 **Other methods have different names in REST 3.0.** They are listed in the table. The table uses deal methods as examples, and company methods for requisites and addresses. For other object types, the name contains their segment instead of `deal` or `company`: `crm.lead.field.list`, `crm.contact.requisite.add`.
 
 #|
@@ -83,7 +85,7 @@ https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_y
 || `crm.deal.contact.items.set` | [crm.deal.update](./rest-v3/items/crm-entity-update-rest-v3.md) with the `contactsId` array. The first contact becomes the primary one ||
 || `crm.deal.contact.items.delete` | [crm.deal.update](./rest-v3/items/crm-entity-update-rest-v3.md) with an empty `contactsId` array ||
 || `crm.contact.company.items.get` | [crm.contact.get](./rest-v3/items/crm-entity-get-rest-v3.md): all companies in the `companiesId` field, the primary company in the `companyId` field ||
-|| `crm.contact.company.add` | [crm.contact.addfieldvalue](./rest-v3/items/crm-entity-add-field-value-rest-v3.md) with the `companiesId` field. The company is added as non-primary ||
+|| `crm.contact.company.add` | [crm.contact.addfieldvalue](./rest-v3/items/crm-entity-add-field-value-rest-v3.md) with the `companiesId` field. The company is added as non-primary, and [crm.contact.setprimarycompany](./rest-v3/items/crm-contact-set-primary-company-rest-v3.md) makes it primary ||
 || `crm.contact.company.delete` | [crm.contact.deletefieldvalue](./rest-v3/items/crm-entity-delete-field-value-rest-v3.md) with the `companiesId` field ||
 || `crm.contact.company.items.set` | [crm.contact.update](./rest-v3/items/crm-entity-update-rest-v3.md) with the `companiesId` array. The first company becomes the primary one ||
 || `crm.contact.company.items.delete` | [crm.contact.update](./rest-v3/items/crm-entity-update-rest-v3.md) with an empty `companiesId` array ||
@@ -120,13 +122,14 @@ For these tasks, keep the calls of the previous version at the `/rest/` address.
 || Create and update requisite templates | [crm.requisite.preset.*](./requisites/presets/index.md) ||
 || Select my company requisites in an estimate or an SPA | [crm.requisite.link.*](./requisites/links/index.md) ||
 || Retrieve all activity fields, including settings and provider data, or retrieve a list of activities without administrator permissions | [crm.activity.get](./timeline/activities/activity-base/crm-activity-get.md), [crm.activity.list](./timeline/activities/activity-base/crm-activity-list.md) ||
-|| Create or update an activity | [Timeline and Activities](./timeline/index.md) ||
+|| Create an activity other than an email or SMS, or update an activity | [Timeline and Activities](./timeline/index.md) ||
 || Update or delete a timeline comment, or attach files to a comment | [crm.timeline.comment.*](./timeline/comments/index.md) ||
 || Reset a card view to the default settings | `crm.deal.details.configuration.reset`, `crm.lead.details.configuration.reset`, `crm.contact.details.configuration.reset`, `crm.company.details.configuration.reset`, `crm.item.details.configuration.reset` ||
 || Retrieve the short object type codes `D`, `L`, `C` | [crm.enum.ownertype](./auxiliary/enum/crm-enum-owner-type.md) ||
 || Find out the CRM mode without administrator permissions | [crm.settings.mode.get](./crm-settings-mode-get.md) ||
 || Retrieve the internal `id` of an SPA type | [crm.type.list](./universal/user-defined-object-types/crm-type-list.md) ||
-|| Work with the timeline, document generator, automation, currencies, call lists, duplicates, sales intelligence, digital workplaces, payments, and deliveries | The methods of these sections in the [CRM overview](./index.md#all-methods) ||
+|| Create, update, or delete a digital workplace | [crm.automatedsolution.*](./automated-solution/index.md) ||
+|| Work with the timeline, document generator, automation, currencies, call lists, duplicates, sales intelligence, payments, and deliveries | The methods of these sections in the [CRM overview](./index.md#all-methods) ||
 |#
 
 ## How REST 3.0 Differs from the Previous Version {#differences}

@@ -59,6 +59,8 @@ Available fields:
 - `offset` — record offset ||
 |#
 
+The method returns items in their sort order within the company structure, and items with the same sort order by ascending `id`. The order does not change between requests, so paginated retrieval neither skips nor repeats items.
+
 ## Code Examples
 
 {% include [Note on Examples](../../../_includes/examples.md) %}

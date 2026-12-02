@@ -53,7 +53,7 @@ The method name is written in lowercase: `crm.smartinvoice.aggregate`, not `crm.
 
 Other functions and fields, for example, `{"sum": ["opportunity"]}` or `{"count": ["title"]}`, cause the `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION` error, even though the OpenAPI description of the method lists the `avg`, `sum`, `min`, `max`, and `countDistinct` functions ||
 || **filter**
-[`array`](../../../data-types.md) | Item selection conditions in the REST 3.0 format. The format, operators, condition groups, and limits are the same as for the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md#filter) method.
+[`array`](../../../data-types.md) | Item selection conditions in the REST 3.0 format. The format, operators, condition groups, and limits are the same as for the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md#filter) method, including [comment search](./crm-entity-list-rest-v3.md#comments-search) with the `search` operator.
 
 If the parameter is not passed, the method counts all available items ||
 |#
@@ -433,6 +433,8 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION`
 #|
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | Invalid filter `#FILTER#` | Check the condition from the error message against the description of the [filter parameter](./crm-entity-list-rest-v3.md#filter). A common cause is a condition group inside an array without `"type": "filter"` ||
+|| `-` | Invalid filter `Comment search length limit exceeded.` | Shorten the `comments` search string to 2000 bytes ||
+|| `-` | Invalid filter `Invalid comment search expression.` | Fix the `comments` search string: for example, close parentheses and quotation marks ||
 |#
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNFILTEROPERATOREXCEPTION`

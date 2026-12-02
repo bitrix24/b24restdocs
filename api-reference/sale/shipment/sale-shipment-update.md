@@ -64,13 +64,21 @@ If not provided, the status DN is used (see the default status table in the docu
 
 If provided, it is also used for setting the `priceDelivery` value. The provided `priceDelivery` value is ignored in this case.
 
-If neither basePriceDelivery nor priceDelivery is provided, both prices are set to 0 ||
+If neither basePriceDelivery nor priceDelivery is provided, both prices are set to 0.
+
+With `customPriceDelivery` = `Y`, the priority is reversed: `priceDelivery` is written to both prices, and `basePriceDelivery` is used only if `priceDelivery` is not provided ||
 || **priceDelivery**
 [`double`](../../data-types.md) | Delivery cost.
 
 If provided and basePriceDelivery is not set, it is also used for setting the basePriceDelivery value.
 
 If neither basePriceDelivery nor priceDelivery is provided, both prices are set to 0 ||
+|| **customPriceDelivery**
+[`string`](../../data-types.md) | Indicator of custom delivery cost. Possible values:
+- `Y` — the delivery cost is set manually
+- `N` — the cost is calculated from `basePriceDelivery` or by the delivery service
+
+With `Y`, pass a finite number in `priceDelivery` or `basePriceDelivery`. If both fields are provided, `priceDelivery` is written to both prices and `basePriceDelivery` is ignored. If only `basePriceDelivery` is provided, its value is also written to `priceDelivery` ||
 || **comments**
 [`string`](../../data-types.md) | Manager's comment ||
 || **companyId**
@@ -524,6 +532,8 @@ HTTP status: **400**
 || `100` | Parameter `id` not specified ||
 || `100` | Parameter `fields` not specified or empty ||
 || `0` | Required fields of the `fields` structure not provided ||
+|| `0` | `priceDelivery must be a finite number when customPriceDelivery is Y.` — with `customPriceDelivery` = `Y`, a non-numeric value is passed in `priceDelivery` ||
+|| `0` | `priceDelivery or basePriceDelivery must be a finite number when customPriceDelivery is Y.` — with `customPriceDelivery` = `Y`, neither `priceDelivery` nor `basePriceDelivery` is provided ||
 || `0` | Other errors (e.g., fatal errors) ||
 |#
 

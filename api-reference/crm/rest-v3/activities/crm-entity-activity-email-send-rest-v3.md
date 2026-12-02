@@ -616,3 +616,4 @@ Error code: `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION`, HTTP status **40
 - [{#T}](./crm-entity-activity-email-list-rest-v3.md)
 - [{#T}](./crm-activity-email-get-rest-v3.md)
 - [{#T}](./crm-activity-email-reply-rest-v3.md)
+- [{#T}](./crm-entity-activity-sms-send-rest-v3.md)

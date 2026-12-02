@@ -174,7 +174,7 @@ Can be edited, filtered, and sorted ||
 || **comments**
 [```string | null```](../../../data-types.md) | Comment on the company.
 
-Can be edited. Cannot be filtered or sorted ||
+Can be edited. Can be filtered with the `search` operator — [comment text search](./crm-entity-list-rest-v3.md#comments-search), and checked for emptiness: `=` or `!=` with the `null` value. Cannot be sorted ||
 || **utm**
 [`object`](#utm) | UTM tags of the company. An object of type [UTM tags](#utm).
 

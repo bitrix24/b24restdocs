@@ -341,6 +341,8 @@ HTTP status: **400**
 || `ERROR_CORE` | Internal error adding entity. Try adding again. | Internal error while creating the storage ||
 || `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter was not provided or is empty after clearing ||
 || `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long ||
+|| `ERROR_ARGUMENT` | Argument 'NAME' is null or empty | The `NAME` parameter was not provided ||
+|| `ERROR_ARGUMENT` | Argument 'NAME' must be a scalar value | An array or an object is passed in `NAME` ||
 || `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`) ||
 |#
 

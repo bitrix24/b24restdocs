@@ -333,6 +333,7 @@ HTTP status: **400**
 ## Continue Exploring
 
 - [{#T}](./index.md)
+- [{#T}](./crm-automated-solution-get-rest-v3.md)
 - [{#T}](./crm-automated-solution-add.md)
 - [{#T}](./crm-automated-solution-update.md)
 - [{#T}](./crm-automated-solution-list.md)

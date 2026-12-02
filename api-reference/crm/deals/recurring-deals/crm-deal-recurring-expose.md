@@ -288,6 +288,8 @@ HTTP Status: **400**
 || `Recurring is not allowed` | Recurring deals are not available in Bitrix24 ||
 || `Recurring deal is not found` | The template for the recurring deal was not found ||
 || `Access denied` | Insufficient permissions to read the original deal or create a new deal ||
+|| `Deal #ID has been created, but the recurring schedule was not saved.` | The deal was created, but the recurring schedule was not saved. `ID` in the text is the ID of the created deal. Do not call the method again, so as not to create a duplicate: check the deal and the recurrence settings of the template ||
+|| `Generic error` | An internal error occurred while creating the deal. If the response contains the line `Deal #ID has been created…`, the deal has already been created ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

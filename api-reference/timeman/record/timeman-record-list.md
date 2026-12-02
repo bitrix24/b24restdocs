@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`timeman`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with the "Read according to subordination settings" or "Read all records" access permission.
+> Who can execute the method: a company employee with the "Subordination Controlled Read" or "Read All Records" access permission, [more about access](../index.md#access)
 
 {% note info "" %}
 
@@ -33,17 +33,19 @@ The method `timeman.record.list` returns a list of time records for an employee.
 - `["field", "operator", value]`
 - `["field", value]`, default operator is `=`
 
-A condition on `userId` is required, for example, `["userId", 1]`. Only the `=` operator works for `userId`: for `in`, `>`, and other operators, the method returns the `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTFILTERVALIDATIONEXCEPTION` error.
+A condition on `userId` is required, for example, `["userId", 1]`. Only the `=` operator and a single employee ID work for `userId`: for `in`, `>`, and other operators, the method returns the `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTFILTERVALIDATIONEXCEPTION` error. You can retrieve the ID with the [user.get](../../user/user-get.md) method.
 
 Available fields:
 - `userId` — employee identifier
 - `startTime` — start time of the work interval
 
-For `startTime`, the following operators are supported: `=`, `>`, `>=`, `<`, `<=`, `between`.
+For `startTime`, the following operators are supported: `=`, `>`, `>=`, `<`, `<=`, `between`. Pass the value in ISO 8601 format, for example, `2026-06-01T00:00:00+01:00`. With `between`, both boundaries are included in the period. Conditions with other operators, such as `!=`, are not applied by the method, and no error is returned.
+
+Conditions are combined only with `AND`. If you pass a group with `logic`, the method also combines its conditions with `AND`.
 
 [More about filtering in REST 3.0](../../rest-v3.md#filter) ||
 || **select**
-[`array`](../../data-types.md) | List of fields to return in the response.
+[`array`](../../data-types.md) | List of fields to return in the response. If the parameter is not passed, the method returns all fields except `comments`.
 
 Available fields:
 - `id` — record identifier
@@ -53,10 +55,11 @@ Available fields:
 - `duration` — duration of the work interval in seconds
 - `breakLength` — duration of breaks in seconds
 - `isApproved` — approval status of the record
+- `comments` — workday comments. You can specify individual comment fields with a dot, for example, `comments.textPlain`, `comments.authorId`. The set of fields is described in the [timeman.record.comment.list](./timeman-record-comment-list.md#item) method
 
-The record state `state` cannot be retrieved through `select`: it is returned only if `select` is not passed ||
+The record state `state` cannot be retrieved through `select`: it is returned only if `select` is not passed. If you specify `state` in `select`, the method neither returns the field nor returns an error. The `comments` field is returned only if it is specified in `select` ||
 || **order**
-[`object`](../../data-types.md) | Sorting results in the format `{ "field": "value" }`. Without this parameter, the method returns records from newest to oldest.
+[`object`](../../data-types.md) | Sorting results in the format `{ "field": "value" }`. Without this parameter, the method returns records from newest to oldest, by `startTime` in descending order.
 
 Available values:
 - `ASC` — ascending
@@ -74,6 +77,12 @@ Available fields for sorting:
 - `limit` — number of records per page, default is `50`, maximum is `1000`
 - `offset` — record offset. If `page` and `limit` are provided, the offset is calculated automatically ||
 |#
+
+{% note info "" %}
+
+Comments in the `comments` field are returned only if the app or webhook has access to the [timeman.record.comment.list](./timeman-record-comment-list.md) method. Without it, the entire request fails with an access error.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -282,9 +291,10 @@ The new API call differs by adding the `/api/` segment to the request URL:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
 
     ```php
     try {
@@ -301,15 +311,15 @@ The new API call differs by adding the `/api/` segment to the request URL:
                         'id',
                         'startTime',
                         'endTime',
-                        'duration'
+                        'duration',
                     ],
                     'order' => [
-                        'startTime' => 'DESC'
+                        'startTime' => 'DESC',
                     ],
                     'pagination' => [
-                        'page' => 1, 
-                        'limit' => 50, 
-                        'offset' => 0
+                        'page' => 1,
+                        'limit' => 50,
+                        'offset' => 0,
                     ],
                 ]
             );
@@ -318,17 +328,15 @@ The new API call differs by adding the `/api/` segment to the request URL:
             ->getResponseData()
             ->getResult();
 
-        echo 'Success: ' . print_r($result, true);
-
+        print_r($result);
     } catch (Throwable $e) {
-        error_log($e->getMessage());
-        echo 'Error: ' . $e->getMessage();
+        echo $e->getMessage();
     }
     ```
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -336,33 +344,35 @@ The new API call differs by adding the `/api/` segment to the request URL:
         {
             filter: [
                 ['userId', 1],
-                ['startTime', 'between', ['2026-06-01T00:00:00+02:00', '2026-06-30T23:59:59+02:00']]
+                ['startTime', 'between', ['2026-06-01T00:00:00+02:00', '2026-06-30T23:59:59+02:00']],
             ],
             select: [
                 'id',
-                'startTime', 
+                'startTime',
                 'endTime',
-                'duration'
-                ],
+                'duration',
+            ],
             order: {
-                 startTime: 'DESC'
-                },
-            pagination: { 
+                startTime: 'DESC',
+            },
+            pagination: {
                 page: 1,
-                limit: 50, 
-                offset: 0 
-            }
+                limit: 50,
+                offset: 0,
+            },
         },
-        function(result){
-            console.info(result.data());
-            console.log(result);
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
         }
     );
     ```
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -372,21 +382,21 @@ The new API call differs by adding the `/api/` segment to the request URL:
         [
             'filter' => [
                 ['userId', 1],
-                ['startTime', 'between', ['2026-06-01T00:00:00+02:00', '2026-06-30T23:59:59+02:00']]
+                ['startTime', 'between', ['2026-06-01T00:00:00+02:00', '2026-06-30T23:59:59+02:00']],
             ],
             'select' => [
                 'id',
                 'startTime',
                 'endTime',
-                'duration'
+                'duration',
             ],
             'order' => [
-                'startTime' => 'DESC'
+                'startTime' => 'DESC',
             ],
             'pagination' => [
-                'page' => 1, 
-                'limit' => 50, 
-                'offset' => 0
+                'page' => 1,
+                'limit' => 50,
+                'offset' => 0,
             ],
         ]
     );
@@ -507,7 +517,17 @@ HTTP Status: **200**
 || **state**
 [`object`](../../data-types.md) | Record state [(detailed description)](#state). Returned only if `select` is not passed ||
 || **isApproved**
-[`boolean`](../../data-types.md) | Whether the record is approved ||
+[`boolean`](../../data-types.md) | Whether the record is approved.
+
+Possible values:
+- `true` — the record is approved
+- `false` — the record is not approved ||
+|| **comments**
+[`array`](../../data-types.md) | Workday comments from the Feed and from the "Daily Report" page, in ascending order of `id`. Returned only if the field is specified in `select`. Element format: [comment object](./timeman-record-comment-list.md#item).
+
+If `select` contains `comments`, all comment fields are returned; if it contains `comments.textPlain` and similar, only the specified ones. The record always includes the `id` field, even if it is not in `select`.
+
+If nobody commented on the workday, the list is empty ||
 |#
 
 #### Object state {#state}
@@ -516,7 +536,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **status**
-[`string`](../../data-types.md) | Record status. Possible values:
+[`string`](../../data-types.md) | Record status.
+
+Possible values:
 - `opened` — the interval is open
 - `paused` — paused
 - `closed` — the interval is closed
@@ -527,7 +549,7 @@ HTTP Status: **200**
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -554,10 +576,19 @@ Error Code: `TIMEMAN_TOOL_DISABLED`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Time management is disabled. | Enable the time tracking tool in the Bitrix24 settings ||
+|| — | Time management is disabled. | Enable the time tracking tool in the Bitrix24 settings ||
 |#
 
 #### Access Errors
+
+Error Code: `allowed_only_intranet_user`
+
+HTTP Status: **403**
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| — | Access denied. | The method was called by a user who is not a company employee, for example, an extranet user. Call the method on behalf of a company employee ||
+|#
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 
@@ -581,43 +612,67 @@ HTTP Status: **403**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+HTTP Status: **400**
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `filter` | Field value must not be empty | Pass the `filter` parameter with a condition on `userId` ||
 || `filter.userId` | Required field "filter.userId" is missing | `0` was passed in `userId`. Provide the employee identifier ||
+|| `userId` | This request requires data type "int" in field "userId" | Pass the employee ID as a number, not a string ||
+|| `startTime` | This request requires data type "DateTime" in field "startTime" | Pass the date and time in ISO 8601 format, for example, `2026-06-01T00:00:00+01:00` ||
+|| `isApproved` | DTO "RecordDto" in field "isApproved" requires attribute "Filterable" to perform this request | Filter only by the `userId` and `startTime` fields ||
+|| `breakLength` | DTO "RecordDto" in field "breakLength" requires attribute "Sortable" to perform this request | Sort only by the `id`, `userId`, `startTime`, `endTime`, `duration` fields ||
 |#
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTFILTERVALIDATIONEXCEPTION`
 
+HTTP Status: **400**
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `filter.userId` | Filter for required field "userId" is required | Add the `["userId", ID]` condition with the `=` operator to `filter` ||
+|| `filter.userId` | Filter for required field "userId" is required | Add the `["userId", ID]` condition with the `=` operator to `filter`. The error also occurs with the `in` operator ||
 |#
 
 #### Filter Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION`
 
+HTTP Status: **400**
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || — | Invalid filter "Multiple different values for filter.userId are not allowed." | Pass one employee identifier in the filter ||
+|#
+
+#### Unknown Field
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+HTTP Status: **400**
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| — | Unknown field "foo" found in entity "RecordDto" | Specify in `select` only fields from the parameter's list ||
 |#
 
 #### Pagination Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 
+HTTP Status: **400**
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `limit`
 `offset`
-`page` | Unable to recognize pagination parameter `#PAGE#` | Provide numeric values. `limit` must not be equal to `0` ||
+`page` | Incorrect "pagination" parameter value: {"limit":0} | Provide numeric values. `limit` must be greater than `0` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./timeman-record-comment-list.md)
 - [{#T}](./timeman-record-field-list.md)
 - [{#T}](./timeman-record-field-get.md)
 - [{#T}](./index.md)

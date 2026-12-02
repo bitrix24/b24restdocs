@@ -112,7 +112,7 @@ Can be edited. A filter by this field currently returns the `INTERNAL_SERVER_ERR
 
 Read-only. Requested in `select` ||
 || **companyId**
-[```integer | null```](../../../data-types.md) | ID of the contact's primary company, which is the first one in the `companiesId` list. To change the primary company, pass it first in `companiesId`.
+[```integer | null```](../../../data-types.md) | ID of the contact's primary company, which is the first one in the `companiesId` list. To change the primary company, pass it first in `companiesId` or call the [crm.contact.setprimarycompany](./crm-contact-set-primary-company-rest-v3.md) method.
 
 Read-only. Can be filtered and sorted ||
 || **company**
@@ -194,7 +194,7 @@ Can be edited, filtered, and sorted ||
 || **comments**
 [```string | null```](../../../data-types.md) | Comment on the contact.
 
-Can be edited. Cannot be filtered or sorted ||
+Can be edited. Can be filtered with the `search` operator — [comment text search](./crm-entity-list-rest-v3.md#comments-search), and checked for emptiness: `=` or `!=` with the `null` value. Cannot be sorted ||
 || **utm**
 [`object`](#utm) | UTM tags of the contact. An object of type [UTM tags](#utm).
 
@@ -499,5 +499,6 @@ For a multiple custom field, `UF_CRM_…_data` is an array of such objects.
 - [{#T}](./crm-entity-get-rest-v3.md)
 - [{#T}](./crm-entity-list-rest-v3.md)
 - [{#T}](./fields-company.md)
+- [{#T}](./crm-contact-set-primary-company-rest-v3.md)
 - [{#T}](../fields/crm-entity-field-list-rest-v3.md)
 - [{#T}](../../../rest-v3.md)

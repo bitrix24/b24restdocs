@@ -40,7 +40,7 @@ For an SPA, the method name includes the type ID `entityTypeId`. SPA type IDs `e
 
 The method name is written in lowercase: `crm.smartinvoice.setprimarycontact`, not `crm.smartInvoice.setprimarycontact`. If the name is written in a different case, the method returns the ["Method Not Found"](#method-not-found) error.
 
-An SPA has this method only if client linking is enabled for its type. Otherwise, the call returns the ["Method Not Found"](#method-not-found) error with status 404. Contacts, companies, and my companies do not have this method.
+An SPA has this method only if client linking is enabled for its type. Otherwise, the call returns the ["Method Not Found"](#method-not-found) error with status 404. Contacts, companies, and my companies do not have this method. The primary company of a contact is set by the [crm.contact.setprimarycompany](./crm-contact-set-primary-company-rest-v3.md) method.
 
 ## Method Parameters
 
@@ -392,3 +392,4 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION`, HTTP status: **4
 - [{#T}](./crm-entity-get-rest-v3.md)
 - [{#T}](./crm-entity-add-field-value-rest-v3.md)
 - [{#T}](./crm-entity-delete-field-value-rest-v3.md)
+- [{#T}](./crm-contact-set-primary-company-rest-v3.md)

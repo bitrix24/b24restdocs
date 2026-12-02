@@ -62,7 +62,19 @@ If not provided, the status DN will be used (see the default status table in the
 
 If provided, the value will also be used as the delivery cost (shipment field `priceDelivery`).
 
-If not provided, both the base delivery cost and the delivery cost will be calculated automatically based on the selected delivery service ||
+If not provided, both the base delivery cost and the delivery cost will be calculated automatically based on the selected delivery service.
+
+With `customPriceDelivery` = `Y`, the field does not replace `priceDelivery`: pass the cost in `priceDelivery` ||
+|| **customPriceDelivery**
+[`string`](../../data-types.md) | Indicator of custom delivery cost. Possible values:
+- `Y` — the delivery cost is set manually in the `priceDelivery` field
+- `N` — the cost is calculated from `basePriceDelivery` or by the delivery service
+
+Default is `N` ||
+|| **priceDelivery**
+[`double`](../../data-types.md) | Delivery cost. Applies only if `customPriceDelivery` = `Y`, and in that case it is required: pass a finite number. The same value is saved to `basePriceDelivery` if it is not provided.
+
+If `customPriceDelivery` is not `Y`, the provided value is ignored ||
 || **comments**
 [`string`](../../data-types.md) | Manager's comment ||
 || **companyId**
@@ -508,6 +520,7 @@ HTTP status: **400**
 || `SALE_SHIPMENT_WRONG_DELIVERY_SERVICE` | Delivery service not found ||
 || `BX_INVALID_VALUE` | Value of one of the fields did not pass validation before saving ||
 || `0` | Required fields not provided ||
+|| `0` | `priceDelivery must be a finite number when customPriceDelivery is Y.` — with `customPriceDelivery` = `Y`, the `priceDelivery` field is not provided or is not a number ||
 || `0` | Other errors (e.g., fatal errors) ||
 |#
 

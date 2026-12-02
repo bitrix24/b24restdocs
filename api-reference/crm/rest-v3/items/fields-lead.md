@@ -90,6 +90,10 @@ Can be edited, filtered, and sorted ||
 [```string | null```](../../../data-types.md) | Additional information about the lead stage.
 
 Can be edited, filtered, and sorted ||
+|| **isReturnCustomer**
+[`boolean`](../../../data-types.md) | Repeat lead — a lead from a client who already exists in CRM: `true` — yes, `false` — no.
+
+Read-only. Can be filtered and sorted ||
 || **id**
 [`integer`](../../../data-types.md) | Lead ID. Assigned on creation.
 
@@ -145,7 +149,7 @@ Can be edited, filtered, and sorted ||
 || **comments**
 [```string | null```](../../../data-types.md) | Comment on the lead. Supports BB codes, for example, `[b]text[/b]`.
 
-Can be edited. Cannot be filtered or sorted ||
+Can be edited. Can be filtered with the `search` operator — [comment text search](./crm-entity-list-rest-v3.md#comments-search), and checked for emptiness: `=` or `!=` with the `null` value. Cannot be sorted ||
 || **originatorId**
 [```string | null```](../../../data-types.md) | ID of the external system the lead came from. Use together with `originId` to link the lead to an external source.
 

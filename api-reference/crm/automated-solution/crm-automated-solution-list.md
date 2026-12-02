@@ -1008,6 +1008,7 @@ HTTP status: **400**
 ## Continue Learning
 
 - [{#T}](./index.md)
+- [{#T}](./crm-automated-solution-list-rest-v3.md)
 - [{#T}](./crm-automated-solution-add.md)
 - [{#T}](./crm-automated-solution-update.md)
 - [{#T}](./crm-automated-solution-get.md)

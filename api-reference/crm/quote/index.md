@@ -64,7 +64,7 @@ This sequence is for existing integrations that use previous-version methods. Fo
 
 **Client.** The company and contacts the estimate is addressed to. An estimate has a single company, and its identifier is passed in the field `COMPANY_ID`. There can be several contacts, and their identifiers are passed as an array in the multiple field `CONTACT_IDS`. You can find the required identifiers using the methods [crm.company.list](../companies/crm-company-list.md) and [crm.contact.list](../contacts/crm-contact-list.md). To read and change the contacts of an estimate that already exists one by one, it is more convenient to use the group of methods [crm.quote.contact.*](./contacts/index.md): the `CONTACT_IDS` field is not returned by [crm.quote.get](./crm-quote-get.md) and [crm.quote.list](./crm-quote-list.md).
 
-**Deal.** An estimate can be created based on a deal and vice versa. The deal identifier is stored in the estimate field `DEAL_ID` and can be passed to the methods [crm.quote.add](./crm-quote-add.md) and [crm.quote.update](./crm-quote-update.md).
+**Deal.** An estimate can be created based on a deal and vice versa. The deal identifier is stored in the estimate field `DEAL_ID` and can be passed to the methods [crm.quote.add](./crm-quote-add.md) and [crm.quote.update](./crm-quote-update.md). To create a deal based on an estimate, use the REST 3.0 method [crm.quote.convert](../rest-v3/items/crm-quote-convert-rest-v3.md).
 
 **Lead.** If the estimate was issued for a lead, the lead identifier is stored in the field `LEAD_ID`. The field is filled in automatically when a lead is converted and can be modified using the same methods.
 

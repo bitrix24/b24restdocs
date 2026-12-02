@@ -58,7 +58,7 @@ An SPA type is linked to items, fields, pipelines, and other CRM types.
 
 **Other CRM types.** The `relations` object in the [crm.smartprocess.get](./crm-smart-process-get-rest-v3.md#relations) response shows which types an SPA item can be linked to and which items can be linked to it.
 
-**Digital workplaces.** The `primaryCustomSectionId` and `customSectionIds` fields specify the primary and other digital workplaces of the type. The [crm.automatedsolution.*](../../automated-solution/index.md) methods return the workplace directory.
+**Digital workplaces.** The `primaryCustomSectionId` and `customSectionIds` fields specify the primary and other digital workplaces of the type. The [crm.automatedsolution.*](../../automated-solution/index.md) methods return the workplace directory. The REST 3.0 method [crm.automatedsolution.list](../../automated-solution/crm-automated-solution-list-rest-v3.md) returns the SPAs of a workplace by `entityTypeId`.
 
 ## Methods of the Previous Version
 

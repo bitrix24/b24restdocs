@@ -303,6 +303,8 @@ Possible values:
 
 For example, if the delivery service automatically calculated the cost at 500 dollars, but the manager manually set the cost at 200 dollars, then the custom delivery cost indicator will be automatically set to `Y`.
 
+The field can be passed in [sale.shipment.add](./shipment/sale-shipment-add.md) and [sale.shipment.update](./shipment/sale-shipment-update.md). With `Y`, the delivery cost is taken from `priceDelivery`.
+
 Possible values:
 - `Y` — yes
 - `N` — no ||

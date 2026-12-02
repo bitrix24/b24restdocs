@@ -1,0 +1,19 @@
+title: Check-in
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Get Employee Check-in Markers
+    href: stafftrack-checkin-list.md
+  - name: Get an Employee's Daily Distance
+    href: stafftrack-checkin-distance-get.md
+  - name: Get the Daily Distance of All Employees
+    href: stafftrack-checkin-distance-list.md
+  - name: Get a List of Check-in Marker Fields
+    href: stafftrack-checkin-field-list.md
+  - name: Get a Check-in Marker Field
+    href: stafftrack-checkin-field-get.md
+  - name: Get a List of Employee Distance Fields
+    href: stafftrack-checkin-distance-field-list.md
+  - name: Get an Employee Distance Field
+    href: stafftrack-checkin-distance-field-get.md

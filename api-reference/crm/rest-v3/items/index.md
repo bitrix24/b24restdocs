@@ -15,7 +15,7 @@ These methods belong to REST 3.0. The call specifics and response format of the 
 
 {% endnote %}
 
-The methods in this group create, update, retrieve, and delete CRM items: deals, leads, contacts, companies, estimates, invoices, my companies, and SPA items. The object type is part of the method name: `crm.deal.add` creates a deal, `crm.lead.add` creates a lead, and `crm.smartprocess1038.add` creates an SPA item with the type ID `1038`.
+The methods in this group create, update, retrieve, and delete CRM items: deals, leads, contacts, companies, estimates, invoices, my companies, and SPA items. The object type is part of the method name: `crm.deal.add` creates a deal, `crm.lead.add` creates a lead, and `crm.smartprocess1038.add` creates an SPA item with the type ID `1038`. Separate methods return the current user's permissions for an item, set the primary company of a contact, and create a deal from an estimate.
 
 > Quick navigation: [all methods](#all-methods)
 
@@ -44,7 +44,7 @@ The set of methods available for an SPA depends on the settings of its type. For
 1. Look up the fields of the object type on its fields page or with the [crm.&lt;type&gt;.field.list](../fields/crm-entity-field-list-rest-v3.md) method. The method shows which fields can be edited, filtered, and sorted
 2. Create an item with the [crm.&lt;type&gt;.add](./crm-entity-add-rest-v3.md) method. Leads, companies, and my companies require the `title` field, and contacts require `name` or `lastName`. To create an item based on an existing one, use [crm.&lt;type&gt;.copy](./crm-entity-copy-rest-v3.md): the method copies fields and product rows, and you can override values in `fields`. Activities are not copied, and CRM documents do not have this method
 3. Retrieve an item with the [crm.&lt;type&gt;.get](./crm-entity-get-rest-v3.md) method or a list of items with the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) method. Without the `select` parameter, these methods return only `id`: list the fields you need in `select`
-4. Update an item with the [crm.&lt;type&gt;.update](./crm-entity-update-rest-v3.md) method. To add or remove a single value of a multiple field, such as a phone number or a contact, use [crm.&lt;type&gt;.addfieldvalue](./crm-entity-add-field-value-rest-v3.md) and [crm.&lt;type&gt;.deletefieldvalue](./crm-entity-delete-field-value-rest-v3.md)
+4. Update an item with the [crm.&lt;type&gt;.update](./crm-entity-update-rest-v3.md) method. To add or remove a single value of a multiple field, such as a phone number or a contact, use [crm.&lt;type&gt;.addfieldvalue](./crm-entity-add-field-value-rest-v3.md) and [crm.&lt;type&gt;.deletefieldvalue](./crm-entity-delete-field-value-rest-v3.md). To check in advance whether the user can update and delete the item and which stages they can move it to, use the [crm.&lt;type&gt;.permissions.get](./crm-entity-permissions-get-rest-v3.md) method
 5. Delete an item with the [crm.&lt;type&gt;.delete](./crm-entity-delete-rest-v3.md) method
 
 ## My Company
@@ -55,13 +55,15 @@ The `crm.mycompany.*` methods are available only to a CRM administrator. To read
 
 ## Relationship with Other Objects
 
-A CRM item is linked to pipelines, custom fields, contacts and companies, products, requisites, activities, change history, the recycle bin, and the card view.
+A CRM item is linked to pipelines, custom fields, contacts and companies, other CRM items, products, requisites, activities, change history, the recycle bin, and the card view.
 
-**Pipelines and stages.** The item's pipeline is stored in the `categoryId` field, and its stage in `stageId`. Retrieve the values with the [crm.&lt;type&gt;.category.list](../categories/crm-entity-category-list-rest-v3.md) and [crm.&lt;type&gt;.category.stage.list](../categories/crm-entity-category-stage-list-rest-v3.md) methods. Deals, contacts, companies, and SPAs have pipelines; deals and SPAs have stages.
+**Pipelines and stages.** The item's pipeline is stored in the `categoryId` field, and its stage in `stageId`. Retrieve the values with the [crm.&lt;type&gt;.category.list](../categories/crm-entity-category-list-rest-v3.md) and [crm.&lt;type&gt;.category.stage.list](../categories/crm-entity-category-stage-list-rest-v3.md) methods. Deals, contacts, companies, and SPAs have pipelines; deals and SPAs have stages. The stages of the current pipeline to which the user can move the item are returned by the [crm.&lt;type&gt;.permissions.get](./crm-entity-permissions-get-rest-v3.md) method in the `allowedStagesId` field.
 
 **Custom fields.** Values are passed in the same `fields` object by field name, for example, `UF_CRM_1687529546`. The fields themselves are created and updated by the [crm.&lt;type&gt;.field.custom.*](../fields/crm-entity-field-custom-list-rest-v3.md) group of methods.
 
-**Contacts and companies.** Deals, leads, estimates, invoices, and SPA items are linked to contacts via the `contactsId` field and to a company via `companyId`. The primary contact is set by the [crm.&lt;type&gt;.setprimarycontact](./crm-entity-set-primary-contact-rest-v3.md) method.
+**Contacts and companies.** Deals, leads, estimates, invoices, and SPA items are linked to contacts via the `contactsId` field and to a company via `companyId`. The primary contact is set by the [crm.&lt;type&gt;.setprimarycontact](./crm-entity-set-primary-contact-rest-v3.md) method. A contact is linked to companies via the `companiesId` field, and its primary company is returned in `companyId`. The primary company of a contact is set by the [crm.contact.setprimarycompany](./crm-contact-set-primary-company-rest-v3.md) method.
+
+**Estimate and deal.** A deal is created based on an estimate by the [crm.quote.convert](./crm-quote-convert-rest-v3.md) method with `entityTypeId` equal to `2`. The method checks the required deal fields and runs the deal's automation rules and workflows. The estimate's custom fields must be synchronized with the deal fields, otherwise the deal is not created.
 
 **Product rows.** Products of deals, leads, estimates, invoices, and SPAs are stored separately from the item fields. They are handled by the [crm.&lt;type&gt;.productrow.*](../product-rows/crm-entity-product-row-list-rest-v3.md) group of methods.
 
@@ -90,6 +92,10 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, produc
 || [crm.&lt;type&gt;.copy](./crm-entity-copy-rest-v3.md) | Creates a copy of an item, values of fields can be overridden in `fields` ||
 || [crm.&lt;type&gt;.delete](./crm-entity-delete-rest-v3.md) | Deletes an item ||
 || [crm.&lt;type&gt;.aggregate](./crm-entity-aggregate-rest-v3.md) | Counts items by filter ||
+|| [crm.&lt;type&gt;.permissions.get](./crm-entity-permissions-get-rest-v3.md) | Returns the current user's permissions for an item: update, deletion, and available stages ||
+|| [crm.&lt;type&gt;.permissions.field.list](./crm-entity-permissions-field-list-rest-v3.md) | Returns a list of item permission fields ||
+|| [crm.&lt;type&gt;.permissions.field.get](./crm-entity-permissions-field-get-rest-v3.md) | Returns the description of an item permission field by name ||
+|| [crm.quote.convert](./crm-quote-convert-rest-v3.md) | Creates a deal from an estimate ||
 |#
 
 ### Multiple Fields and Contacts
@@ -99,6 +105,7 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, produc
 || [crm.&lt;type&gt;.addfieldvalue](./crm-entity-add-field-value-rest-v3.md) | Adds a value to a multiple field and keeps the other values ||
 || [crm.&lt;type&gt;.deletefieldvalue](./crm-entity-delete-field-value-rest-v3.md) | Removes a value from a multiple field and keeps the other values ||
 || [crm.&lt;type&gt;.setprimarycontact](./crm-entity-set-primary-contact-rest-v3.md) | Makes a linked contact primary ||
+|| [crm.contact.setprimarycompany](./crm-contact-set-primary-company-rest-v3.md) | Makes a linked company primary for a contact ||
 |#
 
 ### My Company

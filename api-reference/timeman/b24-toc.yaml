@@ -19,6 +19,10 @@ items:
     include:
       path: record/b24-toc.yaml
       mode: link
+  - name: Work Reports
+    include:
+      path: fullreport/b24-toc.yaml
+      mode: link
   - name: Office Networks
     include:
       path: networkrange/b24-toc.yaml

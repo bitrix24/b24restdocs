@@ -17,12 +17,22 @@ items:
     href: crm-entity-delete-rest-v3.md
   - name: Count Items
     href: crm-entity-aggregate-rest-v3.md
+  - name: Get User Permissions for an Item
+    href: crm-entity-permissions-get-rest-v3.md
+  - name: Get a List of Item Permission Fields
+    href: crm-entity-permissions-field-list-rest-v3.md
+  - name: Get an Item Permission Field Description
+    href: crm-entity-permissions-field-get-rest-v3.md
   - name: Add a Value to a Multiple Field
     href: crm-entity-add-field-value-rest-v3.md
   - name: Remove a Value from a Multiple Field
     href: crm-entity-delete-field-value-rest-v3.md
   - name: Make a Linked Contact Primary
     href: crm-entity-set-primary-contact-rest-v3.md
+  - name: Make a Linked Company Primary for a Contact
+    href: crm-contact-set-primary-company-rest-v3.md
+  - name: Create a Deal from an Estimate
+    href: crm-quote-convert-rest-v3.md
   - name: Get Requisites and Contacts of My Company
     href: crm-my-company-basic-get-rest-v3.md
   - name: Get a List of My Companies with Requisites and Contacts

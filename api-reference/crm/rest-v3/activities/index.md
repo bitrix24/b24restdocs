@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Activities are calls, meetings, emails, tasks, and other actions employees perform with a client. An activity is bound to one or more CRM items and is shown in their cards. REST 3.0 methods read activities, complete and reopen them, delete them, change their bindings to items, and work with CRM emails: read the text and the thread, and send a reply. Separate methods read an item's telephony calls and Open Channel chats together with call and session data.
+Activities are calls, meetings, emails, tasks, and other actions employees perform with a client. An activity is bound to one or more CRM items and is shown in their cards. REST 3.0 methods read activities, complete and reopen them, delete them, change their bindings to items, and work with CRM emails: read the text and the thread, send an email and a reply. Separate methods read an item's telephony calls and Open Channel chats together with call and session data, and send and read an item's SMS messages.
 
 > Quick navigation: [all methods](#all-methods)
 >
@@ -17,7 +17,7 @@ Activities are calls, meetings, emails, tasks, and other actions employees perfo
 
 {% note warning "" %}
 
-REST 3.0 methods cannot yet create or update activities. Use the previous version methods: [crm.activity.todo.add](../../timeline/activities/todo/crm-activity-todo-add.md) for a universal activity and [crm.activity.add](../../timeline/activities/activity-base/crm-activity-add.md) for activities of other types.
+REST 3.0 methods create only emails and SMS messages: an email is sent by [crm.&lt;type&gt;.activity.email.send](./crm-entity-activity-email-send-rest-v3.md), an SMS by [crm.&lt;type&gt;.activity.sms.send](./crm-entity-activity-sms-send-rest-v3.md) and [crm.&lt;type&gt;.activity.sms.add](./crm-entity-activity-sms-add-rest-v3.md). REST 3.0 methods cannot update activities. For activities of other types, use the previous version methods: [crm.activity.todo.add](../../timeline/activities/todo/crm-activity-todo-add.md) for a universal activity and [crm.activity.add](../../timeline/activities/activity-base/crm-activity-add.md) for the rest.
 
 {% endnote %}
 
@@ -49,13 +49,15 @@ My company and B2E documents have no activity methods. SPA type IDs `entityTypeI
 
 ## Relationship with Other Objects
 
-An activity is linked to CRM items, employees, mail, telephony, and Open Channels.
+An activity is linked to CRM items, employees, mail, SMS, telephony, and Open Channels.
 
 **CRM items.** An activity is bound to one or more items: the bindings are returned in the `bindings` field as `entityTypeId` and `entityId` pairs. Permission for an activity follows from the permissions for the items it is bound to. Bindings are changed by the [crm.activity.binding.bind](./crm-activity-binding-bind-rest-v3.md), [unbind](./crm-activity-binding-unbind-rest-v3.md), and [move](./crm-activity-binding-move-rest-v3.md) methods. The last binding cannot be removed; it can only be moved to another item. Object type IDs are returned by the [crm.dictionary.entitytype.list](../dictionaries/crm-dictionary-list-rest-v3.md) method.
 
 **Employees.** `assignedById` contains the responsible person, `authorId` the author, and `editorId` the last person who changed the activity. Employee data can be retrieved with the [user.get](../../../user/user-get.md) method.
 
 **Mail.** CRM emails are activities with `providerId` equal to `CRM_EMAIL`. An email is returned by [crm.activity.email.get](./crm-activity-email-get-rest-v3.md), the conversation by [crm.activity.email.getthread](./crm-activity-email-get-thread-rest-v3.md), and a reply is sent by [crm.activity.email.reply](./crm-activity-email-reply-rest-v3.md). You can retrieve and send an email on behalf of an item with the `crm.<type>.activity.email.*` methods.
+
+**SMS.** SMS messages are activities with `providerId` equal to `CRM_SMS`. Channels, sender numbers, and recipient numbers for an item are returned by the [crm.&lt;type&gt;.activity.sms.sendconfig](./crm-entity-activity-sms-send-config-rest-v3.md) method. The [crm.&lt;type&gt;.activity.sms.send](./crm-entity-activity-sms-send-rest-v3.md) method sends a message through the selected channel and saves it as an activity, while [crm.&lt;type&gt;.activity.sms.add](./crm-entity-activity-sms-add-rest-v3.md) only saves as an activity an SMS sent by other means. The [crm.&lt;type&gt;.activity.sms.get](./crm-entity-activity-sms-get-rest-v3.md) and [crm.&lt;type&gt;.activity.sms.list](./crm-entity-activity-sms-list-rest-v3.md) methods return SMS messages with the channel, sender, and delivery status. My company and B2E documents have no SMS methods.
 
 **Telephony.** Calls are activities with `providerId` equal to `VOXIMPLANT_CALL`. In addition to activity fields, the [crm.&lt;type&gt;.activity.call.get](./crm-entity-activity-call-get-rest-v3.md) and [crm.&lt;type&gt;.activity.call.list](./crm-entity-activity-call-list-rest-v3.md) methods return the call direction, duration, outcome, recording, comment, rating, line, and number. The methods are read-only. My company and B2E documents do not have them.
 
@@ -160,6 +162,19 @@ The descriptions of fields with the `filterable` and `sortable` attributes are r
 || [crm.&lt;type&gt;.activity.call.list](./crm-entity-activity-call-list-rest-v3.md) | Returns the calls of a single item ||
 || [crm.&lt;type&gt;.activity.openline.get](./crm-entity-activity-openline-get-rest-v3.md) | Returns an item Open Channel chat with session data ||
 || [crm.&lt;type&gt;.activity.openline.list](./crm-entity-activity-openline-list-rest-v3.md) | Returns the Open Channel chats of a single item ||
+|#
+
+### Item SMS
+
+#|
+|| **Method** | **Description** ||
+|| [crm.&lt;type&gt;.activity.sms.send](./crm-entity-activity-sms-send-rest-v3.md) | Sends an SMS from a CRM item and saves it as an activity ||
+|| [crm.&lt;type&gt;.activity.sms.add](./crm-entity-activity-sms-add-rest-v3.md) | Saves as an activity an SMS sent by other means ||
+|| [crm.&lt;type&gt;.activity.sms.get](./crm-entity-activity-sms-get-rest-v3.md) | Returns an item SMS with the channel and delivery status ||
+|| [crm.&lt;type&gt;.activity.sms.list](./crm-entity-activity-sms-list-rest-v3.md) | Returns the SMS messages of a single item ||
+|| [crm.&lt;type&gt;.activity.sms.sendconfig](./crm-entity-activity-sms-send-config-rest-v3.md) | Returns channels, senders, and recipients for sending an SMS ||
+|| [crm.&lt;type&gt;.activity.sms.field.list](./crm-entity-activity-sms-field-list-rest-v3.md) | Returns the list of SMS fields with flags: required when sending, filterable, and sortable ||
+|| [crm.&lt;type&gt;.activity.sms.field.get](./crm-entity-activity-sms-field-get-rest-v3.md) | Returns the description of an SMS field by name ||
 |#
 
 ### Activities Without an Object Type

@@ -155,7 +155,7 @@ Can be edited, filtered, and sorted ||
 || **comments**
 [```string | null```](../../../data-types.md) | Comment on the estimate. Supports BB codes, for example, `[b]text[/b]`.
 
-Can be edited. Cannot be filtered or sorted ||
+Can be edited. Can be filtered with the `search` operator — [comment text search](./crm-entity-list-rest-v3.md#comments-search), and checked for emptiness: `=` or `!=` with the `null` value. Cannot be sorted ||
 || **webformId**
 [```integer | null```](../../../data-types.md) | ID of the CRM form through which the estimate was created. If the estimate was not created by a form, `null`. The list of forms is returned by the [crm.form.list](../../form/crm-form-list.md) method.
 
@@ -480,5 +480,6 @@ For a multiple custom field, `UF_CRM_…_data` is an array of such objects.
 - [{#T}](./crm-entity-update-rest-v3.md)
 - [{#T}](./crm-entity-get-rest-v3.md)
 - [{#T}](./crm-entity-list-rest-v3.md)
+- [{#T}](./crm-quote-convert-rest-v3.md)
 - [{#T}](../fields/crm-entity-field-list-rest-v3.md)
 - [{#T}](../../../rest-v3.md)

@@ -163,6 +163,10 @@ items:
     include:
       path: chats/b24-toc.yaml
       mode: link
+  - name: Check-in
+    include:
+      path: stafftrack/b24-toc.yaml
+      mode: link
   - name: Deprecated Methods
     include:
       path: outdated/b24-toc.yaml

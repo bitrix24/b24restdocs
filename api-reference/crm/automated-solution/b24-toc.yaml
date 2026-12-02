@@ -9,9 +9,17 @@ items:
     href: crm-automated-solution-update.md
   - name: Retrieve Digital Workspace Data by ID
     href: crm-automated-solution-get.md
+  - name: Retrieve Digital Workspace Data by ID v 3.0
+    href: crm-automated-solution-get-rest-v3.md
   - name: Get a List of Digital Workspaces
     href: crm-automated-solution-list.md
+  - name: Get a List of Digital Workspaces v 3.0
+    href: crm-automated-solution-list-rest-v3.md
   - name: Delete a Digital Workspace
     href: crm-automated-solution-delete.md
   - name: Retrieve Digital Workspace Fields
     href: crm-automated-solution-fields.md
+  - name: Get a List of Digital Workspace Fields v 3.0
+    href: crm-automated-solution-field-list-rest-v3.md
+  - name: Get a Digital Workspace Field Description v 3.0
+    href: crm-automated-solution-field-get-rest-v3.md

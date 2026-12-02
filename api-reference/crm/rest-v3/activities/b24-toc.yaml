@@ -27,6 +27,22 @@ items:
         href: crm-entity-activity-openline-get-rest-v3.md
       - name: Get a List of Item Open Channel Chats
         href: crm-entity-activity-openline-list-rest-v3.md
+  - name: Item SMS
+    items:
+      - name: Send an SMS
+        href: crm-entity-activity-sms-send-rest-v3.md
+      - name: Save a Sent SMS
+        href: crm-entity-activity-sms-add-rest-v3.md
+      - name: Get an SMS
+        href: crm-entity-activity-sms-get-rest-v3.md
+      - name: Get a List of Item SMS
+        href: crm-entity-activity-sms-list-rest-v3.md
+      - name: Get SMS Sending Settings
+        href: crm-entity-activity-sms-send-config-rest-v3.md
+      - name: Get a List of SMS Fields
+        href: crm-entity-activity-sms-field-list-rest-v3.md
+      - name: Get an SMS Field Description
+        href: crm-entity-activity-sms-field-get-rest-v3.md
   - name: Activities Without an Object Type
     items:
       - name: Get an Activity

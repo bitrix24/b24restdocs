@@ -2,6 +2,13 @@
 
 ## 2026
 
+### December 2, 2026
+
+- Added CRM methods in REST 3.0: user permissions for an item [crm.&lt;type&gt;.permissions.get](./api-reference/crm/rest-v3/items/crm-entity-permissions-get-rest-v3.md), the primary company of a contact [crm.contact.setprimarycompany](./api-reference/crm/rest-v3/items/crm-contact-set-primary-company-rest-v3.md), deal creation from an estimate [crm.quote.convert](./api-reference/crm/rest-v3/items/crm-quote-convert-rest-v3.md), item SMS [crm.&lt;type&gt;.activity.sms.*](./api-reference/crm/rest-v3/activities/index.md), and digital workplaces [crm.automatedsolution.get](./api-reference/crm/automated-solution/crm-automated-solution-get-rest-v3.md) and [crm.automatedsolution.list](./api-reference/crm/automated-solution/crm-automated-solution-list-rest-v3.md), including the `field.list` and `field.get` methods for retrieving the field schema
+- Added the [Check-in](./api-reference/stafftrack/index.md) section with REST 3.0 methods: employee check-ins for a period [stafftrack.checkin.list](./api-reference/stafftrack/stafftrack-checkin-list.md), and distance by day [stafftrack.checkin.distance.get](./api-reference/stafftrack/stafftrack-checkin-distance-get.md) and [stafftrack.checkin.distance.list](./api-reference/stafftrack/stafftrack-checkin-distance-list.md), including the `field.list` and `field.get` methods for retrieving the field schema
+- Added Time Tracking methods in REST 3.0: [work reports](./api-reference/timeman/fullreport/index.md) [timeman.fullreport.list](./api-reference/timeman/fullreport/timeman-fullreport-list.md) and their comments [timeman.fullreport.comment.list](./api-reference/timeman/fullreport/timeman-fullreport-comment-list.md), and workday comments [timeman.record.comment.list](./api-reference/timeman/record/timeman-record-comment-list.md), including the `field.list` and `field.get` methods for retrieving the field schema. The [timeman.record.list](./api-reference/timeman/record/timeman-record-list.md) method now returns the `comments` field
+- Added [comment search](./api-reference/crm/rest-v3/items/crm-entity-list-rest-v3.md#comments-search) for leads, deals, contacts, companies, and estimates in REST 3.0: the `search` operator for the `comments` field
+
 ### November 27, 2026
 
 - Added e-Signature for HR methods in REST 3.0: [sign.b2e.template.*](./api-reference/sign/index.md#templates) send an employee a document using a company template or template bundle, and [sign.b2e.legal.*](./api-reference/sign/index.md#legal) store personal details in the employee profile

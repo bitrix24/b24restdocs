@@ -103,7 +103,7 @@ A filter is an array of conditions. The conditions in the array are combined wit
 - `["field", "operator", value]` — for example, `["opportunity", ">=", 10000]`
 - `["field", value]` — the `=` operator, or `in` for an array value: `["id", [17, 19]]`
 
-Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `between`. They are described in the [REST 3.0 overview](../../../rest-v3.md#operators). There are no other operators: `like` and partial string search are not supported, and `["title", "=", "Supply"]` finds only items with exactly this title.
+Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `between`. They are described in the [REST 3.0 overview](../../../rest-v3.md#operators). The `comments` field also supports the `search` operator for [comment text search](#comments-search). There are no other operators: `like` and partial string search are not supported for other fields, and `["title", "=", "Supply"]` finds only items with exactly this title.
 
 You can filter by fields whose `filterable` attribute is `true` in the [crm.&lt;type&gt;.field.list](../fields/crm-entity-field-list-rest-v3.md) response. The value must match the field type:
 
@@ -162,6 +162,34 @@ A condition can be set on a field of a related object using dot notation:
 - the time of the last communication — `["lastCommunication.callTime", ">", "2026-11-01T00:00:00+03:00"]`
 
 Fields of employees, stages, pipelines, and other reference lists cannot be filtered using dot notation: `["assignedBy.lastName", "=", "Schmidt"]` causes the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. Filter by ID instead: `assignedById`, `stageId`, `categoryId`.
+
+#### Comment Search {#comments-search}
+
+For leads, deals, contacts, companies, and estimates, the `comments` field is filtered with the `search` operator, a case-insensitive search through the comment text. A word is matched as part of the text: the query `Bitrix` finds a comment containing the word `BitrixGPT`.
+
+```json
+{
+    "filter": [
+        ["comments", "search", "delivery | payment"]
+    ]
+}
+```
+
+Search string syntax:
+
+- words separated by a space or `&` — the comment contains all the words
+- words separated by `|` — the comment contains at least one of the words
+- `~` before a word — the comment does not contain the word, for example, `delivery & ~payment`
+- a phrase in double quotes is matched as a whole
+
+Limitations:
+
+- the search string must not be empty and must not exceed 2000 bytes
+- each search word counts as a condition and is included in the limit of 100 filter conditions
+- the `search` operator works only with the `comments` field and only in the `list` and [aggregate](./crm-entity-aggregate-rest-v3.md) methods
+- for SPAs, invoices, and my companies, the `comments` field cannot be filtered: the method returns the "requires attribute `Filterable`" error
+
+To find items with or without a comment, use `["comments", "!=", null]` and `["comments", "=", null]`. Other operators and values with the `comments` field cause the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error.
 
 #### Empty Values and Multiple Fields
 
@@ -668,6 +696,8 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION`
 || `-` | Invalid filter `Filter node limit exceeded.` | Reduce the filter to 100 conditions and groups ||
 || `-` | Invalid filter `Filter depth limit exceeded.` | Reduce group nesting to 8 levels ||
 || `-` | Invalid filter `Filter collection operand limit exceeded.` | Pass no more than 1000 values in all `in` lists ||
+|| `-` | Invalid filter `Comment search length limit exceeded.` | Shorten the `comments` search string to 2000 bytes ||
+|| `-` | Invalid filter `Invalid comment search expression.` | Fix the `comments` search string: for example, close parentheses and quotation marks ||
 |#
 
 #### Unknown Filter Operator

@@ -362,6 +362,7 @@ HTTP Status: **400**
 || `ERROR_ENTITY_ALREADY_EXISTS` | Entity already exists | Storage with `ENTITY_NEW` already exists. ||
 || `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | Parameter `ENTITY` was not provided or is empty after cleaning. ||
 || `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | `ENTITY_NEW` value is too long. ||
+|| `ERROR_ARGUMENT` | Argument 'NAME' must be a scalar value | An array or an object is passed in `NAME`. ||
 || `ACCESS_DENIED` | Access denied! | Insufficient permissions to modify the storage. ||
 || `ERROR_CORE` | Internal error updating entity. Try updating again. | Internal error while updating the storage. ||
 |#

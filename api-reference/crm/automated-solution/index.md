@@ -17,11 +17,19 @@ In Bitrix24, they are located in the section *Automation > Digital Workspaces > 
 >
 > User documentation: [Digital Workspaces](https://helpdesk.bitrix24.com/open/19160354/)
 
+## Digital Workspaces in REST 3.0
+
+[REST 3.0](../../rest-v3.md) provides the read methods [crm.automatedsolution.get](./crm-automated-solution-get-rest-v3.md) and [crm.automatedsolution.list](./crm-automated-solution-list-rest-v3.md) and the field description methods [crm.automatedsolution.field.list](./crm-automated-solution-field-list-rest-v3.md) and [crm.automatedsolution.field.get](./crm-automated-solution-field-get-rest-v3.md). Workspaces are created, updated, and deleted by the methods of the previous version. Methods available in both API versions are marked `v 3.0` in the table.
+
+The REST 3.0 methods return SPAs as type identifiers `entityTypeId` in two fields: `primarySmartProcessTypeIds` lists the SPAs for which the workspace is primary, and `additionalSmartProcessTypeIds` lists the SPAs additionally placed in it. The methods of the previous version return type `id` values in the `typeIds` field. Type data by `entityTypeId` is returned by the [crm.smartprocess.get](../rest-v3/smart-process-types/crm-smart-process-get-rest-v3.md) method.
+
+Any user can call the REST 3.0 `crm.automatedsolution.list` method: it returns only the workspaces the user has access to.
+
 ## Getting Started
 
 1. Retrieve the `id` of an SPA type using the [crm.type.list](../universal/user-defined-object-types/crm-type-list.md) method, or create a type using the [crm.type.add](../universal/user-defined-object-types/crm-type-add.md) method
 2. Create a workspace using the [crm.automatedsolution.add](./crm-automated-solution-add.md) method and pass the type `id` values in the `typeIds` field
-3. Check the result using the [crm.automatedsolution.get](./crm-automated-solution-get.md) method, or find workspaces by filter using the [crm.automatedsolution.list](./crm-automated-solution-list.md) method
+3. Check the result using the [crm.automatedsolution.get](./crm-automated-solution-get.md) method, or find workspaces by filter using the [crm.automatedsolution.list](./crm-automated-solution-list.md) method. The REST 3.0 methods [crm.automatedsolution.get](./crm-automated-solution-get-rest-v3.md) and [crm.automatedsolution.list](./crm-automated-solution-list-rest-v3.md) return the workspace SPAs by `entityTypeId`
 4. Change the name or the set of SPAs using the [crm.automatedsolution.update](./crm-automated-solution-update.md) method
 5. Delete the workspace using the [crm.automatedsolution.delete](./crm-automated-solution-delete.md) method. Before deleting, remove its SPAs: pass an empty `typeIds` to `crm.automatedsolution.update`, and the SPAs return to CRM
 
@@ -46,14 +54,18 @@ In the self-hosted version of Bitrix24, digital workspaces are available startin
 
 > Scope: [`crm`](../../scopes/permissions.md)
 >
-> Who can execute the methods: a Bitrix24 administrator or a user with the "Edit automation solutions" or "Edit settings" permission for "Automated solutions" in CRM access permissions
+> Who can execute the methods: a Bitrix24 administrator or a user with the "Edit automation solutions" or "Edit settings" permission for "Automated solutions" in CRM access permissions. REST 3.0 methods `crm.automatedsolution.list`, `crm.automatedsolution.field.list`, and `crm.automatedsolution.field.get`: any user
 
 #|
 || **Method** | **Description** ||
 || [crm.automatedsolution.add](./crm-automated-solution-add.md) | Creates a digital workspace ||
 || [crm.automatedsolution.update](./crm-automated-solution-update.md) | Updates the digital workspace ||
 || [crm.automatedsolution.get](./crm-automated-solution-get.md) | Returns a digital workspace by identifier ||
+|| [crm.automatedsolution.get](./crm-automated-solution-get-rest-v3.md) | Returns a digital workspace and its SPAs by identifier v 3.0 ||
 || [crm.automatedsolution.list](./crm-automated-solution-list.md) | Returns a list of digital workspaces ||
+|| [crm.automatedsolution.list](./crm-automated-solution-list-rest-v3.md) | Returns a list of digital workspaces with filtering, sorting, and pagination v 3.0 ||
 || [crm.automatedsolution.delete](./crm-automated-solution-delete.md) | Deletes a digital workspace ||
 || [crm.automatedsolution.fields](./crm-automated-solution-fields.md) | Returns the description of digital workspace fields ||
+|| [crm.automatedsolution.field.list](./crm-automated-solution-field-list-rest-v3.md) | Returns a list of digital workspace fields with filter and sort attributes v 3.0 ||
+|| [crm.automatedsolution.field.get](./crm-automated-solution-field-get-rest-v3.md) | Returns the description of a digital workspace field by name v 3.0 ||
 |#
