@@ -11,3 +11,7 @@ items:
     href: bx24-select-access.md
   - name: Invoke CRM Object Selection Dialog
     href: bx24-select-crm.md
+  - name: Show a System Message Window
+    href: bx24-show-alert.md
+  - name: Show a Bitrix24 Notification
+    href: bx24-show-notification.md
