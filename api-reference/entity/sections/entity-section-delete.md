@@ -13,14 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access permission level `W` (write) or `X` (manage) on the data storage
 
-The `entity.section.delete` method removes a section from the application's data storage.
+The `entity.section.delete` method removes a section from the application's data storage together with its items, all nested sections, and their items.
 
-{% note info "" %}
+{% note warning "" %}
 
-The method works only in the context of the [application](../../../settings/app-installation/index.md).
+Deleted sections and items cannot be restored. To keep the items, move them to another section with the [entity.item.update](../items/entity-item-update.md) method before deletion, and move the nested sections with the [entity.section.update](./entity-section-update.md) method.
 
 {% endnote %}
-
 
 ## Method Parameters
 
@@ -30,11 +29,13 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method. ||
 || **ID**^*^
-[`integer`](../../data-types.md) | Identifier of the section to be deleted. ||
+[`integer`](../../data-types.md) | Identifier of the section.
+
+You can obtain the identifier using the [entity.section.get](./entity-section-get.md) method ||
 |#
 
 ## Code Examples
@@ -42,8 +43,8 @@ You can obtain the identifier using the [entity.get](../entities/entity-get.md) 
 {% include [Footnote about examples](../../../_includes/examples.md) %}
 
 Example of deleting a section where:
-- `ENTITY` — identifier of the storage `dish`
-- `ID` — identifier of the section `673`
+- `ENTITY` — identifier of the storage `dish`. Retrieve the identifier of your storage using the [entity.get](../entities/entity-get.md) method
+- `ID` — identifier of the section `673`. The [entity.section.get](./entity-section-get.md) method returns the identifiers of your sections
 
 {% list tabs %}
 
@@ -264,14 +265,14 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | The result of the method execution. Returns `true` for successful deletion. ||
+[`boolean`](../../data-types.md) | `true` if the section is deleted ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
 
 ## Error Handling
 
-HTTP status: **400**
+HTTP status: **400**, **403**
 
 ```json
 {
@@ -285,14 +286,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided or is empty after cleaning. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long. ||
-|| `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter is not provided or has a value of `0`. ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | The storage with the provided `ENTITY` was not found. ||
-|| `ERROR_SECTION_NOT_FOUND` | Section not found | The section with the specified `ID` was not found in this storage. ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to delete the section. ||
-|| `ERROR_CORE` | Internal error deleting entity section. Try deleting again. | Internal error while deleting the section. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter is not provided ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_SECTION_NOT_FOUND` | Section not found | A section with the specified `ID` is not found ||
+|| `400` | `ERROR_CORE` | Internal error deleting entity section. Try deleting again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `W` or `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

@@ -11,16 +11,15 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`entity`](../../scopes/permissions.md)
 >
-> Who can execute the method: any user upon application authorization
+> Who can execute the method: a user with access permission level `R` (read) or higher on the data storage
 
-The `entity.section.get` method retrieves a list of sections from the application's data storage.
+The `entity.section.get` method returns a list of sections from the application's data storage.
 
 {% note info "" %}
 
 The method works only in the context of an [application](../../../settings/app-installation/index.md).
 
 {% endnote %}
-
 
 ## Method Parameters
 
@@ -30,7 +29,7 @@ The method works only in the context of an [application](../../../settings/app-i
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method. ||
 || **SORT**
@@ -49,9 +48,9 @@ where:
 - `field_n` — sorting field
 - `value_n` — sorting direction: `ASC` or `DESC`
 
-Refer to the [Section Type](#section) for a list of available sorting fields.
+Sorting fields: `ID`, `NAME`, `CODE`, `ACTIVE`, `SORT`, `SECTION` (parent section), `CREATED` (creation date), `CREATED_BY`, `MODIFIED_BY`, `DEPTH_LEVEL`, `LEFT_MARGIN`. With any other field, for example `DATE_CREATE`, the method sorts sections by the modification date `TIMESTAMP_X`.
 
-The default is `{"ID":"ASC"}`.
+Default: `{"ID":"ASC"}`.
 
 Example: `{"NAME":"ASC","ID":"DESC"}` ||
 || **FILTER**
@@ -70,20 +69,28 @@ where:
 - `field_n` — filtering field
 - `value_n` — filter value
 
-Refer to the [Section Type](#section) for a list of available filtering fields.
+Filtering fields: `ID`, `NAME`, `CODE`, `ACTIVE`, `TIMESTAMP_X`, `DATE_CREATE`, `CREATED_BY`, `MODIFIED_BY`, `DEPTH_LEVEL`.
+
+To select the subsections of a section, pass its identifier in the `SECTION_ID` key, for example `{"SECTION_ID": 671}`.
 
 You can add prefixes to the keys `field_n`:
 - `>=` — greater than or equal to
 - `>` — greater than
 - `<=` — less than or equal to
 - `<` — less than
-- `=` — equal (default)
+- `=` — equal, exact match
 - `!=` or `!` — not equal
-- `><` — range
+- `><` — in range, the value is an array of two bounds, for example `{"><ID": [100, 200]}`
 - `!><` — not in range
-- `%` — LIKE
-- `!%` — NOT LIKE
-- `?` — check for `null`/`not null` ||
+- `%` — contains a substring
+- `!%` — does not contain a substring
+- `?` — contains at least one of the substrings separated by a vertical bar
+
+Without a prefix, a string value is compared as a pattern: the `%` character in the value matches any sequence of characters. For example, `{"NAME": "Alpha%"}` selects sections whose names start with "Alpha". For an exact match, pass the `=` prefix.
+
+To select sections with an empty field, pass the value `false`: `{"CODE": false}`. For a non-empty field, use `{"!CODE": false}`.
+
+The filter ignores the `SECTION`, `SORT`, `DESCRIPTION`, and `ENTITY` fields, unknown fields, and unknown prefixes. The method skips these conditions without returning an error and selects sections using the remaining conditions ||
 || **start**
 [`integer`](../../data-types.md) | Pagination parameter.
 
@@ -472,12 +479,14 @@ HTTP Status: **200**
 || **total**
 [`integer`](../../data-types.md) | Total number of sections in the selection ||
 || **next**
-[`integer`](../../data-types.md) | Offset for retrieving the next page (if available) ||
+[`integer`](../../data-types.md) | The `start` value for the next page. The field is absent on the last page ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 #### Section Type {#section}
+
+The method returns numeric values as strings, for example `"ID": "671"`, and empty values as `null`. Custom fields `UF_*` are not included in the response.
 
 #| 
 || **Name**
@@ -485,7 +494,7 @@ HTTP Status: **200**
 || **ID**
 [`integer`](../../data-types.md) | Identifier of the section ||
 || **CODE**
-[`string`](../../data-types.md) | Symbolic code of the section ||
+[`string`](../../data-types.md) | Symbolic code of the section or `null` ||
 || **TIMESTAMP_X**
 [`datetime`](../../data-types.md) | Date and time of the last modification ||
 || **DATE_CREATE**
@@ -495,7 +504,7 @@ HTTP Status: **200**
 || **MODIFIED_BY**
 [`integer`](../../data-types.md) | Identifier of the user who modified the section ||
 || **ACTIVE**
-[`string`](../../data-types.md) | Active flag (`Y` or `N`) ||
+[`string`](../../data-types.md) | Active flag: `Y` or `N` ||
 || **SORT**
 [`integer`](../../data-types.md) | Sorting index ||
 || **NAME**
@@ -505,7 +514,7 @@ HTTP Status: **200**
 || **DETAIL_PICTURE**
 [`string`](../../data-types.md) | URL of the detailed section picture or `null` ||
 || **DESCRIPTION**
-[`string`](../../data-types.md) | Description of the section ||
+[`string`](../../data-types.md) | Description of the section or `null` ||
 || **LEFT_MARGIN**
 [`integer`](../../data-types.md) | Left boundary of the section in the tree ||
 || **RIGHT_MARGIN**
@@ -515,20 +524,12 @@ HTTP Status: **200**
 || **ENTITY**
 [`string`](../../data-types.md) | Identifier of the storage ||
 || **SECTION**
-[`integer`](../../data-types.md) | Identifier of the parent section or `null` ||
+[`integer`](../../data-types.md) | Identifier of the parent section. For a top-level section, `null` ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
-
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -542,10 +543,11 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | Parameter `ENTITY` is not provided or is empty after cleanup ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | `ENTITY` value is too long ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | Storage with the provided `ENTITY` not found ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found or is not available to the user ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

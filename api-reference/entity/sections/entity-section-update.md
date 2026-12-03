@@ -21,7 +21,6 @@ The method works only in the context of the [application](../../../settings/app-
 
 {% endnote %}
 
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -30,15 +29,21 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method. ||
 || **ID**^*^
-[`integer`](../../data-types.md) | Identifier of the section to be updated. ||
+[`integer`](../../data-types.md) | Identifier of the section.
+
+You can obtain the identifier using the [entity.section.get](./entity-section-get.md) method ||
 || **NAME**
-[`string`](../../data-types.md) | Name of the section. ||
+[`string`](../../data-types.md) | Name of the section. An empty string causes an error ||
 || **SECTION**
-[`integer`](../../data-types.md) | Identifier of the parent section. ||
+[`integer`](../../data-types.md) | Identifier of the new parent section in the same storage. The value `0` moves the section to the top level.
+
+A section cannot be moved inside itself or its subsection.
+
+You can obtain the identifier using the [entity.section.get](./entity-section-get.md) method ||
 || **ACTIVE**
 [`string`](../../data-types.md) | Active flag for the section:
 - `Y` — section is active
@@ -54,19 +59,21 @@ You can obtain the identifier using the [entity.get](../entities/entity-get.md) 
 || **DETAIL_PICTURE**
 [`file`](../../data-types.md) | Detailed image of the section. File format — see the article [How to upload files](../../files/how-to-upload-files.md). ||
 || **UF_**
-[`any`](../../data-types.md) | Custom fields of the section `UF_*`.
+[`any`](../../data-types.md) | Custom fields of the section `UF_*`. Each field is passed as a separate parameter in the format `"UF_CODE": value`, for example `"UF_COLOR": "#ff6600"`.
 
-Passed as separate parameters in the format `"UF_CODE": value`, for example: `"UF_COLOR": "#ff6600"` ||
+The field must already exist. If it does not, the method ignores its value without returning an error ||
 |#
+
+Fields that are not passed remain unchanged. To clear a text field, for example `DESCRIPTION`, pass an empty string.
 
 ## Code Examples
 
 {% include [Footnote about examples](../../../_includes/examples.md) %}
 
 Example of updating a section where:
-- `ENTITY` — identifier of the storage `dish`
-- `ID` — identifier of the section `673`
-- all main parameters are updated: `NAME`, `SECTION`, `ACTIVE`, `SORT`, `CODE`, `DESCRIPTION`, `PICTURE`, `DETAIL_PICTURE`, `UF_*`
+- `ENTITY` — identifier of the storage `dish`. Retrieve the identifier of your storage using the [entity.get](../entities/entity-get.md) method
+- `ID` — identifier of the section `673`. The [entity.section.get](./entity-section-get.md) method returns the identifiers of your sections
+- `NAME`, `SECTION`, `ACTIVE`, `SORT`, `CODE`, `DESCRIPTION`, `PICTURE`, `DETAIL_PICTURE`, `UF_*` — new field values
 
 {% list tabs %}
 
@@ -356,14 +363,14 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the method execution. Returns `true` for a successful update. ||
+[`boolean`](../../data-types.md) | `true` if the section is updated ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -377,15 +384,20 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided or is empty after cleaning. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long. ||
-|| `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter is not provided or has a value of `0`. ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | The storage with the provided `ENTITY` was not found. ||
-|| `ERROR_SECTION_NOT_FOUND` | Section not found | The section with the specified `ID` was not found in this storage. ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to update the section. ||
-|| `ERROR_CORE` | Internal error updating entity section. Try updating again. | Internal error while updating the section. ||
-|| `ERROR_CORE` | Invalid file type | An unsupported file type was provided in `PICTURE` or `DETAIL_PICTURE`. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter is not provided ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_SECTION_NOT_FOUND` | Section not found | A section with the specified `ID` is not found ||
+|| `400` | `ERROR_CORE` | `Section name is not specified.<br>` | An empty string is passed in `NAME` ||
+|| `400` | `ERROR_CORE` | `Incorrect parent section!<br>` | The section specified in `SECTION` is not found ||
+|| `400` | `ERROR_CORE` | `Section block code does not match that of the parent section!<br>` | The section specified in `SECTION` belongs to another storage ||
+|| `400` | `ERROR_CORE` | `Cannot move the section inside itself.<br>` | The section itself or its subsection is passed in `SECTION` ||
+|| `400` | `ERROR_CORE` | `Invalid file type<br>` | A non-image file is passed in `PICTURE` or `DETAIL_PICTURE` ||
+|| `400` | `ERROR_CORE` | Internal error updating entity section. Try updating again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `W` or `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

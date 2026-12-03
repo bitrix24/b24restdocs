@@ -13,14 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access permission level `X` (management) on the data storage
 
-The `entity.update` method updates the parameters of the application's data storage.
+The `entity.update` method changes the name, identifier, and access permissions of the application's data storage. Parameters that are not passed remain unchanged.
 
 {% note info "" %}
 
 The method works only in the context of the [application](../../../settings/app-installation/index.md).
 
 {% endnote %}
-
 
 ## Method Parameters
 
@@ -30,38 +29,37 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
 You can obtain the identifier using the [entity.get](./entity-get.md) method. ||
 || **NAME**
-[`string`](../../data-types.md) | New name for the storage. ||
+[`string`](../../data-types.md) | New name for the storage. An empty string causes an error ||
 || **ENTITY_NEW**
-[`string`](../../data-types.md) | New identifier for the storage.
+[`string`](../../data-types.md) | New identifier for the storage. After renaming, pass it to all methods in this section.
 
-Used for renaming the storage code.
+Allowed characters are `a-z`, `A-Z`, `0-9`, `_`. The method removes all other characters.
 
-Only characters `a-z`, `A-Z`, `0-9`, `_` are allowed.
-
-The maximum length is calculated dynamically using the formula:
-`50 - strlen("APP_<clientId>_")`. In most cases for Bitrix24, this is 13 characters. ||
+The maximum length depends on the application identifier `clientId`: `50 - strlen("APP_<clientId>_")`. For example, for a local application it is 16 characters. For details, see [Storage Identifier](../index.md#entity-id) ||
 || **ACCESS**
-[`object`](../../data-types.md) | New set of access permissions in the format `{"access_code":"permission_level"}`.
+[`object`](../../data-types.md) | New set of access permissions in the format `{"access_code":"permission_level"}`, for example `{"U1":"W","AU":"R"}`.
 
-Examples of access codes:
+The passed set replaces the previous one entirely: the method removes permissions that are not in `ACCESS`. An empty object `{}` does not change the permissions. To add a single permission, retrieve the current set with the [entity.rights](./entity-rights.md) method and pass it together with the new entry.
+
+The method accepts standard Bitrix24 access codes, for example:
 - `U<id>` — user, e.g., `U1`
 - `G<id>` — user group, e.g., `G2`
 - `AU` — all authorized users
 
-The method accepts standard access codes from Bitrix24. You can check the name of the code using the [access.name](../../common/system/access-name.md) method.
+You can check the name of the code using the [access.name](../../common/system/access-name.md) method.
 
-Supported levels:
+Permission levels:
 - `R` — read
 - `W` — write
 - `X` — management
 
-If a different level is provided, that access permission will not be added.
+The method skips an entry with any other level without an error. For details on what each level allows, see [Access Permission Levels](../index.md#access-levels).
 
-When `ACCESS` is provided, the current user is forcibly granted permission `X` (`U<id>`). ||
+The user who passes a non-empty `ACCESS` is automatically granted the `X` level on the storage ||
 |#
 
 ## Code Examples
@@ -71,7 +69,7 @@ When `ACCESS` is provided, the current user is forcibly granted permission `X` (
 Example of updating the storage, where:
 - `ENTITY` — identifier of the current storage `dish`
 - `NAME` — new name `Dishes v2`
-- `ENTITY_NEW` — new storage code `dish_v2`
+- `ENTITY_NEW` — new storage identifier `dish_v2`
 - `ACCESS` — access permissions: `U1` with level `W` and `AU` with level `R`
 
 {% list tabs %}
@@ -328,27 +326,19 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the method execution. Returns `true` on successful execution. ||
+[`boolean`](../../data-types.md) | `true` if the storage is updated. If only `ENTITY` is passed, the method also returns `true` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
-    "error": "ERROR_ENTITY_NOT_FOUND",
-    "error_description": "Entity not found"
-}
-```
-
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
+    "error": "ERROR_ENTITY_ALREADY_EXISTS",
+    "error_description": "Entity already exists"
 }
 ```
 
@@ -357,14 +347,16 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | Storage with the provided `ENTITY` not found. ||
-|| `ERROR_ENTITY_ALREADY_EXISTS` | Entity already exists | Storage with `ENTITY_NEW` already exists. ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | Parameter `ENTITY` was not provided or is empty after cleaning. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | `ENTITY_NEW` value is too long. ||
-|| `ERROR_ARGUMENT` | Argument 'NAME' must be a scalar value | An array or an object is passed in `NAME`. ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to modify the storage. ||
-|| `ERROR_CORE` | Internal error updating entity. Try updating again. | Internal error while updating the storage. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` or `ENTITY_NEW` value exceeds the allowed length ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'NAME' must be a scalar value | An array or object is passed in `NAME` ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_ENTITY_ALREADY_EXISTS` | Entity already exists | A storage with the identifier from `ENTITY_NEW` already exists ||
+|| `400` | `ERROR_CORE` | `Block name is not specified.<br>` | An empty string is passed in `NAME` ||
+|| `400` | `ERROR_CORE` | Internal error updating entity. Try updating again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -375,3 +367,4 @@ HTTP Status: **400**
 - [{#T}](./entity-get.md)
 - [{#T}](./entity-delete.md)
 - [{#T}](./entity-rights.md)
+- [{#T}](./index.md)

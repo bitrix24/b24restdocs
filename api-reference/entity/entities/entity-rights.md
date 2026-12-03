@@ -12,17 +12,16 @@ Choose a tool for working with an AI agent:
 > Scope: [`entity`](../../scopes/permissions.md)
 >
 > Who can execute the method:
-> - Any user can retrieve current permissions
+> - A user with access permission level `R` (read) or higher on the data storage can retrieve current permissions
 > - A user with access level `X` (management) can modify permissions for the data storage
 
-The `entity.rights` method retrieves the current set of access permissions for the application's data storage or modifies it.
+The `entity.rights` method returns the access permissions for the application's data storage. If you pass `ACCESS`, the method replaces the entire set of permissions with the new one and returns it.
 
 {% note info "" %}
 
 The method works only in the context of the [application](../../../settings/app-installation/index.md).
 
 {% endnote %}
-
 
 ## Method Parameters
 
@@ -32,29 +31,31 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage. 
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
 You can obtain the identifier using the [entity.get](./entity-get.md) method. ||
 || **ACCESS**
-[`object`](../../data-types.md) | A new set of permissions in the format `{"access_code":"access_level"}`.
+[`object`](../../data-types.md) | A new set of permissions in the format `{"access_code":"access_level"}`, for example `{"U1":"W","AU":"R"}`.
 
-Examples of access codes:
+The passed set replaces the previous one entirely: the method removes permissions that are not in `ACCESS`. To add a single permission, first retrieve the current set and pass it together with the new entry.
+
+The method accepts standard Bitrix24 access codes, for example:
 - `U<id>` — user, for example `U1`
 - `G<id>` — user group, for example `G2`
 - `AU` — all authorized users
 
-The method accepts standard access codes from Bitrix24. You can check the name of the code using the [access.name](../../common/system/access-name.md) method.
+You can check the name of the code using the [access.name](../../common/system/access-name.md) method.
 
-Supported levels:
+Permission levels:
 - `R` — read
 - `W` — write
 - `X` — management
 
-If a different level is provided, that permission entry will not be added.
+The method skips an entry with any other level without an error. For details on what each level allows, see [Access Permission Levels](../index.md#access-levels).
 
-When `ACCESS` is provided, the current user is forcibly granted the `X` permission (`U<id>`).
+The user who changes the permissions is automatically granted the `X` level.
 
-If the parameter is not provided, the method returns the current set of access permissions. ||
+If the parameter is not passed or an empty object `{}` is passed, the method does not change the permissions and returns the current set ||
 |#
 
 ## Code Examples
@@ -273,22 +274,36 @@ Example of modifying access permissions, where:
     	return fmt.Errorf("entity.rights: %w", err)
     }
 
-    var item struct {
-    	U1   string `json:"U1"`
-    	Au   string `json:"AU"`
-    	U577 string `json:"U577"`
-    }
-    if err := json.Unmarshal(res.Result, &item); err != nil {
+    // Keys are access codes, values are permission levels; null if the storage is not found
+    var rights map[string]string
+    if err := json.Unmarshal(res.Result, &rights); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.U1, item.Au)
+    if rights == nil {
+    	return fmt.Errorf("storage not found or not readable")
+    }
+    for code, level := range rights {
+    	fmt.Println(code, level)
+    }
     ```
 
 {% endlist %}
 
+To retrieve the current permissions, pass only `ENTITY`:
+
+```bash
+curl -X POST \
+-H "Content-Type: application/json" \
+-H "Accept: application/json" \
+-d '{"ENTITY":"dish","auth":"**put_access_token_here**"}' \
+https://**put_your_bitrix24_address**/rest/entity.rights
+```
+
 ## Response Handling
 
 HTTP Status: **200**
+
+In the example, the method was called by the user with ID `577`, so the response contains the `U577` entry with the `X` level.
 
 ```json
 {
@@ -316,7 +331,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`result`](#result) | Root element of the response. Contains the current set of access permissions for the storage. ||
+[`result`](#result) | The current set of access permissions for the storage. If the permissions are changed, the updated set is returned ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request. ||
 |#
@@ -329,12 +344,12 @@ HTTP Status: **200**
 ||
 [`object`](../../data-types.md) | Access permissions object in the format `{"access_code":"access_level"}`, where access level is `R`, `W`, or `X`. ||
 ||
-`null` | Returned if the storage with the provided `ENTITY` is not found. ||
+`null` | Returned with HTTP status 200 if the storage with the provided `ENTITY` is not found or the user does not have read access to it. The method does not return the `ERROR_ENTITY_NOT_FOUND` error ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -349,10 +364,11 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | Parameter `ENTITY` is not provided or is empty after cleanup. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is 13 characters. | The value of `ENTITY` is too long. ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to modify access permissions for the storage. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `403` | `ACCESS_DENIED` | Access denied! | `ACCESS` is passed, and the user does not have the `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -363,3 +379,4 @@ HTTP Status: **400**
 - [{#T}](./entity-update.md)
 - [{#T}](./entity-get.md)
 - [{#T}](./entity-delete.md)
+- [{#T}](./index.md)

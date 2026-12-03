@@ -11,16 +11,15 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`entity`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with `X` (management) access permission on the data store
+> Who can execute the method: a user with `X` (management) access permission on the data storage
 
-The `entity.delete` method removes the application's data store.
+The `entity.delete` method removes the application's data storage together with all its sections, items, and item properties.
 
-{% note info "" %}
+{% note warning "" %}
 
-This method only works in the context of the [application](../../../settings/app-installation/index.md).
+Deleted data cannot be restored. If you create a storage with the same `ENTITY` again, it will be empty. To retain the data, retrieve it before deletion with the [entity.section.get](../sections/entity-section-get.md), [entity.item.get](../items/entity-item-get.md), and [entity.item.property.get](../items/properties/entity-item-property-get.md) methods.
 
 {% endnote %}
-
 
 ## Method Parameters
 
@@ -30,7 +29,7 @@ This method only works in the context of the [application](../../../settings/app
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data store. Use the value specified when creating the store.
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
 You can obtain the identifier using the [entity.get](./entity-get.md) method ||
 |#
@@ -39,7 +38,7 @@ You can obtain the identifier using the [entity.get](./entity-get.md) method ||
 
 {% include [Footnote on examples](../../../_includes/examples.md) %}
 
-Example of deleting a store where `ENTITY` is the identifier `dish_v2`.
+Example of deleting a storage where `ENTITY` is the identifier `dish_v2`.
 
 {% list tabs %}
 
@@ -251,14 +250,14 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | The result of the method execution. Returns `true` for successful deletion ||
+[`boolean`](../../data-types.md) | `true` if the storage is deleted ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -272,12 +271,13 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided or is empty after cleanup ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | The store with the provided `ENTITY` was not found ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to delete the store ||
-|| `ERROR_CORE` | Internal error deleting entity. Try deleting again. | Internal error while deleting the store ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_CORE` | Internal error deleting entity. Try deleting again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -288,3 +288,4 @@ HTTP Status: **400**
 - [{#T}](./entity-update.md)
 - [{#T}](./entity-get.md)
 - [{#T}](./entity-rights.md)
+- [{#T}](./index.md)

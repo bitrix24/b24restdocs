@@ -21,7 +21,6 @@ The method works only in the context of the [application](../../../settings/app-
 
 {% endnote %}
 
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -30,33 +29,34 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Character identifier for the storage. Use this value in other methods of the section after creating the storage.
+[`string`](../../data-types.md) | Character identifier for the storage.
 
-Allowed characters are `a-z`, `A-Z`, `0-9`, `_`.
+Allowed characters are `a-z`, `A-Z`, `0-9`, `_`. The method removes all other characters: `my-dish` becomes `mydish`.
 
-The length limit is calculated dynamically using the formula:
-`50 - strlen("APP_<clientId>_")`. In most cases for Bitrix24, this is 13 characters ||
+The maximum length depends on the application identifier `clientId`: `50 - strlen("APP_<clientId>_")`. For example, for a local application it is 16 characters. If the value is longer, the method returns an error with the allowed length.
+
+For details, see [Storage Identifier](../index.md#entity-id) ||
 || **NAME**^*^
 [`string`](../../data-types.md) | Name of the storage ||
 || **ACCESS**
-[`object`](../../data-types.md) | Access permissions in the format `{"access_code":"permission_level"}`.
+[`object`](../../data-types.md) | Access permissions in the format `{"access_code":"permission_level"}`, for example `{"U1":"W","AU":"R"}`.
 
-Examples of access codes:
+The method accepts standard Bitrix24 access codes, for example:
 - `U<id>` — user, for example `U1`
 - `G<id>` — user group, for example `G2`
 - `AU` — all authorized users
 
-The method accepts standard access codes for Bitrix24. You can check the name of the code using the [access.name](../../common/system/access-name.md) method.
+You can check the name of the code using the [access.name](../../common/system/access-name.md) method.
 
-Supported levels:
+Permission levels:
 - `R` — read
 - `W` — write
 - `X` — manage
 
-If another level is provided, that permission entry will not be added.
+The method skips an entry with any other level without an error. For details on what each level allows, see [Access Permission Levels](../index.md#access-levels).
 
-The Creator of the storage is automatically granted the `X` permission (`U<id>`)||
-|#  
+The method grants the `X` level to the user who creates the storage ||
+|#
 
 ## Code Examples
 
@@ -314,20 +314,19 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | The result of the method execution. Returns `true` for successful creation ||
+[`boolean`](../../data-types.md) | `true` if the storage is created ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **400**
+HTTP status: **400**, **403**
 
 ```json
 {
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
+    "error": "ERROR_ENTITY_ALREADY_EXISTS",
+    "error_description": "Entity already exists"
 }
 ```
 
@@ -336,14 +335,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ENTITY_ALREADY_EXISTS` | Entity already exists | A storage with this `ENTITY` already exists ||
-|| `ERROR_CORE` | Internal error adding entity. Try adding again. | Internal error while creating the storage ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter was not provided or is empty after clearing ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long ||
-|| `ERROR_ARGUMENT` | Argument 'NAME' is null or empty | The `NAME` parameter was not provided ||
-|| `ERROR_ARGUMENT` | Argument 'NAME' must be a scalar value | An array or an object is passed in `NAME` ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'NAME' is null or empty | The `NAME` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'NAME' must be a scalar value | An array or object is passed in `NAME` ||
+|| `400` | `ERROR_ENTITY_ALREADY_EXISTS` | Entity already exists | A storage with this `ENTITY` already exists ||
+|| `400` | `ERROR_CORE` | `Block name is not specified.<br>` | An empty string is passed in `NAME` ||
+|| `400` | `ERROR_CORE` | Internal error adding entity. Try adding again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -354,3 +354,4 @@ HTTP status: **400**
 - [{#T}](./entity-get.md)
 - [{#T}](./entity-delete.md)
 - [{#T}](./entity-rights.md)
+- [{#T}](./index.md)

@@ -9,29 +9,25 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Data storage helps applications retain their own information in Bitrix24. You can save items in the storage, group them by sections, and configure access permissions.
+A data storage is a place in Bitrix24 where an application stores its records. Records are stored in items, and items can be grouped by sections. For example, a delivery application can create a storage of dishes and organize them into the "Soups" and "Desserts" sections. You can configure access permissions for a storage.
 
-The group of methods `entity.*` allows you to create storages, retrieve their list, modify parameters, manage permissions, and delete unnecessary ones.
+The `entity.*` methods create and delete storages, return their list, and change their parameters and permissions.
 
 > Quick navigation: [all methods](#all-methods)
 
 {% note info "" %}
 
-Methods in this section work only in the context of an [application](../../../settings/app-installation/index.md).
+The `entity.*` methods work only in the context of an [application](../../../settings/app-installation/index.md); they cannot be called via a webhook.
 
 {% endnote %}
 
 ## Getting Started
 
-1. Create a new storage using the [entity.add](./entity-add.md) method.
+1. Create a storage using the [entity.add](./entity-add.md) method: set `ENTITY`, the name, and, if needed, the `ACCESS` permissions.
 
-2. Retrieve the list of storages and their identifiers using the [entity.get](./entity-get.md) method.
+2. Check the storage using the [entity.get](./entity-get.md) method: with the `ENTITY` parameter, the method returns one storage; without it, all storages of the application.
 
-3. Modify the storage parameters using the [entity.update](./entity-update.md) method.
-
-4. If necessary, view or change access permissions for the storage using the [entity.rights](./entity-rights.md) method.
-
-5. Delete the unnecessary storage using the [entity.delete](./entity-delete.md) method.
+3. Create sections using the [entity.section.\*](../sections/index.md) methods and add items using the [entity.item.\*](../items/index.md) methods.
 
 ## Working with Access Permissions
 
@@ -44,19 +40,23 @@ Access permissions can be set when creating the storage, modified along with its
 || Retrieve or change only access permissions | [entity.rights](./entity-rights.md) method ||
 |#
 
-The format of the `ACCESS` parameter, the access codes, and the `R`, `W`, and `X` permission levels are described in the [Access Permission Levels](../index.md#access-levels) section.
+Permissions are passed as an object where the key is an access code and the value is a permission level. For example, `{"U1":"W","AU":"R"}` allows the user with ID `1` to change sections and items, and all authorized users to read them. The access codes and the `R`, `W`, and `X` permission levels are described in the [Access Permission Levels](../index.md#access-levels) section.
 
-Only a user with the `X` level on the storage can change permissions. When a storage is created and every time its permissions are changed, the calling user is automatically granted this level.
+Only a user with the `X` level on the storage can change permissions. The user who creates a storage or changes its permissions is automatically granted the `X` level.
+
+A new set of permissions replaces the previous one entirely. If you pass `{"G2":"R"}` to a storage with the permissions `{"U1":"W","AU":"R"}`, `U1` and `AU` lose access. To add a permission, retrieve the current set using the [entity.rights](./entity-rights.md) method without `ACCESS`, then pass the whole set together with the new entry in `ACCESS` of the same method.
 
 ## Specifics of Working with Storages
 
-**Identifier.** The storage identifier is unique within the application, so identical identifiers in different applications do not conflict. The requirements for the value are described in the [Storage Identifier](../index.md#entity-id) section.
+**Identifier.** The storage identifier is the `ENTITY` string that the application sets when creating the storage, for example `dish`. It is unique within the application: different applications can have storages with the same identifier. For the requirements for the value, see the [Storage Identifier](../index.md#entity-id) section.
 
-**Renaming.** The identifier is changed using the `ENTITY_NEW` parameter of the [entity.update](./entity-update.md) method. After renaming, the new value is passed to the other methods in this section.
+**Renaming.** You can change the identifier using the `ENTITY_NEW` parameter of the [entity.update](./entity-update.md) method. After that, pass the new value to all methods with the `ENTITY` parameter, including the section and item methods.
 
 **Deletion.** The [entity.delete](./entity-delete.md) method deletes the storage along with all of its sections, items, and item properties. This data cannot be restored.
 
 ## Relationships with Other Objects
+
+Sections, items, and properties are linked to a storage by the `ENTITY` parameter: it is passed to all their methods.
 
 **Storage Sections.** After creating a storage, you can group items by sections. Use the [entity.section.*](../sections/index.md) methods to work with sections.
 

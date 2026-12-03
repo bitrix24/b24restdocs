@@ -21,7 +21,6 @@ The method works only in the context of the [application](../../../settings/app-
 
 {% endnote %}
 
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -30,19 +29,23 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method. ||
 || **NAME**^*^
 [`string`](../../data-types.md) | Name of the section. ||
 || **SECTION**
-[`integer`](../../data-types.md) | Identifier of the parent section. ||
+[`integer`](../../data-types.md) | Identifier of the parent section in the same storage. Without this parameter, the section is created at the top level.
+
+You can obtain the identifier using the [entity.section.get](./entity-section-get.md) method ||
 || **ACTIVE**
 [`string`](../../data-types.md) | Section activity flag:
 - `Y` — section is active
-- `N` — section is inactive ||
+- `N` — section is inactive
+
+`Y` by default ||
 || **SORT**
-[`integer`](../../data-types.md) | Section sorting index. ||
+[`integer`](../../data-types.md) | Section sorting index. `500` by default ||
 || **CODE**
 [`string`](../../data-types.md) | Symbolic code of the section. ||
 || **DESCRIPTION**
@@ -52,20 +55,19 @@ You can obtain the identifier using the [entity.get](../entities/entity-get.md) 
 || **DETAIL_PICTURE**
 [`file`](../../data-types.md) | Detailed image of the section. File format — as described in [How to upload files](../../files/how-to-upload-files.md). ||
 || **UF_**
-[`any`](../../data-types.md) | Custom fields of the section `UF_*`.
+[`any`](../../data-types.md) | Custom fields of the section `UF_*`. Each field is passed as a separate parameter in the format `"UF_CODE": value`, for example `"UF_COLOR": "#ff6600"`.
 
-Passed as separate parameters in the format `"UF_CODE": value`, for example: `"UF_COLOR": "#ff6600"` ||
+The field must already exist. If it does not, the method ignores its value without returning an error ||
 |#
 
 ## Code Examples
 
 {% include [Footnote on examples](../../../_includes/examples.md) %}
 
-Example of adding a section to the `dish` storage:
-- `ENTITY` — storage identifier
-- `NAME` — section name
-- `SECTION` — parent section `671`
-- `ACTIVE`, `SORT`, `CODE`, `DESCRIPTION` — main parameters
+Example of adding a section, where:
+- `ENTITY` — storage identifier `dish`. Retrieve the identifier of your storage using the [entity.get](../entities/entity-get.md) method
+- `SECTION` — parent section `671`. The [entity.section.get](./entity-section-get.md) method returns the identifiers of your sections
+- `NAME`, `ACTIVE`, `SORT`, `CODE`, `DESCRIPTION` — section fields
 - `PICTURE`, `DETAIL_PICTURE` — files in the format described in [How to upload files](../../files/how-to-upload-files.md)
 
 {% list tabs %}
@@ -349,7 +351,14 @@ HTTP Status: **200**
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
+
+```json
+{
+    "error": "ERROR_CORE",
+    "error_description": "Section name is not specified.<br>"
+}
+```
 
 ```json
 {
@@ -363,15 +372,17 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | Parameter `ENTITY` is not provided or is empty after cleaning. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The value of `ENTITY` is too long. ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | Storage with the provided `ENTITY` was not found. ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient rights to create a section. ||
-|| `ERROR_CORE` | Internal error adding entity section. Try adding again. | Internal error while creating the section. ||
-|| `ERROR_CORE` | Invalid parent section! | An invalid `SECTION` was provided. ||
-|| `ERROR_CORE` | The section block code does not match the parent section block code! | The parent section belongs to another storage. ||
-|| `ERROR_CORE` | Invalid file type | A file of unsupported type was provided in `PICTURE` or `DETAIL_PICTURE`. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_CORE` | `Section name is not specified.<br>` | The `NAME` parameter is not provided ||
+|| `400` | `ERROR_CORE` | `Incorrect parent section!<br>` | The section specified in `SECTION` is not found ||
+|| `400` | `ERROR_CORE` | `Section block code does not match that of the parent section!<br>` | The section specified in `SECTION` belongs to another storage ||
+|| `400` | `ERROR_CORE` | `Invalid file type<br>` | A non-image file is passed in `PICTURE` or `DETAIL_PICTURE` ||
+|| `400` | `ERROR_CORE` | Internal error adding entity section. Try adding again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `W` or `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

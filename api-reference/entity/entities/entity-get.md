@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`entity`](../../scopes/permissions.md)
 >
-> Who can execute the method: any user upon application authorization
+> Who can execute the method: a user with access permission level `R` (read) or higher on the data storage
 
 The `entity.get` method returns the parameters of the specified storage or a list of all storages of the application.
 
@@ -21,7 +21,6 @@ The method works only in the context of the [application](../../../settings/app-
 
 {% endnote %}
 
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -30,9 +29,9 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage.
 
-If the parameter is provided, the method returns data only for that storage.
+If the parameter is provided, the method returns the storage object. If it is not provided, the method returns an array of all application storages that the user can read.
 
 Allowed characters are `a-z`, `A-Z`, `0-9`, `_` ||
 |#
@@ -265,6 +264,37 @@ HTTP Status: **200**
 }
 ```
 
+If you call the method without `ENTITY`, `result` contains an array of the application's storages. If there are no storages, it contains an empty array `[]`.
+
+```json
+{
+    "result": [
+        {
+            "ID": "183",
+            "IBLOCK_TYPE_ID": "rest_entity",
+            "ENTITY": "dish_v2",
+            "NAME": "Dishes v2"
+        },
+        {
+            "ID": "185",
+            "IBLOCK_TYPE_ID": "rest_entity",
+            "ENTITY": "drinks",
+            "NAME": "Drinks"
+        }
+    ],
+    "time": {
+        "start": 1774270220,
+        "finish": 1774270220.071244,
+        "duration": 0.07124400138854980,
+        "processing": 0,
+        "date_start": "2026-03-23T15:50:20+02:00",
+        "date_finish": "2026-03-23T15:50:20+02:00",
+        "operating_reset_at": 1774270820,
+        "operating": 0
+    }
+}
+```
+
 ### Returned Data
 
 #|
@@ -292,9 +322,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`string`](../../data-types.md) | Identifier of the storage ||
+[`string`](../../data-types.md) | Numeric identifier of the storage in Bitrix24. Methods in this section take `ENTITY`, not this value ||
 || **IBLOCK_TYPE_ID**
-[`string`](../../data-types.md) | Identifier of the storage type ||
+[`string`](../../data-types.md) | Type of the information block where Bitrix24 stores application data, usually `rest_entity`. This is an internal field: methods in this section do not take it ||
 || **ENTITY**
 [`string`](../../data-types.md) | Identifier of the storage provided by the application ||
 || **NAME**
@@ -303,7 +333,7 @@ HTTP Status: **200**
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -312,24 +342,16 @@ HTTP Status: **400**
 }
 ```
 
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Entity code is too long. Max length is 13 characters.",
-    "argument": ""
-}
-```
-
 {% include notitle [error handling](../../../_includes/error-info.md) %}
 
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is provided but is empty after cleaning ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is 13 characters. | The `ENTITY` value is too long ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | Storage with the provided `ENTITY` not found ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | An empty string is passed in `ENTITY` ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found or is not available to the user ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -340,3 +362,4 @@ HTTP Status: **400**
 - [{#T}](./entity-update.md)
 - [{#T}](./entity-delete.md)
 - [{#T}](./entity-rights.md)
+- [{#T}](./index.md)
