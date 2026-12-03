@@ -9,27 +9,29 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Data storages allow developers to create applications that extend the capabilities of Bitrix24. They can store a variety of information: client records, inventory details, product information, and other data.
+A data storage is a place in Bitrix24 for application records: client details, warehouse stock, a product catalog. For example, a delivery application can create a storage of dishes, sort the dishes into the "Soups" and "Desserts" sections, and give each dish a price and a photo.
 
-Each storage represents an [information block](*iblock) and is available after registering the application in Bitrix24. There is no visual interface for the storage.
+Each storage is an [information block](*iblock) without a visual interface. A storage is available after the application is registered in Bitrix24.
 
 > Quick navigation: [all methods](#all-methods)
 
 {% note info "" %}
 
-Methods in this section work only in the context of an [application](../../settings/app-installation/index.md). An application works only with its own storages and does not see the storages of other applications.
+The methods in this section can be called only from an [application](../../settings/app-installation/index.md). You cannot call them via a webhook: the method returns the `ACCESS_DENIED` error. An application works only with its own storages and does not see the storages of other applications.
 
 {% endnote %}
 
 ## Data Structure
 
-**Storages**. Containers for application data. Each storage has a symbolic identifier, a name, and access permissions. Storages can be managed using the methods [entity.*](./entities/index.md).
+Application data is stored in objects of four types: a storage contains sections and items, and items have properties. In all methods, the storage is specified with the [`ENTITY`](#entity-id) parameter.
 
-**Sections**. Designed for grouping data and building a convenient hierarchy. Sections can be managed using the methods [entity.section.*](./sections/index.md).
+**Storages**. Containers for application data. Each storage has a symbolic identifier, a name, and access permissions. Storages are managed by the [entity.*](./entities/index.md) methods. Deleting a storage also deletes all its sections, items, and properties. They cannot be restored.
 
-**Items**. Store application data. Items can be created, modified, and deleted using the methods [entity.item.*](./items/index.md).
+**Sections**. Group items into a tree structure: a section can be nested in another section. Sections are managed by the [entity.section.*](./sections/index.md) methods; the same page shows an example of a section in the response.
 
-**Item Properties**. Define additional fields for items. Any storage allows you to configure such properties using the methods [entity.item.property.*](./items/properties/index.md).
+**Items**. Application records. An item has a name, text fields, activity start and end dates, property values, and a link to a section. Items are managed by the [entity.item.*](./items/index.md) methods; the same page shows an example of an item in the response.
+
+**Item Properties**. Additional fields of items, for example the price or photo of a dish. A property can be a string, a number, or a file. Properties are managed by the [entity.item.property.*](./items/properties/index.md) methods; the same page shows an example of a property list.
 
 ## Getting Started
 
@@ -45,15 +47,15 @@ Methods in this section work only in the context of an [application](../../setti
 
 ## Storage Identifier {#entity-id}
 
-`ENTITY` is the symbolic identifier of the storage. It is set at creation and passed to every method in this section.
+`ENTITY` is the symbolic identifier of the storage. It is set at creation and passed to every method in this section. Only [entity.get](./entities/entity-get.md) is called without it, to retrieve the list of storages. If the identifier was changed with the `ENTITY_NEW` parameter of the [entity.update](./entities/entity-update.md) method, pass the new one.
 
 Requirements for the identifier:
 
-- the characters `a-z`, `A-Z`, `0-9`, and `_` are allowed, for example `dish`
-- the maximum length is calculated dynamically using the formula `50 - strlen("APP_<clientId>_")` — in most cases for Bitrix24 this is 13 characters
-- the identifier is unique within the application
+- characters: `a-z`, `A-Z`, `0-9`, `_`, for example `dish`. The method removes other characters: `dish-v2` becomes `dishv2`
+- length: no more than 50 characters together with the `APP_<clientId>_` prefix, where `clientId` is the application identifier: `50 - strlen("APP_<clientId>_")`. For example, a local application has 16 characters left for the identifier itself. If the value is longer, the method returns an error that states the allowed length
+- uniqueness: within the application
 
-To retrieve the list of application storages and their identifiers, use the [entity.get](./entities/entity-get.md) method. To rename a storage, use the `ENTITY_NEW` parameter of the [entity.update](./entities/entity-update.md) method.
+To retrieve the list of application storages and their identifiers, use the [entity.get](./entities/entity-get.md) method.
 
 ## Access Permission Levels {#access-levels}
 
@@ -63,7 +65,7 @@ Access permissions are set in the format `{"access_code":"permission_level"}`, f
 - `G<id>` — a user group, for example `G2`
 - `AU` — all authorized users
 
-To check the name of an access code, use the [access.name](../common/system/access-name.md) method.
+To find out who an access code refers to, use the [access.name](../common/system/access-name.md) method.
 
 #|
 || **Level** | **What it allows** ||
@@ -72,9 +74,9 @@ To check the name of an access code, use the [access.name](../common/system/acce
 || `X` | All actions of the `W` level, as well as modifying and deleting the storage itself, managing its access permissions and item properties ||
 |#
 
-The methods do not accept other levels — such permission records are not added. The user who creates a storage or changes its permissions is always granted the `X` level.
+The methods skip other levels without an error, and such permissions are not added. The user who creates a storage or changes its permissions always gets the `X` level.
 
-Permissions are managed through the `ACCESS` parameter of the [entity.add](./entities/entity-add.md) and [entity.update](./entities/entity-update.md) methods, or through the separate [entity.rights](./entities/entity-rights.md) method.
+Permissions are managed through the `ACCESS` parameter of the [entity.add](./entities/entity-add.md) and [entity.update](./entities/entity-update.md) methods, or through the separate [entity.rights](./entities/entity-rights.md) method. Permissions passed in `ACCESS` replace the previous ones entirely: permissions that are not in `ACCESS` are removed. An empty object `{}` does not change the permissions. For details, see the [storage overview](./entities/index.md).
 
 ## Overview of Methods {#all-methods}
 
@@ -123,4 +125,4 @@ Permissions are managed through the `ACCESS` parameter of the [entity.add](./ent
 || [entity.item.property.delete](./items/properties/entity-item-property-delete.md) | Deletes a property for data storage items ||
 |#
 
-[*iblock]: An information block is a special object for storing news, services, articles, product catalogs, and other data that has a clear structure.
+[*iblock]: An information block is an object for storing data with a clear structure: news, services, articles, product catalogs.
