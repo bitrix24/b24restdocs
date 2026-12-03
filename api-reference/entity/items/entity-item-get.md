@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`entity`](../../scopes/permissions.md)
 >
-> Who can execute the method: any user upon application authorization
+> Who can execute the method: a user with access permission level `R` (read) or higher on the data storage
 
-The `entity.item.get` method retrieves a list of items from the application's data storage.
+The `entity.item.get` method retrieves a list of items from the application's data storage: the fields, property values, and section of each item.
 
 {% note info "" %}
 
@@ -29,7 +29,7 @@ This method works only in the context of an [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage. For allowed characters and the length limit, see [Storage Identifier](../index.md#entity-id).
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method. ||
 || **SORT**
@@ -48,7 +48,7 @@ where:
 - `field_n` — sorting field
 - `value_n` — sorting direction: `ASC` or `DESC`
 
-Refer to the [Item Type](#item) section for a list of available sorting fields.
+You can sort, for example, by the `ID`, `NAME`, `CODE`, `SORT`, `ACTIVE`, `TIMESTAMP_X`, and `DATE_ACTIVE_FROM` fields, by section with `IBLOCK_SECTION_ID`, and by property with `PROPERTY_<PROPERTY_CODE>`. The `SECTION` key does not work for sorting: to sort by section, pass `IBLOCK_SECTION_ID`.
 
 By default, `{"ID":"ASC"}` is used. ||
 || **FILTER**
@@ -67,20 +67,24 @@ where:
 - `field_n` — filtering field
 - `value_n` — filter value
 
-Refer to the [Item Type](#item) section for a list of available filtering fields.
+You can filter, for example, by the `ID`, `NAME`, `CODE`, `ACTIVE`, `SORT`, `DATE_CREATE`, `CREATED_BY`, `PREVIEW_TEXT`, and `DETAIL_TEXT` fields. The fields are described in the [Item Type](#item) section.
 
 You can add prefixes to the keys `field_n`:
 - `>=` — greater than or equal to
 - `>` — greater than
 - `<=` — less than or equal to
 - `<` — less than
-- `=` — equal (default)
+- `=` — equal
 - `!=` or `!` — not equal
 - `><` — range
 - `!><` — not in range
-- `%` — LIKE
-- `!%` — NOT LIKE
-- `?` — check for `null`/`not null` ||
+- `%` — contains a substring
+- `!%` — does not contain a substring
+- `?` — contains at least one of the substrings separated by a vertical bar
+
+Without a prefix, the method compares text fields, for example `NAME` and `CODE`, against a pattern, case-insensitively. The `%` character in the pattern matches any characters: `{"NAME": "Pizza%"}` selects items whose names start with "Pizza". For an exact match, add the `=` prefix to the key.
+
+To select items by a property value, pass the `PROPERTY_<PROPERTY_CODE>` key, for example `{">=PROPERTY_price": 50}`. Values of an `N` type property are compared as numbers, even though the response returns them as strings. To select by section, use the `SECTION` key ||
 || **start**
 [`integer`](../../data-types.md) | Pagination parameter.
 
@@ -410,7 +414,7 @@ HTTP Status: **200**
             "DATE_CREATE": "2026-03-25T12:29:06+01:00",
             "CREATED_BY": "577",
             "ACTIVE": "Y",
-            "DATE_ACTIVE_FROM": "",
+            "DATE_ACTIVE_FROM": "2026-03-10T10:00:00+01:00",
             "DATE_ACTIVE_TO": "",
             "SORT": "500",
             "NAME": "Test Item",
@@ -419,8 +423,13 @@ HTTP Status: **200**
             "DETAIL_PICTURE": null,
             "DETAIL_TEXT": null,
             "CODE": null,
-            "ENTITY": "dish",
-            "SECTION": null
+            "ENTITY": "dish_v2",
+            "SECTION": "594",
+            "PROPERTY_VALUES": {
+                "color": "red",
+                "price": "100",
+                "photo": ""
+            }
         }
     ],
     "total": 1,
@@ -437,6 +446,21 @@ HTTP Status: **200**
 }
 ```
 
+If items remain in the selection after the current page, the response contains the `next` field. Pass its value in the `start` parameter to retrieve the next page. A shortened response example:
+
+```json
+{
+    "result": [
+        {
+            "ID": "2331",
+            "NAME": "Test Item"
+        }
+    ],
+    "next": 50,
+    "total": 52
+}
+```
+
 ### Returned Data
 
 #| 
@@ -447,12 +471,14 @@ HTTP Status: **200**
 || **total**
 [`integer`](../../data-types.md) | Total number of items in the selection ||
 || **next**
-[`integer`](../../data-types.md) | Offset for retrieving the next page (if available) ||
+[`integer`](../../data-types.md) | The `start` value for the next page. The field is absent on the last page ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 #### Item Type {#item}
+
+The method returns numbers as strings, for example `"ID": "2331"`. Empty values are returned as `null` or an empty string.
 
 #| 
 || **Name**
@@ -492,24 +518,14 @@ HTTP Status: **200**
 || **SECTION**
 [`integer`](../../data-types.md) \| [`null`](../../data-types.md) | Identifier of the section ||
 || **PROPERTY_VALUES**
-[`object`](../../data-types.md) | Object of property values in the format `{"PROPERTY_CODE": value}`. The field is present if the storage has properties.
-
-To filter by a property value, use the key `PROPERTY_<PROPERTY_CODE>`, for example `{"PROPERTY_PRICE": 100}`.
+[`object`](../../data-types.md) | Values of all storage properties in the format `{"PROPERTY_CODE": value}`. An unfilled property is an empty string, an `F` (file) type property is a file URL. The field is absent if the storage has no properties.
 
 You can obtain a list of available property codes using the [entity.item.property.get](./properties/entity-item-property-get.md) method. ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
-
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -522,13 +538,13 @@ HTTP Status: **400**
 
 ### Possible Error Codes
 
-#| 
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided or is empty after cleanup. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long. ||
-|| `ERROR_ARGUMENT` | Filter validator errors | Invalid values were provided for the `FILTER` parameter. ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | The storage with the provided `ENTITY` was not found. ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`). ||
+#|
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length. The limit depends on the application; the exact number is in the error text ||
+|| `400` | `ERROR_ARGUMENT` | Wrong format value of filter field `NAME`. | A value of an invalid format is passed in `FILTER`, for example a nested array ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

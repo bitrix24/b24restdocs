@@ -13,11 +13,11 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access permission level `X` (management) on the data storage
 
-The method `entity.item.property.delete` removes a property from the application's data storage items.
+The method `entity.item.property.delete` removes a property of the application's data storage items together with its values in all items.
 
-{% note info "" %}
+{% note warning "" %}
 
-The method works only in the context of the [application](../../../../settings/app-installation/index.md).
+The values cannot be restored. If you create a property with the same code again, it is empty for all items. To retain the values, retrieve the items with the [entity.item.get](../entity-item-get.md) method before deletion. For an `F` type property, the method returns only file URLs: if you need the files, download them before deleting the property.
 
 {% endnote %}
 
@@ -30,7 +30,7 @@ The method works only in the context of the [application](../../../../settings/a
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../../data-types.md) | Identifier of the application's data storage. For allowed characters and the length limit, see [Storage Identifier](../../index.md#entity-id).
 
 You can obtain the identifier using the [entity.get](../../entities/entity-get.md) method ||
 || **PROPERTY**^*^
@@ -266,14 +266,14 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Result of the property deletion (`true` — successful) ||
+[`boolean`](../../../data-types.md) | `true` if the property is deleted ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -282,27 +282,20 @@ HTTP Status: **400**
 }
 ```
 
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
-
 {% include notitle [error handling](../../../../_includes/error-info.md) %}
 
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter was not provided or is empty after cleanup ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | Storage with the provided `ENTITY` was not found ||
-|| `ERROR_PROPERTY_NOT_FOUND` | Property not found | Property with the provided `PROPERTY` was not found ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to delete the property ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`) ||
-|| `ERROR_CORE` | Internal error deleting entity property. Try deleting again. | Internal error while deleting the property ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length. The limit depends on the application; the exact number is in the error text ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_PROPERTY_NOT_FOUND` | Property not found | A property with the specified `PROPERTY` is not found or `PROPERTY` is not provided ||
+|| `400` | `ERROR_CORE` | Deletion error text | The property could not be deleted; the reason is in `error_description` ||
+|| `400` | `ERROR_CORE` | Internal error deleting entity property. Try deleting again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`entity`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user upon application authorization
+> Who can execute the method: a user with access permission level `R` (read) or higher on the data storage
 
-The method `entity.item.property.get` returns the properties of the application's data storage items.
+The method `entity.item.property.get` returns a list of properties of the application's data storage items or a single property by its code.
 
 {% note info "" %}
 
@@ -30,15 +30,13 @@ The method works only in the context of the [application](../../../../settings/a
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../../data-types.md) | Identifier of the application's data storage. For allowed characters and the length limit, see [Storage Identifier](../../index.md#entity-id).
 
 You can obtain the identifier using the [entity.get](../../entities/entity-get.md) method. ||
 || **PROPERTY**
-[`string`](../../../data-types.md) | Property code.
+[`string`](../../../data-types.md) | Property code. Case does not matter: `PRICE` finds the `price` property.
 
-If the parameter is not provided, the method returns a list of all properties of the storage.
-
-Allowed characters are `a-z`, `A-Z`, `0-9`, `_` ||
+If the parameter is not provided or is empty, the method returns a list of all properties of the storage ||
 |#
 
 ## Code Examples
@@ -281,25 +279,28 @@ HTTP Status: **200**
 }
 ```
 
+If you pass a non-empty `PROPERTY`, `result` contains a single property object. A shortened response example without the `time` field:
+
+```json
+{
+    "result": {
+        "PROPERTY": "test1",
+        "NAME": "Second Property",
+        "TYPE": "N",
+        "SORT": "200"
+    }
+}
+```
+
 ### Returned Data
 
 #|
 || **Name**
 `type` | **Description** ||
 || **result**
-[`result`](#result) | Root element of the response. Contains the property object or an array of properties ||
+[`property[]`](#property) \| [`property`](#property) | Array of the storage properties. If a non-empty `PROPERTY` is passed, a single property object ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
-|#
-
-#### Type result {#result}
-
-#|
-|| **Name**
-`type` | **Description** ||
-|| `object`
-[`property`](#property) | Returned if the `PROPERTY` parameter is provided ||
-|| [`property[]`](#property) | Returned if the `PROPERTY` parameter is not provided ||
 |#
 
 #### Type property {#property}
@@ -312,14 +313,17 @@ HTTP Status: **200**
 || **NAME**
 [`string`](../../../data-types.md) | Property name ||
 || **TYPE**
-[`string`](../../../data-types.md) | Property type (`S`, `N`, `F`) ||
+[`string`](../../../data-types.md) | Property type:
+- `S` — string
+- `N` — number
+- `F` — file ||
 || **SORT**
-[`integer`](../../../data-types.md) | Property sort index ||
+[`string`](../../../data-types.md) | Property sort index, a number represented as a string, for example `"100"` ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -328,24 +332,17 @@ HTTP Status: **400**
 }
 ```
 
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
 {% include notitle [error handling](../../../../_includes/error-info.md) %}
 
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided or is empty after cleaning ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | Storage with the provided `ENTITY` not found ||
-|| `ERROR_PROPERTY_NOT_FOUND` | Property not found | Property with the provided `PROPERTY` not found ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length. The limit depends on the application; the exact number is in the error text ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found or is not available to the user ||
+|| `400` | `ERROR_PROPERTY_NOT_FOUND` | Property not found | A property with the specified `PROPERTY` is not found ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

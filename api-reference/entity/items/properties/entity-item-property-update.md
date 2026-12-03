@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access permission level `X` (management) on the data storage
 
-The method `entity.item.property.update` modifies the property of items in the application's data storage.
+The method `entity.item.property.update` changes the code, name, type, and sort index of a property of the application's data storage items.
 
 {% note info "" %}
 
@@ -29,28 +29,34 @@ The method works only in the context of the [application](../../../../settings/a
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../../data-types.md) | Identifier of the application's data storage. For allowed characters and the length limit, see [Storage Identifier](../../index.md#entity-id).
 
 You can obtain the identifier using the [entity.get](../../entities/entity-get.md) method. ||
 || **PROPERTY**^*^
-[`string`](../../../data-types.md) | Code of the existing property to be modified.
+[`string`](../../../data-types.md) | Code of the existing property to be modified. Case does not matter.
 
 You can obtain the property code using the [entity.item.property.get](./entity-item-property-get.md) method. ||
 || **PROPERTY_NEW**
 [`string`](../../../data-types.md) | New property code.
 
-Allowed characters are `a-z`, `A-Z`, `0-9`, `_` ||
+Allowed characters are `a-z`, `A-Z`, `0-9`, `_`; the method removes other characters. The code cannot start with a digit.
+
+The property values of items are retained. After renaming, pass the new code in `PROPERTY_VALUES` of the [entity.item.*](../index.md) methods ||
 || **NAME**
-[`string`](../../../data-types.md) | New property name. ||
+[`string`](../../../data-types.md) | New property name. You cannot pass an empty string: the method returns an error ||
 || **TYPE**
 [`string`](../../../data-types.md) | New property type:
 - `S` — string
 - `N` — number
 
-The property type cannot be changed to `F` (file) — the method returns an error ||
+You cannot change the type to `F` (file): the method returns an error.
+
+The property values of items are retained. If you change the `F` type to `S` or `N`, the values contain file identifiers instead of file URLs ||
 || **SORT**
 [`integer`](../../../data-types.md) | Property sort index. ||
 |#
+
+Parameters that are not passed remain unchanged.
 
 ## Code Examples
 
@@ -302,14 +308,14 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Result of the property update (`true` — successful) ||
+[`boolean`](../../../data-types.md) | `true` if the property is updated ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time. ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -318,30 +324,24 @@ HTTP Status: **400**
 }
 ```
 
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
-
 {% include notitle [error handling](../../../../_includes/error-info.md) %}
 
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter was not provided or is empty after cleaning. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The value of `ENTITY` is too long. ||
-|| `ERROR_ARGUMENT` | Wrong entity item property type | An invalid `TYPE` was provided. ||
-|| `ERROR_ARGUMENT` | Cannot change property type to File | Attempting to change the property type to `F`. ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | The storage with the provided `ENTITY` was not found. ||
-|| `ERROR_PROPERTY_NOT_FOUND` | Property not found | The property with the provided `PROPERTY` was not found. ||
-|| `ERROR_PROPERTY_ALREADY_EXISTS` | Property <PROPERTY_NEW> already exists | A property with the code `PROPERTY_NEW` already exists. ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to modify the property. ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`). ||
-|| `ERROR_CORE` | Internal error updating entity property. Try updating again. | An internal error occurred while updating the property. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length. The limit depends on the application; the exact number is in the error text ||
+|| `400` | `ERROR_ARGUMENT` | Wrong entity item property type | A type that is not in the list is passed in `TYPE` ||
+|| `400` | `ERROR_ARGUMENT` | Cannot change property type to File | The type of an existing property cannot be changed to `F` ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_PROPERTY_NOT_FOUND` | Property not found | A property with the specified `PROPERTY` is not found or `PROPERTY` is not provided ||
+|| `400` | `ERROR_PROPERTY_ALREADY_EXISTS` | Property color already exists | A property with the code from `PROPERTY_NEW` already exists ||
+|| `400` | `ERROR_CORE` | `Name is not specified.<br>` | An empty string is passed in `NAME` ||
+|| `400` | `ERROR_CORE` | `Property code cannot start with digit.: 2x<br>` | The code in `PROPERTY_NEW` starts with a digit ||
+|| `400` | `ERROR_CORE` | Internal error updating entity property. Try updating again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access permission level `W` (write) or `X` (management) on the data storage
 
-The method `entity.item.add` adds an item to the application's data storage.
+The method `entity.item.add` adds an item to the application's data storage and returns the identifier of the new item.
 
 {% note info "" %}
 
@@ -30,31 +30,41 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage. For allowed characters and the length limit, see [Storage Identifier](../index.md#entity-id).
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method. ||
-|| **NAME**
+|| **NAME**^*^
 [`string`](../../data-types.md) | Name of the storage item. ||
+|| **PREVIEW_TEXT**
+[`string`](../../data-types.md) | Preview text ||
+|| **DETAIL_TEXT**
+[`string`](../../data-types.md) | Detailed text ||
+|| **CODE**
+[`string`](../../data-types.md) | Symbolic code of the item, for example `margherita` ||
+|| **SORT**
+[`integer`](../../data-types.md) | Sort index. Default is `500` ||
+|| **ACTIVE**
+[`string`](../../data-types.md) | Activity flag:
+- `Y` — the item is active, default
+- `N` — the item is inactive ||
 || **PROPERTY_VALUES**
-[`object`](../../data-types.md) | Property values of the item in the format `{"PROPERTY_CODE": value}`.
+[`object`](../../data-types.md) | Property values of the item in the format `{"PROPERTY_CODE": value}`. Write the code in the same case as when the property was created.
 
-Only properties that exist in the storage are processed. A list of available property codes can be obtained using the [entity.item.property.get](./properties/entity-item-property-get.md) method.
+If the storage has no property with this code, the method skips the value without an error. The [entity.item.property.get](./properties/entity-item-property-get.md) method returns the property codes.
 
-For file-type properties, use the format described in the article [How to Upload Files](../../files/how-to-upload-files.md). ||
+Pass a file for an `F` type property in the format described in the article [How to Upload Files](../../files/how-to-upload-files.md) ||
 || **SECTION**
-[`integer`](../../data-types.md) | Identifier of the storage section. ||
+[`integer`](../../data-types.md) | Identifier of the storage section. You can retrieve the identifier using the [entity.section.get](../sections/entity-section-get.md) method.
+
+The method does not check that the section exists. If you pass an invalid identifier, the item is created, but the [entity.item.get](./entity-item-get.md) method does not return it ||
 || **DATE_ACTIVE_FROM**
-[`datetime`](../../data-types.md) | Start date of the item's activity. ||
+[`datetime`](../../data-types.md) | Start date of the item's activity in ISO 8601 format, for example `2026-12-01T10:00:00+02:00`. If the date cannot be parsed, the method does not store it and does not return an error ||
 || **DATE_ACTIVE_TO**
-[`datetime`](../../data-types.md) | End date of the item's activity. ||
+[`datetime`](../../data-types.md) | End date of the item's activity in ISO 8601 format ||
 || **PREVIEW_PICTURE**
 [`file`](../../data-types.md) | Preview image of the item. File format is described in the article [How to Upload Files](../../files/how-to-upload-files.md). ||
 || **DETAIL_PICTURE**
 [`file`](../../data-types.md) | Detailed image of the item. File format is described in the article [How to Upload Files](../../files/how-to-upload-files.md). ||
-|| **UF_**
-[`any`](../../data-types.md) | Custom fields of the item `UF_*`.
-
-Passed as separate parameters in the format `"UF_CODE": value`, for example: `"UF_CRM_1_COLOR": "red"`, `"UF_CRM_1_SIZE": 42`. ||
 |#
 
 ## Code Examples
@@ -321,14 +331,14 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`integer`](../../data-types.md) | Identifier of the created item. ||
+[`integer`](../../data-types.md) | Identifier of the new item ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -337,27 +347,20 @@ HTTP Status: **400**
 }
 ```
 
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
-
 {% include notitle [error handling](../../../_includes/error-info.md) %}
 
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided or is empty after cleaning. ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long. ||
-|| `ERROR_ARGUMENT` | Field validation errors for the item | Invalid input fields were provided. ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | The storage with the provided `ENTITY` was not found. ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to add the item. ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`). ||
-|| `ERROR_CORE` | Internal error adding entity item. Try adding again. | Internal error occurred while adding the item. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length. The limit depends on the application; the exact number is in the error text ||
+|| `400` | `ERROR_ARGUMENT` | Wrong format of field `NAME`. | An array instead of a string or number is passed in the field named in the error text, for example `NAME` ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_CORE` | `Name is not specified.<br>` | The `NAME` parameter is not provided ||
+|| `400` | `ERROR_CORE` | Internal error adding entity item. Try adding again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `W` or `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

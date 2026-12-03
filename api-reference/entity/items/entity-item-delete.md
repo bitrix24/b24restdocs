@@ -13,11 +13,11 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access permission level `W` (write) or `X` (management) on the data storage
 
-The `entity.item.delete` method removes an item from the application's data storage.
+The `entity.item.delete` method removes an item from the application's data storage together with its property values.
 
-{% note info "" %}
+{% note warning "" %}
 
-This method works only within the context of an [application](../../../settings/app-installation/index.md).
+A deleted item cannot be restored. To retain the data, retrieve the item with the [entity.item.get](./entity-item-get.md) method before deletion.
 
 {% endnote %}
 
@@ -30,7 +30,7 @@ This method works only within the context of an [application](../../../settings/
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage. For allowed characters and the length limit, see [Storage Identifier](../index.md#entity-id).
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method ||
 || **ID**^*^
@@ -266,14 +266,14 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the item deletion (`true` — successful) ||
+[`boolean`](../../data-types.md) | `true` if the item is deleted ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -282,28 +282,21 @@ HTTP Status: **400**
 }
 ```
 
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
-
 {% include notitle [error handling](../../../_includes/error-info.md) %}
 
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter was not provided or is empty after cleanup ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long ||
-|| `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter was not provided or is `<= 0` ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | The storage with the provided `ENTITY` was not found ||
-|| `ERROR_ITEM_NOT_FOUND` | Item not found | The item with the provided `ID` was not found in the storage ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to delete the item ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`) ||
-|| `ERROR_CORE` | Internal error deleting entity item. Try deleting again. | Internal error while deleting the item ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length. The limit depends on the application; the exact number is in the error text ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter is not provided or is not greater than `0` ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_ITEM_NOT_FOUND` | Item not found | An item with the specified `ID` is not found, for example it has already been deleted ||
+|| `400` | `ERROR_CORE` | Deletion error text | The item could not be deleted; the reason is in `error_description` ||
+|| `400` | `ERROR_CORE` | Internal error deleting entity item. Try deleting again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `W` or `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

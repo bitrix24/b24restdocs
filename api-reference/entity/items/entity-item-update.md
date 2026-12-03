@@ -13,6 +13,8 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access permission level `W` (write) or `X` (management) on the data storage
 
+The method `entity.item.update` changes an item of the application's data storage: its fields, property values, and section.
+
 {% note info "" %}
 
 The method works only in the context of the [application](../../../settings/app-installation/index.md).
@@ -28,40 +30,52 @@ The method works only in the context of the [application](../../../settings/app-
 || **Name**
 `type` | **Description** ||
 || **ENTITY**^*^
-[`string`](../../data-types.md) | Identifier of the application's data storage. Use the value specified when creating the storage.
+[`string`](../../data-types.md) | Identifier of the application's data storage. For allowed characters and the length limit, see [Storage Identifier](../index.md#entity-id).
 
 You can obtain the identifier using the [entity.get](../entities/entity-get.md) method. ||
 || **ID**^*^
-[`integer`](../../data-types.md) | Identifier of the storage item 
+[`integer`](../../data-types.md) | Identifier of the storage item
 
 You can obtain the storage item identifier using the [entity.item.get](./entity-item-get.md) method. ||
 || **NAME**
-[`string`](../../data-types.md) | New name of the storage item ||
+[`string`](../../data-types.md) | New name of the storage item. You cannot pass an empty string: the method returns an error ||
+|| **PREVIEW_TEXT**
+[`string`](../../data-types.md) | Preview text ||
+|| **DETAIL_TEXT**
+[`string`](../../data-types.md) | Detailed text ||
+|| **CODE**
+[`string`](../../data-types.md) | Symbolic code of the item ||
+|| **SORT**
+[`integer`](../../data-types.md) | Sort index ||
+|| **ACTIVE**
+[`string`](../../data-types.md) | Activity flag:
+- `Y` — the item is active
+- `N` — the item is inactive ||
 || **PROPERTY_VALUES**
-[`object`](../../data-types.md) | Property values of the item in the format `{"PROPERTY_CODE": value}`.
+[`object`](../../data-types.md) | Property values of the item in the format `{"PROPERTY_CODE": value}`. Properties that are not in the object retain their previous values. To clear a value, pass an empty string. You cannot delete a file in an `F` type property this way: an empty string and `false` do not change it.
 
-A list of available property codes can be obtained using the [entity.item.property.get](./properties/entity-item-property-get.md) method.
+A list of property codes can be retrieved using the [entity.item.property.get](./properties/entity-item-property-get.md) method.
 
-For file-type properties, use the format described in the article [How to Upload Files](../../files/how-to-upload-files.md). ||
+Pass a file for an `F` type property in the format described in the article [How to Upload Files](../../files/how-to-upload-files.md) ||
 || **SECTION**
-[`integer`](../../data-types.md) | Identifier of the storage section ||
+[`integer`](../../data-types.md) | Identifier of the storage section. You can retrieve the identifier using the [entity.section.get](../sections/entity-section-get.md) method.
+
+The method does not check that the section exists. If you pass an invalid identifier, the item disappears from the [entity.item.get](./entity-item-get.md) response. To bring it back, assign an existing section to the item ||
 || **DATE_ACTIVE_FROM**
-[`datetime`](../../data-types.md) | Start date of the item's activity ||
+[`datetime`](../../data-types.md) | Start date of the item's activity in ISO 8601 format, for example `2026-12-01T10:00:00+02:00` ||
 || **DATE_ACTIVE_TO**
-[`datetime`](../../data-types.md) | End date of the item's activity ||
+[`datetime`](../../data-types.md) | End date of the item's activity in ISO 8601 format ||
 || **PREVIEW_PICTURE**
 [`file`](../../data-types.md) | Preview image of the item. File format is described in the article [How to Upload Files](../../files/how-to-upload-files.md).
 
-If `false` is passed, the image will be deleted. ||
+To delete the image, pass `false` ||
 || **DETAIL_PICTURE**
 [`file`](../../data-types.md) | Detailed image of the item. File format is described in the article [How to Upload Files](../../files/how-to-upload-files.md).
 
-If `false` is passed, the image will be deleted. ||
-|| **UF_**
-[`any`](../../data-types.md) | Custom fields of the item `UF_*`.
-
-Passed as separate parameters in the format `"UF_CODE": value`, for example: `"UF_CRM_1_COLOR": "red"`, `"UF_CRM_1_SIZE": 42` ||
+To delete the image, pass `false` ||
 |#
+
+Fields that are not passed remain unchanged.
 
 ## Code Examples
 
@@ -335,14 +349,14 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the item update (`true` — successful) ||
+[`boolean`](../../data-types.md) | `true` if the item is updated ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -351,29 +365,22 @@ HTTP Status: **400**
 }
 ```
 
-```json
-{
-    "error": "ERROR_ARGUMENT",
-    "error_description": "Argument 'ENTITY' is null or empty",
-    "argument": "ENTITY"
-}
-```
-
 {% include notitle [error handling](../../../_includes/error-info.md) %}
 
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter was not passed or is empty after cleaning ||
-|| `ERROR_ARGUMENT` | Entity code is too long. Max length is N characters. | The `ENTITY` value is too long ||
-|| `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter was not passed or is `<= 0` ||
-|| `ERROR_ARGUMENT` | Field validation errors for the item | Invalid input fields were passed ||
-|| `ERROR_ENTITY_NOT_FOUND` | Entity not found | Storage with the provided `ENTITY` was not found ||
-|| `ERROR_ITEM_NOT_FOUND` | Item not found | Item with the provided `ID` was not found in the storage ||
-|| `ACCESS_DENIED` | Access denied! | Insufficient permissions to update the item ||
-|| `ACCESS_DENIED` | Access denied! Application context required | No application context (`clientId`) ||
-|| `ERROR_CORE` | Internal error updating entity item. Try updating again. | Internal error while updating the item ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ENTITY' is null or empty | The `ENTITY` parameter is not provided ||
+|| `400` | `ERROR_ARGUMENT` | Entity code is too long. Max length is 16 characters. | The `ENTITY` value exceeds the allowed length. The limit depends on the application; the exact number is in the error text ||
+|| `400` | `ERROR_ARGUMENT` | Argument 'ID' is null or empty | The `ID` parameter is not provided or is not greater than `0` ||
+|| `400` | `ERROR_ARGUMENT` | Wrong format of field `NAME`. | An array instead of a string or number is passed in the field named in the error text, for example `NAME` ||
+|| `400` | `ERROR_ENTITY_NOT_FOUND` | Entity not found | A storage with the specified `ENTITY` is not found ||
+|| `400` | `ERROR_ITEM_NOT_FOUND` | Item not found | An item with the specified `ID` is not found in the storage ||
+|| `400` | `ERROR_CORE` | `Name is not specified.<br>` | An empty string is passed in `NAME` ||
+|| `400` | `ERROR_CORE` | Internal error updating entity item. Try updating again. | Internal error, retry the request ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have the `W` or `X` level on the storage ||
+|| `403` | `ACCESS_DENIED` | Access denied! Application context required | The method is called outside an application, for example via a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
