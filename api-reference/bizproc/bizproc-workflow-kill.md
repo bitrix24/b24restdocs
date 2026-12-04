@@ -196,7 +196,7 @@ HTTP status: **200**
 || **result**
 [`boolean`](../data-types.md) | Root element of the response.
 
-Contains `true` in case of success ||
+Contains `true` in case of success. The method also returns `true` for a workflow that no longer has a running instance: in this case, it deletes the remaining tasks and the workflow state. It returns `true` as well for an identifier that does not exist in Bitrix24 ||
 || **time**
 [`time`](../data-types.md) | Information about the request execution time ||
 |#
@@ -221,7 +221,6 @@ HTTP status: **400**, **403**
 || `403` | `ACCESS_DENIED` | Access denied! | Method was not executed by an administrator ||
 || `400` | `ERROR_WRONG_WORKFLOW_ID` | Empty workflow instance ID | Empty value was passed to the `ID` parameter ||
 || `400` | `ERROR_WRONG_WORKFLOW_ID` | Invalid workflow instance ID (string expected) | A non-empty value that is not a string was passed to the `ID` parameter ||
-|| `400` | Empty value | The business process is not found | A workflow with the specified `ID` was not found, has already completed, or was stopped ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}
