@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: administrator, user with the "Allow to modify settings" access permission in CRM
 
-Updates an existing custom field of the company details.
+The `crm.requisite.userfield.update` method updates a custom requisite field.
 
 ## Method Parameters
 
@@ -23,68 +23,75 @@ Updates an existing custom field of the company details.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`integer`](../../../data-types.md) | Identifier of the user field. Can be obtained using the method [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) ||
+[`integer`](../../../data-types.md) | Identifier of the custom requisite field. The identifier can be retrieved using the [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) method ||
 || **fields***
-[`object`](../../../data-types.md) | Set of fields — an object of the form `{"field": "value"[, ...]}`, the values of which need to be changed ||
+[`object`](../../../data-types.md) | Object with the custom field properties to change. Pass only the fields to change: fields that are not passed retain their values. [Field description](#fields)
+
+If `fields` is not passed, the method returns `true` and changes nothing ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
+
+The `ENTITY_ID`, `FIELD_NAME`, `USER_TYPE_ID`, and `MULTIPLE` fields are set at creation. The method does not change them and does not return an error if they are passed.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **XML_ID**
-[`string`](../../../data-types.md) | External key. Used for exchange operations. Identifier of the object in the external information base. 
-
-The purpose of the field may change by the final developer ||
+[`string`](../../../data-types.md) | External field code for exchange with external systems ||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
-|| **MULTIPLE**
-[`char`](../../../data-types.md) | Indicator of multiplicity. Possible values:
-- `Y` — yes
-- `N` — no 
-||
+[`integer`](../../../data-types.md) | Field sort order ||
 || **MANDATORY**
-[`char`](../../../data-types.md) | Indicator of mandatory status. Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Required field indicator. Possible values:
+- `Y` — required
+- `N` — optional
 ||
 || **SHOW_FILTER**
-[`char`](../../../data-types.md) | Show in the list filter. Possible values:
+[`char`](../../../data-types.md) | Whether to show the field in the list filter. Possible values:
+- `Y` — show, the method saves the filter mode `E` — mask search
 - `N` — do not show
-- `I` — exact match
-- `E` — mask
-- `S` — substring 
-||
+
+Any other value, including `I`, `E`, and `S`, is saved by the method as `N` ||
 || **SHOW_IN_LIST**
-[`char`](../../../data-types.md) | Whether to show in the list. Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Whether to show the field in the list. Possible values:
+- `Y` — show
+- `N` — do not show
 ||
 || **EDIT_IN_LIST**
-[`char`](../../../data-types.md) | Allow user editing? Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Whether to allow the user to edit the value. Possible values:
+- `Y` — allow
+- `N` — do not allow
 ||
 || **IS_SEARCHABLE**
-[`char`](../../../data-types.md) | Whether the field values participate in search. Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Whether the field values are included in search. Possible values:
+- `Y` — included
+- `N` — not included
 ||
 || **EDIT_FORM_LABEL**
-[`string`](../../../data-types.md) | Label in the edit form ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Label in the edit form:
+- a string sets one label for all languages
+- an object of the form `{"de": "Kategorie", "en": "Category"}` sets labels per language. The method clears labels in languages missing from the object
+||
 || **LIST_COLUMN_LABEL**
-[`string`](../../../data-types.md) | Header in the list ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Column header in the list. Same format as `EDIT_FORM_LABEL` ||
 || **LIST_FILTER_LABEL**
-[`string`](../../../data-types.md) | Filter label in the list ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Field label in the filter. Same format as `EDIT_FORM_LABEL` ||
 || **ERROR_MESSAGE**
-[`string`](../../../data-types.md) | Error message ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Error message shown when filling in the field. Same format as `EDIT_FORM_LABEL` ||
 || **HELP_MESSAGE**
-[`string`](../../../data-types.md) | Help ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Field hint. Same format as `EDIT_FORM_LABEL` ||
 || **LIST**
-[`uf_enum_element`](../../../data-types.md#uf_enum_element) | List elements. For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-enumeration-fields.md) ||
+[`uf_enum_element[]`](../../../data-types.md#uf_enum_element) | Value options for an `enumeration` field. Each element is an object with the keys:
+- `ID` — identifier of the option to change or delete. The identifiers can be retrieved using the [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) method. An element without `ID` is added as a new option
+- `VALUE` — option text
+- `SORT` — sort order
+- `DEF` — default option: `Y` or `N`
+- `XML_ID` — external option code. If `XML_ID` is not passed when changing an option, Bitrix24 replaces it with a newly generated value
+- `DEL` — `Y` to delete the option
+
+Options not passed in `LIST` remain unchanged. For more details, see the [crm.userfield.enumeration.fields](../../universal/user-defined-fields/crm-userfield-enumeration-fields.md) method ||
 || **SETTINGS**
-[`object`](../../../data-types.md) | Additional settings (dependent on type). For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-settings-fields.md) ||
+[`object`](../../../data-types.md) | Field settings, depend on the type. The method changes only the passed keys, other settings are retained. The keys for the `string`, `boolean`, `double`, `datetime`, and `enumeration` types are described in the [SETTINGS parameter of the crm.requisite.userfield.add method](./crm-requisite-userfield-add.md#settings). For the `string` type, the `ROWS` value is limited to the range from `1` to `50` ||
 |#
 
 ## Code Examples
@@ -354,21 +361,18 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Result of updating the custom field:
-- true — updated
-- false — not updated 
-||
+[`boolean`](../../../data-types.md) | Update result. On success, the method returns `true`; on failure, an error description ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
-    "error": "",
+    "error": "ERROR_NOT_FOUND",
     "error_description": "The entity with ID '235' is not found."
 }
 ```
@@ -378,13 +382,13 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Error text** | **Description** ||
-|| Empty string | `Operation is not allowed. Entity ID is not defined` | The user field with the specified identifier was not found ||
-|| Empty string | `The entity with ID '235' is not found` | The user field with the specified identifier was not found ||
-|| Empty string | `ID is not defined or invalid` | The identifier of the user field is not specified or has an invalid value ||
-|| Empty string | `Access denied` | Insufficient access rights to modify the custom field ||
-|| `ERROR_CORE` | `Fail to update user field` |  Failed to update the custom field ||
-|| `ERROR_CORE` | `Fail to save enumeration field values` | Failed to save values for the custom list-type field (e.g., when there is a duplication of the external key of one of the values) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The `id` parameter was not passed or is not a positive integer ||
+|| `400` | Empty value | `Parameter 'fields' must be array.` | The `fields` parameter was not passed as an object ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to modify CRM settings, or the field with the specified `id` does not belong to requisites ||
+|| `400` | `ERROR_NOT_FOUND` | `The entity with ID '235' is not found.` | The custom field with the specified `id` was not found ||
+|| `400` | `ERROR_CORE` | `Fail to update user field.` | The field was not updated ||
+|| `400` | `ERROR_CORE` | `Fail to save enumeration field values.` | The `LIST` options were not saved, for example, because of a duplicate `XML_ID` ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}

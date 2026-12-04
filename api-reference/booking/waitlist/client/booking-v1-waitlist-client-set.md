@@ -15,12 +15,6 @@ Choose a tool for working with an AI agent:
 
 Sets the list of clients for the specified waitlist entry. Clients can be CRM contacts and companies.
 
-{% note warning "" %}
-
-The method replaces the entry's entire client list. To keep the current clients, retrieve them using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) method and pass them in `clients` along with the new ones.
-
-{% endnote %}
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
@@ -32,8 +26,16 @@ The method replaces the entry's entire client list. To keep the current clients,
 [`integer`](../../../data-types.md) | Identifier of the waitlist entry.
 Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) and [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) ||
 || **clients***
-[`array`](../../../data-types.md) | Complete list of the entry's clients. Each element is an object with the `id` and `type` fields. [Element Structure](#clients), [Empty Array Behavior](#empty-clients) ||
+[`array`](../../../data-types.md) | Complete list of the entry's clients. Each element is an object with the `id` and `type` fields [(detailed description)](#clients).
+
+To remove all clients from the entry, pass an empty array [(detailed description)](#empty-clients) ||
 |#
+
+{% note warning "" %}
+
+The method replaces the entry's entire client list. To keep the current clients, retrieve them using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) method and pass them in `clients` along with the new ones.
+
+{% endnote %}
 
 ### Clients Parameter {#clients}
 
@@ -43,7 +45,7 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
 || **id***
 [`integer`](../../../data-types.md) | Identifier of a CRM contact or company. You can retrieve it using the [crm.item.list](../../../crm/universal/crm-item-list.md) method: `entityTypeId: 3` for contacts, `entityTypeId: 4` for companies ||
 || **type***
-[`object`](../../../data-types.md) | Client type. For example, `{"module": "crm", "code": "CONTACT"}`. [Object Structure](#client-type) ||
+[`object`](../../../data-types.md) | Client type. For example, `{"module": "crm", "code": "CONTACT"}` [(detailed description)](#client-type) ||
 |#
 
 ### type Object {#client-type}
@@ -397,8 +399,8 @@ HTTP Status: **200**
         "finish": 1790294535.315704,
         "duration": 0.3157041072845459,
         "processing": 0,
-        "date_start": "2026-09-25T03:02:15+03:00",
-        "date_finish": "2026-09-25T03:02:15+03:00",
+        "date_start": "2026-09-25T01:02:15+01:00",
+        "date_finish": "2026-09-25T01:02:15+01:00",
         "operating_reset_at": 1790295135,
         "operating": 0
     }
@@ -432,20 +434,23 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `0` | `Required fields: id` | The `id` field is not provided in a `clients` element. Specify the contact or company identifier ||
-|| `0` | `Required fields: type` | The `type` object is not provided in a `clients` element ||
-|| `0` | `Required fields: module` | The `module` field is not provided in the `type` object. For CRM, specify `crm` ||
-|| `0` | `Required fields: code` | The `code` field is not provided in the `type` object. Specify `CONTACT` or `COMPANY` ||
-|| `100` | `Could not find value for parameter {waitListId}` | The `waitListId` parameter is not provided. Specify the waitlist entry identifier ||
-|| `100` | `Could not find value for parameter {clients}` | The `clients` array is not provided ||
-|| `1025` | `Client type not found` | An unknown client type is passed. Check the `module` and `code` combination against the [booking.v1.clienttype.list](../../booking-v1-clienttype-list.md) method ||
-|| `1040` | `Wait list not found` | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `1040` | Wait list not found | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| `400` | `1025` | Client type not found | An unknown client type or a lowercase code is passed. Check the `module` and `code` combination using the [booking.v1.clienttype.list](../../booking-v1-clienttype-list.md) method ||
+|| `400` | `0` | Required fields: id | The `id` field is not provided in a `clients` element ||
+|| `400` | `0` | Required fields: type | The `type` object is not provided in a `clients` element ||
+|| `400` | `0` | Required fields: module | The `module` field is not provided in the `type` object. For CRM, specify `crm` ||
+|| `400` | `0` | Required fields: code | The `code` field is not provided in the `type` object. Specify `CONTACT` or `COMPANY` ||
+|| `400` | `100` | Could not find value for parameter {waitListId} | The `waitListId` parameter is not provided ||
+|| `400` | `100` | Could not find value for parameter {clients} | The `clients` array is not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {clients}. Should be value of type array. | The `clients` parameter is not an array ||
+|| `400` | `0` | Feature is not available | The waitlist is not available on the current plan ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./booking-v1-waitlist-client-unset.md)
 - [{#T}](./booking-v1-waitlist-client-list.md)
+- [{#T}](./booking-v1-waitlist-client-unset.md)

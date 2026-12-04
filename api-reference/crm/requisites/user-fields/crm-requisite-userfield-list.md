@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "read" access permission for requisites
 
-Retrieves a list of custom fields for the specified entity based on the filter.
+The `crm.requisite.userfield.list` method returns a list of custom requisite fields by filter.
 
 ## Method Parameters
 
@@ -23,110 +23,48 @@ Retrieves a list of custom fields for the specified entity based on the filter.
 || **Name**
 `type` | **Description** ||
 || **order**
-[`object`](../../../data-types.md) | Object for sorting the selected custom fields in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
+[`object`](../../../data-types.md) | Sorting in the format `{"field": "direction"}`, for example `{"SORT": "ASC"}`.
 
-Possible values for `field`:
-- ID
-- ENTITY_ID
-- FIELD_NAME
-- USER_TYPE_ID
-- XML_ID
-- SORT
+Sort fields:
+- `ID` — identifier
+- `ENTITY_ID` — field object
+- `FIELD_NAME` — symbolic code
+- `USER_TYPE_ID` — data type
+- `XML_ID` — external code
+- `SORT` — sort order
 
-Possible values for `order`:
-- asc — in ascending order
-- desc — in descending order
-||
+Direction:
+- `ASC` — ascending
+- `DESC` — descending
+
+The method treats any other direction value as `DESC` and ignores an unknown sort field. Without `order`, fields are sorted by `SORT` ascending, then by `ID` ||
 || **filter**
-[`object`](../../../data-types.md) | Object for filtering the selected requisites in the format `{"field_1": "value_1", ... "field_N": "value_N"}`. This method's filter only supports simple value comparisons.
+[`object`](../../../data-types.md) | Filter in the format `{"field": "value"}`, for example `{"USER_TYPE_ID": "string"}`. Conditions are combined with AND, each checks for an exact match.
 
-Possible values for `field`:
-- ID
-- ENTITY_ID
-- FIELD_NAME
-- USER_TYPE_ID
-- XML_ID
-- SORT
-- MULTIPLE
-- MANDATORY
-- SHOW_FILTER
-- SHOW_IN_LIST
-- EDIT_IN_LIST
-- IS_SEARCHABLE
-- LANG
+Filter fields:
+- `ID` — identifier
+- `FIELD_NAME` — symbolic code with the `UF_CRM_` prefix
+- `USER_TYPE_ID` — data type
+- `XML_ID` — external code
+- `SORT` — sort order
+- `MULTIPLE` — `Y` or `N`
+- `MANDATORY` — `Y` or `N`
+- `SHOW_FILTER` — `N`, `I`, `E`, or `S`
+- `SHOW_IN_LIST` — `Y` or `N`
+- `EDIT_IN_LIST` — `Y` or `N`
+- `IS_SEARCHABLE` — `Y` or `N`
+- `LANG` — language code, for example `de`. Only with this key does the method return the labels `EDIT_FORM_LABEL`, `LIST_COLUMN_LABEL`, `LIST_FILTER_LABEL`, `ERROR_MESSAGE`, and `HELP_MESSAGE` — as strings in the specified language
 
-Additional prefixes in keys that clarify filter behavior are not provided. The `equals` operation is always used.
-
-Possible values for `value` correspond to [field descriptions](#fields-description) 
-||
+The method always sets the `ENTITY_ID` value itself — `CRM_REQUISITE`. Unknown keys are ignored ||
 |#
 
-### Description of Custom Field of Requisite {#fields-description}
+{% note warning "" %}
 
-#|
-|| **Name**
-`type` | **Description** ||
-|| **ID**
-[`integer`](../../../data-types.md) | Identifier of the custom field ||
-|| **ENTITY_ID**
-[`string`](../../../data-types.md) | The identifier of the entity to which the custom field belongs. For requisites, this is always `CRM_REQUISITE` ||
-|| **FIELD_NAME^*^**
-[`string`](../../../data-types.md) | Symbolic code. For requisites, it always starts with the prefix `UF_CRM_` ||
-|| **USER_TYPE_ID^*^**
-[`string`](../../../data-types.md) | Data type ([`string`](../../universal/user-defined-fields/crm-userfield-types.md), [`boolean`](../../universal/user-defined-fields/crm-userfield-types.md), [`double`](../../universal/user-defined-fields/crm-userfield-types.md), or [`datetime`](../../universal/user-defined-fields/crm-userfield-types.md)) ||
-|| **XML_ID**
-[`string`](../../../data-types.md) | External key. Used for exchange operations. Identifier of the object in the external information base. 
+The filter does not support operation prefixes or masks. The method ignores a key with a prefix, for example `>SORT` or `%FIELD_NAME`, and returns fields without this condition. A value with `%` is searched as a regular string.
 
-The purpose of the field may change by the final developer ||
-|| **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
-|| **MULTIPLE**
-[`char`](../../../data-types.md) | Indicator of multiplicity. Possible values:
-- `Y` — yes
-- `N` — no 
-||
-|| **MANDATORY**
-[`char`](../../../data-types.md) | Indicator of mandatory status. Possible values:
-- `Y` — yes
-- `N` — no 
-||
-|| **SHOW_FILTER**
-[`char`](../../../data-types.md) | Show in the list filter. Possible values:
-- `N` — do not show
-- `I` — exact match
-- `E` — mask
-- `S` — substring 
-||
-|| **SHOW_IN_LIST**
-[`char`](../../../data-types.md) | Whether to show in the list. Possible values:
-- `Y` — yes
-- `N` — no 
-||
-|| **EDIT_IN_LIST**
-[`char`](../../../data-types.md) | Allow user editing? Possible values:
-- `Y` — yes
-- `N` — no 
-||
-|| **IS_SEARCHABLE**
-[`char`](../../../data-types.md) | Whether the field values participate in search. Possible values:
-- `Y` — yes
-- `N` — no 
-||
-|| **EDIT_FORM_LABEL**
-[`string`](../../../data-types.md) | Label in the edit form ||
-|| **LIST_COLUMN_LABEL**
-[`string`](../../../data-types.md) | Header in the list ||
-|| **LIST_FILTER_LABEL**
-[`string`](../../../data-types.md) | Filter label in the list ||
-|| **ERROR_MESSAGE**
-[`string`](../../../data-types.md) | Error message ||
-|| **HELP_MESSAGE**
-[`string`](../../../data-types.md) | Help ||
-|| **LIST**
-[`uf_enum_element`](../../../data-types.md#uf_enum_element) | List elements. For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-enumeration-fields.md) ||
-|| **SETTINGS**
-[`object`](../../../data-types.md) | Additional settings (dependent on type). For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-settings-fields.md) ||
-|#
+{% endnote %}
+
+The method returns all matching fields in one response; there is no pagination and no `start` parameter.
 
 ## Code Examples
 
@@ -187,17 +125,12 @@ The purpose of the field may change by the final developer ||
     }
 
     try {
-      // crm.requisite.userfield.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // crm.requisite.userfield.list returns all matching fields in one response, without pagination
       const response = await $b24.actions.v2.call.make<UserFieldItem[]>({
         method: 'crm.requisite.userfield.list',
         params: {
           order: { SORT: 'ASC' },
           filter: { MANDATORY: 'N', LANG: 'de' },
-          start: 0,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -226,17 +159,12 @@ The purpose of the field may change by the final developer ||
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // crm.requisite.userfield.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // crm.requisite.userfield.list returns all matching fields in one response, without pagination
           const response = await $b24.actions.v2.call.make({
             method: 'crm.requisite.userfield.list',
             params: {
               order: { SORT: 'ASC' },
               filter: { MANDATORY: 'N', LANG: 'de' },
-              start: 0,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -261,8 +189,6 @@ The purpose of the field may change by the final developer ||
 
 - Python
 
-    Example
-
     ```python
 
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
@@ -279,70 +205,6 @@ The purpose of the field may change by the final developer ||
         ).response
         result = bitrix_response.result
         print(result)
-    except BitrixAPIError as error:
-        print(
-            "Bitrix API Error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
-            sep="\n",
-        )
-    except BitrixSDKException as error:
-        print(f"Bitrix SDK Error: {error.message}")
-    except Exception as error:
-        print(f"Unexpected error: {error}")
-    ```
-
-    Example `as_list`
-
-    ```python
-
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
-
-    try:
-        bitrix_response = client.crm.requisite.userfield.list(
-            order={
-                "SORT": "ASC",
-            },
-            filter={
-                "MANDATORY": "N",
-                "LANG": "de",
-            },
-        ).as_list().response
-        result = bitrix_response.result
-        for item in result:
-            print(item)
-    except BitrixAPIError as error:
-        print(
-            "Bitrix API Error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
-            sep="\n",
-        )
-    except BitrixSDKException as error:
-        print(f"Bitrix SDK Error: {error.message}")
-    except Exception as error:
-        print(f"Unexpected error: {error}")
-    ```
-
-    Example `as_list_fast`
-
-    ```python
-
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
-
-    try:
-        bitrix_response = client.crm.requisite.userfield.list(
-            order={
-                "SORT": "ASC",
-            },
-            filter={
-                "MANDATORY": "N",
-                "LANG": "de",
-            },
-        ).as_list_fast(descending=True).response
-        result = bitrix_response.result
-        for item in result:
-            print(item)
     except BitrixAPIError as error:
         print(
             "Bitrix API Error",
@@ -475,7 +337,7 @@ HTTP status: **200**
         {
         "ID": "232",
         "ENTITY_ID": "CRM_REQUISITE",
-        "FIELD_NAME": "UF_CRM_NEWTECH_V1_BOOLEAN",
+        "FIELD_NAME": "UF_CRM_VAT_PAYER",
         "USER_TYPE_ID": "boolean",
         "XML_ID": null,
         "SORT": "100",
@@ -492,18 +354,18 @@ HTTP status: **200**
             "",
             ""
             ],
-            "LABEL_CHECKBOX": "UF - Yes/No"
+            "LABEL_CHECKBOX": "VAT payer"
         },
-        "EDIT_FORM_LABEL": "UF - Yes/No",
-        "LIST_COLUMN_LABEL": "UF - Yes/No",
-        "LIST_FILTER_LABEL": "UF - Yes/No",
+        "EDIT_FORM_LABEL": "VAT payer",
+        "LIST_COLUMN_LABEL": "VAT payer",
+        "LIST_FILTER_LABEL": "VAT payer",
         "ERROR_MESSAGE": null,
         "HELP_MESSAGE": null
         },
         {
         "ID": "233",
         "ENTITY_ID": "CRM_REQUISITE",
-        "FIELD_NAME": "UF_CRM_NEWTECH_V1_DATETIME",
+        "FIELD_NAME": "UF_CRM_CONTRACT_DATE",
         "USER_TYPE_ID": "datetime",
         "XML_ID": null,
         "SORT": "100",
@@ -521,16 +383,16 @@ HTTP status: **200**
             "USE_SECOND": "Y",
             "USE_TIMEZONE": "N"
         },
-        "EDIT_FORM_LABEL": "UF - Date",
-        "LIST_COLUMN_LABEL": "UF - Date",
-        "LIST_FILTER_LABEL": "UF - Date",
+        "EDIT_FORM_LABEL": "Contract date",
+        "LIST_COLUMN_LABEL": "Contract date",
+        "LIST_FILTER_LABEL": "Contract date",
         "ERROR_MESSAGE": null,
         "HELP_MESSAGE": null
         },
         {
         "ID": "234",
         "ENTITY_ID": "CRM_REQUISITE",
-        "FIELD_NAME": "UF_CRM_NEWTECH_V1_DOUBLE",
+        "FIELD_NAME": "UF_CRM_CREDIT_LIMIT",
         "USER_TYPE_ID": "double",
         "XML_ID": null,
         "SORT": "100",
@@ -547,16 +409,16 @@ HTTP status: **200**
             "MAX_VALUE": 0,
             "DEFAULT_VALUE": null
         },
-        "EDIT_FORM_LABEL": "PP - Number",
-        "LIST_COLUMN_LABEL": "PP - Number",
-        "LIST_FILTER_LABEL": "PP - Number",
+        "EDIT_FORM_LABEL": "Credit limit",
+        "LIST_COLUMN_LABEL": "Credit limit",
+        "LIST_FILTER_LABEL": "Credit limit",
         "ERROR_MESSAGE": null,
         "HELP_MESSAGE": null
         },
         {
         "ID": "235",
         "ENTITY_ID": "CRM_REQUISITE",
-        "FIELD_NAME": "UF_CRM_NEWTECH_V1_STRING",
+        "FIELD_NAME": "UF_CRM_CONTRACT_NUMBER",
         "USER_TYPE_ID": "string",
         "XML_ID": null,
         "SORT": "100",
@@ -574,11 +436,11 @@ HTTP status: **200**
             "MAX_LENGTH": 0,
             "DEFAULT_VALUE": ""
         },
-        "EDIT_FORM_LABEL": "PP - String",
-        "LIST_COLUMN_LABEL": "PP - String",
-        "LIST_FILTER_LABEL": "PP - String",
-        "ERROR_MESSAGE": "UF_CRM_NEWTECH_V1_STRING",
-        "HELP_MESSAGE": "UF_CRM_NEWTECH_V1_STRING"
+        "EDIT_FORM_LABEL": "Contract number",
+        "LIST_COLUMN_LABEL": "Contract number",
+        "LIST_FILTER_LABEL": "Contract number",
+        "ERROR_MESSAGE": "UF_CRM_CONTRACT_NUMBER",
+        "HELP_MESSAGE": "UF_CRM_CONTRACT_NUMBER"
         }
     ],
     "total": 4,
@@ -600,21 +462,96 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../../data-types.md)| Array of objects with information from the selected custom fields. Each element contains the selected [fields describing the custom field of the requisite](#fields-description) ||
+[`array`](../../../data-types.md) | Array of custom requisite fields [(detailed description)](#result). If there are no matching fields, an empty array ||
 || **total**
-[`integer`](../../../data-types.md) | The total number of records found ||
+[`integer`](../../../data-types.md) | Number of fields found ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
 |#
 
+#### Result Array Element {#result}
+
+The method returns the numeric values `ID` and `SORT` as strings.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID**
+[`integer`](../../../data-types.md) | Identifier of the custom field ||
+|| **ENTITY_ID**
+[`string`](../../../data-types.md) | Identifier of the object to which the custom field belongs. For requisites, it is always `CRM_REQUISITE` ||
+|| **FIELD_NAME**
+[`string`](../../../data-types.md) | Symbolic code of the field with the `UF_CRM_` prefix. The field value is passed and returned under this key in the requisite methods [crm.requisite.*](../universal/index.md) ||
+|| **USER_TYPE_ID**
+[`string`](../../../data-types.md) | Data type, for example `string`, `boolean`, `double`, `datetime`. The list of types is in the description of [custom field types](../../universal/user-defined-fields/crm-userfield-types.md) ||
+|| **XML_ID**
+[`string`](../../../data-types.md) | External field code. If not set — `null` ||
+|| **SORT**
+[`integer`](../../../data-types.md) | Field sort order ||
+|| **MULTIPLE**
+[`char`](../../../data-types.md) | Multiple field indicator. Possible values:
+- `Y` — the field stores multiple values
+- `N` — the field stores a single value
+||
+|| **MANDATORY**
+[`char`](../../../data-types.md) | Required field indicator. Possible values:
+- `Y` — required
+- `N` — optional
+||
+|| **SHOW_FILTER**
+[`char`](../../../data-types.md) | Field mode in the list filter. Possible values:
+- `N` — do not show
+- `I` — exact match
+- `E` — mask search
+- `S` — substring search
+||
+|| **SHOW_IN_LIST**
+[`char`](../../../data-types.md) | Whether to show the field in the list. Possible values:
+- `Y` — show
+- `N` — do not show
+||
+|| **EDIT_IN_LIST**
+[`char`](../../../data-types.md) | Whether to allow the user to edit the value. Possible values:
+- `Y` — allow
+- `N` — do not allow
+||
+|| **IS_SEARCHABLE**
+[`char`](../../../data-types.md) | Whether the field values are included in search. Possible values:
+- `Y` — included
+- `N` — not included
+||
+|| **EDIT_FORM_LABEL**
+[`string`](../../../data-types.md) | Label in the edit form in the language from `filter.LANG`. If no label is set in this language — `null`.
+
+The key is returned only if `LANG` is passed in the filter. Labels in all languages are returned by the [crm.requisite.userfield.get](./crm-requisite-userfield-get.md) method ||
+|| **LIST_COLUMN_LABEL**
+[`string`](../../../data-types.md) | Column header in the list. Returned the same way as `EDIT_FORM_LABEL` ||
+|| **LIST_FILTER_LABEL**
+[`string`](../../../data-types.md) | Field label in the filter. Returned the same way as `EDIT_FORM_LABEL` ||
+|| **ERROR_MESSAGE**
+[`string`](../../../data-types.md) | Error message shown when filling in the field. Returned the same way as `EDIT_FORM_LABEL` ||
+|| **HELP_MESSAGE**
+[`string`](../../../data-types.md) | Field hint. Returned the same way as `EDIT_FORM_LABEL` ||
+|| **LIST**
+[`uf_enum_element[]`](../../../data-types.md#uf_enum_element) | Value options. Returned only for an `enumeration` field. Each element contains the keys:
+- `ID` — option identifier
+- `SORT` — sort order
+- `VALUE` — option text
+- `DEF` — default option: `Y` or `N`
+- `XML_ID` — external option code
+||
+|| **SETTINGS**
+[`object`](../../../data-types.md) | Field settings, the set of keys depends on the type. The keys are described in the [SETTINGS parameter of the crm.requisite.userfield.add method](./crm-requisite-userfield-add.md#settings) and in the [crm.userfield.settings.fields](../../universal/user-defined-fields/crm-userfield-settings-fields.md) method ||
+|#
+
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
     "error": "",
-    "error_description": "Access denied."
+    "error_description": "Parameter 'filter' must be array."
 }
 ```
 
@@ -623,8 +560,10 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Error text** | **Description** ||
-|| `Access denied` | Insufficient access permissions to retrieve the list of custom fields of the requisite ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Parameter 'order' must be array.` | The `order` parameter was not passed as an object ||
+|| `400` | Empty value | `Parameter 'filter' must be array.` | The `filter` parameter was not passed as an object ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to read requisites ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}

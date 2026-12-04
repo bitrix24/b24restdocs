@@ -13,13 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: administrator, user with the "Allow to modify settings" access permission in CRM
 
-Creates a new custom field for the company details.
-
-{% note info "Restrictions for the Symbolic Code of the Custom Field" %}
-
-The system limitation for the field name is 20 characters. The custom field name always has the prefix `UF_CRM_`, meaning the actual length of the name is 13 characters.
-
-{% endnote %}
+The `crm.requisite.userfield.add` method creates a custom requisite field.
 
 ## Method Parameters
 
@@ -29,87 +23,119 @@ The system limitation for the field name is 20 characters. The custom field name
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../../data-types.md) | A set of fields — an object of the form `{"field": "value"[, ...]}` for adding a custom requisite field ||
+[`object`](../../../data-types.md) | Object with the fields of the new custom field. [Field description](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
-|| **ENTITY_ID***
-[`string`](../../../data-types.md) | The identifier of the entity to which the custom field belongs. For requisites, this is always `CRM_REQUISITE` ||
 || **FIELD_NAME***
-[`string`](../../../data-types.md) | Symbolic code. For requisites, it always starts with the prefix `UF_CRM_` ||
+[`string`](../../../data-types.md) | Symbolic code of the field. Allowed characters: `A-Z`, `0-9`, and `_`; the method converts lowercase letters to uppercase.
+
+The method adds the `UF_CRM_` prefix itself: `CONTRACT_NUMBER` becomes `UF_CRM_CONTRACT_NUMBER`. If the code already starts with `UF_CRM_`, the prefix is not duplicated, and the `UF_` prefix is replaced with `UF_CRM_`.
+
+The code length, including the prefix, is up to 50 characters. The code must be unique among requisite custom fields ||
 || **USER_TYPE_ID***
-[`string`](../../../data-types.md) | Data type ([`string`](../../universal/user-defined-fields/crm-userfield-types.md), [`boolean`](../../universal/user-defined-fields/crm-userfield-types.md), [`double`](../../universal/user-defined-fields/crm-userfield-types.md), or [`datetime`](../../universal/user-defined-fields/crm-userfield-types.md)) ||
+[`string`](../../../data-types.md) | Data type. For requisites, use `string`, `boolean`, `double`, or `datetime`: only these types are available in the requisite template settings. The method also accepts other types; the limitations of such fields are described in the [Data Types](./index.md#types) section.
+
+The type cannot be changed after the field is created ||
+|| **ENTITY_ID**
+[`string`](../../../data-types.md) | Identifier of the object to which the custom field belongs. The method always sets the value `CRM_REQUISITE`, a passed value is ignored ||
+|| **LABEL**
+[`string`](../../../data-types.md) | Default field name. The method uses it for all labels `EDIT_FORM_LABEL`, `LIST_COLUMN_LABEL`, `LIST_FILTER_LABEL`, `ERROR_MESSAGE`, and `HELP_MESSAGE` in all languages for which no label is passed.
+
+If `LABEL` is not passed, the symbolic code `FIELD_NAME` is written to all empty labels ||
 || **XML_ID**
-[`string`](../../../data-types.md) | External key. Used for exchange operations. Identifier of the object in the external information base. 
-
-The purpose of the field may change by the final developer ||
+[`string`](../../../data-types.md) | External field code for exchange with external systems. Defaults to `null` ||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
+[`integer`](../../../data-types.md) | Field sort order. Defaults to `100` ||
 || **MULTIPLE**
-[`char`](../../../data-types.md) | Multiplicity indicator. Possible values:
-- `Y` — yes
-- `N` — no
+[`char`](../../../data-types.md) | Multiple field indicator. Possible values:
+- `Y` — the field stores multiple values
+- `N` — the field stores a single value
 
-Defaults to `N` 
-||
+Defaults to `N`. For the `boolean` type, the method always saves `N`. The indicator cannot be changed after the field is created ||
 || **MANDATORY**
-[`char`](../../../data-types.md) | Mandatory indicator. Possible values:
-- `Y` — yes
-- `N` — no
+[`char`](../../../data-types.md) | Required field indicator. Possible values:
+- `Y` — required
+- `N` — optional
 
-Defaults to `N`
-||
+Defaults to `N` ||
 || **SHOW_FILTER**
-[`char`](../../../data-types.md) | Show in the list filter. Possible values:
+[`char`](../../../data-types.md) | Whether to show the field in the list filter. Possible values:
+- `Y` — show, the method saves the filter mode `E` — mask search
 - `N` — do not show
-- `I` — exact match
-- `E` — mask
-- `S` — substring
 
-Defaults to `N` 
-||
+Any other value, including `I`, `E`, and `S`, is saved by the method as `N`. Defaults to `N` ||
 || **SHOW_IN_LIST**
-[`char`](../../../data-types.md) | Show in the list. Possible values:
-- `Y` — yes
-- `N` — no
+[`char`](../../../data-types.md) | Whether to show the field in the list. Possible values:
+- `Y` — show
+- `N` — do not show
 
-Defaults to `Y` 
-||
+Defaults to `Y` ||
 || **EDIT_IN_LIST**
-[`char`](../../../data-types.md) | Allow user editing. Possible values:
-- `Y` — yes
-- `N` — no
+[`char`](../../../data-types.md) | Whether to allow the user to edit the value. Possible values:
+- `Y` — allow
+- `N` — do not allow
 
-Defaults to `Y` 
-||
+Defaults to `Y` ||
 || **IS_SEARCHABLE**
-[`char`](../../../data-types.md) | Are field values included in the search. Possible values:
-- `Y` — yes
-- `N` — no
+[`char`](../../../data-types.md) | Whether the field values are included in search. Possible values:
+- `Y` — included
+- `N` — not included
 
-Defaults to `N` 
-||
+Defaults to `N` ||
 || **EDIT_FORM_LABEL**
-[`string`](../../../data-types.md) | Label in the edit form ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Label in the edit form. Pass a string to set one label for all languages, or an object of the form `{"de": "Vertragsnummer", "en": "Contract number"}` to set labels per language.
+
+For languages missing from the object, the method writes the `LABEL` or `FIELD_NAME` value ||
 || **LIST_COLUMN_LABEL**
-[`string`](../../../data-types.md) | Header in the list ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Column header in the list. Same format as `EDIT_FORM_LABEL` ||
 || **LIST_FILTER_LABEL**
-[`string`](../../../data-types.md) | Filter label in the list ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Field label in the filter. Same format as `EDIT_FORM_LABEL` ||
 || **ERROR_MESSAGE**
-[`string`](../../../data-types.md) | Error message ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Error message shown when filling in the field. Same format as `EDIT_FORM_LABEL` ||
 || **HELP_MESSAGE**
-[`string`](../../../data-types.md) | Help ||
+[`string`](../../../data-types.md) or [`object`](../../../data-types.md) | Field hint. Same format as `EDIT_FORM_LABEL` ||
 || **LIST**
-[`uf_enum_element`](../../../data-types.md#uf_enum_element) | List elements. For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-enumeration-fields.md) ||
+[`uf_enum_element[]`](../../../data-types.md#uf_enum_element) | Value options for an `enumeration` field. Each element is an object with the keys:
+- `VALUE` — option text, required. Elements without `VALUE` are skipped
+- `SORT` — sort order, defaults to `500`
+- `DEF` — default option: `Y` or `N`. In a single-value field, only the first option with `DEF: Y` is selected by default
+- `XML_ID` — external option code. If not passed, Bitrix24 generates it automatically
+
+For more details, see the [crm.userfield.enumeration.fields](../../universal/user-defined-fields/crm-userfield-enumeration-fields.md) method ||
 || **SETTINGS**
-[`object`](../../../data-types.md) | Additional settings (dependent on type). For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-settings-fields.md) ||
+[`object`](../../../data-types.md) | Field settings, depend on the type. [Settings description](#settings) ||
 |#
+
+### Parameter SETTINGS {#settings}
+
+The method retains only the keys listed for the field type. Other keys are ignored, and Bitrix24 writes system values instead.
+
+#|
+|| **Field Type** | **Keys** ||
+|| `string` | - `DEFAULT_VALUE` — default value, an empty string by default
+- `ROWS` — number of rows in the input field, defaults to `1`
+||
+|| `boolean` | - `DEFAULT_VALUE` — default value: `1` — yes, `0` — no. Defaults to `0`
+- `DISPLAY` — appearance: `CHECKBOX` — checkbox, `RADIO` — radio buttons, `DROPDOWN` — drop-down list. Defaults to `CHECKBOX`
+||
+|| `double` | - `DEFAULT_VALUE` — default value, an empty string by default
+- `PRECISION` — number of decimal places, defaults to `2`
+||
+|| `datetime` | - `DEFAULT_VALUE` — an object of the form `{"TYPE": "NOW", "VALUE": ""}`. `TYPE` values: `NONE` — no default value, `NOW` — current date and time, `FIXED` — the date from `VALUE`. Defaults to `NONE`
+||
+|| `enumeration` | - `DISPLAY` — appearance: `LIST` — list, `UI` — drop-down list, `CHECKBOX` — checkboxes, `DIALOG` — selection dialog. Defaults to `LIST`
+- `LIST_HEIGHT` — list height, defaults to `1`
+||
+|#
+
+Settings for other types are described in the [crm.userfield.settings.fields](../../universal/user-defined-fields/crm-userfield-settings-fields.md) method.
 
 ## Code Examples
 
@@ -123,7 +149,7 @@ Defaults to `N`
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"USER_TYPE_ID":"string","ENTITY_ID":"CRM_REQUISITE","SORT":100,"MULTIPLE":"N","MANDATORY":"N","SHOW_FILTER":"E","SHOW_IN_LIST":"Y","EDIT_FORM_LABEL":"PP - Line","LIST_COLUMN_LABEL":"PP - Line","LIST_FILTER_LABEL":"PP - Line","FIELD_NAME":"NEWTECH_v1_STRING"}}' \
+    -d '{"fields":{"USER_TYPE_ID":"string","ENTITY_ID":"CRM_REQUISITE","SORT":100,"MULTIPLE":"N","MANDATORY":"N","SHOW_FILTER":"Y","SHOW_IN_LIST":"Y","EDIT_FORM_LABEL":"Contract number","LIST_COLUMN_LABEL":"Contract number","LIST_FILTER_LABEL":"Contract number","FIELD_NAME":"CONTRACT_NUMBER"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.requisite.userfield.add
     ```
 
@@ -133,7 +159,7 @@ Defaults to `N`
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"USER_TYPE_ID":"string","ENTITY_ID":"CRM_REQUISITE","SORT":100,"MULTIPLE":"N","MANDATORY":"N","SHOW_FILTER":"E","SHOW_IN_LIST":"Y","EDIT_FORM_LABEL":"PP - Line","LIST_COLUMN_LABEL":"PP - Line","LIST_FILTER_LABEL":"PP - Line","FIELD_NAME":"NEWTECH_v1_STRING"},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"USER_TYPE_ID":"string","ENTITY_ID":"CRM_REQUISITE","SORT":100,"MULTIPLE":"N","MANDATORY":"N","SHOW_FILTER":"Y","SHOW_IN_LIST":"Y","EDIT_FORM_LABEL":"Contract number","LIST_COLUMN_LABEL":"Contract number","LIST_FILTER_LABEL":"Contract number","FIELD_NAME":"CONTRACT_NUMBER"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.requisite.userfield.add
     ```
 
@@ -157,12 +183,12 @@ Defaults to `N`
             SORT: 100,
             MULTIPLE: 'N',
             MANDATORY: 'N',
-            SHOW_FILTER: 'E',
+            SHOW_FILTER: 'Y',
             SHOW_IN_LIST: 'Y',
-            EDIT_FORM_LABEL: 'PP - String',
-            LIST_COLUMN_LABEL: 'PP - String',
-            LIST_FILTER_LABEL: 'PP - String',
-            FIELD_NAME: 'NEWTECH_v1_STRING',
+            EDIT_FORM_LABEL: 'Contract number',
+            LIST_COLUMN_LABEL: 'Contract number',
+            LIST_FILTER_LABEL: 'Contract number',
+            FIELD_NAME: 'CONTRACT_NUMBER',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -201,12 +227,12 @@ Defaults to `N`
                 SORT: 100,
                 MULTIPLE: 'N',
                 MANDATORY: 'N',
-                SHOW_FILTER: 'E',
+                SHOW_FILTER: 'Y',
                 SHOW_IN_LIST: 'Y',
-                EDIT_FORM_LABEL: 'PP - String',
-                LIST_COLUMN_LABEL: 'PP - String',
-                LIST_FILTER_LABEL: 'PP - String',
-                FIELD_NAME: 'NEWTECH_v1_STRING',
+                EDIT_FORM_LABEL: 'Contract number',
+                LIST_COLUMN_LABEL: 'Contract number',
+                LIST_FILTER_LABEL: 'Contract number',
+                FIELD_NAME: 'CONTRACT_NUMBER',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -244,12 +270,12 @@ Defaults to `N`
                 "SORT": 100,
                 "MULTIPLE": "N",
                 "MANDATORY": "N",
-                "SHOW_FILTER": "E",
+                "SHOW_FILTER": "Y",
                 "SHOW_IN_LIST": "Y",
-                "EDIT_FORM_LABEL": "PP - Line",
-                "LIST_COLUMN_LABEL": "PP - Line",
-                "LIST_FILTER_LABEL": "PP - Line",
-                "FIELD_NAME": "NEWTECH_v1_STRING",
+                "EDIT_FORM_LABEL": "Contract number",
+                "LIST_COLUMN_LABEL": "Contract number",
+                "LIST_FILTER_LABEL": "Contract number",
+                "FIELD_NAME": "CONTRACT_NUMBER",
             },
         ).response
         result = bitrix_response.result
@@ -282,12 +308,12 @@ Defaults to `N`
                         'SORT'              => 100,
                         'MULTIPLE'          => 'N',
                         'MANDATORY'         => 'N',
-                        'SHOW_FILTER'       => 'E',
+                        'SHOW_FILTER'       => 'Y',
                         'SHOW_IN_LIST'      => 'Y',
-                        'EDIT_FORM_LABEL'   => 'PP - Line',
-                        'LIST_COLUMN_LABEL' => 'PP - Line',
-                        'LIST_FILTER_LABEL' => 'PP - Line',
-                        'FIELD_NAME'        => 'NEWTECH_v1_STRING',
+                        'EDIT_FORM_LABEL'   => 'Contract number',
+                        'LIST_COLUMN_LABEL' => 'Contract number',
+                        'LIST_FILTER_LABEL' => 'Contract number',
+                        'FIELD_NAME'        => 'CONTRACT_NUMBER',
                     ],
                 ]
             );
@@ -317,12 +343,12 @@ Defaults to `N`
               "SORT": 100,
               "MULTIPLE": "N",
               "MANDATORY": "N",
-              "SHOW_FILTER": "E",
+              "SHOW_FILTER": "Y",
               "SHOW_IN_LIST": "Y",
-              "EDIT_FORM_LABEL": "PP - Line",
-              "LIST_COLUMN_LABEL": "PP - Line",
-              "LIST_FILTER_LABEL": "PP - Line",
-              "FIELD_NAME": "NEWTECH_v1_STRING"
+              "EDIT_FORM_LABEL": "Contract number",
+              "LIST_COLUMN_LABEL": "Contract number",
+              "LIST_FILTER_LABEL": "Contract number",
+              "FIELD_NAME": "CONTRACT_NUMBER"
           }
         },
         function(result)
@@ -349,12 +375,12 @@ Defaults to `N`
                 'SORT' => 100,
                 'MULTIPLE' => 'N',
                 'MANDATORY' => 'N',
-                'SHOW_FILTER' => 'E',
+                'SHOW_FILTER' => 'Y',
                 'SHOW_IN_LIST' => 'Y',
-                'EDIT_FORM_LABEL' => 'PP - Line',
-                'LIST_COLUMN_LABEL' => 'PP - Line',
-                'LIST_FILTER_LABEL' => 'PP - Line',
-                'FIELD_NAME' => 'NEWTECH_v1_STRING'
+                'EDIT_FORM_LABEL' => 'Contract number',
+                'LIST_COLUMN_LABEL' => 'Contract number',
+                'LIST_FILTER_LABEL' => 'Contract number',
+                'FIELD_NAME' => 'CONTRACT_NUMBER'
             ]
         ]
     );
@@ -375,12 +401,12 @@ Defaults to `N`
     		"SORT":              100,
     		"MULTIPLE":          "N",
     		"MANDATORY":         "N",
-    		"SHOW_FILTER":       "E",
+    		"SHOW_FILTER":       "Y",
     		"SHOW_IN_LIST":      "Y",
-    		"EDIT_FORM_LABEL":   "PP - Line",
-    		"LIST_COLUMN_LABEL": "PP - Line",
-    		"LIST_FILTER_LABEL": "PP - Line",
-    		"FIELD_NAME":        "NEWTECH_v1_STRING",
+    		"EDIT_FORM_LABEL":   "Contract number",
+    		"LIST_COLUMN_LABEL": "Contract number",
+    		"LIST_FILTER_LABEL": "Contract number",
+    		"FIELD_NAME":        "CONTRACT_NUMBER",
     	},
     })
     if err != nil {
@@ -428,12 +454,12 @@ HTTP status: **200**
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
     "error": "ERROR_CORE",
-    "error_description": "The field UF_CRM_NEWTECH_V1_STRING for the CRM_REQUISITE object already exists."
+    "error_description": "The field UF_CRM_CONTRACT_NUMBER for entity CRM_REQUISITE already exists.<br>"
 }
 ```
 
@@ -441,14 +467,19 @@ HTTP status: **40x**, **50x**
 
 ### Possible Error Codes
 
+Error texts with the `ERROR_CORE` code are generated by the Bitrix24 core: they are returned in the Bitrix24 language and end with the `<br>` tag.
+
 #|
-|| **Code** | **Error text** | **Description** ||
-|| `ERROR_CORE` | `The field UF_CRM_NEWTECH_V1_STRING for the CRM_REQUISITE object already exists` | Attempt to recreate a custom field with the same symbolic code ||
-|| Empty string | `The 'USER_TYPE_ID' field is not found` | Data type for the custom field is not specified ||
-|| Empty string | `The 'FIELD_NAME' field is not found` | Symbolic code for the custom field is not specified ||
-|| Empty string | `Access denied` | Insufficient access permissions to add a custom field ||
-|| `ERROR_CORE` | `Fail to create new user field` | Failed to create a custom field ||
-|| `ERROR_CORE` | `Fail to save enumeration field values` | Failed to save values for the custom list-type field (e.g., when there is a duplication of the external key of one of the values) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `The 'USER_TYPE_ID' field is not found.` | The data type `USER_TYPE_ID` was not passed ||
+|| `400` | Empty value | `The 'FIELD_NAME' field is not found.` | The symbolic code `FIELD_NAME` was not passed. If both fields are missing, the method returns both messages separated by a line break ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to modify CRM settings ||
+|| `400` | `ERROR_CORE` | `The field UF_CRM_CONTRACT_NUMBER for entity CRM_REQUISITE already exists.<br>` | A requisite custom field with this symbolic code already exists ||
+|| `400` | `ERROR_CORE` | `The field name contains invalid symbols. Valid symbols are: A-Z, 0-9 and _.<br>` | `FIELD_NAME` contains characters other than Latin letters, digits, and `_` ||
+|| `400` | `ERROR_CORE` | `The field name is too long (exceeds 50 symbols).<br>` | The code, including the `UF_CRM_` prefix, is longer than 50 characters ||
+|| `400` | `ERROR_CORE` | `The custom type is invalid.<br>` | A non-existent type was passed in `USER_TYPE_ID` ||
+|| `400` | `ERROR_CORE` | `Fail to create new user field.` | The field was not created for another reason ||
+|| `400` | `ERROR_CORE` | `Fail to save enumeration field values.` | The field was created, but the `LIST` options were not saved, for example, because of a duplicate `XML_ID` ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
@@ -459,3 +490,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-userfield-get.md)
 - [{#T}](./crm-requisite-userfield-list.md)
 - [{#T}](./crm-requisite-userfield-delete.md)
+- [{#T}](../presets/fields/crm-requisite-preset-field-add.md)

@@ -408,7 +408,7 @@ By default `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"LABEL":"Field Hello, world!","USER_TYPE_ID":"string","FIELD_NAME":"HELLO_WORLD","MULTIPLE":"Y","MANDATORY":"Y","SHOW_FILTER":"Y","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value","ROWS":3},"SORT":1000,"EDIT_IN_LIST":"Y","LIST_FILTER_LABEL":"Hello, world! Filter","LIST_COLUMN_LABEL":{"en":"Hello, World! Column","ru":"Hello, world! Column","de":"Hallo, Welt! Spalte"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit","ru":"Hello, world! Edit","de":"Hallo, Welt! Bearbeiten"},"ERROR_MESSAGE":{"en":"Hello, World! Error","ru":"Hello, world! Error","de":"Hallo, Welt! Fehler"},"HELP_MESSAGE":{"en":"Hello, World! Help","ru":"Hello, world! Help","de":"Hallo, Welt! Hilfe"}}}' \
+    -d '{"fields":{"LABEL":"Field Hello, world!","USER_TYPE_ID":"string","FIELD_NAME":"HELLO_WORLD","MULTIPLE":"Y","MANDATORY":"Y","SHOW_FILTER":"Y","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value","ROWS":3},"SORT":1000,"EDIT_IN_LIST":"Y","LIST_FILTER_LABEL":"Hello, world! Filter","LIST_COLUMN_LABEL":{"en":"Hello, World! Column","de":"Hallo, Welt! Spalte"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit","de":"Hallo, Welt! Bearbeiten"},"ERROR_MESSAGE":{"en":"Hello, World! Error","de":"Hallo, Welt! Fehler"},"HELP_MESSAGE":{"en":"Hello, World! Help","de":"Hallo, Welt! Hilfe"}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.contact.userfield.add
     ```
 
@@ -418,7 +418,7 @@ By default `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"LABEL":"Field Hello, world!","USER_TYPE_ID":"string","FIELD_NAME":"HELLO_WORLD","MULTIPLE":"Y","MANDATORY":"Y","SHOW_FILTER":"Y","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value","ROWS":3},"SORT":1000,"EDIT_IN_LIST":"Y","LIST_FILTER_LABEL":"Hello, world! Filter","LIST_COLUMN_LABEL":{"en":"Hello, World! Column","ru":"Hello, world! Column","de":"Hallo, Welt! Spalte"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit","ru":"Hello, world! Edit","de":"Hallo, Welt! Bearbeiten"},"ERROR_MESSAGE":{"en":"Hello, World! Error","ru":"Hello, world! Error","de":"Hallo, Welt! Fehler"},"HELP_MESSAGE":{"en":"Hello, World! Help","ru":"Hello, world! Help","de":"Hallo, Welt! Hilfe"}},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"LABEL":"Field Hello, world!","USER_TYPE_ID":"string","FIELD_NAME":"HELLO_WORLD","MULTIPLE":"Y","MANDATORY":"Y","SHOW_FILTER":"Y","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value","ROWS":3},"SORT":1000,"EDIT_IN_LIST":"Y","LIST_FILTER_LABEL":"Hello, world! Filter","LIST_COLUMN_LABEL":{"en":"Hello, World! Column","de":"Hallo, Welt! Spalte"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit","de":"Hallo, Welt! Bearbeiten"},"ERROR_MESSAGE":{"en":"Hello, World! Error","de":"Hallo, Welt! Fehler"},"HELP_MESSAGE":{"en":"Hello, World! Help","de":"Hallo, Welt! Hilfe"}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.contact.userfield.add
     ```
 
@@ -444,22 +444,18 @@ By default `N` ||
                 LIST_FILTER_LABEL: "Hello, world! Filter",
                 LIST_COLUMN_LABEL: {
                     "en": "Hello, World! Column",
-                    "ru": "Hello, world! Column",
                     "de": "Hallo, Welt! Spalte"
                 },
                 EDIT_FORM_LABEL: {
                     "en": "Hello, World! Edit",
-                    "ru": "Hello, world! Edit",
                     "de": "Hallo, Welt! Bearbeiten"
                 },
                 ERROR_MESSAGE: {
                     "en": "Hello, World! Error",
-                    "ru": "Hello, world! Error",
                     "de": "Hallo, Welt! Fehler"
                 },
                 HELP_MESSAGE: {
                     "en": "Hello, World! Help",
-                    "ru": "Hello, world! Help",
                     "de": "Hallo, Welt! Hilfe"
                 },
             },
@@ -531,22 +527,18 @@ By default `N` ||
                 'LIST_FILTER_LABEL' => "Hello, world! Filter",
                 'LIST_COLUMN_LABEL' => [
                     'en' => "Hello, World! Column",
-                    'ru' => "Hello, world! Column",
                     'de' => "Hallo, Welt! Spalte"
                 ],
                 'EDIT_FORM_LABEL' => [
                     'en' => "Hello, World! Edit",
-                    'ru' => "Hello, world! Edit",
                     'de' => "Hallo, Welt! Bearbeiten"
                 ],
                 'ERROR_MESSAGE' => [
                     'en' => "Hello, World! Error",
-                    'ru' => "Hello, world! Error",
                     'de' => "Hallo, Welt! Fehler"
                 ],
                 'HELP_MESSAGE' => [
                     'en' => "Hello, World! Help",
-                    'ru' => "Hello, world! Help",
                     'de' => "Hallo, Welt! Hilfe"
                 ],
             ]
@@ -582,22 +574,18 @@ By default `N` ||
                 "LIST_FILTER_LABEL": "Hello, world! Filter",
                 "LIST_COLUMN_LABEL": {
                     "en": "Hello, World! Column",
-                    "ru": "Hello, world! Column",
                     "de": "Hallo, Welt! Spalte",
                 },
                 "EDIT_FORM_LABEL": {
                     "en": "Hello, World! Edit",
-                    "ru": "Hello, world! Edit",
                     "de": "Hallo, Welt! Bearbeiten",
                 },
                 "ERROR_MESSAGE": {
                     "en": "Hello, World! Error",
-                    "ru": "Hello, world! Error",
                     "de": "Hallo, Welt! Fehler",
                 },
                 "HELP_MESSAGE": {
                     "en": "Hello, World! Help",
-                    "ru": "Hello, world! Help",
                     "de": "Hallo, Welt! Hilfe",
                 },
             },

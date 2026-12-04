@@ -19,7 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-This method returns information about an entity based on its identifier and the identifier of the CRM object type.
+The `crm.item.get` method returns information about an item by the item ID and the CRM object type ID.
 
 ## Method Parameters
 
@@ -31,13 +31,13 @@ This method returns information about an entity based on its identifier and the 
 || **entityTypeId***
 [`integer`](../../data-types.md) | Identifier of the [system](../data-types.md#object_type) or [custom type](./user-defined-object-types/index.md) whose element we want to retrieve.
 
-Numeric values for system types (Lead — 1, Deal — 2, Contact — 3, Company — 4, Invoice — 31, etc.) are listed in the [CRM object types reference](../data-types.md#object_type). The identifier for a smart process can be obtained using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method. ||
+Supported system types: lead — `1`, deal — `2`, contact — `3`, company — `4`, estimate — `7`, invoice — `31`, CRM document — `36`, B2E document — `39`. For other types, such as the old invoice `5`, the method returns the `ENTITY_TYPE_NOT_SUPPORTED` error. All types are listed in the [CRM object types reference](../data-types.md#object_type). The SPA `entityTypeId` can be obtained using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
 || **id***
 [`integer`](../../data-types.md) | Identifier of the element whose information we want to retrieve.
 
 This can be obtained using the [`crm.item.list`](./crm-item-list.md) method or when creating an element with the [`crm.item.add`](./crm-item-add.md) method. ||
 || **useOriginalUfNames**
-[`boolean`](../../data-types.md) | This parameter controls the format of custom field names in the response.   
+[`char`](../../data-types.md) | This parameter controls the format of custom field names in the response.   
 Possible values:
 
 - `Y` — original names of custom fields, e.g., `UF_CRM_2_1639669411830`
@@ -214,8 +214,8 @@ Retrieve information about a lead with `id = 250`
 
     ```php        
     try {
-        $entityTypeId = 1; // Example entity type ID
-        $id = 123; // Example item ID
+        $entityTypeId = 1;
+        $id = 250;
         $itemResult = $serviceBuilder
             ->getCRMScope()
             ->item()
@@ -468,7 +468,7 @@ HTTP status: **200**
 [`time`](../../data-types.md) | Object containing information about the request execution time ||
 |#
 
-The response contains the `fm` field — an array of all system multiple fields (phone, e-mail, and others) in a structured format. Each array item contains:
+The response contains the `fm` field — an array of all system multiple fields — phones, e-mails, websites, and messengers — in a structured format. Each array item contains:
 - `id` — the record identifier (required for updating or deleting via [`crm.item.update`](./crm-item-update.md))
 - `typeId` — the field type: `PHONE`, `EMAIL`, `WEB`, `IM`
 - `valueType` — the value subtype: `WORK`, `MOBILE`, `HOME`, `MAILING`, `OTHER`
@@ -501,9 +501,11 @@ HTTP status: **400**, **403**
 #|
 || **Status** | **Code**                          | **Description**                                     | **Value**                                                    ||
 || `403`      | `allowed_only_intranet_user`     | Action is allowed only to intranet users | User is not an intranet user                 ||
-|| `400`      | `NOT_FOUND`                      | SPA not found                          | Occurs when an invalid `entityTypeId` is passed              ||
-|| `400`      | `NOT_FOUND`                      | Item not found                                | An item with the given `id` of type `entityTypeId` does not exist.     ||
-|| `400`      | `ACCESS_DENIED`                  | You do not have permission to view this item        | User does not have read access permission for elements of type `entityTypeId` ||
+|| `400`      | `ENTITY_TYPE_NOT_SUPPORTED` | CRM entity "Invoice (old version)" is not supported | The `entityTypeId` passed belongs to a type that the `crm.item.*` methods do not work with. The type name in the error text depends on `entityTypeId`; for a nonexistent type it is empty ||
+|| `400`      | `NOT_FOUND`                      | Smart Process Automation was not found                          | There is no SPA with the passed `entityTypeId`              ||
+|| `400`      | `NOT_FOUND`                      | Item was not found                                | An item with the given `id` of type `entityTypeId` does not exist.     ||
+|| `400`      | `ACCESS_DENIED`                  | You don't have permission to view this item        | The user does not have permission to read the item ||
+|| `400`      | `100` | Could not find value for parameter {id} | The required `id` or `entityTypeId` parameter is not passed. The parameter name is given in curly braces ||
 |#
 
 {% include [System errors](./../../../_includes/system-errors.md) %}

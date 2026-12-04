@@ -9,38 +9,34 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Clients of a waitlist entry are CRM contacts and companies. For example, an application can link a service request to the client's contact and to the company the client represents.
+Clients of a waitlist entry are CRM contacts and companies. The manager uses them to contact the client when a time slot becomes available, and when a booking is created from the entry, the clients are carried over to the booking.
 
 > Quick navigation: [all methods](#all-methods)
-
-## Relationships with Other Objects
-
-**Waitlist.** Pass the entry `ID` in the `waitListId` parameter to [Set the List of Clients](./booking-v1-waitlist-client-set.md), [Retrieve It](./booking-v1-waitlist-client-list.md), or [Remove All Links](./booking-v1-waitlist-client-unset.md). You can retrieve the entry `ID` using [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) or [booking.v1.waitlist.list](../booking-v1-waitlist-list.md).
-
-**Contact.** In the `clients` array of the [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) method, pass an object with the contact `id` and the type `type: {"module": "crm", "code": "CONTACT"}`. You can retrieve the contact `id` using the [crm.item.list](../../../crm/universal/crm-item-list.md) method with the `entityTypeId = 3` parameter.
-
-**Company.** In the `clients` array of the [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) method, pass an object with the company `id` and the type `type: {"module": "crm", "code": "COMPANY"}`. You can retrieve the company `id` using the [crm.item.list](../../../crm/universal/crm-item-list.md) method with the `entityTypeId = 4` parameter.
-
-{% note info "" %}
-
-If the client is new, first add them to the CRM using the [crm.item.add](../../../crm/universal/crm-item-add.md) method with the `entityTypeId = 3` for a contact or `entityTypeId = 4` for a company.
-
-{% endnote %}
+>
+> User documentation: [Bitrix24 Booking: put a client on the waiting list](https://helpdesk.bitrix24.com/open/24948238/)
 
 ## How to Start
 
 1. Create a waitlist entry using the [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) method or find an existing one using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method
-2. Find the clients in the CRM using the [crm.item.list](../../../crm/universal/crm-item-list.md) method
+2. Find the clients in the CRM using the [crm.item.list](../../../crm/universal/crm-item-list.md) method. If the client is new, create it using the [crm.item.add](../../../crm/universal/crm-item-add.md) method
 3. Pass `waitListId` and the `clients` array to the [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) method
 4. Check the links using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) method
 
-{% note warning "" %}
+## Relationships with Other Objects
 
-The [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) method replaces the entry's entire client list with the passed set. Previously linked clients that are not in the new list lose their link to the entry.
+**Waitlist.** The entry identifier is passed in the `waitListId` parameter of all methods in this group. You can retrieve it using the [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) and [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) methods.
 
-If the list is already empty and a [Deal](../external-data/index.md) is linked to the entry, the [booking.v1.waitlist.client.unset](./booking-v1-waitlist-client-unset.md) method and a [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md#empty-clients) call with `clients: []` link the contacts and company of that deal to the entry.
+**Contact and company.** Each client in the `clients` array is an object with an `id` and a `type`. For a contact, pass `type: {"module": "crm", "code": "CONTACT"}`; for a company, pass `type: {"module": "crm", "code": "COMPANY"}`. The identifiers are returned by the [crm.item.list](../../../crm/universal/crm-item-list.md) method with `entityTypeId = 3` for contacts and `entityTypeId = 4` for companies.
 
-{% endnote %}
+**Deal.** If a [deal](../external-data/index.md) is linked to the entry and the client list is empty, the [booking.v1.waitlist.client.unset](./booking-v1-waitlist-client-unset.md) and [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md#empty-clients) methods with `clients: []` link the contact and company of that deal to the entry.
+
+**Booking.** When a booking is moved to the waitlist using the [booking.v1.waitlist.createfrombooking](../booking-v1-waitlist-createfrombooking.md) method, its clients are carried over to the new entry.
+
+## Limitations and Specifics
+
+- The [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) method replaces the entire client list. To add a client and keep the current ones, retrieve the list using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) method and pass it together with the new client
+- The `CONTACT` and `COMPANY` codes are passed in uppercase; for `contact`, the method returns error `1025`
+- Removing the links does not delete the contacts and companies from the CRM
 
 ## Overview of Methods {#all-methods}
 
@@ -50,7 +46,7 @@ If the list is already empty and a [Deal](../external-data/index.md) is linked t
 
 #|
 || **Method** | **Description** ||
-|| [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) | Sets the list of clients for a waitlist entry ||
-|| [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) | Retrieves the list of clients for a waitlist entry ||
+|| [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) | Replaces the list of clients for a waitlist entry ||
+|| [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) | Retrieves the clients of a waitlist entry ||
 || [booking.v1.waitlist.client.unset](./booking-v1-waitlist-client-unset.md) | Removes all client links from a waitlist entry ||
 |#

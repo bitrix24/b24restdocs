@@ -216,7 +216,7 @@ Thanks to the filter by the `LANG` parameter, we will additionally receive field
           filter: {
             MULTIPLE: 'Y',
             MANDATORY: 'Y',
-            LANG: 'ru',
+            LANG: 'de',
           },
           order: {
             USER_TYPE_ID: 'ASC',
@@ -257,7 +257,7 @@ Thanks to the filter by the `LANG` parameter, we will additionally receive field
               filter: {
                 MULTIPLE: 'Y',
                 MANDATORY: 'Y',
-                LANG: 'ru',
+                LANG: 'de',
               },
               order: {
                 USER_TYPE_ID: 'ASC',
@@ -400,7 +400,7 @@ Thanks to the filter by the `LANG` parameter, we will additionally receive field
     	"filter": b24.Params{
     		"MULTIPLE":  "Y",
     		"MANDATORY": "Y",
-    		"LANG":      "ru",
+    		"LANG":      "de",
     	},
     	"order": b24.Params{
     		"USER_TYPE_ID": "ASC",

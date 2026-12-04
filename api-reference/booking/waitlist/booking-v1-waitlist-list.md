@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.waitlist.list` returns a list of records from the waitlist based on the filter.
+The method `booking.v1.waitlist.list` returns a list of records from the waitlist.
 
 ## Method Parameters
 
@@ -23,18 +23,29 @@ The method `booking.v1.waitlist.list` returns a list of records from the waitlis
 || **Name**
 `type` | **Description** ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering waitlist records. 
-Pass the `createdWithin` object inside the filter to filter by creation date, [(detailed description)](#createdWithin)  ||
+[`object`](../../data-types.md) | Record filter. Supports a single key, `createdWithin`, which is the record creation period [(detailed description)](#createdWithin). The method skips other keys without an error ||
+|| **start**
+[`integer`](../../data-types.md) | Offset for pagination. The method returns up to 50 records per call; request the next page with `start` = 50, 100, and so on. Default is `0` ||
 |#
 
 ### Parameter createdWithin {#createdWithin}
 
 #|
+|| **Name**
+`type` | **Description** ||
 || **from***
-[`string`](../../data-types.md) | Start date of the filtering period in the format `dd.mm.yyyy`, inclusive ||
+[`date`](../../data-types.md) | Start of the period, inclusive ||
 || **to***
-[`string`](../../data-types.md) | End date of the filtering period in the format `dd.mm.yyyy`, exclusive ||
+[`date`](../../data-types.md) | End of the period, exclusive ||
 |#
+
+{% note warning "" %}
+
+The `createdWithin` filter currently does not work: for any `from` and `to` values, the method returns error `422` `Invalid date`. Retrieve records without the filter.
+
+{% endnote %}
+
+The method does not accept the `select` and `order` parameters: the response always contains the `id` and `note` fields, and the record order cannot be set. Deleted records are not included in the list.
 
 ## Code Examples
 
@@ -48,7 +59,7 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"filter":{"createdWithin":{"from":"01.04.2025","to":"16.04.2025"}}}' \
+    -d '{"start":0}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.waitlist.list
     ```
 
@@ -58,7 +69,7 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"filter":{"createdWithin":{"from":"01.04.2025","to":"16.04.2025"}},"auth":"**put_access_token_here**"}' \
+    -d '{"start":0,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/booking.v1.waitlist.list
     ```
 
@@ -89,12 +100,6 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
       const response = await $b24.actions.v2.call.make<WaitListResult>({
         method: 'booking.v1.waitlist.list',
         params: {
-          filter: {
-            createdWithin: {
-              from: '01.04.2025',
-              to: '16.04.2025',
-            },
-          },
           start: 0,
         },
         requestId: Text.getUuidRfc4122()
@@ -132,12 +137,6 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
           const response = await $b24.actions.v2.call.make({
             method: 'booking.v1.waitlist.list',
             params: {
-              filter: {
-                createdWithin: {
-                  from: '01.04.2025',
-                  to: '16.04.2025',
-                },
-              },
               start: 0,
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -168,12 +167,7 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
 
     try:
         bitrix_response = client.booking.v1.waitlist.list(
-            filter={
-                "createdWithin": {
-                    "from": "01.04.2025",
-                    "to": "16.04.2025",
-                },
-            },
+            start=0,
         ).response
         result = bitrix_response.result
         print(result)
@@ -199,12 +193,7 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
             ->call(
                 'booking.v1.waitlist.list',
                 [
-                    'filter' => [
-                        'createdWithin' => [
-                            'from' => '01.04.2025',
-                            'to'   => '16.04.2025', //exclusive, records with the latest date of 15.04.2025 will be selected
-                        ],
-                    ],
+                    'start' => 0,
                 ]
             );
     
@@ -224,12 +213,7 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
     BX24.callMethod(
         "booking.v1.waitlist.list",
         {
-            filter: {
-                createdWithin: {
-                    from: "01.04.2025", 
-                    to: "16.04.2025", //exclusive, records with the latest date of 15.04.2025 will be selected
-                }
-            }
+            start: 0
         },
         result => {
             if (result.error())
@@ -248,12 +232,7 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
     $result = CRest::call(
         'booking.v1.waitlist.list',
         [
-            'filter' => [
-                'createdWithin' => [
-                    'from' => '01.04.2025',
-                    'to' => '16.04.2025' //exclusive, records with the latest date of 15.04.2025 will be selected
-                ]
-            ]
+            'start' => 0
         ]
     );
 
@@ -267,12 +246,7 @@ Pass the `createdWithin` object inside the filter to filter by creation date, [(
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "booking.v1.waitlist.list", b24.Params{
-    	"filter": b24.Params{
-    		"createdWithin": b24.Params{
-    			"from": "01.04.2025",
-    			"to":   "16.04.2025",
-    		},
-    	},
+    	"start": 0,
     }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("booking.v1.waitlist.list: %w", err)
@@ -308,22 +282,24 @@ HTTP status: **200**
         "waitList": [
             {
                 "id": 15,
-                "note": "note"
+                "note": "The client asks to be booked for Saturday if a slot opens up"
             },
             {
                 "id": 16,
-                "note": "note"
+                "note": null
             }
         ]
     },
+    "total": 0,
     "time": {
-     "start": 1724068028.331234,
-     "finish": 1724068028.726591,
-     "duration": 0.3953571319580078,
-     "processing": 0.13033390045166016,
-     "date_start": "2025-01-21T13:47:08+02:00",
-     "date_finish": "2025-01-21T13:47:08+02:00",
-     "operating": 0
+        "start": 1796296351.214587,
+        "finish": 1796296351.392041,
+        "duration": 0.17745399475097656,
+        "processing": 0.06113290786743164,
+        "date_start": "2026-12-03T12:12:31+01:00",
+        "date_finish": "2026-12-03T12:12:31+01:00",
+        "operating_reset_at": 1796296951,
+        "operating": 0
     }
 }
 ```
@@ -334,18 +310,22 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response. Contains an array of records in the waitlist. The structure is described [below](#waitList) ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `waitList` array, which holds the waitlist records [(detailed description)](#waitList). If there are no records, the array is empty ||
+|| **total**
+[`integer`](../../data-types.md) | Internal field, always `0`. To find out whether there is a next page, check the number of records: if there are 50, request the next page with `start` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
-#### Record in the waitlist {#waitList} 
+#### waitList Element {#waitList}
 
 #|
+|| **Name**
+`type` | **Description** ||
 || **id**
 [`integer`](../../data-types.md) | Identifier of the record in the waitlist ||
 || **note**
-[`string`](../../data-types.md) | Note associated with the record in the waitlist. Can be `null` ||
+[`string`](../../data-types.md) | Note for the record. If the note is not set, `null` is returned ||
 |#
 
 
@@ -355,7 +335,7 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 422,
+    "error": "422",
     "error_description": "Invalid date"
 }
 ```
@@ -365,17 +345,21 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `0` | `Required fields: ` | Required parameter not provided within `createdWithin` ||
-|| `422` | `Invalid date` | Invalid date ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `422` | Invalid date | Dates are passed in `createdWithin`. Currently, this error is returned for any values ||
+|| `400` | `0` | Required fields: to | `from` or `to` is not passed in `createdWithin`; the message lists the missing fields ||
+|| `400` | `0` | Required fields: createdWithin | `createdWithin` is not an object ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./booking-v1-waitlist-createfrombooking.md)
+- [{#T}](./booking-v1-waitlist-add.md)
 - [{#T}](./booking-v1-waitlist-update.md)
 - [{#T}](./booking-v1-waitlist-get.md)
-- [{#T}](./booking-v1-waitlist-add.md)
+- [{#T}](./booking-v1-waitlist-delete.md)
+- [{#T}](./booking-v1-waitlist-createfrombooking.md)
+- [{#T}](./client/booking-v1-waitlist-client-list.md)
 - [{#T}](./booking-v1-waitlist-delete.md)

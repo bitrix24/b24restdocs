@@ -19,24 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-This is a universal method for creating objects in the CRM. It allows you to create various types of objects, such as deals, contacts, companies, and others.
-
-To create an object, you must pass the relevant parameters, including the object type and its information: name, description, contact details, and other specifics.
-
-A new object is created after the request is successfully executed.
-
-This method provides a flexible way to automate the object creation process and integrate the CRM with other systems.
-
-When an item is created, a standard series of checks, modifications, and automatic actions are performed:
-
-- access permissions are checked
-- mandatory fields are checked for completion
-- stage-dependent mandatory fields are checked for completion
-- field data validity is checked
-- default values are assigned to fields
-- automation rules are triggered after saving
-
-Below, we will look in more detail at how to use this method and which parameters need to be passed.
+The `crm.item.add` method creates a CRM object item: a lead, deal, contact, company, estimate, invoice, document, or SPA item. The object type is set by the `entityTypeId` parameter.
 
 ## Method Parameters
 
@@ -48,7 +31,7 @@ Below, we will look in more detail at how to use this method and which parameter
 || **entityTypeId***
 [`integer`](../../data-types.md) | [System](../data-types.md#object_type) or [custom type](./user-defined-object-types/index.md) identifier of the item we want to create.
 
-Numerical values for system types (Lead — 1, Deal — 2, Contact — 3, Company — 4, Invoice — 31, etc.) are provided in the [CRM object type directory](../data-types.md#object_type). The SPA identifier can be found using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
+Supported system types: lead — `1`, deal — `2`, contact — `3`, company — `4`, estimate — `7`, invoice — `31`, CRM document — `36`, B2E document — `39`. For other types, such as the old invoice `5`, the method returns the `ENTITY_TYPE_NOT_SUPPORTED` error. All types are listed in the [CRM object type directory](../data-types.md#object_type). The SPA `entityTypeId` can be found using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
 || **fields***
 [`object`](../../data-types.md)  | Format object.
 
@@ -65,14 +48,14 @@ where
 - `field_n` — field name
 - `value_n` — field value
 
-Each CRM entity type has its own set of fields. This means that the set of fields for creating a Lead does not necessarily match the set of fields for creating a Contact or SPA.
+Each CRM object type has its own set of fields: lead fields are not suitable for a contact or SPA.
 
-The list of available fields for each entity type is described [below](#parameter-fields).
+Fields for each type are described [below](#parameter-fields), and the [crm.item.fields](./crm-item-fields.md) method returns the full list of fields for a specific type.
 
-An incorrect field in `fields` will be ignored
+An unknown field in `fields` is ignored without an error
 ||
 || **useOriginalUfNames**
-[`boolean`](../../data-types.md) | Parameter to control the format of custom field names in the request and response.   
+[`char`](../../data-types.md) | Parameter to control the format of custom field names in the request and response.   
 Possible values:
 
 - `Y` — original names of custom fields, e.g., `UF_CRM_2_1639669411830`
@@ -80,6 +63,18 @@ Possible values:
 
 Default is `N` ||
 |#
+
+{% note info "" %}
+
+When an item is created:
+
+- access permissions are checked
+- required fields, including stage-dependent ones, are checked for values
+- field values are validated
+- default values are assigned to empty fields
+- automation rules run after saving
+
+{% endnote %}
 
 ### Parameter fields
 
@@ -98,7 +93,7 @@ Default is `N` ||
   [`string`](../../data-types.md) | Item name.
 
   By default, it is generated according to the template `{entityTypeName} #{id}`, where
-  - `entityTypeName` — entity name
+  - `entityTypeName` — object type name
   - `id` — item identifier
   
   For example, for a lead with `id = 13` — 'Lead #13' 
@@ -222,7 +217,7 @@ Default is `N` ||
 
   Default — `null` ||
   || **utmSource**
-  [`string`](../../data-types.md) | Ad system. For example: Search Ads, Display Ads, etc.
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google`.
 
   Default — `null` ||
   || **utmMedium**
@@ -300,19 +295,19 @@ Default is `N` ||
   [`string`](../../data-types.md) | Item name.
 
   By default, it is generated according to the template `{entityTypeName} #{id}`, where:
-  - `entityTypeName` — entity name
+  - `entityTypeName` — object type name
   - `id` — item identifier
   For example, for a deal with `id = 13` => 'Deal #13' ||
   || **typeId**
-  [`crm_status`](../data-types.md) | String identifier of the entity type.
+  [`crm_status`](../data-types.md) | String identifier of the item type.
 
   For example, for a deal: `'SALE' = 'Sale'`
 
-  You can find the list of available entity types using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "DEAL_TYPE" }` filter.
+  You can find the list of available types using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "DEAL_TYPE" }` filter.
 
-  Default — the first available entity type ||
+  Default — the first available type ||
   || **categoryId**
-  [`integer`](../../data-types.md) | Identifier of the deal [direction](./category/index.md) (pipeline).
+  [`integer`](../../data-types.md) | Identifier of the deal [pipeline](./category/index.md).
 
   Default — `0` (general) ||
   || **stageId**
@@ -321,9 +316,8 @@ Default is `N` ||
   For example, `'NEW' = 'Unprocessed'`.
 
   You can find the list of available stages using [`crm.status.list`](../status/crm-status-list.md) by applying the following filter:
-    - If the deal is in the general pipeline (direction) — `{ ENTITY_ID: "DEAL_STAGE" }`
-    - If the deal is not in the general pipeline (direction) — `{ ENTITY_ID: "DEAL_STAGE_{categoryId}" }`, where
-      `categoryId` is the identifier of the deal pipeline ([direction](./category/index.md))
+    - if the deal is in the general pipeline — `{ ENTITY_ID: "DEAL_STAGE" }`
+    - if the deal is in another pipeline — `{ ENTITY_ID: "DEAL_STAGE_{categoryId}" }`, where `categoryId` is the identifier of the deal [pipeline](./category/index.md)
 
   Default — the first available stage relative to the pipeline ||
   || **isRecurring**
@@ -436,7 +430,7 @@ Default is `N` ||
 
   Default — `null` ||
   || **utmSource**
-  [`string`](../../data-types.md) | Ad system. Search Ads, Display Ads, and others.
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google`.
 
   Default — `null` ||
   || **utmMedium**
@@ -507,13 +501,13 @@ Default is `N` ||
 
   Default — `null` ||
   || **typeId**
-  [`crm_status`](../data-types.md) | String identifier of the entity type.
+  [`crm_status`](../data-types.md) | String identifier of the item type.
   
   For example, for a deal: `'SALE' = 'Sale'`.
   
-  A list of available entity types can be obtained using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "CONTACT_TYPE" }` filter.
+  A list of available types can be obtained using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "CONTACT_TYPE" }` filter.
 
-  Default — first available entity type  ||
+  Default — first available type  ||
   || **sourceId**
   [`crm_status`](../data-types.md) | String identifier of the source.
   
@@ -578,7 +572,7 @@ Default is `N` ||
 
   Default — `null` ||
   || **utmSource**
-  [`string`](../../data-types.md) | Ad system. Search Ads, Display Ads, and others.
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google`.
 
   Default — `null` ||
   || **utmMedium**
@@ -654,18 +648,18 @@ Default is `N` ||
 
   By default, it is generated according to the template `{entityTypeName} #{id}`, where:
   
-  - `entityTypeName` — entity name
+  - `entityTypeName` — object type name
   - `id` — item identifier
   
   For example, for a company with `id = 13` => 'Company #13' ||
   || **typeId**
-  [`crm_status`](../data-types.md) | String identifier of the entity type.
+  [`crm_status`](../data-types.md) | String identifier of the item type.
   
   For example, for a deal: `'SALE' = 'Sale'`.
   
-  A list of available entity types can be found using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "COMPANY_TYPE" }` filter.
+  A list of available types can be found using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "COMPANY_TYPE" }` filter.
 
-  Default — the first available entity type ||
+  Default — the first available type ||
   || **logo**
   [`file`](../../data-types.md) | Logo.
 
@@ -744,7 +738,7 @@ Default is `N` ||
 
   Default — `null` ||
   || **utmSource**
-  [`string`](../../data-types.md) | Ad system. Search Ads, Display Ads, and others.
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google`.
 
   Default — `null` ||
   || **utmMedium**
@@ -819,7 +813,7 @@ Default is `N` ||
   [`string`](../../data-types.md) | Item name.
 
   By default, it is generated according to the template `{entityTypeName} #{id}`, where:
-  - `entityTypeName` — entity name
+  - `entityTypeName` — object type name
   - `id` — item identifier
   
   For example, for an estimate with `id = 13` => 'Estimate #13' ||
@@ -939,7 +933,7 @@ Default is `N` ||
 
   Default — identifier of the first available "my" company ||
   || **utmSource**
-  [`string`](../../data-types.md) | Ad system. Search Ads, Display Ads, and others.
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google`.
 
   Default — `null` ||
   || **utmMedium**
@@ -987,7 +981,7 @@ Default is `N` ||
 
   By default, it is generated according to the template `{entityTypeName} #{id}`, where
   
-  - `entityTypeName` — entity name
+  - `entityTypeName` — object type name
   - `id` — item identifier
   
   For example, for an invoice with `id = 13` => 'Invoice #13'
@@ -1194,9 +1188,9 @@ Default is `N` ||
 
   The list of available stages can be found using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "DYNAMIC_{entityTypeId}_STAGE_{categoryId}" }` filter, where:
   - `entityTypeId` — SPA type identifier
-  - `categoryId` — SPA item pipeline (direction) identifier
+  - `categoryId` — SPA item pipeline identifier
 
-  [More details about pipelines (directions)](category/index.md).
+  [More details about pipelines](category/index.md).
 
   Available only if the `isStagesEnabled` setting is enabled for the corresponding SPA.
 
@@ -1264,7 +1258,7 @@ Default is `N` ||
 
   {% note info "SPA settings" %}
 
-  For more details on managing SPA configurations, you can read [{#T}](./user-defined-object-types/index.md)
+  SPA settings are managed by the [crm.type.*](./user-defined-object-types/index.md) methods
 
   {% endnote %}
 
@@ -1284,7 +1278,7 @@ Default is `N` ||
         curl -X POST \
         -H "Content-Type: application/json" \
         -H "Accept: application/json" \
-        -d '{"entityTypeId":2,"fields":{"title":"New deal (specifically for REST method examples)","typeId":"SERVICE","categoryId":9,"stageId":"C9:UC_KN8KFI","isReccurring":"Y","probability":50,"currencyId":"EUR","isManualOpportunity":"Y","opportunity":999.99,"taxValue":99.9,"companyId":5,"contactId":4,"contactIds":[4,5],"quoteId":7,"begindate":"formatDate(monthAgo)","closedate":"formatDate(twelveDaysInAdvance)","opened":"N","comments":"commentsExample","assignedById":6,"sourceId":"WEB","sourceDescription":"There should be an additional description about the source","leadId":102,"additionalInfo":"There should be additional information","observers":[2,3],"utmSource":"google","utmMedium":"CPC","ufCrm_1721244707107":1111.1,"parentId1220":2}}' \
+        -d '{"entityTypeId":2,"fields":{"title":"Warehouse equipment supply","typeId":"SERVICE","categoryId":9,"stageId":"C9:UC_KN8KFI","probability":50,"currencyId":"EUR","isManualOpportunity":"Y","opportunity":150000,"companyId":5,"contactId":4,"contactIds":[4,5],"quoteId":7,"begindate":"2026-12-01","closedate":"2026-12-25","opened":"N","comments":"The client requests delivery by December 20","assignedById":6,"sourceId":"WEB","sourceDescription":"Website request","leadId":102,"additionalInfo":"Payment after delivery","observers":[2,3],"utmSource":"google","utmMedium":"CPC","ufCrm_1721244707107":1111.1,"parentId1220":2}}' \
         https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.item.add
         ```
 
@@ -1294,7 +1288,7 @@ Default is `N` ||
         curl -X POST \
         -H "Content-Type: application/json" \
         -H "Accept: application/json" \
-        -d '{"entityTypeId":2,"fields":{"title":"New deal (specifically for REST method examples)","typeId":"SERVICE","categoryId":9,"stageId":"C9:UC_KN8KFI","isReccurring":"Y","probability":50,"currencyId":"EUR","isManualOpportunity":"Y","opportunity":999.99,"taxValue":99.9,"companyId":5,"contactId":4,"contactIds":[4,5],"quoteId":7,"begindate":"formatDate(monthAgo)","closedate":"formatDate(twelveDaysInAdvance)","opened":"N","comments":"commentsExample","assignedById":6,"sourceId":"WEB","sourceDescription":"There should be an additional description about the source","leadId":102,"additionalInfo":"There should be additional information","observers":[2,3],"utmSource":"google","utmMedium":"CPC","ufCrm_1721244707107":1111.1,"parentId1220":2},"auth":"**put_access_token_here**"}' \
+        -d '{"entityTypeId":2,"fields":{"title":"Warehouse equipment supply","typeId":"SERVICE","categoryId":9,"stageId":"C9:UC_KN8KFI","probability":50,"currencyId":"EUR","isManualOpportunity":"Y","opportunity":150000,"companyId":5,"contactId":4,"contactIds":[4,5],"quoteId":7,"begindate":"2026-12-01","closedate":"2026-12-25","opened":"N","comments":"The client requests delivery by December 20","assignedById":6,"sourceId":"WEB","sourceDescription":"Website request","leadId":102,"additionalInfo":"Payment after delivery","observers":[2,3],"utmSource":"google","utmMedium":"CPC","ufCrm_1721244707107":1111.1,"parentId1220":2},"auth":"**put_access_token_here**"}' \
         https://**put_your_bitrix24_address**/rest/crm.item.add
         ```
 
@@ -1318,27 +1312,6 @@ Default is `N` ||
           item: CrmItem
         }
 
-        const formatDate = (date: Date): string => date.toISOString().slice(0, 10)
-        const day = 60 * 60 * 24 * 1000
-        const now = new Date()
-        const twelveDaysInAdvance = new Date(now.getTime() + 12 * day)
-        const monthAgo = new Date(now.getTime() - 30 * day)
-
-        const commentsExample = [
-          'Example comment inside a deal',
-          '',
-          '[B]Bold text[/B]',
-          '[I]Italic[/I]',
-          '[U]Underlined[/U]',
-          '[S]Strikethrough[/S]',
-          '[B][I][U][S]Mix[/S][/U][/I][/B]',
-          '',
-          '[LIST]',
-          '[*]List item #1',
-          '[*]List item #2',
-          '[*]List item #3',
-          '[/LIST]',
-        ].join('\n')
 
         try {
           const response = await $b24.actions.v2.call.make<ItemAddResult>({
@@ -1346,29 +1319,27 @@ Default is `N` ||
             params: {
               entityTypeId: 2,
               fields: {
-                title: 'New deal (specifically for the REST methods example)',
+                title: 'Warehouse equipment supply',
                 typeId: 'SERVICE',
                 categoryId: 9,
                 stageId: 'C9:UC_KN8KFI',
-                isReccurring: 'Y',
                 probability: 50,
                 currencyId: 'EUR',
                 isManualOpportunity: 'Y',
-                opportunity: 999.99,
-                taxValue: 99.9,
+                opportunity: 150000,
                 companyId: 5,
                 contactId: 4,
                 contactIds: [4, 5],
                 quoteId: 7,
-                begindate: formatDate(monthAgo),
-                closedate: formatDate(twelveDaysInAdvance),
+                begindate: '2026-12-01',
+                closedate: '2026-12-25',
                 opened: 'N',
-                comments: commentsExample,
+                comments: 'The client requests delivery by December 20',
                 assignedById: 6,
                 sourceId: 'WEB',
-                sourceDescription: 'Additional description about the source goes here',
+                sourceDescription: 'Website request',
                 leadId: 102,
-                additionalInfo: 'Additional information goes here',
+                additionalInfo: 'Payment after delivery',
                 observers: [2, 3],
                 utmSource: 'google',
                 utmMedium: 'CPC',
@@ -1403,56 +1374,33 @@ Default is `N` ||
               // Initialize the SDK inside a Bitrix24 frame
               const $b24 = await B24Js.initializeB24Frame()
 
-              const formatDate = (date) => date.toISOString().slice(0, 10)
-              const day = 60 * 60 * 24 * 1000
-              const now = new Date()
-              const twelveDaysInAdvance = new Date(now.getTime() + 12 * day)
-              const monthAgo = new Date(now.getTime() - 30 * day)
-
-              const commentsExample = [
-                'Example comment inside a deal',
-                '',
-                '[B]Bold text[/B]',
-                '[I]Italic[/I]',
-                '[U]Underlined[/U]',
-                '[S]Strikethrough[/S]',
-                '[B][I][U][S]Mix[/S][/U][/I][/B]',
-                '',
-                '[LIST]',
-                '[*]List item #1',
-                '[*]List item #2',
-                '[*]List item #3',
-                '[/LIST]',
-              ].join('\n')
 
               const response = await $b24.actions.v2.call.make({
                 method: 'crm.item.add',
                 params: {
                   entityTypeId: 2,
                   fields: {
-                    title: 'New deal (specifically for the REST methods example)',
+                    title: 'Warehouse equipment supply',
                     typeId: 'SERVICE',
                     categoryId: 9,
                     stageId: 'C9:UC_KN8KFI',
-                    isReccurring: 'Y',
                     probability: 50,
                     currencyId: 'EUR',
                     isManualOpportunity: 'Y',
-                    opportunity: 999.99,
-                    taxValue: 99.9,
+                    opportunity: 150000,
                     companyId: 5,
                     contactId: 4,
                     contactIds: [4, 5],
                     quoteId: 7,
-                    begindate: formatDate(monthAgo),
-                    closedate: formatDate(twelveDaysInAdvance),
+                    begindate: '2026-12-01',
+                    closedate: '2026-12-25',
                     opened: 'N',
-                    comments: commentsExample,
+                    comments: 'The client requests delivery by December 20',
                     assignedById: 6,
                     sourceId: 'WEB',
-                    sourceDescription: 'Additional description about the source goes here',
+                    sourceDescription: 'Website request',
                     leadId: 102,
-                    additionalInfo: 'Additional information goes here',
+                    additionalInfo: 'Payment after delivery',
                     observers: [2, 3],
                     utmSource: 'google',
                     utmMedium: 'CPC',
@@ -1491,29 +1439,27 @@ Default is `N` ||
             bitrix_response = client.crm.item.add(
                 entity_type_id=2,
                 fields={
-                    "title": "New deal (specifically for REST method examples)",
+                    "title": "Warehouse equipment supply",
                     "typeId": "SERVICE",
                     "categoryId": 9,
                     "stageId": "C9:UC_KN8KFI",
-                    "isReccurring": "Y",
                     "probability": 50,
                     "currencyId": "EUR",
                     "isManualOpportunity": "Y",
-                    "opportunity": 999.99,
-                    "taxValue": 99.9,
+                    "opportunity": 150000,
                     "companyId": 5,
                     "contactId": 4,
                     "contactIds": [4, 5],
                     "quoteId": 7,
-                    "begindate": "formatDate(monthAgo)",
-                    "closedate": "formatDate(twelveDaysInAdvance)",
+                    "begindate": "2026-12-01",
+                    "closedate": "2026-12-25",
                     "opened": "N",
-                    "comments": "commentsExample",
+                    "comments": "The client requests delivery by December 20",
                     "assignedById": 6,
                     "sourceId": "WEB",
-                    "sourceDescription": "There should be an additional description about the source",
+                    "sourceDescription": "Website request",
                     "leadId": 102,
-                    "additionalInfo": "There should be additional information",
+                    "additionalInfo": "Payment after delivery",
                     "observers": [2, 3],
                     "utmSource": "google",
                     "utmMedium": "CPC",
@@ -1539,31 +1485,101 @@ Default is `N` ||
     - PHP
 
         ```php
-       try {
-           $entityTypeId = 1; // Example entity type ID
-           $fields = [
-               'title' => 'New Item',
-               'createdTime' => (new DateTime())->format(DateTime::ATOM),
-               'updatedTime' => (new DateTime())->format(DateTime::ATOM),
-               'begindate' => (new DateTime())->format(DateTime::ATOM),
-               'closedate' => (new DateTime())->format(DateTime::ATOM),
-               // Add other necessary fields as required
-           ];
+        try {
+            $response = $b24Service
+                ->core
+                ->call(
+                    'crm.item.add',
+                    [
+                        'entityTypeId' => 2,
+                        'fields'       => [
+                            'title'               => 'Warehouse equipment supply',
+                            'typeId'              => 'SERVICE',
+                            'categoryId'          => 9,
+                            'stageId'             => 'C9:UC_KN8KFI',
+                            'probability'         => 50,
+                            'currencyId'          => 'EUR',
+                            'isManualOpportunity' => 'Y',
+                            'opportunity'         => 150000,
+                            'companyId'           => 5,
+                            'contactId'           => 4,
+                            'contactIds'          => [4, 5],
+                            'quoteId'             => 7,
+                            'begindate'           => '2026-12-01',
+                            'closedate'           => '2026-12-25',
+                            'opened'              => 'N',
+                            'comments'            => 'The client requests delivery by December 20',
+                            'assignedById'        => 6,
+                            'sourceId'            => 'WEB',
+                            'sourceDescription'   => 'Website request',
+                            'leadId'              => 102,
+                            'additionalInfo'      => 'Payment after delivery',
+                            'observers'           => [2, 3],
+                            'utmSource'           => 'google',
+                            'utmMedium'           => 'CPC',
+                            'ufCrm_1721244707107' => 1111.1,
+                            'parentId1220'        => 2,
+                        ],
+                    ]
+                );
 
-           $result = $serviceBuilder
-               ->getCRMScope()
-               ->item()
-               ->add($entityTypeId, $fields);
+            $result = $response
+                ->getResponseData()
+                ->getResult();
 
-           print("ID: " . $result->item()->id . PHP_EOL);
-           print("Title: " . $result->item()->title . PHP_EOL);
-           print("Created By: " . $result->item()->createdBy . PHP_EOL);
-           print("Updated By: " . $result->item()->updatedBy . PHP_EOL);
-           print("Created Time: " . $result->item()->createdTime->format(DateTime::ATOM) . PHP_EOL);
-           print("Updated Time: " . $result->item()->updatedTime->format(DateTime::ATOM) . PHP_EOL);
-       } catch (Throwable $e) {
-           print("Error: " . $e->getMessage() . PHP_EOL);
-       }
+            echo 'Created item ID: ' . $result['item']['id'];
+        } catch (Throwable $e) {
+            echo $e->getMessage();
+        }
+        ```
+
+    - BX24.js
+
+        ```js
+        BX24.callMethod(
+            'crm.item.add',
+            {
+                entityTypeId: 2,
+                fields: {
+                    title: 'Warehouse equipment supply',
+                    typeId: 'SERVICE',
+                    categoryId: 9,
+                    stageId: 'C9:UC_KN8KFI',
+                    probability: 50,
+                    currencyId: 'EUR',
+                    isManualOpportunity: 'Y',
+                    opportunity: 150000,
+                    companyId: 5,
+                    contactId: 4,
+                    contactIds: [4, 5],
+                    quoteId: 7,
+                    begindate: '2026-12-01',
+                    closedate: '2026-12-25',
+                    opened: 'N',
+                    comments: 'The client requests delivery by December 20',
+                    assignedById: 6,
+                    sourceId: 'WEB',
+                    sourceDescription: 'Website request',
+                    leadId: 102,
+                    additionalInfo: 'Payment after delivery',
+                    observers: [2, 3],
+                    utmSource: 'google',
+                    utmMedium: 'CPC',
+                    ufCrm_1721244707107: 1111.1,
+                    parentId1220: 2,
+                },
+            },
+            (result) => {
+                if (result.error())
+                {
+                    console.error(result.error());
+
+                    return;
+                }
+
+                console.info(result.data());
+            },
+        );
         ```
 
     - PHP CRest
@@ -1576,32 +1592,30 @@ Default is `N` ||
             [
                 'entityTypeId' => 2,
                 'fields' => [
-                    'title' => "New deal (specifically for REST method examples)",
-                    'typeId' => "SERVICE",
+                    'title' => 'Warehouse equipment supply',
+                    'typeId' => 'SERVICE',
                     'categoryId' => 9,
-                    'stageId' => "C9:UC_KN8KFI",
-                    'isReccurring' => "Y",
+                    'stageId' => 'C9:UC_KN8KFI',
                     'probability' => 50,
-                    'currencyId' => "EUR",
-                    'isManualOpportunity' => "Y",
-                    'opportunity' => 999.99,
-                    'taxValue' => 99.9,
+                    'currencyId' => 'EUR',
+                    'isManualOpportunity' => 'Y',
+                    'opportunity' => 150000,
                     'companyId' => 5,
                     'contactId' => 4,
                     'contactIds' => [4, 5],
                     'quoteId' => 7,
-                    'begindate' => formatDate(monthAgo),
-                    'closedate' => formatDate(twelveDaysInAdvance),
-                    'opened' => "N",
-                    'comments' => $commentsExample,
+                    'begindate' => '2026-12-01',
+                    'closedate' => '2026-12-25',
+                    'opened' => 'N',
+                    'comments' => 'The client requests delivery by December 20',
                     'assignedById' => 6,
-                    'sourceId' => "WEB",
-                    'sourceDescription' => "There should be an additional description about the source",
+                    'sourceId' => 'WEB',
+                    'sourceDescription' => 'Website request',
                     'leadId' => 102,
-                    'additionalInfo' => "There should be additional information",
+                    'additionalInfo' => 'Payment after delivery',
                     'observers' => [2, 3],
-                    'utmSource' => "google",
-                    'utmMedium' => "CPC",
+                    'utmSource' => 'google',
+                    'utmMedium' => 'CPC',
                     'ufCrm_1721244707107' => 1111.1,
                     'parentId1220' => 2,
                 ],
@@ -1620,29 +1634,27 @@ Default is `N` ||
         res, err := client.Core().Call(ctx, "crm.item.add", b24.Params{
         	"entityTypeId": 2,
         	"fields": b24.Params{
-        		"title":               "New deal (specifically for REST method examples)",
+        		"title":               "Warehouse equipment supply",
         		"typeId":              "SERVICE",
         		"categoryId":          9,
         		"stageId":             "C9:UC_KN8KFI",
-        		"isReccurring":        "Y",
         		"probability":         50,
         		"currencyId":          "EUR",
         		"isManualOpportunity": "Y",
-        		"opportunity":         999.99,
-        		"taxValue":            99.9,
+        		"opportunity":         150000,
         		"companyId":           5,
         		"contactId":           4,
         		"contactIds":          []int{4, 5},
         		"quoteId":             7,
-        		"begindate":           "formatDate(monthAgo)",
-        		"closedate":           "formatDate(twelveDaysInAdvance)",
+        		"begindate":           "2026-12-01",
+        		"closedate":           "2026-12-25",
         		"opened":              "N",
-        		"comments":            "commentsExample",
+        		"comments":            "The client requests delivery by December 20",
         		"assignedById":        6,
         		"sourceId":            "WEB",
-        		"sourceDescription":   "There should be an additional description about the source",
+        		"sourceDescription":   "Website request",
         		"leadId":              102,
-        		"additionalInfo":      "There should be additional information",
+        		"additionalInfo":      "Payment after delivery",
         		"observers":           []int{2, 3},
         		"utmSource":           "google",
         		"utmMedium":           "CPC",
@@ -1954,7 +1966,7 @@ Default is `N` ||
             params: {
               entityTypeId: 1302,
               fields: {
-                ufCrm44_1721812760630: 'Value for a String-type custom field',
+                ufCrm44_1721812760630: 'String for custom field of type String',
                 ufCrm44_1721812814433: 81,
                 ufCrm44_1721812853419: new Date().toISOString().slice(0, 10),
                 ufCrm44_1721812885588: [
@@ -2004,7 +2016,7 @@ Default is `N` ||
                 params: {
                   entityTypeId: 1302,
                   fields: {
-                    ufCrm44_1721812760630: 'Value for a String-type custom field',
+                    ufCrm44_1721812760630: 'String for custom field of type String',
                     ufCrm44_1721812814433: 81,
                     ufCrm44_1721812853419: new Date().toISOString().slice(0, 10),
                     ufCrm44_1721812885588: [
@@ -2080,6 +2092,82 @@ Default is `N` ||
             print(f"Bitrix SDK error: {error.message}")
         except Exception as error:
             print(f"Unexpected error: {error}")
+        ```
+
+    - PHP
+
+        ```php
+        try {
+            $response = $b24Service
+                ->core
+                ->call(
+                    'crm.item.add',
+                    [
+                        'entityTypeId' => 1302,
+                        'fields'       => [
+                            'ufCrm44_1721812760630' => 'String for custom field of type String',
+                            'ufCrm44_1721812814433' => 81,
+                            'ufCrm44_1721812853419' => date('Y-m-d'),
+                            'ufCrm44_1721812885588' => [
+                                'example.com',
+                                'second-example.com',
+                            ],
+                            'ufCrm44_1721812898903' => [
+                                'green_pixel.png',
+                                'iVBORw0KGgoAAAANSUhEUgAAAIAAAAAMCAYAAACqTLVoAAAALklEQVR42u3SAQEAAAQDsEsuOj3YMqwy6fBWCSCAAAIgAAIgAAIgAAIgAAJw3QLOrRH1U/gU4gAAAABJRU5ErkJggg==',
+                            ],
+                            'ufCrm44_1721812915476' => '300|EUR',
+                            'ufCrm44_1721812935209' => 'Y',
+                            'ufCrm44_1721812948498' => 9999.9,
+                        ],
+                    ]
+                );
+
+            $result = $response
+                ->getResponseData()
+                ->getResult();
+
+            echo 'Created item ID: ' . $result['item']['id'];
+        } catch (Throwable $e) {
+            echo $e->getMessage();
+        }
+        ```
+
+    - BX24.js
+
+        ```js
+        BX24.callMethod(
+            'crm.item.add',
+            {
+                entityTypeId: 1302,
+                fields: {
+                    ufCrm44_1721812760630: 'String for custom field of type String',
+                    ufCrm44_1721812814433: 81,
+                    ufCrm44_1721812853419: new Date().toISOString().slice(0, 10),
+                    ufCrm44_1721812885588: [
+                        'example.com',
+                        'second-example.com',
+                    ],
+                    ufCrm44_1721812898903: [
+                        'green_pixel.png',
+                        'iVBORw0KGgoAAAANSUhEUgAAAIAAAAAMCAYAAACqTLVoAAAALklEQVR42u3SAQEAAAQDsEsuOj3YMqwy6fBWCSCAAAIgAAIgAAIgAAIgAAJw3QLOrRH1U/gU4gAAAABJRU5ErkJggg==',
+                    ],
+                    ufCrm44_1721812915476: '300|EUR',
+                    ufCrm44_1721812935209: 'Y',
+                    ufCrm44_1721812948498: 9999.9,
+                },
+            },
+            (result) => {
+                if (result.error())
+                {
+                    console.error(result.error());
+
+                    return;
+                }
+
+                console.info(result.data());
+            },
+        );
         ```
 
     - PHP CRest
@@ -2158,6 +2246,386 @@ Default is `N` ||
 
     {% endlist %}
 
+3. Example of Creating an Invoice for a Deal
+
+    The invoice is created with `entityTypeId = 31`. The `parentId2` field links it to the deal, and the `mycompanyId` field sets the seller details.
+
+    {% list tabs %}
+
+    - cURL (Webhook)
+
+        ```bash
+        curl -X POST \
+        -H "Content-Type: application/json" \
+        -H "Accept: application/json" \
+        -d '{"entityTypeId":31,"fields":{"title":"Invoice for equipment supply","parentId2":351,"mycompanyId":3,"isManualOpportunity":"Y","opportunity":15000,"currencyId":"EUR","begindate":"2026-12-03","closedate":"2026-12-17","comments":"Payment within 14 days"}}' \
+        https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.item.add
+        ```
+
+    - cURL (OAuth)
+
+        ```bash
+        curl -X POST \
+        -H "Content-Type: application/json" \
+        -H "Accept: application/json" \
+        -d '{"entityTypeId":31,"fields":{"title":"Invoice for equipment supply","parentId2":351,"mycompanyId":3,"isManualOpportunity":"Y","opportunity":15000,"currencyId":"EUR","begindate":"2026-12-03","closedate":"2026-12-17","comments":"Payment within 14 days"},"auth":"**put_access_token_here**"}' \
+        https://**put_your_bitrix24_address**/rest/crm.item.add
+        ```
+
+    - JS (TS)
+
+        ```ts
+        // This snippet is an ES module: top-level await requires type="module" or a bundler.
+        // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+        import { Text } from '@bitrix24/b24jssdk'
+        import type { B24Frame } from '@bitrix24/b24jssdk'
+
+        declare const $b24: B24Frame
+
+        type CrmItem = {
+          id: number
+          title: string
+          accountNumber: string
+        }
+
+        // Shape of the payload returned in result (match the "response handling" section of the page)
+        type ItemAddResult = {
+          item: CrmItem
+        }
+
+        try {
+          const response = await $b24.actions.v2.call.make<ItemAddResult>({
+            method: 'crm.item.add',
+            params: {
+              entityTypeId: 31,
+              fields: {
+                title: 'Invoice for equipment supply',
+                parentId2: 351,
+                mycompanyId: 3,
+                isManualOpportunity: 'Y',
+                opportunity: 15000,
+                currencyId: 'EUR',
+                begindate: '2026-12-03',
+                closedate: '2026-12-17',
+                comments: 'Payment within 14 days',
+              },
+            },
+            requestId: Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+          } else {
+            const result = response.getData()!.result
+            console.info(`Created invoice #${result.item.id}, number ${result.item.accountNumber}`)
+          }
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+        ```
+
+    - JS (UMD)
+
+        ```html
+        <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+        <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+        <script>
+          async function addInvoice() {
+            try {
+              // Initialize the SDK inside a Bitrix24 frame
+              const $b24 = await B24Js.initializeB24Frame()
+
+              const response = await $b24.actions.v2.call.make({
+                method: 'crm.item.add',
+                params: {
+                  entityTypeId: 31,
+                  fields: {
+                    title: 'Invoice for equipment supply',
+                    parentId2: 351,
+                    mycompanyId: 3,
+                    isManualOpportunity: 'Y',
+                    opportunity: 15000,
+                    currencyId: 'EUR',
+                    begindate: '2026-12-03',
+                    closedate: '2026-12-17',
+                    comments: 'Payment within 14 days',
+                  },
+                },
+                requestId: B24Js.Text.getUuidRfc4122()
+              })
+
+              // The payload is available only on a successful response
+              if (!response.isSuccess) {
+                console.error(response.getErrorMessages().join('; '))
+                return
+              }
+
+              const result = response.getData().result
+              console.info(`Created invoice #${result.item.id}, number ${result.item.accountNumber}`)
+            } catch (error) {
+              // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+              console.error(error)
+            }
+          }
+
+          document.addEventListener('DOMContentLoaded', addInvoice)
+        </script>
+        ```
+
+    - Python
+
+        ```python
+        from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+        try:
+            bitrix_response = client.crm.item.add(
+                entity_type_id=31,
+                fields={
+                    "title": "Invoice for equipment supply",
+                    "parentId2": 351,
+                    "mycompanyId": 3,
+                    "isManualOpportunity": "Y",
+                    "opportunity": 15000,
+                    "currencyId": "EUR",
+                    "begindate": "2026-12-03",
+                    "closedate": "2026-12-17",
+                    "comments": "Payment within 14 days",
+                },
+            ).response
+            result = bitrix_response.result
+            print(result)
+        except BitrixAPIError as error:
+            print(
+                "Bitrix API error",
+                f"error: {error.error}",
+                f"error_description: {error.error_description}",
+                sep="\n",
+            )
+        except BitrixSDKException as error:
+            print(f"Bitrix SDK error: {error.message}")
+        except Exception as error:
+            print(f"Unexpected error: {error}")
+        ```
+
+    - PHP
+
+        ```php
+        try {
+            $response = $b24Service
+                ->core
+                ->call(
+                    'crm.item.add',
+                    [
+                        'entityTypeId' => 31,
+                        'fields'       => [
+                            'title'               => 'Invoice for equipment supply',
+                            'parentId2'           => 351,
+                            'mycompanyId'         => 3,
+                            'isManualOpportunity' => 'Y',
+                            'opportunity'         => 15000,
+                            'currencyId'          => 'EUR',
+                            'begindate'           => '2026-12-03',
+                            'closedate'           => '2026-12-17',
+                            'comments'            => 'Payment within 14 days',
+                        ],
+                    ]
+                );
+
+            $result = $response
+                ->getResponseData()
+                ->getResult();
+
+            echo 'Created invoice ID: ' . $result['item']['id'];
+        } catch (Throwable $e) {
+            echo $e->getMessage();
+        }
+        ```
+
+    - BX24.js
+
+        ```js
+        BX24.callMethod(
+            'crm.item.add',
+            {
+                entityTypeId: 31,
+                fields: {
+                    title: 'Invoice for equipment supply',
+                    parentId2: 351,
+                    mycompanyId: 3,
+                    isManualOpportunity: 'Y',
+                    opportunity: 15000,
+                    currencyId: 'EUR',
+                    begindate: '2026-12-03',
+                    closedate: '2026-12-17',
+                    comments: 'Payment within 14 days',
+                },
+            },
+            (result) => {
+                if (result.error())
+                {
+                    console.error(result.error());
+
+                    return;
+                }
+
+                console.info(result.data());
+            },
+        );
+        ```
+
+    - PHP CRest
+
+        ```php
+        require_once('crest.php');
+
+        $result = CRest::call(
+            'crm.item.add',
+            [
+                'entityTypeId' => 31,
+                'fields' => [
+                    'title' => 'Invoice for equipment supply',
+                    'parentId2' => 351,
+                    'mycompanyId' => 3,
+                    'isManualOpportunity' => 'Y',
+                    'opportunity' => 15000,
+                    'currencyId' => 'EUR',
+                    'begindate' => '2026-12-03',
+                    'closedate' => '2026-12-17',
+                    'comments' => 'Payment within 14 days',
+                ],
+            ]
+        );
+
+        echo '<PRE>';
+        print_r($result);
+        echo '</PRE>';
+        ```
+
+    - Go
+
+        ```go
+        // client and ctx are already created — see the Go SDK section
+        res, err := client.Core().Call(ctx, "crm.item.add", b24.Params{
+        	"entityTypeId": 31,
+        	"fields": b24.Params{
+        		"title":               "Invoice for equipment supply",
+        		"parentId2":           351,
+        		"mycompanyId":         3,
+        		"isManualOpportunity": "Y",
+        		"opportunity":         15000,
+        		"currencyId":          "EUR",
+        		"begindate":           "2026-12-03",
+        		"closedate":           "2026-12-17",
+        		"comments":            "Payment within 14 days",
+        	},
+        })
+        if err != nil {
+        	return fmt.Errorf("crm.item.add: %w", err)
+        }
+
+        // The method wraps the response in an object with the "item" key.
+        raw, ok := b24.Unwrap(res.Result, "item")
+        if !ok {
+        	return fmt.Errorf("no item key in the response")
+        }
+
+        var item struct {
+        	ID            b24.ID `json:"id"`
+        	AccountNumber string `json:"accountNumber"`
+        	StageID       string `json:"stageId"`
+        	ParentID2     int    `json:"parentId2"`
+        }
+        if err := json.Unmarshal(raw, &item); err != nil {
+        	return fmt.Errorf("parse response: %w", err)
+        }
+        fmt.Println(item.ID, item.AccountNumber, item.StageID)
+        ```
+
+    {% endlist %}
+
+    {% cut "Example Response for Creating an Invoice" %}
+
+    ```json
+    {
+        "result": {
+            "item": {
+                "id": 152,
+                "xmlId": "",
+                "title": "Invoice for equipment supply",
+                "createdBy": 1,
+                "updatedBy": 1,
+                "movedBy": 1,
+                "createdTime": "2026-12-03T13:12:15+01:00",
+                "updatedTime": "2026-12-03T13:12:15+01:00",
+                "movedTime": "2026-12-03T13:12:15+01:00",
+                "categoryId": 5,
+                "opened": "N",
+                "stageId": "DT31_5:N",
+                "previousStageId": "",
+                "begindate": "2026-12-03T01:00:00+01:00",
+                "closedate": "2026-12-17T01:00:00+01:00",
+                "companyId": 0,
+                "contactId": 0,
+                "opportunity": 15000,
+                "isManualOpportunity": "Y",
+                "taxValue": 0,
+                "currencyId": "EUR",
+                "mycompanyId": 3,
+                "sourceId": "CALL",
+                "sourceDescription": "",
+                "webformId": 0,
+                "assignedById": 1,
+                "comments": "Payment within 14 days",
+                "accountNumber": "125",
+                "locationId": "",
+                "isRecurring": "N",
+                "hasPhone": "N",
+                "hasEmail": "N",
+                "hasImol": "N",
+                "lastName": null,
+                "name": null,
+                "secondName": null,
+                "honorific": null,
+                "birthdate": null,
+                "birthdaySort": 1024,
+                "lastActivityBy": 1,
+                "lastActivityTime": "2026-12-03T13:12:15+01:00",
+                "lastCommunicationTime": null,
+                "lastCommunicationCallTime": null,
+                "lastCommunicationEmailTime": null,
+                "lastCommunicationImolTime": null,
+                "lastCommunicationWebformTime": null,
+                "parentId2": 351,
+                "parentId7": null,
+                "utmSource": null,
+                "utmMedium": null,
+                "utmCampaign": null,
+                "utmContent": null,
+                "utmTerm": null,
+                "observers": [],
+                "contactIds": [],
+                "entityTypeId": 31
+            }
+        },
+        "time": {
+            "start": 1796299935,
+            "finish": 1796299938.888545,
+            "duration": 3.888545036315918,
+            "processing": 3,
+            "date_start": "2026-12-03T13:12:15+01:00",
+            "date_finish": "2026-12-03T13:12:18+01:00",
+            "operating_reset_at": 1796300460,
+            "operating": 4.088863134384155
+        }
+    }
+    ```
+
+    Custom fields `ufCrm...` are removed from the example. The invoice number is returned in the `accountNumber` field. If `stageId` is not passed, the invoice gets the first stage of the default invoice pipeline.
+
+    {% endcut %}
+
 ## Response Handling
 
 HTTP status: **200**
@@ -2185,7 +2653,7 @@ Disabled fields always return `null`.
             "companyId": 5,
             "contactId": 4,
             "quoteId": 7,
-            "title": "New deal (specifically for rest method examples)",
+            "title": "Warehouse equipment supply",
             "productId": null,
             "categoryId": 9,
             "stageId": "C9:UC_KN8KFI",
@@ -2196,15 +2664,15 @@ Disabled fields always return `null`.
             "isRepeatedApproach": "Y",
             "closed": "N",
             "typeId": "SERVICE",
-            "opportunity": 999.99,
+            "opportunity": 150000,
             "isManualOpportunity": "Y",
             "taxValue": 0,
             "currencyId": "EUR",
             "probability": 50,
-            "comments": "\nExample comment inside the deal\n\n[B]Bold text[/B]\n[I]Italic[/I]\n[U]Underlined[/U]\n[S]Strikethrough[/S]\n[B][I][U][S]Mix[/S][/U][/I][/B]\n\n[LIST]\n[*]List item #1\n[*]List item #2\n[*]List item #3\n[/LIST]\n\n[LIST=1]\n[*]Numbered list item #1\n[*]Numbered list item #2\n[*]Numbered list item #3\n[/LIST]\n",
-            "begindate": "2024-06-18T02:00:00+02:00",
+            "comments": "The client requests delivery by December 20",
+            "begindate": "2026-12-01T01:00:00+01:00",
             "begindateShort": null,
-            "closedate": "2024-07-30T02:00:00+02:00",
+            "closedate": "2026-12-25T01:00:00+01:00",
             "closedateShort": null,
             "eventDate": null,
             "eventDateShort": null,
@@ -2213,10 +2681,10 @@ Disabled fields always return `null`.
             "locationId": null,
             "webformId": null,
             "sourceId": "WEB",
-            "sourceDescription": "There should be an additional description about the source",
+            "sourceDescription": "Website request",
             "originatorId": null,
             "originId": null,
-            "additionalInfo": "There should be additional information",
+            "additionalInfo": "Payment after delivery",
             "searchContent": null,
             "orderStage": null,
             "movedBy": 1,
@@ -2297,7 +2765,9 @@ HTTP status: **400**, **403**
 #|
 || **Status** | **Code**                           | **Description**                                                       | **Value**                                                                                    ||
 || `403`      | `allowed_only_intranet_user`      | Action is allowed only for intranet users                   | User is not an intranet user                                                 ||
-|| `400`      | `NOT_FOUND`                       | SPA not found                                            | Occurs when an invalid `entityTypeId` is passed                                              ||
+|| `400`      | `ENTITY_TYPE_NOT_SUPPORTED` | CRM entity "Invoice (old version)" is not supported | The `entityTypeId` passed belongs to a type that the `crm.item.*` methods do not work with. The type name in the error text depends on `entityTypeId`; for a nonexistent type it is empty ||
+|| `400`      | `NOT_FOUND`                       | Smart Process Automation was not found                                            | There is no SPA with the passed `entityTypeId`                                              ||
+|| `400`      | `100` | Could not find value for parameter {fields} | The required `entityTypeId` or `fields` parameter is not passed. The parameter name is given in curly braces ||
 || `400`      | `ACCESS_DENIED`                   | Access denied                                                    | User does not have permission to add items of type `entityTypeId`                             ||
 || `400`      | `CRM_FIELD_ERROR_VALUE_NOT_VALID` | Invalid value for field "`field`"                                   | Incorrect value passed for field `field`                                                     ||
 || `400`      | `100`                             | Expected iterable value for multiple field, but got `type` instead | One of the multiple fields received a value of type `type`, while an iterable type was expected ||

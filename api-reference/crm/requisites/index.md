@@ -9,15 +9,35 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Details are separate CRM entities that store data used in closing deals: Tax Identification Number (TIN), Tax Registration Reason Code (TRRC), Primary State Registration Number (PSRN), banking details, and addresses. Everything necessary for document templates.
+Details are separate CRM objects that store the legal data of a contact or company: tax and registration numbers, banking details, and addresses. The document generator uses details to fill in invoices, acts, and contracts.
 
 The `Details` field is available:
-* in contacts and companies — where buyer data is stored
-* in your companies — where your company's data, acting as the seller, is stored. This type of company is located in a separate section in the CRM settings
+- in contacts and companies — where buyer data is stored
+- in your companies — where your company's data as the seller is stored. Your companies are located in a separate section of the CRM settings
+
+{% note warning "" %}
+
+For new development, use the requisite methods in [REST 3.0](../rest-v3/requisites/index.md) — see the replacement table in [Current API Version](#actual-version). Retain the methods of this section in existing integrations and where REST 3.0 has no equivalent.
+
+{% endnote %}
 
 > Quick navigation: [all methods and events](#all-methods)
 >
 > User documentation: [add company details](https://helpdesk.bitrix24.com/open/5870771/), [use of company details](https://helpdesk.bitrix24.com/open/16059544/)
+
+## Current API Version {#actual-version}
+
+Requisite methods in [REST 3.0](../rest-v3/requisites/index.md) include the owner type in their names, for example `crm.company.requisite.add` or `crm.contact.requisite.add`, and are called at `/rest/api/`. Replacements for all CRM methods are listed on the [Migrating to the New CRM Methods](../migration.md) page.
+
+#|
+|| **Previous Version Method** | **REST 3.0 Equivalent** ||
+|| `crm.requisite.*` | [crm.&lt;type&gt;.requisite.*](../rest-v3/requisites/index.md). The requisites of all contacts and companies at once are returned by [crm.requisite.list](../rest-v3/requisites/crm-requisite-list-rest-v3.md) ||
+|| `crm.requisite.bankdetail.*` | [crm.&lt;type&gt;.requisite.bankrequisite.*](../rest-v3/requisites/crm-entity-requisite-bank-requisite-add-rest-v3.md) ||
+|| `crm.address.*` | Requisite addresses — [crm.&lt;type&gt;.requisite.address.*](../rest-v3/requisites/crm-entity-requisite-address-add-rest-v3.md), addresses of contacts, companies, and leads — [crm.&lt;type&gt;.address.*](../rest-v3/addresses/index.md) ||
+|| `crm.requisite.link.*` | Client requisites — [crm.&lt;type&gt;.clientrequisite.*](../rest-v3/requisites/crm-entity-client-requisite-get-rest-v3.md), my company requisites in a deal and invoice — [crm.&lt;type&gt;.mycompanyrequisite.*](../rest-v3/requisites/crm-entity-my-company-requisite-get-rest-v3.md). The my company requisite in an estimate and SPA item can be selected only with the `crm.requisite.link.*` methods ||
+|| `crm.requisite.preset.list`, `crm.requisite.preset.get` | [crm.&lt;type&gt;.requisite.preset.list](../rest-v3/requisites/crm-entity-requisite-preset-list-rest-v3.md), [crm.&lt;type&gt;.requisite.preset.get](../rest-v3/requisites/crm-entity-requisite-preset-get-rest-v3.md) ||
+|| Other `crm.requisite.preset.*`, `crm.requisite.preset.field.*`, `crm.requisite.userfield.*` | No equivalent, use the previous version methods ||
+|#
 
 ## How to Choose a Section
 
@@ -36,6 +56,8 @@ Requisite methods are split into subsections by the objects they work with.
 
 ## Getting Started
 
+This sequence is for the previous version methods. For new development, use the equivalents in [Current API Version](#actual-version).
+
 1. Choose a requisite template — it defines the set of fields. The list of templates is returned by the [crm.requisite.preset.list](./presets/crm-requisite-preset-list.md) method
 2. Create a requisite using the [crm.requisite.add](./universal/crm-requisite-add.md) method. Pass the template identifier to it, along with the type and identifier of the owner — a contact or a company
 3. Supplement the requisite with [addresses](./addresses/index.md) and [banking details](./bank-detail/index.md) if they are needed in documents
@@ -43,9 +65,9 @@ Requisite methods are split into subsections by the objects they work with.
 
 ## Connection of Details with Other CRM Entities
 
-**Contact.** The default details template is Person.
+**Contact.** A requisite is linked to a contact by the fields `ENTITY_TYPE_ID = 3` and `ENTITY_ID` — the contact identifier. The default details template is Person.
 
-**Company.** The default details template is Company.
+**Company.** A requisite is linked to a company by the fields `ENTITY_TYPE_ID = 4` and `ENTITY_ID` — the company identifier. The default details template is Company.
 
 **My Company.** The details of the company selected as the main seller are automatically filled in all documents.
 
@@ -53,27 +75,12 @@ Requisite methods are split into subsections by the objects they work with.
 
 **Documents.** Any printed forms: invoices, acts, contracts, and others generated through the document generator. Which requisites end up in a document is determined by the link registered with the [crm.requisite.link.*](./links/index.md) methods.
 
+**Details template.** Each requisite is created from a template that defines its set of fields for a country and counterparty type. How templates and their fields work is described in the [Requisite Templates](./presets/index.md) section.
+
 {% note tip "User Documentation" %}
 
 - [Updates in working with addresses and contact or company details in CRM](https://helpdesk.bitrix24.com/open/11785262/)
 - [Documents in CRM: how to create and send in a couple of minutes](https://helpdesk.bitrix24.com/open/19441484/)
-
-{% endnote %}
-
-## Details Templates
-
-Any detail for a contact or company is created within templates. A template consists of a set of fields characteristic of a specific type of legal and natural persons:
-* the Company template consists of fields for legal entities such as LLC: `VAT ID`, `Company Name`
-* the Person template consists of other fields: `First Name`, `Last Name`
-
-You can add, modify, and delete details templates through the group of methods [crm.requisite.preset.*](./presets/index.md).
-
-Manage the list of fields for a specific template — [crm.requisite.preset.field.*](./presets/fields/index.md).
-
-Create and modify custom fields that can be used in the template — [crm.requisite.userfield.*](./user-fields/index.md).
-
-{% note tip "User Documentation" %}
-
 - [Contact or company details templates](https://helpdesk.bitrix24.com/open/5869609/)
 
 {% endnote %}

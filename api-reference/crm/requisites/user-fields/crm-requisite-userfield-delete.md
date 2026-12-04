@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: administrator, user with the "Allow to modify settings" access permission in CRM
 
-Deletes a custom field of the company details.
+The `crm.requisite.userfield.delete` method deletes a custom requisite field together with its values in all requisites.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ Deletes a custom field of the company details.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`integer`](../../../data-types.md) | Identifier of the user field. Can be obtained using the method [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) ||
+[`integer`](../../../data-types.md) | Identifier of the custom requisite field. The identifier can be retrieved using the [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) method ||
 |#
 
 ## Code Examples
@@ -249,21 +249,18 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Result of deleting the user field:
-- true — deleted
-- false — not deleted
-||
+[`boolean`](../../../data-types.md) | Deletion result. On success, the method returns `true`; on failure, an error description ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
-    "error": "",
+    "error": "ERROR_NOT_FOUND",
     "error_description": "The entity with ID '235' is not found."
 }
 ```
@@ -273,11 +270,11 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Error text** | **Description** ||
-|| Empty string | `The entity with ID '235' is not found` | The user field with the specified identifier was not found ||
-|| Empty string | `ID is not defined or invalid` | The identifier of the user field is not specified or has an invalid value ||
-|| Empty string | `Access denied` | Insufficient access permissions to delete the user field ||
-|| `ERROR_CORE` | `Fail to delete user field` |  Failed to delete the user field ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The `id` parameter was not passed or is not a positive integer ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to modify CRM settings, or the field with the specified `id` does not belong to requisites ||
+|| `400` | `ERROR_NOT_FOUND` | `The entity with ID '235' is not found.` | The custom field with the specified `id` was not found ||
+|| `400` | `ERROR_CORE` | `Fail to delete user field.` | The field was not deleted ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
@@ -285,6 +282,6 @@ HTTP status: **40x**, **50x**
 ## Continue Learning
 
 - [{#T}](./crm-requisite-userfield-add.md)
+- [{#T}](./crm-requisite-userfield-update.md)
 - [{#T}](./crm-requisite-userfield-get.md)
 - [{#T}](./crm-requisite-userfield-list.md)
-- [{#T}](./crm-requisite-userfield-update.md)

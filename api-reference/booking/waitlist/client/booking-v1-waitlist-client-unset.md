@@ -15,12 +15,6 @@ Choose a tool for working with an AI agent:
 
 Removes all client links from the specified waitlist entry. The contacts and companies remain in the CRM.
 
-{% note warning "Linked Deal" %}
-
-If the entry no longer has clients but a deal is linked to it using the [booking.v1.waitlist.externalData.set](../external-data/booking-v1-waitlist-externaldata-set.md) method, calling this method links the contacts and company of that deal to the entry. As a result, a repeated call can populate the list again. Check the result using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) method.
-
-{% endnote %}
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
@@ -32,6 +26,12 @@ If the entry no longer has clients but a deal is linked to it using the [booking
 [`integer`](../../../data-types.md) | Identifier of the waitlist entry.
 Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) and [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) ||
 |#
+
+{% note warning "Linked Deal" %}
+
+If the entry no longer has clients but a deal is linked to it using the [booking.v1.waitlist.externalData.set](../external-data/booking-v1-waitlist-externaldata-set.md) method, calling this method links the contacts and company of that deal to the entry. As a result, a repeated call can populate the list again. Check the result using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -247,8 +247,8 @@ HTTP status: **200**
         "finish": 1790294539.731543,
         "duration": 0.7315430641174316,
         "processing": 0,
-        "date_start": "2026-09-25T03:02:19+03:00",
-        "date_finish": "2026-09-25T03:02:19+03:00",
+        "date_start": "2026-09-25T01:02:19+01:00",
+        "date_finish": "2026-09-25T01:02:19+01:00",
         "operating_reset_at": 1790295139,
         "operating": 0
     }
@@ -282,9 +282,12 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `100` | `Could not find value for parameter {waitListId}` | The `waitListId` parameter is not provided. Specify the waitlist entry identifier ||
-|| `1040` | `Wait list not found` | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `1040` | Wait list not found | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| `400` | `100` | Could not find value for parameter {waitListId} | The `waitListId` parameter is not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {waitListId}. Should be value of type int. | The `waitListId` parameter is not a number ||
+|| `400` | `0` | Feature is not available | The waitlist is not available on the current plan ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

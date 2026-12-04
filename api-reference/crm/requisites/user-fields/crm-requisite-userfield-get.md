@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "read" access permission for requisites
 
-Retrieves a user field of the company details by its identifier.
+The `crm.requisite.userfield.get` method returns a custom requisite field by its identifier.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ Retrieves a user field of the company details by its identifier.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`integer`](../../../data-types.md) | Identifier of the user field. Can be obtained using the method [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) ||
+[`integer`](../../../data-types.md) | Identifier of the custom requisite field. The identifier can be retrieved using the [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) method ||
 |#
 
 ## Code Examples
@@ -262,13 +262,13 @@ HTTP status: **200**
     "result": {
         "ID": "235",
         "ENTITY_ID": "CRM_REQUISITE",
-        "FIELD_NAME": "UF_CRM_NEWTECH_V1_STRING",
+        "FIELD_NAME": "UF_CRM_CONTRACT_NUMBER",
         "USER_TYPE_ID": "string",
         "XML_ID": null,
         "SORT": "100",
         "MULTIPLE": "N",
         "MANDATORY": "N",
-        "SHOW_FILTER": "N",
+        "SHOW_FILTER": "E",
         "SHOW_IN_LIST": "Y",
         "EDIT_IN_LIST": "Y",
         "IS_SEARCHABLE": "N",
@@ -281,24 +281,24 @@ HTTP status: **200**
             "DEFAULT_VALUE": ""
         },
         "EDIT_FORM_LABEL": {
-            "en": "PP - Line",
-            "de": "PP - Line"
+            "en": "Contract number",
+            "de": "Vertragsnummer"
         },
         "LIST_COLUMN_LABEL": {
-            "en": "PP - Line",
-            "de": "PP - Line"
+            "en": "Contract number",
+            "de": "Vertragsnummer"
         },
         "LIST_FILTER_LABEL": {
-            "en": "PP - Line",
-            "de": "PP - Line"
+            "en": "Contract number",
+            "de": "Vertragsnummer"
         },
         "ERROR_MESSAGE": {
-            "en": "UF_CRM_NEWTECH_V1_STRING",
-            "de": "UF_CRM_NEWTECH_V1_STRING"
+            "en": "UF_CRM_CONTRACT_NUMBER",
+            "de": "UF_CRM_CONTRACT_NUMBER"
         },
         "HELP_MESSAGE": {
-            "en": "UF_CRM_NEWTECH_V1_STRING",
-            "de": "UF_CRM_NEWTECH_V1_STRING"
+            "en": "UF_CRM_CONTRACT_NUMBER",
+            "de": "UF_CRM_CONTRACT_NUMBER"
         }
     },
     "time": {
@@ -319,12 +319,14 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | Object containing field values describing the user field of the requisite ||
+[`object`](../../../data-types.md) | Description of the custom requisite field [(detailed description)](#result) ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
 |#
 
-### Description of User Field of the Requisite
+#### Result Object {#result}
+
+The method returns the numeric values `ID` and `SORT` as strings.
 
 #|
 || **Name**
@@ -332,68 +334,72 @@ HTTP status: **200**
 || **ID**
 [`integer`](../../../data-types.md) | Identifier of the custom field ||
 || **ENTITY_ID**
-[`string`](../../../data-types.md) | The identifier of the entity to which the custom field belongs. For requisites, this is always `CRM_REQUISITE` ||
+[`string`](../../../data-types.md) | Identifier of the object to which the custom field belongs. For requisites, it is always `CRM_REQUISITE` ||
 || **FIELD_NAME**
-[`string`](../../../data-types.md) | Symbolic code. For requisites, it always starts with the prefix `UF_CRM_` ||
+[`string`](../../../data-types.md) | Symbolic code of the field with the `UF_CRM_` prefix. The field value is passed and returned under this key in the requisite methods [crm.requisite.*](../universal/index.md) ||
 || **USER_TYPE_ID**
-[`string`](../../../data-types.md) | Data type ([`string`](../../universal/user-defined-fields/crm-userfield-types.md), [`boolean`](../../universal/user-defined-fields/crm-userfield-types.md), [`double`](../../universal/user-defined-fields/crm-userfield-types.md), or [`datetime`](../../universal/user-defined-fields/crm-userfield-types.md)) ||
+[`string`](../../../data-types.md) | Data type, for example `string`, `boolean`, `double`, `datetime`. The list of types is in the description of [custom field types](../../universal/user-defined-fields/crm-userfield-types.md) ||
 || **XML_ID**
-[`string`](../../../data-types.md) | External key. Used for exchange operations. Identifier of the object in the external information base. 
-
-The purpose of the field may change by the final developer ||
+[`string`](../../../data-types.md) | External field code. If not set — `null` ||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
+[`integer`](../../../data-types.md) | Field sort order ||
 || **MULTIPLE**
-[`char`](../../../data-types.md) | Indicator of multiplicity. Possible values:
-- `Y` — yes
-- `N` — no
+[`char`](../../../data-types.md) | Multiple field indicator. Possible values:
+- `Y` — the field stores multiple values
+- `N` — the field stores a single value
 ||
 || **MANDATORY**
-[`char`](../../../data-types.md) | Indicator of mandatory status. Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Required field indicator. Possible values:
+- `Y` — required
+- `N` — optional
 ||
 || **SHOW_FILTER**
-[`char`](../../../data-types.md) | Show in the list filter. Possible values:
+[`char`](../../../data-types.md) | Field mode in the list filter. Possible values:
 - `N` — do not show
 - `I` — exact match
-- `E` — mask
-- `S` — substring 
+- `E` — mask search
+- `S` — substring search
 ||
 || **SHOW_IN_LIST**
-[`char`](../../../data-types.md) | Whether to show in the list. Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Whether to show the field in the list. Possible values:
+- `Y` — show
+- `N` — do not show
 ||
 || **EDIT_IN_LIST**
-[`char`](../../../data-types.md) | Allow user editing? Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Whether to allow the user to edit the value. Possible values:
+- `Y` — allow
+- `N` — do not allow
 ||
 || **IS_SEARCHABLE**
-[`char`](../../../data-types.md) | Whether the field values participate in search. Possible values:
-- `Y` — yes
-- `N` — no 
+[`char`](../../../data-types.md) | Whether the field values are included in search. Possible values:
+- `Y` — included
+- `N` — not included
 ||
 || **EDIT_FORM_LABEL**
-[`string`](../../../data-types.md) | Label in the edit form ||
+[`object`](../../../data-types.md) | Label in the edit form. An object of the form `{"de": "Vertragsnummer", "en": "Contract number"}`: the key is the language code, the value is the label. The method returns labels for all Bitrix24 languages ||
 || **LIST_COLUMN_LABEL**
-[`string`](../../../data-types.md) | Header in the list ||
+[`object`](../../../data-types.md) | Column header in the list. Same format as `EDIT_FORM_LABEL` ||
 || **LIST_FILTER_LABEL**
-[`string`](../../../data-types.md) | Filter label in the list ||
+[`object`](../../../data-types.md) | Field label in the filter. Same format as `EDIT_FORM_LABEL` ||
 || **ERROR_MESSAGE**
-[`string`](../../../data-types.md) | Error message ||
+[`object`](../../../data-types.md) | Error message shown when filling in the field. Same format as `EDIT_FORM_LABEL` ||
 || **HELP_MESSAGE**
-[`string`](../../../data-types.md) | Help ||
+[`object`](../../../data-types.md) | Field hint. Same format as `EDIT_FORM_LABEL` ||
 || **LIST**
-[`uf_enum_element`](../../../data-types.md#uf_enum_element) | List elements. For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-enumeration-fields.md) ||
+[`uf_enum_element[]`](../../../data-types.md#uf_enum_element) | Value options. Returned only for an `enumeration` field. Each element contains the keys:
+- `ID` — option identifier
+- `SORT` — sort order
+- `VALUE` — option text
+- `DEF` — default option: `Y` or `N`
+
+The method does not return the external option code `XML_ID`, it is returned by the [crm.requisite.userfield.list](./crm-requisite-userfield-list.md) method ||
 || **SETTINGS**
-[`object`](../../../data-types.md) | Additional settings (dependent on type). For detailed information, see the section [{#T}](../../universal/user-defined-fields/crm-userfield-settings-fields.md) ||
+[`object`](../../../data-types.md) | Field settings, the set of keys depends on the type. The keys are described in the [SETTINGS parameter of the crm.requisite.userfield.add method](./crm-requisite-userfield-add.md#settings) and in the [crm.userfield.settings.fields](../../universal/user-defined-fields/crm-userfield-settings-fields.md) method ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -407,10 +413,10 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Error text** | **Description** ||
-|| Empty string | `ID is not defined or invalid` | The identifier of the user field is not set or has an invalid value ||
-|| `ERROR_NOT_FOUND` | `The entity with ID '235' is not found` | The user field with the specified identifier was not found ||
-|| Empty string" | `Access denied` | Insufficient access permissions to retrieve the user field ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The `id` parameter was not passed or is not a positive integer ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to read requisites, or the field with the specified `id` does not belong to requisites ||
+|| `400` | `ERROR_NOT_FOUND` | `The entity with ID '235' is not found.` | The custom field with the specified `id` was not found ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}

@@ -278,8 +278,8 @@ HTTP status: **200**
         "finish": 1790294537.508353,
         "duration": 0.5083529949188232,
         "processing": 0,
-        "date_start": "2026-09-25T03:02:17+03:00",
-        "date_finish": "2026-09-25T03:02:17+03:00",
+        "date_start": "2026-09-25T01:02:17+01:00",
+        "date_finish": "2026-09-25T01:02:17+01:00",
         "operating_reset_at": 1790295137,
         "operating": 0
     }
@@ -292,7 +292,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | Object with the `waitListClient` array. [Object Structure](#result) ||
+[`object`](../../../data-types.md) | Object with the `waitListClient` array [(detailed description)](#result) ||
 || **total**
 [`integer`](../../../data-types.md) | Internal field, returns `0`. To find out the number of clients, count the elements of `result.waitListClient` ||
 || **time**
@@ -305,7 +305,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **waitListClient**
-[`array`](../../../data-types.md) | Array of objects with the `id` and `type` fields. If the entry has no clients, an empty array `[]` is returned. [Element Structure](#waitListClient) ||
+[`array`](../../../data-types.md) | Array of objects with the `id` and `type` fields [(detailed description)](#waitListClient). If the entry has no clients, an empty array `[]` is returned ||
 |#
 
 #### Client {#waitListClient}
@@ -316,7 +316,7 @@ HTTP status: **200**
 || **id**
 [`integer`](../../../data-types.md) | Identifier of a CRM contact or company. To retrieve its data using [crm.item.get](../../../crm/universal/crm-item-get.md), pass `entityTypeId: 3` for a contact or `entityTypeId: 4` for a company ||
 || **type**
-[`object`](../../../data-types.md) | Client type. [Object Structure](#client-type) ||
+[`object`](../../../data-types.md) | Client type [(detailed description)](#client-type) ||
 |#
 
 #### type Object {#client-type}
@@ -350,14 +350,16 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `100` | `Could not find value for parameter {waitListId}` | The `waitListId` parameter is not provided. Specify the waitlist entry identifier ||
-|| `1040` | `Wait list not found` | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `1040` | Wait list not found | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| `400` | `100` | Could not find value for parameter {waitListId} | The `waitListId` parameter is not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {waitListId}. Should be value of type int. | The `waitListId` parameter is not a number ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./booking-v1-waitlist-client-unset.md)
 - [{#T}](./booking-v1-waitlist-client-set.md)
+- [{#T}](./booking-v1-waitlist-client-unset.md)

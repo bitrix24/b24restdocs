@@ -19,7 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-Deletes a CRM object element by its item ID and entity type ID.
+The `crm.item.delete` method deletes a CRM object item by the item ID and the object type ID.
 
 ## Method Parameters
 
@@ -31,7 +31,7 @@ Deletes a CRM object element by its item ID and entity type ID.
 || **entityTypeId***
 [`integer`](../../data-types.md) | The identifier of the [system](../data-types.md#object_type) or [custom type](./user-defined-object-types/index.md) whose element we want to delete.
 
-Numerical values for system types (Lead — 1, Deal — 2, Contact — 3, Company — 4, Invoice — 31, etc.) are listed in the [CRM object types reference](../data-types.md#object_type). The identifier of the SPA can be obtained using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method. ||
+Supported system types: lead — `1`, deal — `2`, contact — `3`, company — `4`, estimate — `7`, invoice — `31`, CRM document — `36`, B2E document — `39`. For other types, such as the old invoice `5`, the method returns the `ENTITY_TYPE_NOT_SUPPORTED` error. All types are listed in the [CRM object types reference](../data-types.md#object_type). The SPA `entityTypeId` can be obtained using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
 || **id***
 [`integer`](../../data-types.md) | The identifier of the item to be deleted.
 
@@ -43,7 +43,7 @@ It can be obtained using the [`crm.item.list`](./crm-item-list.md) method or whe
 
 {% include [Note on examples](../../../_includes/examples.md) %}
 
-Deleting an item with `id = 1`, belonging to the SPA with `entityTypeId = 1268`.
+Delete the item with `id = 1` of the SPA with `entityTypeId = 1268`
 
 {% list tabs %}
 
@@ -265,7 +265,7 @@ HTTP status: **200**
 }
 ```
 
-### Returned Values
+### Returned Data
 
 #|
 || **Name**
@@ -286,7 +286,7 @@ HTTP status: **400**, **403**
 ```json
 {
     "error": "NOT_FOUND",
-    "error_description": "Item not found"
+    "error_description": "Item was not found."
 }
 ```
 
@@ -295,11 +295,13 @@ HTTP status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code**                          | **Description**                                     | **Value**                                                      ||
-|| `allowed_only_intranet_user`     | Action is allowed only to intranet users | User is not an intranet user                   ||
-|| `NOT_FOUND`                      | SPA not found                          | Occurs when an invalid `entityTypeId` is passed                ||
-|| `NOT_FOUND`                      | Item not found                                | An item with the given `id` of type `entityTypeId` does not exist.       ||
-|| `ACCESS_DENIED`                  | Access denied                                  | User does not have permission to delete items of type `entityTypeId`. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `403` | `allowed_only_intranet_user` | Action is allowed only to intranet users | User is not an intranet user ||
+|| `400` | `ENTITY_TYPE_NOT_SUPPORTED` | CRM entity "Invoice (old version)" is not supported | The `entityTypeId` passed belongs to a type that the `crm.item.*` methods do not work with. The type name in the error text depends on `entityTypeId`; for a nonexistent type it is empty ||
+|| `400` | `NOT_FOUND` | Smart Process Automation was not found | There is no SPA with the passed `entityTypeId` ||
+|| `400` | `NOT_FOUND` | Item was not found | An item with the given `id` of type `entityTypeId` does not exist ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to delete the item ||
+|| `400` | `100` | Could not find value for parameter {id} | The required `id` or `entityTypeId` parameter is not passed. The parameter name is given in curly braces ||
 |#
 
 {% include [System errors](./../../../_includes/system-errors.md) %}

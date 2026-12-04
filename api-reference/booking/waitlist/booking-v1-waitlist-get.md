@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.waitlist.get` returns information about a waitlist record by its identifier.
+The method `booking.v1.waitlist.get` returns a waitlist record by its identifier.
 
 ## Method Parameters
 
@@ -244,21 +244,22 @@ HTTP Status: **200**
 
 ```json
 {
-"result": {
-    "waitList": {
-     "id": 7,
-     "note": null
+    "result": {
+        "waitList": {
+            "id": 15,
+            "note": "The client asks to be booked for Saturday if a slot opens up"
+        }
+    },
+    "time": {
+        "start": 1796296351.214587,
+        "finish": 1796296351.392041,
+        "duration": 0.17745399475097656,
+        "processing": 0.06113290786743164,
+        "date_start": "2026-12-03T12:12:31+01:00",
+        "date_finish": "2026-12-03T12:12:31+01:00",
+        "operating_reset_at": 1796296951,
+        "operating": 0
     }
-},
-"time": {
-    "start": 1741002780.099604,
-    "finish": 1741002780.381558,
-    "duration": 0.2819540500640869,
-    "processing": 0.14896297454833984,
-    "date_start": "2025-03-03T11:53:00+00:00",
-    "date_finish": "2025-03-03T11:53:00+00:00",
-    "operating": 0.14890098571777344
-}
 }
 ```
 
@@ -268,19 +269,23 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response. Contains information about the fields of the waitlist record. The structure is described [below](#waitList) ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `waitList` object, which is the waitlist record [(detailed description)](#waitList) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
-#### Waitlist Record {#waitList} 
+#### waitList Object {#waitList}
 
 #|
+|| **Name**
+`type` | **Description** ||
 || **id**
 [`integer`](../../data-types.md) | Identifier of the waitlist record ||
 || **note**
-[`string`](../../data-types.md) | Note associated with the waitlist record. Can be `null` ||
+[`string`](../../data-types.md) | Note for the record. If the note is not set, `null` is returned ||
 |#
+
+The record's clients are returned by the [booking.v1.waitlist.client.list](./client/booking-v1-waitlist-client-list.md) method, and the linked deal by the [booking.v1.waitlist.externalData.list](./external-data/booking-v1-waitlist-externaldata-list.md) method.
 
 ## Error Handling
 
@@ -288,7 +293,7 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": 1040,
+    "error": "1040",
     "error_description": "Wait list not found"
 }
 ```
@@ -298,17 +303,21 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `1040` | `Wait list not found` | Record with such `id` not found ||
-|| `100` | `Could not find value for parameter ` | Required parameter not provided ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `1040` | Wait list not found | The record with the specified `id` was not found. Check the identifier using the [booking.v1.waitlist.list](./booking-v1-waitlist-list.md) method ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {id}. Should be value of type int. | The `id` parameter is not a number ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./booking-v1-waitlist-createfrombooking.md)
-- [{#T}](./booking-v1-waitlist-update.md)
 - [{#T}](./booking-v1-waitlist-add.md)
+- [{#T}](./booking-v1-waitlist-update.md)
 - [{#T}](./booking-v1-waitlist-list.md)
 - [{#T}](./booking-v1-waitlist-delete.md)
+- [{#T}](./booking-v1-waitlist-createfrombooking.md)
+- [{#T}](./client/booking-v1-waitlist-client-list.md)
+- [{#T}](./external-data/booking-v1-waitlist-externaldata-list.md)

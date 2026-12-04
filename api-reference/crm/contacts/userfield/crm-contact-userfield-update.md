@@ -335,7 +335,7 @@ For a multiple field, multiple `DEF = Y` is allowed. For a non-multiple field, t
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":536,"fields":{"MANDATORY":"N","SHOW_FILTER":"N","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value (changed)","ROWS":10},"SORT":2000,"EDIT_IN_LIST":"N","LIST_FILTER_LABEL":"Hello, world! Filter (changed)","LIST_COLUMN_LABEL":{"en":"Hello, World! Column (changed)","ru":"Hello, world! Column (changed)","de":"Hallo, Welt! Spalte (geändert)"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit (changed)","ru":"Hello, world! Edit (changed)","de":"Hallo, Welt! Bearbeiten (geändert)"},"ERROR_MESSAGE":{"en":"Hello, World! Error (changed)","ru":"Hello, world! Error (changed)","de":"Hallo, Welt! Fehler (geändert)"},"HELP_MESSAGE":{"en":"Hello, World! Help (changed)","ru":"Hello, world! Help (changed)","de":"Hallo, Welt! Hilfe (geändert)"}}}' \
+    -d '{"id":536,"fields":{"MANDATORY":"N","SHOW_FILTER":"N","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value (changed)","ROWS":10},"SORT":2000,"EDIT_IN_LIST":"N","LIST_FILTER_LABEL":"Hello, world! Filter (changed)","LIST_COLUMN_LABEL":{"en":"Hello, World! Column (changed)","de":"Hallo, Welt! Spalte (geändert)"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit (changed)","de":"Hallo, Welt! Bearbeiten (geändert)"},"ERROR_MESSAGE":{"en":"Hello, World! Error (changed)","de":"Hallo, Welt! Fehler (geändert)"},"HELP_MESSAGE":{"en":"Hello, World! Help (changed)","de":"Hallo, Welt! Hilfe (geändert)"}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.contact.userfield.update
     ```
 
@@ -345,7 +345,7 @@ For a multiple field, multiple `DEF = Y` is allowed. For a non-multiple field, t
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":536,"fields":{"MANDATORY":"N","SHOW_FILTER":"N","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value (changed)","ROWS":10},"SORT":2000,"EDIT_IN_LIST":"N","LIST_FILTER_LABEL":"Hello, world! Filter (changed)","LIST_COLUMN_LABEL":{"en":"Hello, World! Column (changed)","ru":"Hello, world! Column (changed)","de":"Hallo, Welt! Spalte (geändert)"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit (changed)","ru":"Hello, world! Edit (changed)","de":"Hallo, Welt! Bearbeiten (geändert)"},"ERROR_MESSAGE":{"en":"Hello, World! Error (changed)","ru":"Hello, world! Error (changed)","de":"Hallo, Welt! Fehler (geändert)"},"HELP_MESSAGE":{"en":"Hello, World! Help (changed)","ru":"Hello, world! Help (changed)","de":"Hallo, Welt! Hilfe (geändert)"}}, "auth":"**put_access_token_here**"}' \
+    -d '{"id":536,"fields":{"MANDATORY":"N","SHOW_FILTER":"N","SETTINGS":{"DEFAULT_VALUE":"Hello, world! Default value (changed)","ROWS":10},"SORT":2000,"EDIT_IN_LIST":"N","LIST_FILTER_LABEL":"Hello, world! Filter (changed)","LIST_COLUMN_LABEL":{"en":"Hello, World! Column (changed)","de":"Hallo, Welt! Spalte (geändert)"},"EDIT_FORM_LABEL":{"en":"Hello, World! Edit (changed)","de":"Hallo, Welt! Bearbeiten (geändert)"},"ERROR_MESSAGE":{"en":"Hello, World! Error (changed)","de":"Hallo, Welt! Fehler (geändert)"},"HELP_MESSAGE":{"en":"Hello, World! Help (changed)","de":"Hallo, Welt! Hilfe (geändert)"}}, "auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.contact.userfield.update
     ```
 
@@ -368,22 +368,18 @@ For a multiple field, multiple `DEF = Y` is allowed. For a non-multiple field, t
                 LIST_FILTER_LABEL: "Hello, world! Filter (changed)",
                 LIST_COLUMN_LABEL: {
                     "en": "Hello, World! Column (changed)",
-                    "ru": "Hello, world! Column (changed)",
                     "de": "Hallo, Welt! Spalte (geändert)"
                 },
                 EDIT_FORM_LABEL: {
                     "en": "Hello, World! Edit (changed)",
-                    "ru": "Hello, world! Edit (changed)",
                     "de": "Hallo, Welt! Bearbeiten (geändert)"
                 },
                 ERROR_MESSAGE: {
                     "en": "Hello, World! Error (changed)",
-                    "ru": "Hello, world! Error (changed)",
                     "de": "Hallo, Welt! Fehler (geändert)"
                 },
                 HELP_MESSAGE: {
                     "en": "Hello, World! Help (changed)",
-                    "ru": "Hello, world! Help (changed)",
                     "de": "Hallo, Welt! Hilfe (geändert)"
                 },
             },
@@ -453,22 +449,18 @@ For a multiple field, multiple `DEF = Y` is allowed. For a non-multiple field, t
                 'LIST_FILTER_LABEL' => "Hello, world! Filter (changed)",
                 'LIST_COLUMN_LABEL' => [
                     'en' => "Hello, World! Column (changed)",
-                    'ru' => "Hello, world! Column (changed)",
                     'de' => "Hallo, Welt! Spalte (geändert)"
                 ],
                 'EDIT_FORM_LABEL' => [
                     'en' => "Hello, World! Edit (changed)",
-                    'ru' => "Hello, world! Edit (changed)",
                     'de' => "Hallo, Welt! Bearbeiten (geändert)"
                 ],
                 'ERROR_MESSAGE' => [
                     'en' => "Hello, World! Error (changed)",
-                    'ru' => "Hello, world! Error (changed)",
                     'de' => "Hallo, Welt! Fehler (geändert)"
                 ],
                 'HELP_MESSAGE' => [
                     'en' => "Hello, World! Help (changed)",
-                    'ru' => "Hello, world! Help (changed)",
                     'de' => "Hallo, Welt! Hilfe (geändert)"
                 ],
             ]
@@ -501,22 +493,18 @@ For a multiple field, multiple `DEF = Y` is allowed. For a non-multiple field, t
                 "LIST_FILTER_LABEL": "Hello, world! Filter (changed)",
                 "LIST_COLUMN_LABEL": {
                     "en": "Hello, World! Column (changed)",
-                    "ru": "Hello, world! Column (changed)",
                     "de": "Hallo, Welt! Spalte (geändert)",
                 },
                 "EDIT_FORM_LABEL": {
                     "en": "Hello, World! Edit (changed)",
-                    "ru": "Hello, world! Edit (changed)",
                     "de": "Hallo, Welt! Bearbeiten (geändert)",
                 },
                 "ERROR_MESSAGE": {
                     "en": "Hello, World! Error (changed)",
-                    "ru": "Hello, world! Error (changed)",
                     "de": "Hallo, Welt! Fehler (geändert)",
                 },
                 "HELP_MESSAGE": {
                     "en": "Hello, World! Help (changed)",
-                    "ru": "Hello, world! Help (changed)",
                     "de": "Hallo, Welt! Hilfe (geändert)",
                 },
             },

@@ -23,7 +23,7 @@ The method `booking.v1.waitlist.add` adds an entry to the waitlist.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | An object containing field values for creating an entry in the waitlist [(detailed description)](#fields) ||
+[`object`](../../data-types.md) | Fields of the new entry [(detailed description)](#fields). You can pass an empty object `{}` ||
 |#
 
 ### Parameter fields {#fields}
@@ -32,9 +32,10 @@ The method `booking.v1.waitlist.add` adds an entry to the waitlist.
 || **Name**
 `type` | **Description** ||
 || **note**
-[`string`](../../data-types.md) | Note for the waitlist entry. 
-Default value — an empty string ||
+[`string`](../../data-types.md) | Note for the entry, for example, the client's preferred time. If the note is not passed or an empty string is passed, the note is not set, and the read methods return `null` ||
 |#
+
+The method does not accept other fields in `fields` and skips them without an error. Link clients after creating the entry using the [booking.v1.waitlist.client.set](./client/booking-v1-waitlist-client-set.md) method, and a deal using the [booking.v1.waitlist.externalData.set](./external-data/booking-v1-waitlist-externaldata-set.md) method.
 
 ## Code Examples
 
@@ -48,7 +49,7 @@ Default value — an empty string ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"note":"Note"}}' \
+    -d '{"fields":{"note":"The client asks to be booked for Saturday if a slot opens up"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.waitlist.add
     ```
 
@@ -58,7 +59,7 @@ Default value — an empty string ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"note":"Note"},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"note":"The client asks to be booked for Saturday if a slot opens up"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/booking.v1.waitlist.add
     ```
 
@@ -80,7 +81,7 @@ Default value — an empty string ||
         method: 'booking.v1.waitlist.add',
         params: {
           fields: {
-            note: 'Note',
+            note: 'The client asks to be booked for Saturday if a slot opens up',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -114,7 +115,7 @@ Default value — an empty string ||
             method: 'booking.v1.waitlist.add',
             params: {
               fields: {
-                note: 'Note',
+                note: 'The client asks to be booked for Saturday if a slot opens up',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -146,7 +147,7 @@ Default value — an empty string ||
     try:
         bitrix_response = client.booking.v1.waitlist.add(
             fields={
-                "note": "Note",
+                "note": "The client asks to be booked for Saturday if a slot opens up",
             },
         ).response
         result = bitrix_response.result
@@ -174,11 +175,11 @@ Default value — an empty string ||
                 'booking.v1.waitlist.add',
                 [
                     'fields' => [
-                        'note' => 'Note',
+                        'note' => 'The client asks to be booked for Saturday if a slot opens up',
                     ],
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
@@ -196,7 +197,7 @@ Default value — an empty string ||
         "booking.v1.waitlist.add",
         {
             fields: {
-                note: "Note",
+                note: "The client asks to be booked for Saturday if a slot opens up",
             }
         },
         result => {
@@ -217,7 +218,7 @@ Default value — an empty string ||
         'booking.v1.waitlist.add',
         [
             'fields' => [
-                'note' => 'Note'
+                'note' => 'The client asks to be booked for Saturday if a slot opens up'
             ]
         ]
     );
@@ -233,7 +234,7 @@ Default value — an empty string ||
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "booking.v1.waitlist.add", b24.Params{
     	"fields": b24.Params{
-    		"note": "Note",
+    		"note": "The client asks to be booked for Saturday if a slot opens up",
     	},
     })
     if err != nil {
@@ -255,15 +256,16 @@ HTTP status: **200**
 
 ```json
 {
-    "result": 7,
+    "result": 584,
     "time": {
-     "start": 1724068028.331234,
-     "finish": 1724068028.726591,
-     "duration": 0.3953571319580078,
-     "processing": 0.13033390045166016,
-     "date_start": "2025-01-21T13:47:08+02:00",
-     "date_finish": "2025-01-21T13:47:08+02:00",
-     "operating": 0
+        "start": 1796296351.214587,
+        "finish": 1796296351.392041,
+        "duration": 0.17745399475097656,
+        "processing": 0.06113290786743164,
+        "date_start": "2026-12-03T12:12:31+01:00",
+        "date_finish": "2026-12-03T12:12:31+01:00",
+        "operating_reset_at": 1796296951,
+        "operating": 0
     }
 }
 ```
@@ -274,7 +276,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`integer`](../../data-types.md) | The root element of the response, contains the identifier of the added entry in the waitlist ||
+[`integer`](../../data-types.md) | Identifier of the created entry. Pass it in `id` of the [booking.v1.waitlist.get](./booking-v1-waitlist-get.md), [booking.v1.waitlist.update](./booking-v1-waitlist-update.md), and [booking.v1.waitlist.delete](./booking-v1-waitlist-delete.md) methods and in `waitListId` of the client and link methods ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -285,8 +287,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 100,
-    "error_description": "Could not find value for parameter "
+    "error": "100",
+    "error_description": "Could not find value for parameter {fields}"
 }
 ```
 
@@ -295,16 +297,21 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `100` | `Could not find value for parameter {fields}` | Required parameter `fields` not provided ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {fields}. Should be value of type array. | The `fields` parameter is not an object ||
+|| `400` | `0` | Feature is not available | The waitlist is not available on the current plan ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./booking-v1-waitlist-createfrombooking.md)
 - [{#T}](./booking-v1-waitlist-update.md)
 - [{#T}](./booking-v1-waitlist-get.md)
 - [{#T}](./booking-v1-waitlist-list.md)
 - [{#T}](./booking-v1-waitlist-delete.md)
+- [{#T}](./booking-v1-waitlist-createfrombooking.md)
+- [{#T}](./client/booking-v1-waitlist-client-set.md)
+- [{#T}](./external-data/booking-v1-waitlist-externaldata-set.md)

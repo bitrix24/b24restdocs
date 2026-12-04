@@ -21,7 +21,7 @@ Invoices are a separate CRM object type with the identifier `entityTypeId = 31`.
 
 {% note warning "" %}
 
-The `crm.item.*` methods work only with new-type invoices `entityTypeId = 31`. For old-type invoices `entityTypeId = 5`, they return the `ENTITY_TYPE_NOT_SUPPORTED` error.
+The `crm.item.*` methods work only with new-type invoices `entityTypeId = 31`. For old-type invoices `entityTypeId = 5`, they return the `ENTITY_TYPE_NOT_SUPPORTED` error. Methods for old invoices are described in the [Old Invoices](../outdated/invoice/index.md) section.
 
 {% endnote %}
 
@@ -29,13 +29,41 @@ The `crm.item.*` methods work only with new-type invoices `entityTypeId = 31`. F
 >
 > User documentation: [New invoices in CRM](https://helpdesk.bitrix24.com/open/14809588/)
 
+## Current API Version {#actual-version}
+
+Development of the `crm.item.*` methods has been halted. For new development, use the invoice methods in [REST 3.0](../rest-v3/items/index.md): the object type is set by the `smartinvoice` segment in the method name, and the `entityTypeId` parameter is not needed. REST 3.0 methods are called at `/rest/api/`. Retain the `crm.item.*` methods in existing integrations and where REST 3.0 has no equivalent. Replacements for all CRM methods are listed on the [Migrating to the New CRM Methods](../migration.md) page.
+
+#|
+|| **Previous Version Method** | **REST 3.0 Equivalent** ||
+|| `crm.item.add`, `crm.item.update`, `crm.item.get`, `crm.item.list`, `crm.item.delete` with `entityTypeId = 31` | [crm.smartinvoice.add](../rest-v3/items/crm-entity-add-rest-v3.md), [crm.smartinvoice.update](../rest-v3/items/crm-entity-update-rest-v3.md), [crm.smartinvoice.get](../rest-v3/items/crm-entity-get-rest-v3.md), [crm.smartinvoice.list](../rest-v3/items/crm-entity-list-rest-v3.md), [crm.smartinvoice.delete](../rest-v3/items/crm-entity-delete-rest-v3.md). Invoice fields in REST 3.0 are described on the [Invoice Fields in REST 3.0](../rest-v3/items/fields-smart-invoice.md) page ||
+|| `crm.item.fields` with `entityTypeId = 31` | [crm.smartinvoice.field.list](../rest-v3/fields/crm-entity-field-list-rest-v3.md) ||
+|| `crm.item.productrow.*` with `ownerType = SI` | The `crm.smartinvoice.productrow.*` methods from the [Product Items in REST 3.0](../rest-v3/product-rows/index.md) section ||
+|| `crm.item.payment.*`, `salescenter.payment.getPublicUrl` | No equivalent, use the previous-version methods ||
+|#
+
 ## Getting Started
 
-1. Retrieve the list of available invoice fields using the [crm.item.fields](./crm-item-fields.md) method with `entityTypeId = 31`.
-2. Create an invoice using the [crm.item.add](./crm-item-add.md) method. Link it to a deal through `parentId2` and specify the client in the `companyId` and `contactIds` fields.
-3. Add product items using the [crm.item.productrow.*](./product-rows/index.md) methods with `ownerType = SI`.
-4. Create a payment using the [crm.item.payment.add](./payment/crm-item-payment-add.md) method and get a link for the client using the [salescenter.payment.getPublicUrl](./payment/salescenter-payment-get-public-url.md) method.
-5. Track the invoice status using the [crm.item.get](./crm-item-get.md) and [crm.item.list](./crm-item-list.md) methods, and change it using the [crm.item.update](./crm-item-update.md) method.
+This sequence is for previous-version methods. For new development, use the equivalents in [Current API Version](#actual-version).
+
+1. Retrieve the list of available invoice fields using the [crm.item.fields](./crm-item-fields.md) method with `entityTypeId = 31`
+2. Create an invoice using the [crm.item.add](./crm-item-add.md) method. Link it to a deal through `parentId2` and specify the client in the `companyId` and `contactIds` fields:
+
+    ```json
+    {
+        "entityTypeId": 31,
+        "fields": {
+            "title": "Invoice for deal 15",
+            "parentId2": 15,
+            "companyId": 8,
+            "contactIds": [12]
+        }
+    }
+    ```
+
+    The method returns the created invoice in `result.item`. Pass its ID `result.item.id` in the next steps: in `ownerId` of the product items and in `entityId` of the payment
+3. Add product items using the [crm.item.productrow.*](./product-rows/index.md) methods with `ownerType = SI`
+4. Create a payment using the [crm.item.payment.add](./payment/crm-item-payment-add.md) method and get a link for the client using the [salescenter.payment.getPublicUrl](./payment/salescenter-payment-get-public-url.md) method
+5. Track the invoice status using the [crm.item.get](./crm-item-get.md) and [crm.item.list](./crm-item-list.md) methods, and change it using the [crm.item.update](./crm-item-update.md) method
 
 ## Linking Invoices with Other CRM Objects
 

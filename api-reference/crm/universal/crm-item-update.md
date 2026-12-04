@@ -19,16 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-Updates an item of a specific CRM object type by assigning it new values from the `fields` parameter.
-
-When updating an item, a standard series of checks, modifications, and automatic actions are performed:
-- access permissions are checked
-- mandatory field completion is checked if the item stage was changed within the same pipeline
-- stage-dependent mandatory field completion is checked if the item stage was changed within the same pipeline
-- field data validity is checked
-- default values are assigned to fields
-- if it is determined before saving that no field values have changed, the save **is not performed**
-- automation rules are triggered after saving
+The `crm.item.update` method updates an item of a specific CRM object type with values from the `fields` parameter.
 
 ## Method Parameters
 
@@ -40,8 +31,8 @@ When updating an item, a standard series of checks, modifications, and automatic
 || **entityTypeId***
 [`integer`](../../data-types.md) | Identifier of the [system](../data-types.md#object_type) or [custom type](./user-defined-object-types/index.md) whose item we want to modify.
 
-Numerical values for system types (Lead — 1, Deal — 2, Contact — 3, Company — 4, Invoice — 31, etc.) are listed in the [CRM object types reference](../data-types.md#object_type). The identifier of the smart process can be obtained using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
-|| **id^*^**
+Supported system types: lead — `1`, deal — `2`, contact — `3`, company — `4`, estimate — `7`, invoice — `31`, CRM document — `36`, B2E document — `39`. For other types, such as the old invoice `5`, the method returns the `ENTITY_TYPE_NOT_SUPPORTED` error. All types are listed in the [CRM object types reference](../data-types.md#object_type). The SPA `entityTypeId` can be obtained using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
+|| **id***
 [`integer`](../../data-types.md) | Identifier of the item we want to modify.
 
 Can be obtained using the [`crm.item.list`](crm-item-list.md) or [`crm.item.add`](crm-item-add.md) methods ||
@@ -65,15 +56,9 @@ The list of available fields for each entity type is described [below](#paramete
 
 An incorrect field in `fields` will be ignored.
 
-{% note info %}
-
-Only those fields that need to be changed should be passed in `fields`.
-
-{% endnote %}
-
-||
+Pass in `fields` only the fields that need to be changed ||
 || **useOriginalUfNames**
-[`boolean`](../../data-types.md) | Parameter to control the format of custom field names in the request and response.   
+[`char`](../../data-types.md) | Parameter to control the format of custom field names in the request and response.   
 Possible values:
 
 - `Y` — original names of custom fields, e.g., `UF_CRM_2_1639669411830`
@@ -81,6 +66,19 @@ Possible values:
 
 Default is `N` ||
 |#
+
+{% note info "" %}
+
+When an item is updated:
+
+- access permissions are checked
+- required fields, including stage-dependent ones, are checked for values if the stage is changed within the same pipeline
+- field values are validated
+- default values are assigned to fields
+- if no value has changed, the item is not saved
+- automation rules run after saving
+
+{% endnote %}
 
 ### Parameter fields
 
@@ -171,7 +169,7 @@ Default is `N` ||
   || **observers**
   [`user[]`](../../data-types.md) | Array of user identifiers who will be Observers in the item ||
   || **utmSource**
-  [`string`](../../data-types.md) | Ad system. For example: Search Ads, Display Ads, etc. ||
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google` ||
   || **utmMedium**
   [`string`](../../data-types.md) | Traffic type. Possible values:
   
@@ -245,16 +243,15 @@ Default is `N` ||
 
   A list of available entity types can be obtained using [`crm.status.list`](../status/crm-status-list.md) by applying the `{ ENTITY_ID: "DEAL_TYPE" }` filter ||
   || **categoryId**
-  [`integer`](../../data-types.md) | Identifier of the deal [direction](./category/index.md) (pipeline) ||
+  [`integer`](../../data-types.md) | Identifier of the deal [pipeline](./category/index.md) ||
   || **stageId**
   [`crm_status`](../data-types.md) | String identifier of the item stage.
   
   For example, `'NEW' = 'Unprocessed'`.
 
   A list of available stages can be obtained using [`crm.status.list`](../status/crm-status-list.md) by applying the following filter:
-    - If the deal is in the general pipeline (direction) — `{ ENTITY_ID: "DEAL_STAGE" }`
-    - If the deal is not in the general pipeline (direction) — `{ ENTITY_ID: "DEAL_STAGE_{categoryId}" }`, where
-      `categoryId` is the identifier of the deal pipeline ([direction](./category/index.md))
+    - if the deal is in the general pipeline — `{ ENTITY_ID: "DEAL_STAGE" }`
+    - if the deal is in another pipeline — `{ ENTITY_ID: "DEAL_STAGE_{categoryId}" }`, where `categoryId` is the identifier of the deal [pipeline](./category/index.md)
   ||
   || **isRecurring**
   [`boolean`](../../data-types.md) | Whether the deal is recurring. Possible values:
@@ -325,7 +322,7 @@ Default is `N` ||
   || **locationId**
   [`location`](../data-types.md) | Location identifier. Service field  ||
   || **utmSource**
-  [`string`](../../data-types.md) | Advertising system. Google Ads, Facebook Ads, etc. ||
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google` ||
   || **utmMedium**
   [`string`](../../data-types.md) | Traffic type. Possible values:
   
@@ -418,7 +415,7 @@ Default is `N` ||
   || **observers**
   [`user[]`](../../data-types.md) | Array of user identifiers who will be Observers in the item ||
   || **utmSource**
-  [`string`](../../data-types.md) | Advertising system. Google Ads, Facebook Ads, etc. ||
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google` ||
   || **utmMedium**
   [`string`](../../data-types.md) | Traffic type. Possible values:
   
@@ -545,7 +542,7 @@ Default is `N` ||
   || **observers**
   [`user[]`](../../data-types.md) | Array of user identifiers who will be Observers in the item ||
   || **utmSource**
-  [`string`](../../data-types.md) | Advertising system. Google Ads, Facebook Ads, etc. ||
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google` ||
   || **utmMedium**
   [`string`](../../data-types.md) | Traffic type. Possible values:
   - CPC — ads
@@ -687,7 +684,7 @@ Default is `N` ||
   || **mycompanyId**
   [`crm_company`](../data-types.md) | My company identifier ||
   || **utmSource**
-  [`string`](../../data-types.md) | Advertising system. Google Ads, Facebook Ads, etc. ||
+  [`string`](../../data-types.md) | Advertising system — an arbitrary string, for example `google` ||
   || **utmMedium**
   [`string`](../../data-types.md) | Traffic type.
   
@@ -925,7 +922,7 @@ Default is `N` ||
 
 {% endlist %}
 
-## How to Update a File Type Custom Field
+### How to Update a File Type Custom Field {#how-to-update-a-file-type-custom-field}
 
 1. Upload a new file to replace the old one (non-multiple field)
 
@@ -1000,6 +997,8 @@ Default is `N` ||
     ```
 
 ## Code Examples
+
+{% include [Note on examples](../../../_includes/examples.md) %}
 
 Update a deal with `id = 351`
 
@@ -1181,25 +1180,76 @@ Update a deal with `id = 351`
 
     ```php
     try {
-        $entityTypeId = 1; // Set your entity type ID
-        $id = 123; // Set the ID of the item to update
-        $fields = [
-            'TITLE' => 'Updated Title',
-            'DATE_MODIFIED' => (new DateTime())->format(DateTime::ATOM), // Example DateTime field
-            // Add other fields as necessary
-        ];
+        $response = $b24Service
+            ->core
+            ->call(
+                'crm.item.update',
+                [
+                    'entityTypeId' => 2,
+                    'id'           => 351,
+                    'fields'       => [
+                        'title'               => 'REST Deal #1',
+                        'stageId'             => 'C9:UC_NYL06U',
+                        'assignedById'        => 6,
+                        'observers'           => [1, 2, 3],
+                        'opened'              => 'N',
+                        'typeId'              => 'SERVICE',
+                        'opportunity'         => 10000,
+                        'currencyId'          => 'USD',
+                        'additionalInfo'      => 'Changing a deal via REST',
+                        'isManualOpportunity' => 'N',
+                        'utmSource'           => 'google',
+                        'ufCrm_1721244707107' => 200.05,
+                        'parentId1220'        => 2,
+                    ],
+                ]
+            );
 
-        $itemService = $serviceBuilder->getCRMScope()->item();
-        $updateResult = $itemService->update($entityTypeId, $id, $fields);
+        $result = $response
+            ->getResponseData()
+            ->getResult();
 
-        if ($updateResult->isSuccess()) {
-            print("Item updated successfully: " . json_encode($updateResult));
-        } else {
-            print("Failed to update item.");
-        }
+        print_r($result['item']);
     } catch (Throwable $e) {
-        print("An error occurred: " . $e->getMessage());
+        echo $e->getMessage();
     }
+    ```
+
+- BX24.js
+
+    ```js
+    BX24.callMethod(
+        'crm.item.update',
+        {
+            entityTypeId: 2,
+            id: 351,
+            fields: {
+                title: 'REST Deal #1',
+                stageId: 'C9:UC_NYL06U',
+                assignedById: 6,
+                observers: [1, 2, 3],
+                opened: 'N',
+                typeId: 'SERVICE',
+                opportunity: 10000,
+                currencyId: 'USD',
+                additionalInfo: 'Changing a deal via REST',
+                isManualOpportunity: 'N',
+                utmSource: 'google',
+                ufCrm_1721244707107: 200.05,
+                parentId1220: 2,
+            },
+        },
+        (result) => {
+            if (result.error())
+            {
+                console.error(result.error());
+
+                return;
+            }
+
+            console.info(result.data());
+        },
+    );
     ```
 
 - PHP CRest
@@ -1377,7 +1427,7 @@ HTTP status: **200**
 }
 ```
 
-### Returned Values
+### Returned Data
 
 #|
 || **Name**
@@ -1415,11 +1465,14 @@ HTTP status: **400**, **403**
 #|
 || **Status** | **Code**                           | **Description**                                                       | **Value**                                                                                    ||
 || `403`      | `allowed_only_intranet_user`      | Action is allowed only for intranet users                   | User is not an intranet user                                                 ||
-|| `400`      | `NOT_FOUND`                       | SPA not found                                            | Occurs when an invalid `entityTypeId` is passed                                              ||
-|| `400`      | `ACCESS_DENIED`                   | Access denied                                                    | User does not have permission to modify items of type `entityTypeId`                              ||
+|| `400`      | `ENTITY_TYPE_NOT_SUPPORTED` | CRM entity "Invoice (old version)" is not supported | The `entityTypeId` passed belongs to a type that the `crm.item.*` methods do not work with. The type name in the error text depends on `entityTypeId`; for a nonexistent type it is empty ||
+|| `400`      | `NOT_FOUND`                       | Smart Process Automation was not found                                            | There is no SPA with the passed `entityTypeId`                                              ||
+|| `400`      | `NOT_FOUND`                       | Item was not found                                                  | An item with the given `id` of type `entityTypeId` does not exist ||
+|| `400`      | `ACCESS_DENIED`                   | Access denied                                                    | The user does not have permission to modify the item                              ||
+|| `400`      | `100` | Could not find value for parameter {id} | The required `id`, `entityTypeId`, or `fields` parameter is not passed. The parameter name is given in curly braces ||
 || `400`      | `CRM_FIELD_ERROR_VALUE_NOT_VALID` | Invalid value for field "`field`"                                   | Incorrect value passed for field `field`                                                     ||
 || `400`      | `100`                             | Expected iterable value for multiple field, but got `type` instead | One of the multiple fields received a value of type `type`, while an iterable type was expected ||
-|| `400`      | `-`                               | Insufficient permissions to change the stage                                  | If the user tries to change the stage of the item while lacking sufficient rights      ||
+|| `400`      | Empty value | Insufficient permission to change stage                                  | The user does not have permission to move the item to the passed stage or pipeline ||
 || `400`      | `UPDATE_DYNAMIC_ITEM_RESTRICTED`  | You cannot change the item due to your plan restrictions      | Plan restrictions do not allow modifying smart process items                               ||
 |#
 

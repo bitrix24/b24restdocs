@@ -19,9 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-Retrieves a list of items of a specific CRM object type.
-
-CRM object items will not be included in the final selection if the user does not have "read" permission for those items.
+The `crm.item.list` method retrieves a list of items of a specific CRM object type. Items that the user does not have read permission for are not included in the selection.
 
 ## Method Parameters
 
@@ -33,7 +31,7 @@ CRM object items will not be included in the final selection if the user does no
 || **entityTypeId***
 [`integer`](../../data-types.md) | [System](../data-types.md#object_type) or [user type](./user-defined-object-types/index.md) identifier whose items need to be retrieved.
 
-Numeric values for system types (Lead — 1, Deal — 2, Contact — 3, Company — 4, Account — 31, etc.) are provided in the [CRM object type directory](../data-types.md#object_type). The SPA identifier can be found using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
+Supported system types: lead — `1`, deal — `2`, contact — `3`, company — `4`, estimate — `7`, invoice — `31`, CRM document — `36`, B2E document — `39`. For other types, such as the old invoice `5`, the method returns the `ENTITY_TYPE_NOT_SUPPORTED` error. All types are listed in the [CRM object type directory](../data-types.md#object_type). The SPA `entityTypeId` can be found using the [crm.type.list](./user-defined-object-types/crm-type-list.md) method ||
 || **select**
 [`array`](../../data-types.md) | List of fields that must be populated for the items in the selection.
 
@@ -120,7 +118,7 @@ The formula for calculating the `start` parameter value:
 `start = (N-1) * 50`, where `N` — the number of the desired page
 ||
 || **useOriginalUfNames**
-[`boolean`](../../data-types.md) | Parameter to control the format of custom field names in the request and response.   
+[`char`](../../data-types.md) | Parameter to control the format of custom field names in the request and response.   
 Possible values:
 
 - `Y` — original names of custom fields, e.g., `UF_CRM_2_1639669411830`
@@ -131,27 +129,20 @@ Default is `N` ||
 
 ## Code Examples
 
-Retrieve a list of leads where:
-1. First name or last name is not empty.
-2. Status is "In Progress" or "Not Processed".
-3. Source is "Ads" or "Site".
-4. Assigned to managers with identifiers 1 or 6.
-5. Deal amount is between 5000 and 20000.
-6. Amount calculation mode is manual.
+{% include [Note on examples](../../../_includes/examples.md) %}
 
-Set the following sorting order for this selection:
-* First name and last name in ascending order.
+Retrieve a list of leads that:
 
-For clarity, we will select only the necessary fields:
-* `id` ID
-* `title` Title
-* `name` First name
-* `lastName` Last name
-* `stageId` Stage ID
-* `sourceId` Source ID
-* `assignedById` Responsible ID
-* `opportunity` Amount
-* `isManualOpportunity` Amount calculation mode
+- have a first name or last name filled in
+- are at the "In Progress" `IN_PROCESS` or "Unassigned" `NEW` stage
+- come from the "Advertising" `ADVERTISING` or "Website" `WEB` source
+- are assigned to the user with ID `1` or `6`
+- have an amount from 5000 to 20000
+- have the amount calculated manually
+
+Sort the selection by last name and first name in ascending order.
+
+Select only the `id`, `title`, `name`, `lastName`, `stageId`, `sourceId`, `assignedById`, `opportunity`, `isManualOpportunity` fields.
 
 {% list tabs %}
 
@@ -516,24 +507,48 @@ For clarity, we will select only the necessary fields:
 
     ```php        
     try {
-        $entityTypeId = 1; // Replace with actual entity type ID
-        $order = []; // Replace with actual order array
-        $filter = []; // Replace with actual filter array
-        $select = []; // Replace with actual select array
-        $startItem = 0; // Optional, can be adjusted as needed
+        $entityTypeId = 1;
+        $order = [
+            'lastName' => 'ASC',
+            'name'     => 'ASC',
+        ];
+        $filter = [
+            '0' => [
+                'logic' => 'OR',
+                '0'     => ['!=name' => ''],
+                '1'     => ['!=lastName' => ''],
+            ],
+            '@stageId'            => ['NEW', 'IN_PROCESS'],
+            '@sourceId'           => ['WEB', 'ADVERTISING'],
+            '@assignedById'       => [1, 6],
+            '>=opportunity'       => 5000,
+            '<=opportunity'       => 20000,
+            'isManualOpportunity' => 'Y',
+        ];
+        $select = [
+            'id',
+            'title',
+            'lastName',
+            'name',
+            'stageId',
+            'sourceId',
+            'assignedById',
+            'opportunity',
+            'isManualOpportunity',
+        ];
+        $startItem = 0;
+
         $itemsResult = $serviceBuilder
             ->getCRMScope()
             ->item()
             ->list($entityTypeId, $order, $filter, $select, $startItem);
+
         foreach ($itemsResult->getItems() as $item) {
             print("ID: " . $item->id . PHP_EOL);
-            print("XML ID: " . $item->xmlId . PHP_EOL);
             print("Title: " . $item->title . PHP_EOL);
-            print("Created By: " . $item->createdBy . PHP_EOL);
-            print("Updated By: " . $item->updatedBy . PHP_EOL);
-            print("Created Time: " . $item->createdTime->format(DATE_ATOM) . PHP_EOL);
-            print("Updated Time: " . $item->updatedTime->format(DATE_ATOM) . PHP_EOL);
-            // Add more fields as necessary
+            print("Stage ID: " . $item->stageId . PHP_EOL);
+            print("Opportunity: " . $item->opportunity . PHP_EOL);
+            print(PHP_EOL);
         }
     } catch (Throwable $e) {
         print("Error: " . $e->getMessage() . PHP_EOL);
@@ -701,12 +716,7 @@ For clarity, we will select only the necessary fields:
 
 ### Example Request with Date Filter Using OR Logic
 
-Filter deals `entityTypeId = 2` by two create dates. For each date, we set a range from the start to the end of the day.
-
-For clarity, we will select only the necessary fields:
-* `id` ID
-* `title` Title
-* `createdTime` Create date
+Retrieve deals `entityTypeId = 2` created on either of two dates. For each date, a range from the start to the end of the day is set. Select only the `id`, `title`, and `createdTime` fields.
 
 {% list tabs %}
 
@@ -1165,7 +1175,9 @@ HTTP status: **400**, **403**
 #|
 || **Status** | **Code**                          | **Description**                                             | **Value**                                          ||
 || `403`      | `allowed_only_intranet_user`     | Action is allowed for intranet users only         | User is not an intranet user       ||
-|| `400`      | `NOT_FOUND`                      | SPA not found                                  | Occurs when an invalid `entityTypeId` is passed    ||
+|| `400`      | `ENTITY_TYPE_NOT_SUPPORTED` | CRM entity "Invoice (old version)" is not supported | The `entityTypeId` passed belongs to a type that the `crm.item.*` methods do not work with. The type name in the error text depends on `entityTypeId`; for a nonexistent type it is empty ||
+|| `400`      | `NOT_FOUND`                      | Smart Process Automation was not found                                  | There is no SPA with the passed `entityTypeId`    ||
+|| `400`      | `100` | Could not find value for parameter {entityTypeId} | The required `entityTypeId` parameter is not passed ||
 || `400`      | `INVALID_ARG_VALUE`              | Invalid filter: field '`field`' is not allowed in filter | The field `field` passed in `filter` is unavailable for filtering ||
 || `400`      | `INVALID_ARG_VALUE`              | Invalid filter: field '`field`' has invalid value        | The value passed for field `field` in `filter` is incorrect ||
 || `400`      | `INVALID_ARG_VALUE`              | Invalid order: field '`field`' is not allowed in order   | The field `field` passed in `order` is unavailable for sorting ||

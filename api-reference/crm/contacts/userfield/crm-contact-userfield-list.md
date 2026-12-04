@@ -445,7 +445,7 @@ Sort the result by field type and sort index in ascending order.
     	"filter": b24.Params{
     		"MULTIPLE":  "Y",
     		"MANDATORY": "Y",
-    		"LANG":      "ru",
+    		"LANG":      "de",
     	},
     	"order": b24.Params{
     		"USER_TYPE_ID": "ASC",
