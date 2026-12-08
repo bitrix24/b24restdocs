@@ -82,7 +82,7 @@ You can find the schedule identifier in the list of schedules on the *Employees 
       }
       DELETED: string
       IS_FOR_ALL_USERS: boolean
-      WORKTIME_RESTRICTIONS: unknown[] | Record<string, boolean | number>
+      WORKTIME_RESTRICTIONS: unknown[] | Record<string, boolean | number | string>
       CONTROLLED_ACTIONS: number
       UPDATED_BY: number
       DELETED_BY: number
@@ -446,7 +446,13 @@ The field is returned for any `REPORT_PERIOD` value, and its settings apply to t
 
 Value `true` means the schedule applies to all users of the system ||
 || **WORKTIME_RESTRICTIONS**
-[`array`](../../data-types.md) \| [`object`](../../data-types.md) | Work time restrictions. If there are no restrictions, an empty array is returned. If they are set, an object with the `ALLOWED_TO_EDIT_RECORD`, `ALLOWED_TO_REOPEN_RECORD`, and `MAX_SHIFT_START_OFFSET` keys is returned ||
+[`array`](../../data-types.md) \| [`object`](../../data-types.md) | Work time restrictions. If there are no restrictions, an empty array is returned. If they are set, an object with the `ALLOWED_TO_EDIT_RECORD`, `ALLOWED_TO_REOPEN_RECORD`, `MAX_SHIFT_START_OFFSET`, and `AUTO_CLOSE_MODE` keys is returned.
+
+The `AUTO_CLOSE_MODE` key sets how the workday is closed automatically in a fixed schedule. Possible values:
+- `SHIFT_DURATION` — the workday is closed once the shift duration has elapsed since the start of the day
+- `SHIFT_END` — the workday is closed at the end of the scheduled work hours
+
+If the key is absent, `SHIFT_DURATION` applies. The setting is available if starting the workday with a check-in is enabled in Bitrix24 ||
 || **CONTROLLED_ACTIONS**
 [`integer`](../../data-types.md) | Employee actions controlled by the schedule. Possible values:
 - `1` — start of the workday

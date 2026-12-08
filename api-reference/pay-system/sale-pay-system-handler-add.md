@@ -1004,7 +1004,7 @@ In response to a request to `ACTION_URI`, the script must return the identifier 
 || **Name**
 `type` | **Description** ||
 || **PAYMENT_URL**
-[`string`](../data-types.md) | URL of the payment page ||
+[`string`](../data-types.md) | URL of the payment page. It must be an absolute URL with the `http` or `https` scheme and a host name, for example `https://example.com/pay/123`. If a relative URL or a URL with another scheme is returned, the payment is not created and the `Error registering order in payment system` error is returned ||
 || **PAYMENT_ID**
 [`string`](../data-types.md) | Identifier of the payment in the payment system ||
 |#
@@ -1544,7 +1544,7 @@ document.addEventListener("DOMContentLoaded", function() {
 || **Name**
 `type` | **Description** ||
 || **ACTION_URI***
-[`string`](../data-types.md) | URL of the page that will be displayed in the iframe ||
+[`string`](../data-types.md) | URL of the page that will be displayed in the iframe. It must be an absolute URL with the `http` or `https` scheme and a host name. Otherwise, the `ACTION_URI parameter is missing` error is returned instead of the iframe ||
 || **FIELDS**
 [`object`](../data-types.md) | Description of fields sent to the `iframe`. The format is similar to the `FIELDS` field in the form operating mode (`FORM_DATA`) ||
 |#
