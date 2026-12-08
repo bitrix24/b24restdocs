@@ -25,7 +25,7 @@ The method `landing.site.getadditionalfields` retrieves additional fields of the
 || **scope**
 [`string`](../../data-types.md) | Internal scope of the landing pages. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **id*** 
 [`integer`](../../data-types.md) | Identifier of the site.
 
@@ -46,7 +46,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
       -d '{
         "id": 205
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.getadditionalfields.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.getadditionalfields"
     ```
 
 - cURL (OAuth)
@@ -58,7 +58,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
         "id": 205,
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.getadditionalfields.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.getadditionalfields"
     ```
 
 - JS (TS)
@@ -72,7 +72,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
     declare const $b24: B24Frame
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
-    type AdditionalFieldsResult = Record<string, string | number | string[]> | null
+    type AdditionalFieldsResult = Record<string, string | number | string[] | { ID: number, CHECKED: string, REQUIRED: string }[]> | null
 
     try {
       const response = await $b24.actions.v2.call.make<AdditionalFieldsResult>({
@@ -233,9 +233,15 @@ The site identifier can be obtained using the method [landing.site.getList](./la
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "landing.site.getadditionalfields", b24.Params{
     	"id": 205,
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("landing.site.getadditionalfields: %w", err)
+    }
+
+    // If the site is not found, the method returns null; if the site has no filled fields, it returns an empty array []
+    if raw := string(res.Result); raw == "null" || raw == "[]" {
+    	fmt.Println("additional fields not found")
+    	return nil
     }
 
     var item struct {
@@ -269,7 +275,7 @@ Below is a shortened example of a response. The actual set of fields depends on 
         "COOKIES_COLOR_TEXT": "#fff",
         "COOKIES_POSITION": "bottom_left",
         "COOKIES_MODE": "I",
-        "B24BUTTON_CODE": "https://cdn.com.bitrix24.com/b13743910/crm/site_button/loader_1_68znkz.js",
+        "B24BUTTON_CODE": "https://cdn.com.bitrix24.com/b1234567/crm/site_button/loader_1_abc123.js",
         "B24BUTTON_COLOR": "site",
         "B24BUTTON_COLOR_VALUE": "#03c1fe",
         "COPYRIGHT_SHOW": "Y",
@@ -283,7 +289,7 @@ Below is a shortened example of a response. The actual set of fields depends on 
         "THEME_CODE": "1construction",
         "THEME_COLOR": "#f7b70b",
         "YACOUNTER_USE": "Y",
-        "YACOUNTER_COUNTER": "73521121",
+        "YACOUNTER_COUNTER": "12345678",
         "ROBOTS_USE": "Y",
         "ROBOTS_CONTENT": "Disallow: /preview/*",
         "CSSBLOCK_USE": "N",
@@ -308,9 +314,9 @@ Below is a shortened example of a response. The actual set of fields depends on 
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) \| [`array`](../../data-types.md) \| `null` | A set of additional fields of the site in the format `{"<FIELD_CODE>": "<VALUE>"}`. 
+[`object`](../../data-types.md) \| [`array`](../../data-types.md) \| `null` | A set of additional fields of the site in the format `{"<FIELD_CODE>": "<VALUE>"}`.
 
-If there are no available fields, the method may return `null` or an empty array `[]` [(detailed description)](#result-fields) ||
+The method returns only fields with a non-empty value. If a site with the passed `id` is not found or is unavailable to the user, the method returns `null` without an error. For an existing site, the method returns an object: the [`SETTINGS_*`](./additional-fields.md#settings) fields are returned with default values, even if they were not filled. An empty array `[]` is possible only if the site has no non-empty fields [(detailed description)](#result-fields) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -321,9 +327,9 @@ If there are no available fields, the method may return `null` or an empty array
 || **Name**
 `type` | **Description** ||
 || **<FIELD_CODE>**
-[`string`](../../data-types.md) \| [`integer`](../../data-types.md) \| [`boolean`](../../data-types.md) \| [`array`](../../data-types.md) \| [`object`](../../data-types.md) | Pair "field code → field value". 
+[`string`](../../data-types.md) \| [`integer`](../../data-types.md) \| [`array`](../../data-types.md) | Pair "field code → field value".
 
-The value can be a string (`"Y"`, `"#03c1fe"`), a number (`1`), or an array (for example, `["BASE"]`). 
+The value can be a string (`"Y"`, `"#03c1fe"`), a number (`1`), or an array: an array of strings, for example `["BASE"]` in `SETTINGS_PRICE_CODE`, or an array of `{"ID": 1, "CHECKED": "Y", "REQUIRED": "N"}` objects in [`SETTINGS_AGREEMENTS`](./additional-fields.md#agreements).
 
 The composition and type of the value depend on the specific additional field. Available field codes are described in the [list of additional fields of the site](./additional-fields.md) ||
 |#
@@ -344,11 +350,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing ||
-|| `ACCESS_DENIED` | Insufficient rights to call the method ||
-|| `TYPE_ERROR` | Data type error in the method call parameters ||
-|| `SYSTEM_ERROR` | Internal error while executing the method ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is not passed ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | Internal error while executing the method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -357,7 +362,7 @@ HTTP Status: **400**
 
 - [{#T}](./landing-site-add.md)
 - [{#T}](./landing-site-update.md)
-- [{#T}](./landing-site-get-folders.md)
 - [{#T}](./landing-site-get-list.md)
-- [{#T}](./landing-site-get-preview.md)
 - [{#T}](./landing-site-get-public-url.md)
+- [{#T}](./landing-site-get-preview.md)
+- [{#T}](./landing-site-get-folders.md)

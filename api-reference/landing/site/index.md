@@ -9,27 +9,36 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-A site combines pages, folders, publication settings, addresses, and access rights. The `landing.site.*` methods create sites and folders, retrieve site lists, publish and unpublish content, and delete and restore sites.
-
-You can retrieve a list of all sites in Bitrix24 using the method [landing.site.getList](./landing-site-get-list.md). To add a new site, use the method [landing.site.add](./landing-site-add.md).
+A site in Bitrix24 is a container for pages. It stores the address and domain, the design theme, analytics counters, folders, and special pages. Use the `landing.site.*` methods when an integration needs to create a site or a store, find sites by filter, change their settings, publish them, move them to the trash, or export them. Site pages and access permissions are managed by methods from other sections, the links to them are below.
 
 > Quick navigation: [all methods](#all-methods)
 >
 > User documentation: [Create and configure your Bitrix24 site](https://helpdesk.bitrix24.com/open/25743741/)
 
+## Site Types
+
+The site type is stored in the `TYPE` field: a site, an online store, the Bitrix24 main page, or a knowledge base. The type determines the internal `scope` parameter in the methods. Type values and the rules for passing `scope` are described in the article [Working with Site Types and Scopes](../types.md).
+
 ## Getting Started with a Site
 
 1. Create a site using the [landing.site.add](./landing-site-add.md) method or get an existing site using [landing.site.getList](./landing-site-get-list.md)
 2. Add pages using [landing.landing.*](../page/methods/index.md) methods
-3. If needed, group pages into folders using [landing.site.addFolder](./landing-site-add-folder.md) and [landing.site.updateFolder](./landing-site-update-folder.md)
-4. Publish the site using [landing.site.publication](./landing-site-publication.md) and get the public address using [landing.site.getPublicUrl](./landing-site-get-public-url.md)
+3. If needed, group pages into folders, see [Site Pages and Folders](#pages-folders) for details
+4. Publish the site, see [Site Publication](#publication) for details. The [landing.site.getPublicUrl](./landing-site-get-public-url.md) method returns the public address of the site
 5. Configure access rights using the methods in the [Access Rights in Websites and Stores](../rights/index.md) section
 
-## Site Structure
+## Site Fields {#fields}
 
-**Pages.** They store the site's content. Managed by [landing.landing.*](../page/methods/index.md) methods.
+Site fields fall into two groups:
 
-**Folders.** Optional. Used to group site pages and simplify navigation:
+- base fields — the title, address, type, domain, publication status, trash flag, and special pages. Pass them in the `fields` parameter of the [landing.site.add](./landing-site-add.md) and [landing.site.update](./landing-site-update.md) methods and retrieve them with the [landing.site.getList](./landing-site-get-list.md) method. They are described in the article [Site Fields](./base-fields.md)
+- additional fields — the theme, fonts, background, analytics counters, and custom code. Pass them in the `fields.ADDITIONAL_FIELDS` object of the same methods and retrieve them with the [landing.site.getadditionalfields](./landing-site-get-additional-fields.md) method. They are described in the article [Additional Website Fields](./additional-fields.md)
+
+## Site Pages and Folders {#pages-folders}
+
+**Pages.** They store the site's content and are linked to the site by the `SITE_ID` field. Managed by [landing.landing.*](../page/methods/index.md) methods.
+
+**Folders.** Optional. They group site pages and form nested addresses:
 
 - create a new folder — method [landing.site.addFolder](./landing-site-add-folder.md)
 - change folder parameters — method [landing.site.updateFolder](./landing-site-update-folder.md)
@@ -44,33 +53,50 @@ You can retrieve a list of all sites in Bitrix24 using the method [landing.site.
 
 ## Linking Sites to Other Objects
 
-**User.** The site is linked to users by numerical identifiers in the parameters `CREATED_BY_ID` and `MODIFIED_BY_ID`. You can obtain the user ID using the [user.get](../../user/user-get.md) method.
+A site is linked to users, pages, view templates, and solution presets.
 
-## Actions with Sites
+**User.** The author and the last editor of the site are stored in the `CREATED_BY_ID` and `MODIFIED_BY_ID` fields. Bitrix24 fills them in automatically, and the [user.get](../../user/user-get.md) method returns user data by ID.
 
-Sites can be updated using the method [landing.site.update](./landing-site-update.md). This method changes the title, description, homepage, color palette, and other parameters.
+**Pages.** The home page and the `404` and `503` error pages are set by the `LANDING_ID_INDEX`, `LANDING_ID_404`, and `LANDING_ID_503` fields in the [landing.site.update](./landing-site-update.md) method. The [landing.landing.getList](../page/methods/landing-landing-get-list.md) method returns page IDs.
 
-Site data can be exported to an array using the [landing.site.fullExport](./landing-site-full-export.md) method. The resulting array is used in the [landing.demos.register](../demos/landing-demos-register.md) method.
+**View template.** The `TPL_ID` field stores the site template ID. The [landing.template.getList](../template/landing-template-get-list.md) method returns the list of templates.
 
-## How to Publish Site Content
+**Solution preset.** The [landing.site.fullExport](./landing-site-full-export.md) method exports a site with its pages into an array that you can register as a solution preset using the [landing.demos.register](../demos/landing-demos-register.md) method.
 
-To make the site accessible, call the [landing.site.publication](./landing-site-publication.md) method. After publication, the site receives a unique URL. You can obtain it using the [landing.site.getPublicUrl](./landing-site-get-public-url.md) method.
+## How to Update a Site
 
-When you need to publish a specific folder, use the method [landing.site.publicationFolder](./landing-site-publication-folder.md).
+All changes to site settings are made by the [landing.site.update](./landing-site-update.md) method: pass in `fields` only the fields you need to change. The available site fields are described in the [Site Fields](#fields) section.
 
-## How to Unpublish a Site
+#|
+|| **Task** | **What to Pass to landing.site.update** ||
+|| Rename the site or change its address | `TITLE`, `CODE`, `DOMAIN_ID` ||
+|| Set the home page and error pages | `LANDING_ID_INDEX`, `LANDING_ID_404`, `LANDING_ID_503` ||
+|| Change the theme, analytics counters, or custom code | Additional field codes in `ADDITIONAL_FIELDS` ||
+|| Change the site type | `TYPE`. Restrictions on changing the type are described in the article [Working with Site Types and Scopes](../types.md) ||
+|#
 
-You can unpublish:
+`landing.site.update` does not change the publication status, use the methods from the [Site Publication](#publication) section for that.
 
-- the entire site using the [landing.site.unpublic](./landing-site-unpublic.md) method
-- a specific folder using the [landing.site.unPublicFolder](./landing-site-unpublic-folder.md) method
-- a specific page using the [landing.landing.unpublic](../page/methods/landing-landing-unpublic.md) method
+## Site Publication {#publication}
 
-## How to Delete Folders and a Site
+You can publish and unpublish the entire site, a single folder, or a page:
 
-A specific folder can be moved to the trash using the method [landing.site.markFolderDelete](./landing-site-mark-folder-delete.md). If you need to move the entire site, use the method [landing.site.markDelete](./landing-site-mark-delete.md). Deleted folders and sites can be restored using the methods [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) and [landing.site.markUnDelete](./landing-site-mark-undelete.md) within 30 days.
+- a site — the [landing.site.publication](./landing-site-publication.md) and [landing.site.unpublic](./landing-site-unpublic.md) methods
+- a folder together with its parent folders — the [landing.site.publicationFolder](./landing-site-publication-folder.md) and [landing.site.unPublicFolder](./landing-site-unpublic-folder.md) methods
+- a page — the [landing.landing.publication](../page/methods/landing-landing-publication.md) and [landing.landing.unpublic](../page/methods/landing-landing-unpublic.md) methods
 
-To delete a site without the possibility of recovery, use the method [landing.site.delete](./landing-site-delete.md). This will permanently destroy the site along with all folders and pages.
+What exactly each method publishes is described on its page.
+
+## Trash and Site Deletion
+
+You can move a site or a single folder to the trash and restore it:
+
+- a site — the [landing.site.markDelete](./landing-site-mark-delete.md) and [landing.site.markUnDelete](./landing-site-mark-undelete.md) methods
+- a folder together with its pages — the [landing.site.markFolderDelete](./landing-site-mark-folder-delete.md) and [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) methods
+
+The retention period in the trash and the state of objects after restoration are described on the method pages.
+
+To delete a site without the possibility of recovery, use the [landing.site.delete](./landing-site-delete.md) method. The deletion conditions are described on the method page.
 
 {% note tip "User Documentation" %}
 
@@ -99,25 +125,33 @@ You can determine the model using the method [landing.role.isEnabled](../rights/
 >
 > Who can execute the methods: depending on the method
 
+### Sites
+
 #|
-|| **Method** | **Description** | **Available since** ||
-|| [landing.site.add](./landing-site-add.md) | Adds a site | ||
-|| [landing.site.addFolder](./landing-site-add-folder.md) | Adds a folder to the site | 21.800.0 ||
-|| [landing.site.delete](./landing-site-delete.md) | Deletes a site | ||
-|| [landing.site.fullExport](./landing-site-full-export.md) | Exports the site and all its pages into a special array | ||
-|| [landing.site.getFolders](./landing-site-get-folders.md) | Retrieves the site's folders | 21.800.0 ||
-|| [landing.site.getList](./landing-site-get-list.md) | Retrieves a list of sites | ||
-|| [landing.site.getPreview](./landing-site-get-preview.md) | Returns the preview image URL of the site | 21.800.0 ||
-|| [landing.site.getPublicUrl](./landing-site-get-public-url.md) | Returns the public URL of the site | 18.7.500 ||
-|| [landing.site.getadditionalfields](./landing-site-get-additional-fields.md) | Retrieves additional fields of the site | ||
-|| [landing.site.markDelete](./landing-site-mark-delete.md) | Marks the site as deleted | ||
-|| [landing.site.markFolderDelete](./landing-site-mark-folder-delete.md) | Marks the folder as deleted | 21.800.0 ||
-|| [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) | Restores the folder from the trash | 21.800.0 ||
-|| [landing.site.markUnDelete](./landing-site-mark-undelete.md) | Restores the site from the trash | ||
-|| [landing.site.publication](./landing-site-publication.md) | Publishes the site and all its pages | ||
-|| [landing.site.publicationFolder](./landing-site-publication-folder.md) | Publishes the site's folder | 21.800.0 ||
-|| [landing.site.unPublicFolder](./landing-site-unpublic-folder.md) | Unpublishes the site's folder | 21.800.0 ||
-|| [landing.site.unpublic](./landing-site-unpublic.md) | Unpublishes the site and all its pages | ||
-|| [landing.site.update](./landing-site-update.md) | Updates site parameters | ||
-|| [landing.site.updateFolder](./landing-site-update-folder.md) | Updates folder parameters | 21.800.0 ||
+|| **Method** | **Description** ||
+|| [landing.site.add](./landing-site-add.md) | Adds a site ||
+|| [landing.site.update](./landing-site-update.md) | Updates site parameters ||
+|| [landing.site.getList](./landing-site-get-list.md) | Retrieves a list of sites ||
+|| [landing.site.delete](./landing-site-delete.md) | Deletes a site without the possibility of recovery ||
+|| [landing.site.markDelete](./landing-site-mark-delete.md) | Moves the site to the trash ||
+|| [landing.site.markUnDelete](./landing-site-mark-undelete.md) | Restores the site from the trash ||
+|| [landing.site.publication](./landing-site-publication.md) | Publishes the site, its pages, and folders, except for objects in the trash ||
+|| [landing.site.unpublic](./landing-site-unpublic.md) | Unpublishes the site and all its pages ||
+|| [landing.site.getPublicUrl](./landing-site-get-public-url.md) | Returns the public URL of the site ||
+|| [landing.site.getPreview](./landing-site-get-preview.md) | Returns the preview image URL of the site ||
+|| [landing.site.getadditionalfields](./landing-site-get-additional-fields.md) | Retrieves additional fields of the site ||
+|| [landing.site.fullExport](./landing-site-full-export.md) | Exports the site and all its pages into an array ||
+|#
+
+### Folders
+
+#|
+|| **Method** | **Description** ||
+|| [landing.site.addFolder](./landing-site-add-folder.md) | Adds a folder to the site ||
+|| [landing.site.updateFolder](./landing-site-update-folder.md) | Updates folder parameters ||
+|| [landing.site.getFolders](./landing-site-get-folders.md) | Retrieves the site's folders ||
+|| [landing.site.markFolderDelete](./landing-site-mark-folder-delete.md) | Moves the folder and its pages to the trash ||
+|| [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) | Restores the folder from the trash ||
+|| [landing.site.publicationFolder](./landing-site-publication-folder.md) | Publishes the folder and its parent folders ||
+|| [landing.site.unPublicFolder](./landing-site-unpublic-folder.md) | Unpublishes the folder and its parent folders ||
 |#

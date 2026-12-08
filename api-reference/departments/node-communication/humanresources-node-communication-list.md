@@ -194,6 +194,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
@@ -268,15 +269,29 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     	return fmt.Errorf("humanresources.node.communication.list: %w", err)
     }
 
+    type communication struct {
+    	ID             int    `json:"id"`
+    	DialogID       string `json:"dialogId"`
+    	Title          string `json:"title"`
+    	Type           string `json:"type"`
+    	OriginalNodeID *int   `json:"originalNodeId"`
+    }
+
     var item struct {
-    	ChannelsNoAccess int `json:"channelsNoAccess"`
-    	ChatsNoAccess    int `json:"chatsNoAccess"`
-    	CollabsNoAccess  int `json:"collabsNoAccess"`
+    	Chats            []communication `json:"chats"`
+    	Channels         []communication `json:"channels"`
+    	Collabs          []communication `json:"collabs"`
+    	ChatsNoAccess    int             `json:"chatsNoAccess"`
+    	ChannelsNoAccess int             `json:"channelsNoAccess"`
+    	CollabsNoAccess  int             `json:"collabsNoAccess"`
     }
     if err := json.Unmarshal(res.Result, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.ChannelsNoAccess, item.ChatsNoAccess)
+    for _, c := range append(append(item.Chats, item.Channels...), item.Collabs...) {
+    	fmt.Println(c.Type, c.ID, c.DialogID, c.Title)
+    }
+    fmt.Println(item.ChatsNoAccess, item.ChannelsNoAccess, item.CollabsNoAccess)
     ```
 
 {% endlist %}
@@ -351,42 +366,53 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object with response data ||
-|| **chats[]**
-[`array`](../../data-types.md) | Array of chats associated with the department or team. [Description of communication fields](#communication) ||
-|| **chatsNoAccess**
-[`integer`](../../data-types.md) | Number of associated chats not accessible to the current user ||
-|| **channels[]**
-[`array`](../../data-types.md) | Array of channels associated with the department or team. [Description of communication fields](#communication) ||
-|| **channelsNoAccess**
-[`integer`](../../data-types.md) | Number of associated channels not accessible to the current user ||
-|| **collabs[]**
-[`array`](../../data-types.md) | Array of collabs associated with the department or team. [Description of communication fields](#communication) ||
-|| **collabsNoAccess**
-[`integer`](../../data-types.md) | Number of associated collabs not accessible to the current user ||
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
-### Communication Fields {#communication}
+#### Result Object {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **chats[]**
+[`array`](../../data-types.md) | Array of chats associated with the department or team [(detailed description)](#communication) ||
+|| **chatsNoAccess**
+[`integer`](../../data-types.md) | Number of associated chats not accessible to the current user ||
+|| **channels[]**
+[`array`](../../data-types.md) | Array of channels associated with the department or team [(detailed description)](#communication) ||
+|| **channelsNoAccess**
+[`integer`](../../data-types.md) | Number of associated channels not accessible to the current user ||
+|| **collabs[]**
+[`array`](../../data-types.md) | Array of collabs associated with the department or team [(detailed description)](#communication) ||
+|| **collabsNoAccess**
+[`integer`](../../data-types.md) | Number of associated collabs not accessible to the current user ||
+|#
+
+If the chat module is unavailable, the method returns only empty `chats`, `channels`, and `collabs` arrays, without the `chatsNoAccess`, `channelsNoAccess`, and `collabsNoAccess` fields.
+
+#### Communication Object {#communication}
+
+Elements of the `chats`, `channels`, and `collabs` arrays contain only communications available to the current user, so the `hasAccess` field in them is always `true`. The number of inaccessible communications is returned in the `chatsNoAccess`, `channelsNoAccess`, and `collabsNoAccess` fields.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **avatar**
-[`string`](../../data-types.md) | Link to the communication avatar ||
+[`string`](../../data-types.md) | Link to the communication avatar. If there is no avatar, an empty string is returned for chats and channels, and `null` for collabs ||
 || **color**
 [`string`](../../data-types.md) | Color of the communication. This field is returned for chats and channels ||
 || **dialogId**
 [`string`](../../data-types.md) | Identifier of the dialog ||
 || **hasAccess**
-[`boolean`](../../data-types.md) | Indicator of the current user's access to the communication ||
+[`boolean`](../../data-types.md) | Indicator of the current user's access to the communication. Always `true` in the method response, because inaccessible communications are not included in the arrays ||
 || **id**
 [`integer`](../../data-types.md) | Identifier of the communication ||
 || **isExtranet**
 [`boolean`](../../data-types.md) | Indicator of extranet communication. This field is returned for chats and channels ||
 || **originalNodeId**
-[`integer`](../../data-types.md) | Identifier of the original department or team ||
+[`integer`](../../data-types.md) | Identifier of the department or team to which the communication is bound directly, if it is inherited from another department or team. If the communication is bound directly to the requested department or team, `null` is returned ||
 || **subtitle**
 [`string`](../../data-types.md) | Subtitle of the communication ||
 || **title**
@@ -412,8 +438,8 @@ HTTP Status: **400**
         "message": "Error during request object validation",
         "validation": [
             {
-                "message": "Required field `id` is missing",
-                "field": "id"
+                "message": "Parameter \"id\" is required.",
+                "field": "MISSING_ID"
             }
         ]
     }
@@ -424,13 +450,17 @@ HTTP Status: **400**
 
 ### Possible Error Codes
 
+Errors are checked in the following order: required parameter, existence of the department or team, user permissions.
+
 #### Request Validation Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+The `field` key of the `validation` object contains a reason code, not a parameter name.
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id` | Required field `id` is missing | Provide the identifier of the department or team ||
+|| `MISSING_ID` | Parameter "id" is required. | Pass the identifier of the department or team in `id` ||
 |#
 
 #### Data Not Found Errors
@@ -439,7 +469,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id` | Object with identifier `#ID#` not found | Specify an existing identifier of the department or team ||
+|| `-` | Entity with ID `999` was not found | There is no department or team with the identifier from `id`. Specify an existing identifier ||
 |#
 
 #### Access Errors
@@ -448,7 +478,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | Check the access permission to view the department or team ||
+|| `-` | Access denied | Check the "View departments" or "View teams" permission ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

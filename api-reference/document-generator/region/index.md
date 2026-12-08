@@ -10,67 +10,56 @@ Choose a tool for working with an AI agent:
 {% endnote %}
 
 Regions define local settings for document generator templates. They allow you to configure:
+
 - the region's language
 - date and datetime formats
 - the full name template
 - a set of localized phrases for the document
 
-There are two types of regions in the system: predefined and custom. A predefined region contains a ready-made set of settings, while a custom region allows you to specify your own settings.
+Regions are part of the [document generator](../index.md).
 
 > Quick Navigation: [All Methods](#all-methods)
+>
+> User documentation: [What Are Modifiers in Document Templates](https://helpdesk.bitrix24.com/open/25799327/)
 
 ## Getting Started
 
-1. Retrieve the list of available regions using the [documentgenerator.region.list](./document-generator-region-list.md) method.
-2. If a predefined region suits your needs, use its code when [creating a template](../templates/document-generator-template-add.md) or [updating a template](../templates/document-generator-template-update.md) for documents.
-3. If you need your own local settings, create a custom region using the [documentgenerator.region.add](./document-generator-region-add.md) method.
-4. Obtain the settings for the desired region using the [documentgenerator.region.get](./document-generator-region-get.md) method.
-5. Modify the parameters of the custom region using the [documentgenerator.region.update](./document-generator-region-update.md) method.
-6. Delete any unnecessary custom region using the [documentgenerator.region.delete](./document-generator-region-delete.md) method.
+1. Retrieve the list of regions using the [documentgenerator.region.list](./document-generator-region-list.md) method and choose a suitable one
+2. If a predefined region suits your needs, go to step 4
+3. If you need your own formats or phrases, create a custom region using the [documentgenerator.region.add](./document-generator-region-add.md) method. The method returns the `id` of the created region
+4. Pass the `code` of a predefined region or the `id` of a custom region in the `region` field when creating a template using the [documentgenerator.template.add](../templates/document-generator-template-add.md) method or when updating a template using the [documentgenerator.template.update](../templates/document-generator-template-update.md) method
+
+Additional actions:
+
+- view the region settings and phrases — the [documentgenerator.region.get](./document-generator-region-get.md) method
+- update a custom region — the [documentgenerator.region.update](./document-generator-region-update.md) method
+- delete a custom region that is not specified in any template — the [documentgenerator.region.delete](./document-generator-region-delete.md) method
 
 ## Available Regions
 
 The [documentgenerator.region.list](./document-generator-region-list.md) method returns two types of regions:
 
-1. Predefined regions with a symbolic code, such as `fr` or `en`. In the method's response, the code is specified in the `code` field.
+1. Predefined regions with a ready-made set of settings and a symbolic code in the `code` field, for example `de` or `fr`
+2. Custom regions with their own settings and a numeric identifier in the `id` field, for example `1`. For a custom region, the `code` field equals `id`
 
-    ```json
-    "fr": {
-        "code": "fr",
-        "title": "France",
-        "languageId": "fr"
-    },
-    ```
-
-2. Custom regions with a numeric identifier, such as `5`. In the method's response, the identifier is specified in the `id` field.
-
-    ```json
-    "1": {
-        "id": "1",
-        "title": "United States (Custom)",
-        "languageId": "en",
-        "formatDate": "MM/DD/YYYY",
-        "formatDatetime": "MM/DD/YYYY HH:MI:SS",
-        "formatName": "#LAST_NAME# #FIRST_NAME# #MIDDLE_NAME#",
-        "code": "1"
-    }
-    ```
+The fields of each region type and a response example are provided on the [documentgenerator.region.list](./document-generator-region-list.md) method page.
 
 ## Relationship of Regions with Other Objects
 
-**Document Templates.** The region value is stored in the template data and defines the local settings that will be used when working with that template. To associate a region with a template, you need to pass the value in the `region` field when creating the template using the [documentgenerator.template.add](../templates/document-generator-template-add.md) method. For a predefined region, use `code`, and for a custom region, use `id`. You can change the template's region using the [documentgenerator.template.update](../templates/document-generator-template-update.md) method.
+**Document Templates.** The region is stored in the `region` field of the template and defines the local settings used when working with that template. The value to pass in this field is described in step 4 of the "Getting Started" section.
 
-## Considerations When Modifying and Deleting a Region
+**Documents.** Date and name formats from the template's region are applied to values when a document is created. The result in a finished document is shown in the [Generate a Document with Date and Name Modifiers](../examples/document-date-name.md) use case.
 
-The [documentgenerator.region.update](./document-generator-region-update.md) and [documentgenerator.region.delete](./document-generator-region-delete.md) methods only work with custom regions.
+## Limitations and Common Failures
 
-Deleting a region using the [documentgenerator.region.delete](./document-generator-region-delete.md) method may result in an error if templates are associated with it. Reassign the templates to another region or delete any unnecessary templates.
+- only a custom region can be updated or deleted: the [documentgenerator.region.update](./document-generator-region-update.md) and [documentgenerator.region.delete](./document-generator-region-delete.md) methods do not change predefined regions
+- a region cannot be deleted while it is specified in at least one template. First reassign the templates to another region using the [documentgenerator.template.update](../templates/document-generator-template-update.md) method
 
 ## Overview of Methods {#all-methods}
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the methods: a user with permission to modify document generator templates
+> Who can execute the method: a user with permission to modify document generator templates
 
 #|
 || **Method** | **Description** ||

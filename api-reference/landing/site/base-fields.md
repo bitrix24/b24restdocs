@@ -9,9 +9,11 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Site fields describe the title, address, type, publication status, and system pages of a site. The method [landing.site.getList](./landing-site-get-list.md) returns these fields, and the methods [landing.site.add](./landing-site-add.md) and [landing.site.update](./landing-site-update.md) accept some of them in the `fields` parameter.
+Site fields describe the title, address, type, publication status, and system pages of a site. The method [landing.site.getList](./landing-site-get-list.md) returns these fields.
 
-Additional site fields, such as the theme, background, analytics, and custom code, are not included in this table. They are passed in the `ADDITIONAL_FIELDS` array and read with the method [landing.site.getadditionalfields](./landing-site-get-additional-fields.md). They are described in the article [{#T}](./additional-fields.md).
+The methods [landing.site.add](./landing-site-add.md) and [landing.site.update](./landing-site-update.md) accept the `TITLE`, `CODE`, `TYPE`, `DESCRIPTION`, `XML_ID`, `DOMAIN_ID`, `LANG`, `TPL_ID`, `LANDING_ID_INDEX`, `LANDING_ID_404`, and `LANDING_ID_503` fields in the `fields` parameter. The methods ignore the `ACTIVE`, `SPECIAL`, and `TPL_CODE` fields without an error, and Bitrix24 fills in the remaining fields itself.
+
+Additional site fields, such as the theme, background, analytics, and custom code, are not included in this table. They are passed in the `ADDITIONAL_FIELDS` object and read with the method [landing.site.getadditionalfields](./landing-site-get-additional-fields.md). They are described in the article [{#T}](./additional-fields.md).
 
 > Scope: [`landing`](../../scopes/permissions.md)
 >
@@ -32,17 +34,23 @@ Pass the names of the fields you need in `params.select` of the method [landing.
 }
 ```
 
-If `select` is not passed, the method returns all fields from the tables of [main](#main) and [service](#service) fields. [Calculated fields](#calculated) are returned only if you specify them in `select`. The method always adds the `ID` and `TYPE` fields to the selection.
+If `select` is not passed, the method returns all fields from the tables of [main](#main) and [service](#service) fields, as well as `DATE_CREATE_ISO` and `DATE_MODIFY_ISO`. The method always adds the `ID` and `TYPE` fields to the selection.
+
+[Calculated fields](#calculated) work differently:
+
+- `DOMAIN_NAME`, `PUBLIC_URL`, `PREVIEW_PICTURE`, and `PHONE` are returned only if you specify them in `select`
+- `DATE_CREATE_ISO` and `DATE_MODIFY_ISO` cannot be specified in `select`, the method returns the `SYSTEM_ERROR` error. They are returned automatically if the response contains `DATE_CREATE` and `DATE_MODIFY`: in a request without `select` or with these fields in `select`
 
 By default, `landing.site.getList` returns only sites with the value `DELETED = "N"`. To retrieve sites from the trash, pass `DELETED` or `=DELETED` in `filter`.
 
 ## What You Need to Know
 
 - When created via `landing.site.add`, the site is created unpublished with the value `ACTIVE = "N"`.
-- The methods `landing.site.add` and `landing.site.update` do not save the `ACTIVE`, `SPECIAL`, and `TPL_CODE` fields: values from `fields` are ignored without an error. Publication is managed by the methods [landing.site.publication](./landing-site-publication.md) and [landing.site.unpublic](./landing-site-unpublic.md).
+- Only the methods [landing.site.publication](./landing-site-publication.md) and [landing.site.unpublic](./landing-site-unpublic.md) change the publication status.
 - If the site is moved to the trash, it is automatically unpublished.
 - To delete and restore a site, use [landing.site.markDelete](./landing-site-mark-delete.md) and [landing.site.markUnDelete](./landing-site-mark-undelete.md).
 - Bitrix24 fills in the `CREATED_BY_ID`, `MODIFIED_BY_ID`, `DATE_CREATE`, and `DATE_MODIFY` fields automatically when a site is created or updated.
+- In the `landing.site.getList` response, numeric fields are returned as strings, for example `"ID": "301"`, `"DOMAIN_ID": "243"`, and empty string fields, for example `XML_ID`, are returned as `null`.
 
 ## Main Fields {#main}
 
@@ -54,17 +62,17 @@ By default, `landing.site.getList` returns only sites with the value `DELETED = 
 || **TITLE**
 [`string`](../../data-types.md) | Site title. This field is required when creating a site ||
 || **CODE**
-[`string`](../../data-types.md) | Symbolic code of the site. In the response of `landing.site.getList`, it is returned in the format `/code/`. When creating and updating, you can pass the value without the outer `/`. If an empty string is passed, the code will be generated from `TITLE` or from the string `site`. A code consisting of only digits receives the prefix `site` ||
+[`string`](../../data-types.md) | Symbolic code of the site. The key is required when creating a site, but the value can be an empty string. In the response of `landing.site.getList`, it is returned in the format `/code/`. When creating and updating, you can pass the value without the outer `/`. If an empty string is passed, the code will be generated from `TITLE` or from the string `site`. A code consisting of only digits receives the prefix `site` ||
 || **TYPE**
 [`string`](../../data-types.md) | Type of the site.
 
 Possible values:
-`PAGE` — site
-`STORE` — store
-`SMN` — project
+`PAGE` — site or landing page
+`STORE` — online store
+`SMN` — site of the Sites24 section in 1C-Bitrix: Site Management
+`VIBE` — Bitrix24 main page, the vibe. The former value `MAINPAGE` is accepted only by the `scope` parameter, in the `TYPE` field it causes an error
 `KNOWLEDGE` — knowledge base
-`GROUP` — group site
-`MAINPAGE` — main page or vibe
+`GROUP` — group knowledge base
 
 Default is `PAGE`.
 
@@ -88,13 +96,13 @@ By default, `landing.site.getList` returns only sites with the value `DELETED = 
 || **DESCRIPTION**
 [`string`](../../data-types.md) | Brief description of the site. Displayed in the list of sites ||
 || **XML_ID**
-[`string`](../../data-types.md) | External identifier of the site. It is convenient for finding the site from an integration without storing the internal `ID` ||
+[`string`](../../data-types.md) \| `null` | External identifier of the site. It is convenient for finding the site from an integration without storing the internal `ID` ||
 || **DOMAIN_ID**
 [`integer`](../../data-types.md) \| [`string`](../../data-types.md) | Domain identifier. The domain name is returned by the calculated field `DOMAIN_NAME` ||
 || **LANG**
-[`string`](../../data-types.md) | Two-letter code of the site's language zone, for example `de`, `en`, `fr`, `it`, `es`, `jp`. It may be an empty string if the site language is not set ||
+[`string`](../../data-types.md) | Two-letter code of the site's language zone, for example `de`, `en`, `fr`, `it`, `es`, `jp`. If the site language is not set, `null` or an empty string is returned. When writing, the first two characters of the value are saved, and the language code is not validated ||
 || **TPL_ID**
-[`integer`](../../data-types.md) | Identifier of the [view template](../template/index.md) of the site ||
+[`integer`](../../data-types.md) | Identifier of the [view template](../template/index.md) of the site. Default is `0`. The list of templates is returned by the [landing.template.getList](../template/landing-template-get-list.md) method. When writing, the template's existence is not checked ||
 || **LANDING_ID_INDEX**
 [`integer`](../../data-types.md) | Identifier of the main page of the site. This field is also used to obtain `PREVIEW_PICTURE` ||
 || **LANDING_ID_404**
@@ -136,7 +144,7 @@ Default is `N`. The methods `landing.site.add` and `landing.site.update` ignore 
 
 ## Calculated Fields {#calculated}
 
-These fields are not stored in the site table. The method `landing.site.getList` generates them in the response.
+These fields are not stored in the site table. The method `landing.site.getList` generates them in the response. The `DOMAIN_NAME`, `PUBLIC_URL`, `PREVIEW_PICTURE`, and `PHONE` fields must be specified in `select`, and the method adds the `DATE_CREATE_ISO` and `DATE_MODIFY_ISO` fields itself.
 
 #|
 || **Field**
@@ -148,11 +156,11 @@ These fields are not stored in the site table. The method `landing.site.getList`
 || **PREVIEW_PICTURE**
 [`string`](../../data-types.md) | URL of the preview of the main page of the site. It may be an empty string if the preview is unavailable. Returned if the field is specified in `select` ||
 || **PHONE**
-[`string`](../../data-types.md) \| `null` | Phone number of the CRM contact associated with the site. Returned if the field is specified in `select` ||
+[`string`](../../data-types.md) \| `null` | Phone number from the my company contact details in CRM that the site uses. If the contact details are not set, `null` is returned. Returned if the field is specified in `select` ||
 || **DATE_CREATE_ISO**
-[`string`](../../data-types.md) | Date and time of site creation in ISO 8601 format, for example `2020-04-20T12:48:10+02:00`. Returned together with `DATE_CREATE` ||
+[`string`](../../data-types.md) | Date and time of site creation in ISO 8601 format, for example `2020-04-20T12:48:10+02:00`. Returned together with `DATE_CREATE`. Do not pass this field in `select` ||
 || **DATE_MODIFY_ISO**
-[`string`](../../data-types.md) | Date and time of the last modification of the site in ISO 8601 format. Returned together with `DATE_MODIFY` ||
+[`string`](../../data-types.md) | Date and time of the last modification of the site in ISO 8601 format. Returned together with `DATE_MODIFY`. Do not pass this field in `select` ||
 |#
 
 ## Continue Your Learning

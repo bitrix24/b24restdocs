@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`landing`](../../scopes/permissions.md)
 >
-> Who can execute the method: any user with "view" access permission for the site
+> Who can execute the method: a user with "view" access permission for the site
 
 The method `landing.site.getFolders` returns a list of site folders.
 
@@ -25,13 +25,19 @@ The method `landing.site.getFolders` returns a list of site folders.
 || **scope**
 [`string`](../../data-types.md) | Internal scope of the landing pages. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **siteId***
 [`integer`](../../data-types.md) | Identifier of the site for which folders are requested.
 
 The site identifier can be obtained using the method [landing.site.getList](./landing-site-get-list.md) or from the result of the method [landing.site.add](./landing-site-add.md) ||
 || **filter**
-[`object`](../../data-types.md) | Filter by folder fields [(detailed description)](#filter) ||
+[`object`](../../data-types.md) | Filter by folder fields in the `{"field": "value"}` format [(detailed description)](#filter).
+
+You can specify an operator before the field code: `=` — equals, `!` or `!=` — not equal, `>`, `>=`, `<`, `<=` — greater or less than, `%` — contains a substring, `@` — one of the array values, `!@` — none of the array values. An array without an operator also selects several values: `{"ID": [3, 33]}`.
+
+The filter is always limited to the `siteId` site: a condition with `LOGIC: "OR"` does not extend the selection beyond the site.
+
+If the parameter is not passed, the method returns all folders of the site except deleted ones ||
 |#
 
 ### Filter Parameter {#filter}
@@ -42,15 +48,21 @@ The site identifier can be obtained using the method [landing.site.getList](./la
 || **ID**
 [`integer`](../../data-types.md) | Identifier of the folder ||
 || **PARENT_ID**
-[`integer`](../../data-types.md) \| `null` | Identifier of the parent folder. If `0`, `null`, `false`, or an empty string is passed, the value will be converted to `null`, which selects top-level folders ||
+[`integer`](../../data-types.md) \| `null` | Identifier of the parent folder. If `0`, `null`, `false`, or an empty string is passed, the method returns top-level folders ||
 || **INDEX_ID**
-[`integer`](../../data-types.md) | Identifier of the folder's index page ||
+[`integer`](../../data-types.md) | Identifier of the folder's home page ||
 || **ACTIVE**
-[`string`](../../data-types.md) | Active flag `Y/N` ||
+[`string`](../../data-types.md) | Folder publication flag:
+- `Y` — published
+- `N` — not published ||
 || **DELETED**
-[`string`](../../data-types.md) | Deletion flag `Y/N` ||
-|| **=DELETED**
-[`string`](../../data-types.md) | Exact match for the deletion flag. If `DELETED` and `=DELETED` are not present in the request, the method automatically adds `=DELETED: "N"` ||
+[`string`](../../data-types.md) | Folder deletion flag:
+- `Y` — in the trash
+- `N` — not deleted
+
+You can pass the field with the exact match operator: `"=DELETED": "Y"`.
+
+If the filter contains neither `DELETED` nor `=DELETED`, the method returns only folders with `DELETED: "N"`. To get all folders, pass `"DELETED": ["Y", "N"]` ||
 || **TITLE**
 [`string`](../../data-types.md) | Title of the folder ||
 || **CODE**
@@ -60,10 +72,16 @@ The site identifier can be obtained using the method [landing.site.getList](./la
 || **MODIFIED_BY_ID**
 [`integer`](../../data-types.md) | Identifier of the user who modified the folder ||
 || **DATE_CREATE**
-[`datetime`](../../data-types.md) | Date and time of folder creation ||
+[`datetime`](../../data-types.md) | Date and time of folder creation in the format of the `DATE_CREATE` field from the response, for example `12/28/2021 03:04:04 pm` ||
 || **DATE_MODIFY**
-[`datetime`](../../data-types.md) | Date and time of folder modification ||
+[`datetime`](../../data-types.md) | Date and time of folder modification in the format of the `DATE_MODIFY` field from the response ||
 |#
+
+{% note warning "" %}
+
+The method does not accept dates in ISO 8601 format and field names that are not in the table, and returns the `SYSTEM_ERROR` error.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -84,7 +102,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
           "ACTIVE": "Y"
         }
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.getFolders.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.getFolders"
     ```
 
 - cURL (OAuth)
@@ -101,7 +119,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
         },
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.getFolders.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.getFolders"
     ```
 
 - JS (TS)
@@ -338,18 +356,18 @@ The site identifier can be obtained using the method [landing.site.getList](./la
     		"=DELETED":  "N",
     		"ACTIVE":    "Y",
     	},
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("landing.site.getFolders: %w", err)
     }
 
     var items []struct {
-    	ID      b24.ID `json:"ID"`
-    	SiteID  b24.ID `json:"SITE_ID"`
-    	IndexID b24.ID `json:"INDEX_ID"`
-    	Active  string `json:"ACTIVE"`
-    	Deleted string `json:"DELETED"`
-    	Title   string `json:"TITLE"`
+    	ID      b24.ID  `json:"ID"`
+    	SiteID  b24.ID  `json:"SITE_ID"`
+    	IndexID *b24.ID `json:"INDEX_ID"` // nil if the folder home page is not set
+    	Active  string  `json:"ACTIVE"`
+    	Deleted string  `json:"DELETED"`
+    	Title   string  `json:"TITLE"`
     }
     if err := json.Unmarshal(res.Result, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -371,12 +389,12 @@ HTTP Status: **200**
         {
             "ID": "1",
             "PARENT_ID": null,
-            "SITE_ID": "3",
+            "SITE_ID": "1817",
             "INDEX_ID": "9",
             "ACTIVE": "Y",
             "DELETED": "N",
-            "TITLE": "test page transfer",
-            "CODE": "change",
+            "TITLE": "Services",
+            "CODE": "services",
             "CREATED_BY_ID": "1",
             "MODIFIED_BY_ID": "29",
             "DATE_CREATE": "11/12/2021 08:39:53 pm",
@@ -387,12 +405,12 @@ HTTP Status: **200**
         {
             "ID": "33",
             "PARENT_ID": null,
-            "SITE_ID": "3",
+            "SITE_ID": "1817",
             "INDEX_ID": null,
             "ACTIVE": "Y",
             "DELETED": "N",
-            "TITLE": "mobile",
-            "CODE": "mobile",
+            "TITLE": "Promotions",
+            "CODE": "promo",
             "CREATED_BY_ID": "29",
             "MODIFIED_BY_ID": "29",
             "DATE_CREATE": "12/08/2021 10:23:37 am",
@@ -403,12 +421,12 @@ HTTP Status: **200**
         {
             "ID": "3",
             "PARENT_ID": null,
-            "SITE_ID": "3",
+            "SITE_ID": "1817",
             "INDEX_ID": "45",
             "ACTIVE": "Y",
             "DELETED": "N",
-            "TITLE": "attachment 1",
-            "CODE": "attachment1",
+            "TITLE": "About Us",
+            "CODE": "aboutus",
             "CREATED_BY_ID": "1",
             "MODIFIED_BY_ID": "29",
             "DATE_CREATE": "11/12/2021 08:39:53 pm",
@@ -422,8 +440,8 @@ HTTP Status: **200**
         "finish": 1773257990.091689,
         "duration": 0.0916891098022461,
         "processing": 0,
-        "date_start": "2026-03-11T22:39:50+03:00",
-        "date_finish": "2026-03-11T22:39:50+03:00",
+        "date_start": "2026-03-11T20:39:50+01:00",
+        "date_finish": "2026-03-11T20:39:50+01:00",
         "operating_reset_at": 1773258590,
         "operating": 0
     }
@@ -436,7 +454,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object[]`](../../data-types.md) | List of site folders [(detailed description)](#folder). The method may return `result: []` without an error if there are no folders on the site or if the user does not have "view" access permission for the specified site ||
+[`object[]`](../../data-types.md) | List of site folders [(detailed description)](#folder). Folders are sorted by `DATE_MODIFY` from newest to oldest. There is no pagination: the method returns all matching folders.
+
+The method returns `result: []` without an error if there are no matching folders, there is no site with `siteId`, or the user does not have "view" access permission for this site ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -453,11 +473,11 @@ HTTP Status: **200**
 || **SITE_ID**
 [`string`](../../data-types.md) | Identifier of the site ||
 || **INDEX_ID**
-[`string`](../../data-types.md) \| `null` | Identifier of the folder's index page ||
+[`string`](../../data-types.md) \| `null` | Identifier of the folder's home page. `null` if the home page is not set ||
 || **ACTIVE**
-[`string`](../../data-types.md) | Active flag `Y/N` ||
+[`string`](../../data-types.md) | Folder publication flag: `Y` — published, `N` — not published ||
 || **DELETED**
-[`string`](../../data-types.md) | Deletion flag `Y/N` ||
+[`string`](../../data-types.md) | Folder deletion flag: `Y` — in the trash, `N` — not deleted ||
 || **TITLE**
 [`string`](../../data-types.md) | Title of the folder ||
 || **CODE**
@@ -492,11 +512,12 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | The required parameter `siteId` is missing ||
-|| `ACCESS_DENIED` | Insufficient general rights to call landing methods ||
-|| `TYPE_ERROR` | Data type error in method call parameters ||
-|| `SYSTEM_ERROR` | Internal error while executing the method ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: siteId | The `siteId` parameter is not passed ||
+|| `400` | `TYPE_ERROR` | Invalid type of a call argument. | A non-numeric value is passed in `siteId` ||
+|| `400` | `TYPE_ERROR` | Invalid type of the call argument: filter | A non-object value is passed in `filter` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | A field that is not in the table or a date in an unsupported format is passed in `filter` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

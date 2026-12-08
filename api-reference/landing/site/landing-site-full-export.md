@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`landing`](../../scopes/permissions.md)
 >
-> Who can execute the method: user with "export" access permission for sites
+> Who can execute the method: user with "view" access permission for the site
 
 The method `landing.site.fullExport` exports the site and its pages into an array for subsequent import, for example, via [landing.demos.register](../demos/landing-demos-register.md).
 
@@ -22,6 +22,12 @@ The method `landing.site.fullExport` exports the site and its pages into an arra
 #|
 || **Name**
 `type` | **Description** ||
+|| **scope**
+[`string`](../../data-types.md) | Internal scope of the landings. It is not related to the REST scope `landing` in the method name.
+
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md).
+
+Instead of the top-level `scope`, you can pass `params.scope` [(detailed description)](#params) ||
 || **id***
 [`integer`](../../data-types.md) | Site identifier.
 
@@ -34,23 +40,24 @@ Pages within the export are selected in the order of `ID ASC` and returned in a 
 
 ### Parameter params {#params}
 
-{% include [Note on required parameters](../../../_includes/required.md) %}
-
 #|
 || **Name**
 `type` | **Description** ||
 || **edit_mode**
-[`string`](../../data-types.md) | Hook export mode. When set to `Y`, edit mode is enabled. The default is standard mode ||
-|| **scope**
-[`string`](../../data-types.md) | Internal scope of the landings. It is not related to the REST scope `landing` or `landing_cloud` in the method name. 
+[`string`](../../data-types.md) | Export mode. Allowed values:
 
-For `GROUP`, `KNOWLEDGE`, and `MAINPAGE`, the value of `scope` must correspond to the type of the exported site ||
+- `Y` — export the content from the editor
+- `N` — export only the published content
+
+Default is `N`. With `Y`, the method exports the current page content from the editor, including unpublished blocks, and additional fields in edit mode. With `N`, the method exports only published blocks: for an unpublished page, `items` is an empty array `[]` ||
+|| **scope**
+[`string`](../../data-types.md) | Internal scope of the landings, an alternative to the top-level `scope` parameter. The values are the same. If both parameters are passed, `params.scope` applies ||
 || **hooks_disable**
-[`string[]`](../../data-types.md) | Codes of additional fields to be excluded from `ADDITIONAL_FIELDS` at the site and page level. 
+[`string[]`](../../data-types.md) | Codes of additional fields to be excluded from `ADDITIONAL_FIELDS` at the site and page level, for example `["YACOUNTER_USE", "YACOUNTER_COUNTER"]`. Site field codes are described in the article [Additional Website Fields](./additional-fields.md), page field codes — in the article [Additional Page Fields](../page/additional-fields.md).
 
 If the parameter is not provided, an empty array is used. Regardless of the input, the method always additionally excludes `B24BUTTON_CODE` and `FAVICON_PICTURE` ||
 || **code**
-[`string`](../../data-types.md) | Code of the exported site. If not provided, the current site code is used without leading or trailing `/`. 
+[`string`](../../data-types.md) | Code of the exported site. If not provided, the current site code is used without leading or trailing `/`.
 
 Only Latin letters and digits are allowed (`[a-z0-9]`, without separators) ||
 || **name**
@@ -90,7 +97,7 @@ The parameters `name`, `description`, `preview`, `preview2x`, `preview3x`, and `
           "preview_url": "https://example.com/previews/myfirstsite2026"
         }
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.fullExport.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.fullExport"
     ```
 
 - cURL (OAuth)
@@ -109,7 +116,7 @@ The parameters `name`, `description`, `preview`, `preview2x`, `preview3x`, and `
         },
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.fullExport.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.fullExport"
     ```
 
 - JS (TS)
@@ -156,8 +163,8 @@ The parameters `name`, `description`, `preview`, `preview2x`, `preview3x`, and `
           params: {
             edit_mode: 'Y',
             code: 'myfirstsite2026',
-            name: 'Car workshop site',
-            description: 'Site for car service',
+            name: 'Auto Repair Shop',
+            description: 'Website for auto service',
             preview_url: 'https://example.com/previews/myfirstsite2026',
           },
         },
@@ -195,8 +202,8 @@ The parameters `name`, `description`, `preview`, `preview2x`, `preview3x`, and `
               params: {
                 edit_mode: 'Y',
                 code: 'myfirstsite2026',
-                name: 'Car workshop site',
-                description: 'Site for car service',
+                name: 'Auto Repair Shop',
+                description: 'Website for auto service',
                 preview_url: 'https://example.com/previews/myfirstsite2026',
               },
             },
@@ -232,8 +239,8 @@ The parameters `name`, `description`, `preview`, `preview2x`, `preview3x`, and `
             params={
                 "edit_mode": "Y",
                 "code": "myfirstsite2026",
-                "name": "Car workshop site",
-                "description": "Site for car service",
+                "name": "Auto Repair Shop",
+                "description": "Website for auto service",
                 "preview_url": "https://example.com/previews/myfirstsite2026",
             },
         ).response
@@ -356,9 +363,15 @@ The parameters `name`, `description`, `preview`, `preview2x`, `preview3x`, and `
     		"description": "Website for auto service",
     		"preview_url": "https://example.com/previews/myfirstsite2026",
     	},
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("landing.site.fullExport: %w", err)
+    }
+
+    // If the site is not found or has no pages to export, the method returns an empty array []
+    if string(res.Result) == "[]" {
+    	fmt.Println("no data to export")
+    	return nil
     }
 
     var item struct {
@@ -400,7 +413,7 @@ HTTP Status: **200**
             "ADDITIONAL_FIELDS": {
                 "COOKIES_USE": "N",
                 "B24BUTTON_COLOR": "site",
-                "BACKGROUND_PICTURE": "https://cdn.com.bitrix24.com/.../15_1x.jpg",
+                "BACKGROUND_PICTURE": "https://cdn.com.bitrix24.com/b1234567/landing/3a7/3a7f0c2e9b1d4e6f8a5c2b7d9e0f1a2b/15_1x.jpg",
                 "THEME_USE": "Y"
             },
             "TITLE": "Auto Repair Shop",
@@ -428,7 +441,7 @@ HTTP Status: **200**
                     "RULE": null,
                     "ADDITIONAL_FIELDS": {
                         "B24BUTTON_USE": "N",
-                        "METAOG_TITLE": "Vacation Home in Germany Villa Randu",
+                        "METAOG_TITLE": "Car Repair in Berlin",
                         "THEME_USE": "N"
                     }
                 },
@@ -442,9 +455,9 @@ HTTP Status: **200**
                         "nodes": {
                             ".landing-block-node-menu-list-item-link": [
                                 {
-                                    "href": "#cottages",
+                                    "href": "#services",
                                     "target": "_self",
-                                    "text": "Villas"
+                                    "text": "Services"
                                 }
                             ]
                         },
@@ -484,12 +497,19 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) \| [`array`](../../data-types.md) | Fields of the exported site. If the site is not found in the selection or there are no available pages for export, an empty array `[]` is returned [(detailed description)](#result) ||
+[`object`](../../data-types.md) \| [`array`](../../data-types.md) | Fields of the exported site. An empty array `[]` is returned without an error if:
+
+- there is no site with this `id` or it is in the trash
+- the user does not have access to the site
+- the site is a `KNOWLEDGE` or `GROUP` knowledge base, and `scope` is not passed
+- the site has no pages
+
+[(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
-### Object result {#result}
+#### Object result {#result}
 
 #|
 || **Name**
@@ -513,7 +533,7 @@ HTTP Status: **200**
 || **preview_url**
 [`string`](../../data-types.md) | URL of the preview ||
 || **show_in_list**
-[`string`](../../data-types.md) | Flag for display in the template list `Y/N` ||
+[`string`](../../data-types.md) | Whether to show the site in the template list: `Y` — show, `N` — do not show. For a site, the method always returns `Y` ||
 || **type**
 [`string`](../../data-types.md) | Type of the site in lowercase ||
 || **version**
@@ -523,18 +543,18 @@ HTTP Status: **200**
 || **layout**
 [`object`](../../data-types.md) \| [`array`](../../data-types.md) | Site template data. If the template is not linked, an empty array `[]` is returned [(detailed description)](#result-layout) ||
 || **folders**
-[`object`](../../data-types.md) \| [`array`](../../data-types.md) | Groups of pages by folders in the format `{"<folder_page_code>": ["<page_code_1>", "..."]}`. 
+[`object`](../../data-types.md) \| [`array`](../../data-types.md) | Groups of pages by folders in the format `{"<folder_page_code>": ["<page_code_1>", "..."]}`.
 
 If there are no folders, `[]` is returned ||
 || **syspages**
-[`object`](../../data-types.md) \| [`array`](../../data-types.md) | System pages in the format `{"<system_page_type>": "<page_code>"}`. 
+[`object`](../../data-types.md) \| [`array`](../../data-types.md) | System pages in the format `{"<system_page_type>": "<page_code>"}`.
 
 If system pages are not defined, `[]` is returned ||
 || **items**
 [`object`](../../data-types.md) | Export of the site's pages, where the object key is the page code [(detailed description)](#result-items) ||
 |#
 
-### Object fields {#result-fields}
+#### Object fields {#result-fields}
 
 #|
 || **Name**
@@ -549,7 +569,7 @@ If system pages are not defined, `[]` is returned ||
 [`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Code or identifier of the `404` page ||
 |#
 
-### Object layout {#result-layout}
+#### Object layout {#result-layout}
 
 #|
 || **Name**
@@ -560,7 +580,7 @@ If system pages are not defined, `[]` is returned ||
 [`string[]`](../../data-types.md) | Codes of pages associated with the site template ||
 |#
 
-### Object items {#result-items}
+#### Object items {#result-items}
 
 #|
 || **Name**
@@ -569,7 +589,7 @@ If system pages are not defined, `[]` is returned ||
 [`object`](../../data-types.md) | Export of an individual page [(detailed description)](#page-item) ||
 |#
 
-### Object page {#page-item}
+#### Object page {#page-item}
 
 #|
 || **Name**
@@ -591,7 +611,7 @@ If system pages are not defined, `[]` is returned ||
 || **preview_url**
 [`string`](../../data-types.md) | URL of the page preview ||
 || **show_in_list**
-[`string`](../../data-types.md) | Flag for displaying the page `Y/N` ||
+[`string`](../../data-types.md) | Whether to show the page in the template list as a separate template: `Y` — show, `N` — do not show. The method returns `Y` if the site has one page, otherwise `N` ||
 || **type**
 [`string`](../../data-types.md) | Type of the page site in lowercase ||
 || **version**
@@ -599,14 +619,14 @@ If system pages are not defined, `[]` is returned ||
 || **fields**
 [`object`](../../data-types.md) | Page fields [(detailed description)](#page-fields) ||
 || **layout**
-[`object`](../../data-types.md) \| [`array`](../../data-types.md) | Page template data. 
+[`object`](../../data-types.md) \| [`array`](../../data-types.md) | Page template data.
 
 If the template is not linked, an empty array `[]` is returned [(detailed description)](#page-layout) ||
 || **items**
 [`object`](../../data-types.md) \| [`array`](../../data-types.md) | Page blocks [(detailed description)](#page-blocks) ||
 |#
 
-### Object fields of the page {#page-fields}
+#### Object fields of the page {#page-fields}
 
 #|
 || **Name**
@@ -619,7 +639,7 @@ If the template is not linked, an empty array `[]` is returned [(detailed descri
 [`object`](../../data-types.md) \| [`array`](../../data-types.md) | Additional fields of the page after filtering by `hooks_disable` ||
 |#
 
-### Object layout of the page {#page-layout}
+#### Object layout of the page {#page-layout}
 
 #|
 || **Name**
@@ -630,7 +650,7 @@ If the template is not linked, an empty array `[]` is returned [(detailed descri
 [`string[]`](../../data-types.md) | Codes of pages associated with the page template ||
 |#
 
-### Object blocks of the page {#page-blocks}
+#### Object blocks of the page {#page-blocks}
 
 #|
 || **Name**
@@ -639,9 +659,9 @@ If the template is not linked, an empty array `[]` is returned [(detailed descri
 [`object`](../../data-types.md) | Export of a page block [(detailed description)](#block-item) ||
 |#
 
-### Object block {#block-item}
+#### Object block {#block-item}
 
-Fields of the block that do not contain data are removed from the result and may be absent in the object
+Fields of the block that do not contain data are removed from the result and may be absent in the object.
 
 #|
 || **Name**
@@ -657,20 +677,31 @@ Fields of the block that do not contain data are removed from the result and may
 || **repo_block**
 [`object`](../../data-types.md) | Block data from the repository [(detailed description)](#repo-block) ||
 || **cards**
-[`object`](../../data-types.md) | Export of block cards ||
+[`object`](../../data-types.md) | Block cards in the `{"<card_selector>": {"source": [...]}}` format.
+
+The `source` array contains an element for each card in the order they appear in the block. The element is an object with the fields:
+
+- `value` — the card preset code, or `0` if the card is created without a preset
+- `type` — `preset` for a card from a preset, `card` for a regular card ||
 || **nodes**
-[`object`](../../data-types.md) | Export of block nodes ||
+[`object`](../../data-types.md) | Content of the editable block nodes in the `{"<node_selector>": [...]}` format. The array contains the values of all node occurrences in the order they appear in the block.
+
+The value format depends on the node type:
+
+- text — a string with HTML content
+- link — an object with the `href`, `target`, `text`, `attrs` fields
+- image — an object with the `src`, `src2x`, `id`, `id2x`, `alt` fields ||
 || **menu**
-[`object`](../../data-types.md) | Export of block menu ||
+[`object`](../../data-types.md) | Block menu in the `{"<menu_selector>": [...]}` format. An array element is a menu item with the `text`, `href`, `target` fields. Nested items are passed in the `children` field in the same format ||
 || **style**
-[`object`](../../data-types.md) | Export of block styles ||
+[`object`](../../data-types.md) | CSS classes of the block nodes in the `{"<selector>": ["<classes_1>", "..."]}` format. The array contains a class string for each node occurrence in order. Classes of the block wrapper are passed with the `#wrapper` key ||
 || **attrs**
-[`object`](../../data-types.md) | Export of block attributes ||
+[`object`](../../data-types.md) | Attribute values of the block nodes in the `{"<selector>": [{"<attribute>": "<value>"}]}` format. The array contains an attribute object for each node occurrence in order. Attributes of the block wrapper are passed with the `#wrapper` key ||
 || **dynamic**
-[`object`](../../data-types.md) | Export of block dynamic parameters ||
+[`object`](../../data-types.md) | Dynamic block parameters in the `{"<selector>": {...}}` format. The `wrapper` key refers to the entire block, the other keys refer to the block cards. The value contains the data source settings: `source`, `settings`, `references`, `stubs`, `filterId` ||
 |#
 
-### Object repo_block {#repo-block}
+#### Object repo_block {#repo-block}
 
 #|
 || **Name**
@@ -688,7 +719,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "SYSTEM_ERROR",
-    "error_description": "The parameter code can only consist of Latin letters and digits."
+    "error_description": "Internal error. See the event log for details."
 }
 ```
 
@@ -697,12 +728,11 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing ||
-|| `ACCESS_DENIED` | Insufficient rights to access sites ||
-|| `AI_SITE_EXPORT_NOT_ALLOWED` | AI site export is not supported ||
-|| `TYPE_ERROR` | Parameter of incorrect type was provided ||
-|| `SYSTEM_ERROR` | Internal execution error, for example, `params.code` contains characters other than Latin letters and digits ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is not passed ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `AI_SITE_EXPORT_NOT_ALLOWED` | AI sites export is not supported. | The site was created with CoPilot, and export of such sites is not supported ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | `params.code` contains characters other than Latin letters and digits, or another internal error occurred ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

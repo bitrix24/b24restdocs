@@ -13,11 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with the "delete" access permission for the site to which the folder belongs
 
-The method `landing.site.markFolderDelete` marks a folder as deleted and moves it to the trash. Upon successful execution, the method also marks the pages within this folder and any nested folders as deleted. Those pages are unpublished.
-
-The folder and its pages remain in the database. To restore them, use the [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) method. By default, the trash contents are kept for 30 days and are then deleted automatically.
-
-Included areas block the call. Move such pages out of the folder or delete them, otherwise the method returns the `FOLDER_CONTAINS_AREAS` error.
+The method `landing.site.markFolderDelete` moves a folder and its pages to the trash.
 
 ## Method Parameters
 
@@ -29,16 +25,33 @@ Included areas block the call. Move such pages out of the folder or delete them,
 || **scope** 
 [`string`](../../data-types.md) | Internal scope of the landing pages. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **id*** 
 [`integer`](../../data-types.md) | Identifier of the folder.
 
 The folder identifier can be obtained using the [landing.site.getFolders](./landing-site-get-folders.md) method ||
 || **mark**
-[`boolean`](../../data-types.md) | Indicator for marking the folder as deleted. Default is `true`.
+[`boolean`](../../data-types.md) | Direction of the operation:
+- `true` — move the folder to the trash
+- `false` — restore the folder from the trash, like the [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) method
 
-If `false` is passed, the method restores the folder from the trash. This scenario typically uses [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) ||
+Default is `true` ||
 |#
+
+What happens on deletion:
+
+- the folder gets `DELETED: "Y"` and disappears from the [landing.site.getFolders](./landing-site-get-folders.md) response without a filter by `DELETED`
+- pages in the folder and in all nested folders get `DELETED: "Y"` and are unpublished
+- nested folders are not marked as deleted and remain in the `landing.site.getFolders` response with `DELETED: "N"`
+- a repeated call for a folder in the trash returns `true`
+
+By default, the folder and its pages are kept in the trash for 30 days, unless a different period is set in the settings, and are then deleted automatically. To restore them, use the [landing.site.markFolderUnDelete](./landing-site-mark-folder-undelete.md) method.
+
+{% note warning "" %}
+
+If the folder or its nested folders contain pages with include areas, the method returns the `FOLDER_CONTAINS_AREAS` error. Move such pages out of the folder or delete them, then repeat the call.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -54,7 +67,7 @@ If `false` is passed, the method restores the folder from the trash. This scenar
       -d '{
         "id": 737
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.markFolderDelete.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.markFolderDelete"
     ```
 
 - cURL (OAuth)
@@ -66,7 +79,7 @@ If `false` is passed, the method restores the folder from the trash. This scenar
         "id": 737,
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.markFolderDelete.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.markFolderDelete"
     ```
 
 - JS (TS)
@@ -299,12 +312,12 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing ||
-|| `ACCESS_DENIED` | Folder not found or access to it is denied ||
-|| `FOLDER_CONTAINS_AREAS` | The folder or one of its nested folders contains included areas ||
-|| `TYPE_ERROR` | Data type error in the method call parameters ||
-|| `SYSTEM_ERROR` | Internal error during method execution ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The `id` parameter is not passed ||
+|| `400` | `TYPE_ERROR` | Invalid type of a call argument. | A non-numeric value is passed in `id` ||
+|| `400` | `ACCESS_DENIED` | Folder not found or access denied. | There is no folder with this `id`, or the user does not have the "delete" access permission for the folder's site ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `FOLDER_CONTAINS_AREAS` | Cannot delete this folder because it contains include areas. | The folder or its nested folders contain pages with include areas ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

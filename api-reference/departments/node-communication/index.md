@@ -28,11 +28,6 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 3. Modify connections using the [humanresources.node.communication.edit](./humanresources-node-communication-edit.md) method: pass the communication type, identifiers for binding, or a list for removal.
 
 
-## Section Limitations
-
-- Access to view and modify communications depends on the current user's permissions for departments and teams.
-
-
 ## Types of Communications
 
 #|
@@ -41,6 +36,14 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 || `CHANNEL` | Channel associated with a department or team ||
 || `COLLAB` | Collab associated with a department or team ||
 |#
+
+## Limitations and Common Failures
+
+- viewing communications requires the "View departments" or "View teams" permission, and modifying them requires the permission to manage communications of the relevant type, for example "Manage department chats"
+- the [humanresources.node.communication.edit](./humanresources-node-communication-edit.md) method silently skips chats, channels, and collabs from `ids` that could not be bound, so check the result using the [humanresources.node.communication.list](./humanresources-node-communication-list.md) method
+- a default communication is created via `createDefault` only if the department or team has a head
+
+Error codes are listed on the method pages, and the REST 3.0 error format is described in the [REST 3.0 overview](../../rest-v3.md#response).
 
 
 ## Connection with Other Objects
@@ -60,8 +63,8 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 
 #|
 || **Method** | **Description** ||
-|| [humanresources.node.communication.list](./humanresources-node-communication-list.md) | Returns related chats, channels, and collabs of a department or team ||
 || [humanresources.node.communication.edit](./humanresources-node-communication-edit.md) | Modifies related chats, channels, or collabs of a department or team ||
+|| [humanresources.node.communication.list](./humanresources-node-communication-list.md) | Returns related chats, channels, and collabs of a department or team ||
 |#
 
 

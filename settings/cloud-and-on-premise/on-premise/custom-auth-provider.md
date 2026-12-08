@@ -111,6 +111,27 @@ Register the validator during module installation:
 );
 ```
 
+Bitrix24 calls the `onRestCheckAuth` event handlers in ascending order of sort index and stops at the first one that returns a value other than `null`. The standard REST module handlers are registered with sort index `100`, so `AuthSimple` with sort index `80` checks the request before them.
+
+`AuthSimple` works independently of the authorization provider, the token storage, and `AuthFull`, which are described below. If you only need authorization by a secret word, the `AuthSimple` class and the registration of its handler are enough.
+
+To call a method with this authorization, pass the `secret_word` parameter instead of `auth` in the request URL or body:
+
+```bash
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"secret_word":"change_this_secret"}' \
+  https://bitrix.example.com/rest/user.current.json
+```
+
+Before the method runs, the `secret_word` parameter is removed from the request data because it is listed in `parameters_clear`.
+
+{% note warning "" %}
+
+`AuthSimple` authorizes any request with the correct secret word on behalf of the user with `ID = 1` and with all available scopes. The request runs without an application context: the validator does not return `client_id`. If a method needs an application, for example to retrieve application data via [`app.info`](../../../api-reference/common/system/app-info.md), use the authorization provider and `AuthFull`
+
+{% endnote %}
+
 ## Event Provider
 
 Create an event provider class. It extends the standard `Bitrix\Rest\Event\ProviderOAuth` provider and implements the `Bitrix\Rest\Event\ProviderInterface` interface. The example overrides the PHP class method `send`: instead of calling an external event queue, it performs a direct HTTP request to the application handler through `$http->post(...)`.
@@ -241,7 +262,7 @@ class AuthProvider extends Provider implements AuthProviderInterface
             }
             else
             {
-                $authResult = array('error' => RestException::ERROR_OAUTH, 'Application not installed');
+                $authResult = array('error' => RestException::ERROR_OAUTH, 'error_description' => 'Application not installed');
             }
             return $authResult;
         }
@@ -564,50 +585,95 @@ if(Loader::includeModule('rest'))
 
 Replace `local.demo.application` with the `client_id` of the application that is allowed to bypass the standard authorization chain.
 
-Register handlers during module installation in `local/modules/demo.authprovider/install/index.php`. Add the calls to the module installation method after `RegisterModule('demo.authprovider')`:
+Register handlers during module installation and unregister them during uninstallation. Example of the `local/modules/demo.authprovider/install/index.php` file:
 
 ```php
-\Bitrix\Main\EventManager::getInstance()->registerEventHandler(
-    'rest',
-    'onRestCheckAuth',
-    'demo.authprovider',
-    '\\Demo\\AuthProvider\\AuthSimple',
-    'onRestCheckAuth',
-    80
-);
+<?php
+use Bitrix\Main\EventManager;
 
-\Bitrix\Main\EventManager::getInstance()->registerEventHandler(
-    'rest',
-    'onRestCheckAuth',
-    'demo.authprovider',
-    '\\Demo\\AuthProvider\\AuthFull',
-    'onRestCheckAuth',
-    90
-);
+class demo_authprovider extends CModule
+{
+    public $MODULE_ID = 'demo.authprovider';
+    public $MODULE_VERSION = '1.0.0';
+    public $MODULE_VERSION_DATE = '2026-01-01 00:00:00';
+    public $MODULE_NAME = 'Demo auth provider';
+    public $MODULE_DESCRIPTION = 'Application authorization in an isolated on-premise installation';
 
-\Bitrix\Main\EventManager::getInstance()->registerEventHandler(
-    'rest',
-    'onApplicationManagerInitialize',
-    'demo.authprovider',
-    '\\Demo\\AuthProvider\\AuthProvider',
-    'onApplicationManagerInitialize'
-);
+    public function DoInstall()
+    {
+        RegisterModule($this->MODULE_ID);
 
-\Bitrix\Main\EventManager::getInstance()->registerEventHandler(
-    'rest',
-    'onEventManagerInitialize',
-    'demo.authprovider',
-    '\\Demo\\AuthProvider\\EventProvider',
-    'onEventManagerInitialize'
-);
+        $eventManager = EventManager::getInstance();
+        foreach ($this->getHandlers() as $handler)
+        {
+            $eventManager->registerEventHandler(
+                'rest',
+                $handler['event'],
+                $this->MODULE_ID,
+                $handler['class'],
+                $handler['method'],
+                $handler['sort']
+            );
+        }
+    }
+
+    public function DoUninstall()
+    {
+        $eventManager = EventManager::getInstance();
+        foreach ($this->getHandlers() as $handler)
+        {
+            $eventManager->unRegisterEventHandler(
+                'rest',
+                $handler['event'],
+                $this->MODULE_ID,
+                $handler['class'],
+                $handler['method']
+            );
+        }
+
+        UnRegisterModule($this->MODULE_ID);
+    }
+
+    protected function getHandlers()
+    {
+        return [
+            [
+                'event' => 'onRestCheckAuth',
+                'class' => '\\Demo\\AuthProvider\\AuthSimple',
+                'method' => 'onRestCheckAuth',
+                'sort' => 80,
+            ],
+            [
+                'event' => 'onRestCheckAuth',
+                'class' => '\\Demo\\AuthProvider\\AuthFull',
+                'method' => 'onRestCheckAuth',
+                'sort' => 90,
+            ],
+            [
+                'event' => 'onApplicationManagerInitialize',
+                'class' => '\\Demo\\AuthProvider\\AuthProvider',
+                'method' => 'onApplicationManagerInitialize',
+                'sort' => 100,
+            ],
+            [
+                'event' => 'onEventManagerInitialize',
+                'class' => '\\Demo\\AuthProvider\\EventProvider',
+                'method' => 'onEventManagerInitialize',
+                'sort' => 100,
+            ],
+        ];
+    }
+}
 ```
+
+The module class name matches the module code with the dot replaced by an underscore: `demo.authprovider` → `demo_authprovider`. If you only need `AuthSimple`, keep one handler with sort index `80` in `getHandlers`.
 
 Connect the code in this order:
 
 1. Create the `demo.authprovider` module in the `local/modules/demo.authprovider/` folder
 2. Place the classes in files in the `lib/` folder
 3. Configure the provider and the list of allowed `client_id` values in `include.php`
-4. Register the `AuthSimple::onRestCheckAuth`, `AuthFull::onRestCheckAuth`, `onApplicationManagerInitialize`, and `onEventManagerInitialize` handlers in `install/index.php`
+4. Register the `AuthSimple::onRestCheckAuth`, `AuthFull::onRestCheckAuth`, `onApplicationManagerInitialize`, and `onEventManagerInitialize` handlers in the `DoInstall` method of the `install/index.php` file, and unregister them in the `DoUninstall` method
 5. Install the module in the Bitrix24 administrative section
 6. Make a request with the authorization token and check the result using the [`app.info`](../../../api-reference/common/system/app-info.md) method
 

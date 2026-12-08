@@ -81,13 +81,15 @@ A stage change runs automation rules, triggers, and workflows the same way as mo
 
 If `fields` is an empty object or all its values match the current ones, the method returns `true` and does not write the item: the modification time `updatedTime` stays the same.
 
-The method does not accept `null` for a string field and returns a data type error. An empty string is handled differently depending on the object type — see [differences between object types](#types).
+To clear a field, pass `null`, or an empty array `[]` for a multiple field. Only fields whose description specifies a type with `null`, such as ```string | null```, accept `null`. For other fields, such as `title`, the method returns a data type error. The empty values accepted by fields of different types are listed in the [How to Clear a Field Value](../../data-types.md#clear-field-value-v3) section.
+
+An empty string in `title` is handled differently depending on the object type — see [differences between object types](#types).
 
 ### Differences Between Object Types {#types}
 
 #|
 || **Object type** | **Empty value in fields** ||
-|| Lead, company | An empty `title` is not written: the method returns `true`, and the item name does not change ||
+|| Deal, lead, company | An empty `title` is not written: the method returns `true`, and the item name does not change ||
 || Contact | The method does not accept empty `name` and `lastName` at the same time and returns an error. One of the two fields must remain filled in ||
 || SPA | An empty `title` is replaced with the default name: the SPA type name and the item number, for example, `No fields #25` ||
 |#
@@ -423,7 +425,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `id` | Required field `id` is missing | Pass the item `id` ||
 || `id` | Field value must be 1 or greater | Pass a positive ID ||
 || `fields` | Required field `fields` is missing | Pass the `fields` object ||
-|| `assignedById` | This request requires data type `int` in field `assignedById` | Pass a value of the type specified in the field description. `null` in a string field also causes this error ||
+|| `assignedById` | This request requires data type `int` in field `assignedById` | Pass a value of the type specified in the field description. `null` in a field whose type does not allow `null`, such as `title`, also causes this error ||
 || `CRM_FIELD_ERROR_REQUIRED` | Fields `#NAME#` and `#LAST_NAME#` cannot be both empty. Please complete at least one of them | Keep `name` or `lastName` filled in. The rule applies to contacts ||
 || `CRM_ITEM_UPDATE_ACCESS_DENIED` | You do not have permission to edit this item | The user has no permission to edit the item. The permission may depend on the item's current stage ||
 || — | Insufficient permission to change stage | The user's role does not allow moving the item from its current stage. This error has no `field` ||

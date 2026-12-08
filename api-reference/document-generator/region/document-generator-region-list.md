@@ -27,21 +27,21 @@ No parameters.
 
 - cURL (Webhook)
 
-  ```bash
-  curl -X POST \
-    -H "Accept: application/json" \
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.list
-  ```
+    ```bash
+    curl -X POST \
+      -H "Accept: application/json" \
+      https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.list
+    ```
 
 - cURL (OAuth)
 
-  ```bash
-  curl -X POST \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json" \
-    -d '{"auth":"**put_access_token_here**"}' \
-    https://**put_your_bitrix24_address**/rest/documentgenerator.region.list
-  ```
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{"auth":"**put_access_token_here**"}' \
+      https://**put_your_bitrix24_address**/rest/documentgenerator.region.list
+    ```
 
 - JS (TS)
 
@@ -57,10 +57,10 @@ No parameters.
       id?: string
       code: string
       title: string
-      languageId: string
-      formatDate?: string
-      formatDatetime?: string
-      formatName?: string
+      languageId: string | null
+      formatDate?: string | null
+      formatDatetime?: string | null
+      formatName?: string | null
     }
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
@@ -125,67 +125,67 @@ No parameters.
 
 - Python
 
-  ```python
-  from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
-  try:
-      bitrix_response = client.documentgenerator.region.list().response
-      result = bitrix_response.result
-      print(result)
-  except BitrixAPIError as error:
-      print(
-          "Bitrix API error",
-          f"error: {error.error}",
-          f"error_description: {error.error_description}",
-          sep="\n",
-      )
-  except BitrixSDKException as error:
-      print(f"Bitrix SDK error: {error.message}")
-  except Exception as error:
-      print(f"Unexpected error: {error}")
-  ```
+    try:
+        bitrix_response = client.documentgenerator.region.list().response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
 
 - PHP
 
-  ```php
-  try {
-      $response = $b24Service->core->call('documentgenerator.region.list');
-      $result = $response->getResponseData()->getResult();
-      print_r($result);
-  } catch (Throwable $e) {
-      echo $e->getMessage();
-  }
-  ```
+    ```php
+    try {
+        $response = $b24Service->core->call('documentgenerator.region.list');
+        $result = $response->getResponseData()->getResult();
+        print_r($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
 
 - BX24.js
 
-  ```js
-  BX24.callMethod(
-      'documentgenerator.region.list',
-      {},
-      function(result)
-      {
-          if (result.error())
-          {
-              console.error(result.error());
-          }
-          else
-          {
-              console.log(result.data());
-          }
-      }
-  );
-  ```
+    ```js
+    BX24.callMethod(
+        'documentgenerator.region.list',
+        {},
+        function(result)
+        {
+            if (result.error())
+            {
+                console.error(result.error());
+            }
+            else
+            {
+                console.log(result.data());
+            }
+        }
+    );
+    ```
 
 - PHP CRest
 
-  ```php
-  require_once('crest.php');
-  
-  $result = CRest::call('documentgenerator.region.list');
-  
-  print_r($result);
-  ```
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call('documentgenerator.region.list');
+
+    print_r($result);
+    ```
 
 - Go
 
@@ -213,8 +213,8 @@ HTTP Status: **200**
 
 The response may contain two types of elements:
 
-- A pre-installed region, which typically has `code`, `title`, `languageId`
-- A custom region, which may additionally have `id`, `formatDate`, `formatDatetime`, `formatName`
+- A pre-installed region with the fields `code`, `title`, `languageId`
+- A custom region, which has `id`, `formatDate`, `formatDatetime`, `formatName` in addition to these fields
 
 ```json
 {
@@ -301,28 +301,28 @@ The response may contain two types of elements:
 
 #### Object regions {#regions}
 
-The `regions` object can contain both pre-installed and custom regions.
+The keys of the `regions` object are region codes. The set of fields depends on the region type:
 
-- For a pre-installed region, the fields `code`, `title`, `languageId` are usually available
-- For a custom region, additional fields `id`, `formatDate`, `formatDatetime`, `formatName` may be returned
+- a pre-installed region returns only the fields `code`, `title`, `languageId`
+- a custom region returns the fields `id`, `code`, `title`, `languageId`, `formatDate`, `formatDatetime`, `formatName`. For a custom region, the `code` value equals `id`
 
 #|
 || **Name**
 `type` | **Description** ||
 || **id**
-[`string`](../../data-types.md) | Identifier of the custom region; this field may be absent for a pre-installed region ||
+[`string`](../../data-types.md) | Identifier of the custom region. This field is not returned for a pre-installed region ||
 || **code**
-[`string`](../../data-types.md) | Code of the region ||
+[`string`](../../data-types.md) | Code of the region. For a pre-installed region, this is a symbolic code, for example `de`; for a custom region, it is the `id` value ||
 || **title**
 [`string`](../../data-types.md) | Name of the region ||
 || **languageId**
-[`string`](../../data-types.md) | Language identifier of the region ||
+[`string`](../../data-types.md) | Language identifier of the region. If the language is not set for a custom region, `null` is returned ||
 || **formatDate**
-[`string`](../../data-types.md) | Date format for the custom region ||
+[`string`](../../data-types.md) | Date format. Returned only for a custom region; if the format is not set, `null` is returned ||
 || **formatDatetime**
-[`string`](../../data-types.md) | Date and time format for the custom region ||
+[`string`](../../data-types.md) | Date and time format. Returned only for a custom region; if the format is not set, `null` is returned ||
 || **formatName**
-[`string`](../../data-types.md) | Full name template for the custom region ||
+[`string`](../../data-types.md) | Full name template. Returned only for a custom region; if the template is not set, `null` is returned ||
 |#
 
 ## Error Handling

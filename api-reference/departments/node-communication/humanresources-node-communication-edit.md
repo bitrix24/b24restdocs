@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`humanresources`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with the "Edit Departments" or "Edit Teams" permission
+> Who can execute the method: a user with the permission to manage communications of the relevant type: "Manage department chats", "Manage department channels", "Manage department collabs", or the same permission for a team
 
 {% note info "" %}
 
@@ -39,9 +39,11 @@ Possible values:
 
 - `CHAT` — chat
 - `CHANNEL` — channel
-- `COLLAB` — collab ||
+- `COLLAB` — collab
+
+The value is case-insensitive, for example `chat` ||
 || **createDefault**
-[`boolean`](../../data-types.md) | Creates a default communication for the department or team.
+[`boolean`](../../data-types.md) | Creates a default communication for the department or team. The heads of the department or team become its members. If there is no head, the communication is not created
 
 Possible values:
 
@@ -50,11 +52,11 @@ Possible values:
 
 Default is `false` ||
 || **ids**
-[`array`](../../data-types.md) | Identifiers of communications to be bound.
+[`array`](../../data-types.md) | An array of numeric identifiers of communications to bind, for example `[22]`. Default is `[]`.
 
 Identifiers of chats and channels can be obtained using the [im.recent.list](../../chats/im-recent-list.md) method, and identifiers of collabs can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md) method. ||
 || **removeIds**
-[`array`](../../data-types.md) | Identifiers of communications to be unbound.
+[`array`](../../data-types.md) | An array of numeric identifiers of communications to unbind, for example `[18]`. Default is `[]`.
 
 Identifiers of related communications can be obtained using the [humanresources.node.communication.list](./humanresources-node-communication-list.md) method. ||
 || **withChildren**
@@ -67,6 +69,12 @@ Possible values:
 
 Default is `false` ||
 |#
+
+{% note warning "" %}
+
+The method does not verify that the communications from `ids` were bound. Nonexistent identifiers, communications the current user has no access to, and communications of a different type, for example a chat with `communicationType` = `CHANNEL`, are skipped without an error, and the method returns `success: true`. Check the result using the [humanresources.node.communication.list](./humanresources-node-communication-list.md) method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -90,7 +98,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"nodeId":15,"communicationType":"CHAT","ids":[21],"removeIds":[18],"createDefault":false,"withChildren":false}' \
+    -d '{"nodeId":15,"communicationType":"CHAT","ids":[22],"removeIds":[18],"createDefault":false,"withChildren":false}' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/humanresources.node.communication.edit
     ```
 
@@ -100,7 +108,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"nodeId":15,"communicationType":"CHAT","ids":[21],"removeIds":[18],"createDefault":false,"withChildren":false,"auth":"**put_access_token_here**"}' \
+    -d '{"nodeId":15,"communicationType":"CHAT","ids":[22],"removeIds":[18],"createDefault":false,"withChildren":false,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/api/humanresources.node.communication.edit
     ```
 
@@ -126,7 +134,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
         params: {
           nodeId: 15,
           communicationType: 'CHAT',
-          ids: [21],
+          ids: [22],
           removeIds: [18],
           createDefault: false,
           withChildren: false,
@@ -163,7 +171,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
             params: {
               nodeId: 15,
               communicationType: 'CHAT',
-              ids: [21],
+              ids: [22],
               removeIds: [18],
               createDefault: false,
               withChildren: false,
@@ -199,7 +207,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
             node_id=15,
             communication_type='CHAT',
             ids=[
-                21,
+                22,
             ],
             remove_ids=[
                 18,
@@ -221,6 +229,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
@@ -234,7 +243,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
                 [
                     'nodeId' => 15,
                     'communicationType' => 'CHAT',
-                    'ids' => [21],
+                    'ids' => [22],
                     'removeIds' => [18],
                     'createDefault' => false,
                     'withChildren' => false,
@@ -263,7 +272,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
         {
             nodeId: 15,
             communicationType: 'CHAT',
-            ids: [21],
+            ids: [22],
             removeIds: [18],
             createDefault: false,
             withChildren: false
@@ -287,7 +296,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
         [
             'nodeId' => 15,
             'communicationType' => 'CHAT',
-            'ids' => [21],
+            'ids' => [22],
             'removeIds' => [18],
             'createDefault' => false,
             'withChildren' => false,
@@ -306,7 +315,7 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     res, err := client.Core().Call(ctx, "humanresources.node.communication.edit", b24.Params{
     	"nodeId":            15,
     	"communicationType": "CHAT",
-    	"ids":               []int{21},
+    	"ids":               []int{22},
     	"removeIds":         []int{18},
     	"createDefault":     false,
     	"withChildren":      false,
@@ -354,11 +363,18 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object with the result of the operation ||
-|| **success**
-[`boolean`](../../data-types.md) | Value `true` if communications were changed ||
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Result Object {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **success**
+[`boolean`](../../data-types.md) | Value `true` if the request was processed. It does not confirm that all communications from `ids` were bound ||
 |#
 
 ## Error Handling
@@ -373,7 +389,7 @@ HTTP Status: **400**
         "validation": [
             {
                 "message": "Parameter \"communicationType\" is required.",
-                "field": "communicationType"
+                "field": "MISSING_COMMUNICATIONTYPE"
             }
         ]
     }
@@ -384,15 +400,19 @@ HTTP Status: **400**
 
 ### Possible Error Codes
 
+Errors are checked in the following order: required parameters, existence of the department or team, user permissions.
+
 #### Request Validation Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+The `field` key of the `validation` object contains a reason code, not a parameter name.
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `nodeId` | Parameter `"nodeId"` is required. | Provide the identifier of the department or team. ||
-|| `communicationType` | Parameter `"communicationType"` is required. | Provide the type of communication. ||
-|| `communicationType` | Invalid `"communicationType"` value. Allowed: `CHAT`, `CHANNEL`, `COLLAB`. | Provide one of the allowed values. ||
+|| `MISSING_NODEID` | Parameter "nodeId" is required. | Pass the identifier of the department or team in `nodeId` ||
+|| `MISSING_COMMUNICATIONTYPE` | Parameter "communicationType" is required. | Pass the communication type in `communicationType` ||
+|| `INVALID_COMMUNICATIONTYPE` | Invalid "communicationType" value. Allowed: CHAT, CHANNEL, COLLAB. | Pass one of the values `CHAT`, `CHANNEL`, `COLLAB` in `communicationType` ||
 |#
 
 #### Data Not Found Errors
@@ -401,7 +421,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `nodeId` | Object with identifier `#ID#` not found. | Specify an existing identifier of the department or team. ||
+|| `-` | Entity with ID `999` was not found | There is no department or team with the identifier from `nodeId`. Specify an existing identifier ||
 |#
 
 #### Access Errors
@@ -410,8 +430,12 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied. | Check the permission to modify communications of the department or team. ||
+|| `-` | Access denied | Check the permission to manage communications of the relevant type, for example "Manage department chats" or "Manage team collabs" ||
 |#
+
+#### Internal Error for an Invalid ids Format
+
+If you pass a string instead of an array or non-numeric values, for example `["abc"]`, in `ids` or `removeIds`, the method returns HTTP status **500** and the `INTERNAL_SERVER_ERROR` error with the text `Internal server error`. Pass an array of numbers.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

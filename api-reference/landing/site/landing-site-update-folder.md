@@ -25,7 +25,7 @@ The method `landing.site.updateFolder` updates the parameters of a site folder.
 || **scope**
 [`string`](../../data-types.md) | Internal scope of the landing. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **siteId*** 
 [`integer`](../../data-types.md) | Identifier of the site to which the folder belongs.
 
@@ -40,26 +40,36 @@ The folder identifier can be obtained using the [landing.site.getFolders](./land
 
 ### Parameter fields {#fields}
 
-{% include [Note on required parameters](../../../_includes/required.md) %}
-
 #|
 || **Name**
 `type` | **Description** ||
 || **TITLE**
-[`string`](../../data-types.md) | Title of the folder ||
+[`string`](../../data-types.md) | Title of the folder. An empty string is not allowed. If the parameter is not provided, the title does not change ||
 || **CODE**
-[`string`](../../data-types.md) | Symbolic code of the folder for the URL. The code cannot contain the character `/`. 
+[`string`](../../data-types.md) | Symbolic code of the folder for the page address, for example `services-catalog`. If the parameter is not provided, the code does not change. An empty string is not allowed.
 
-If the parameter is not provided, the current value of `CODE` for the folder is used ||
+The code must be unique among folders with the same `PARENT_ID` in this site. You cannot use the `/` character, single, double, and back quotes, `$`, `\`, `<`, `>`, parentheses and curly braces, or control characters ||
 || **PARENT_ID**
-[`integer`](../../data-types.md) | Identifier of the parent folder. 
+[`integer`](../../data-types.md) | Identifier of the parent folder of the same site. You cannot pass the identifier of the folder itself or of its nested folder.
 
-If the value is `0`, `null`, empty, or the parameter is not provided, the folder is moved to the root of the site ||
+If the value is `0`, `null`, or the parameter is not provided, the folder is moved to the root of the site ||
 || **INDEX_ID**
-[`integer`](../../data-types.md) | Identifier of the index page of the folder ||
+[`integer`](../../data-types.md) | Identifier of the home page of the folder. The page must belong to the same site.
+
+You can get the page identifier with the [landing.landing.getList](../page/methods/landing-landing-get-list.md) method ||
 || **ACTIVE**
-[`string`](../../data-types.md) | Active flag for the folder `Y/N` ||
+[`string`](../../data-types.md) | Folder publication flag:
+- `Y` — published
+- `N` — not published
+
+If the parameter is not provided, the value does not change ||
 |#
+
+{% note warning "" %}
+
+If `fields` does not contain `PARENT_ID`, the method moves the folder to the root of the site. To keep the folder in place, pass the current `PARENT_ID` from the [landing.site.getFolders](./landing-site-get-folders.md) response.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -79,11 +89,11 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
           "TITLE": "Services Catalog",
           "CODE": "services-catalog",
           "PARENT_ID": 0,
-          "INDEX_ID": 987,
+          "INDEX_ID": 1023,
           "ACTIVE": "Y"
         }
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.updateFolder.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.updateFolder"
     ```
 
 - cURL (OAuth)
@@ -98,12 +108,12 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
           "TITLE": "Services Catalog",
           "CODE": "services-catalog",
           "PARENT_ID": 0,
-          "INDEX_ID": 987,
+          "INDEX_ID": 1023,
           "ACTIVE": "Y"
         },
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.updateFolder.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.updateFolder"
     ```
 
 - JS (TS)
@@ -126,7 +136,7 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
             TITLE: 'Services Catalog',
             CODE: 'services-catalog',
             PARENT_ID: 0,
-            INDEX_ID: 987,
+            INDEX_ID: 1023,
             ACTIVE: 'Y',
           },
         },
@@ -166,7 +176,7 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
                 TITLE: 'Services Catalog',
                 CODE: 'services-catalog',
                 PARENT_ID: 0,
-                INDEX_ID: 987,
+                INDEX_ID: 1023,
                 ACTIVE: 'Y',
               },
             },
@@ -204,7 +214,7 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
                 "TITLE": "Services Catalog",
                 "CODE": "services-catalog",
                 "PARENT_ID": 0,
-                "INDEX_ID": 987,
+                "INDEX_ID": 1023,
                 "ACTIVE": "Y",
             },
         ).response
@@ -238,7 +248,7 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
                         'TITLE' => 'Services Catalog',
                         'CODE' => 'services-catalog',
                         'PARENT_ID' => 0,
-                        'INDEX_ID' => 987,
+                        'INDEX_ID' => 1023,
                         'ACTIVE' => 'Y',
                     ],
                 ]
@@ -267,7 +277,7 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
                 TITLE: 'Services Catalog',
                 CODE: 'services-catalog',
                 PARENT_ID: 0,
-                INDEX_ID: 987,
+                INDEX_ID: 1023,
                 ACTIVE: 'Y'
             }
         },
@@ -299,7 +309,7 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
                 'TITLE' => 'Services Catalog',
                 'CODE' => 'services-catalog',
                 'PARENT_ID' => 0,
-                'INDEX_ID' => 987,
+                'INDEX_ID' => 1023,
                 'ACTIVE' => 'Y',
             ],
         ]
@@ -328,7 +338,7 @@ If the value is `0`, `null`, empty, or the parameter is not provided, the folder
     		"TITLE":     "Services Catalog",
     		"CODE":      "services-catalog",
     		"PARENT_ID": 0,
-    		"INDEX_ID":  987,
+    		"INDEX_ID":  1023,
     		"ACTIVE":    "Y",
     	},
     })
@@ -392,11 +402,20 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `siteId`, `folderId`, or `fields` is missing ||
-|| `ACCESS_DENIED` | Site not found or access to it is denied ||
-|| `FOLDER_IS_NOT_UNIQUE` | A folder with this name already exists ||
-|| `SLASH_IS_NOT_ALLOWED` | Slash is not allowed in the folder address ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: fields | The `siteId`, `folderId`, or `fields` parameter is not passed. The text lists all missing parameters ||
+|| `400` | `TYPE_ERROR` | Invalid type of the call argument: fields | A non-object value is passed in `fields` ||
+|| `400` | `TYPE_ERROR` | Invalid type of a call argument. | A non-numeric value is passed in `siteId` or `folderId` ||
+|| `400` | `ACCESS_DENIED` | Site was not found or access was denied | There is no site with this `siteId`, or the user does not have the "edit" access permission for this site ||
+|| `400` | `ACCESS_DENIED` | Folder not found or access denied. | The `folderId` or `fields.PARENT_ID` folder does not exist in the `siteId` site ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `MOVE_RESTRICTION` | Cannot move folder. | The identifier of the folder itself or of its nested folder is passed in `fields.PARENT_ID` ||
+|| `400` | `FOLDER_INDEX_OUT_OF_SITE` | The folder index page must be a page of the same site. | The page from `fields.INDEX_ID` belongs to another site or does not exist ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field Folder name is required. | An empty string is passed in `fields.TITLE` ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field Folder symbolic code is required. | An empty string is passed in `fields.CODE` ||
+|| `400` | `FOLDER_IS_NOT_UNIQUE` | Folder with this name already exists | A folder with this `CODE` already exists in this site at the same nesting level ||
+|| `400` | `SLASH_IS_NOT_ALLOWED` | Folder address cannot include slash characters. | The character `/` is passed in `fields.CODE` ||
+|| `400` | `WRONG_CODE_CHARS` | Folder address contains forbidden characters. | A forbidden character is passed in `fields.CODE`: a quote, `$`, `\`, `<`, `>`, a bracket, or a control character ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

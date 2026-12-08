@@ -16,10 +16,11 @@ Use this reference when:
 - a field has a CRM type, such as `crm_status`, `crm_multifield`, or `crm_entity`
 - you need the numeric or symbolic code of a CRM object type
 - you need to build a value to write: a [binding to a CRM item](#crm-binding-format), an [activity file](#diskfile) or a [timeline comment file](#attached_diskfile), or an [address](#crm_user_field_address)
+- you need to [clear a field value](#clear-field-value)
 
 {% note info "" %}
 
-This reference describes the types of the previous API version — the `crm.deal.*`, `crm.item.*`, and other methods called at `/rest/`. The value formats of the [Bind To CRM Items](#crm-binding-format) and [Address](#crm_user_field_address) user fields are described for both versions.
+This reference describes the types of the previous API version — the `crm.deal.*`, `crm.item.*`, and other methods called at `/rest/`. The value formats of the [Bind To CRM Items](#crm-binding-format) and [Address](#crm_user_field_address) user fields and the [ways to clear a field value](#clear-field-value) are described for both versions.
 
 - For new integrations, use [REST 3.0](../rest-v3.md) — its methods are called at `/rest/api/`. Many methods have kept their names, such as `crm.deal.get`; equivalents for the rest are listed in [{#T}](./migration.md).
 - Currencies, SPA types, the timeline, and some other methods are available only in the previous version for now. See the list in the [What REST 3.0 Does Not Support Yet](./migration.md#previous-only) section.
@@ -700,6 +701,84 @@ Tiergartenstraße 17, 10785 Berlin, Germany|52.5096;13.3700|453
 When writing, pass a string in the `{address}|{latitude};{longitude}` format — it is retained as is, without an identifier. If you pass only the address text, Bitrix24 creates the address in the location module and adds empty coordinates and the identifier itself: `{address}|;|{address ID}`.
 
 Requisite addresses work differently: they are stored in separate fields — street, city, postal code, and others. They are described in [CRM Company Details Addresses](./requisites/addresses/index.md).
+
+## How to Clear a Field Value {#clear-field-value}
+
+To leave a field value unchanged, do not pass the field in the request. To clear a field, pass an empty value that the method accepts: REST 3.0 and the previous API version accept different empty values.
+
+### In REST 3.0 {#clear-field-value-v3}
+
+In the [crm.&lt;type&gt;.update](./rest-v3/items/crm-entity-update-rest-v3.md) methods, `null` clears a single field, and an empty array `[]` clears a multiple field:
+
+```json
+{
+    "id": 15,
+    "fields": {
+        "UF_CRM_1687529546": null,
+        "UF_CRM_1687529600": [],
+        "companyId": null
+    }
+}
+```
+
+The method checks the value type. It does not write a value of a different type and returns the `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION` or `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` error. For example, `""` in a date field returns the error "This request requires data type `Bitrix\Main\Type\Date` in field `UF_CRM_1687529546`". The method responds the same way to `""`, `0`, `"0"`, and `false` in a field of the `date`, `datetime`, `enumeration`, `employee`, `crm`, `money`, or `address` type, and to `null` and `""` in a multiple field.
+
+Exceptions:
+
+- string fields of the `string` and `url` types, as well as `comments` and `sourceDescription`, are also cleared by `""`. The value `"0"` in `comments` also clears the comment, while other string fields retain the string `0`
+- fields with a value from a directory — user fields of the `crm_status` type, `sourceId`, and `typeId` — do not accept `""`: the method returns the error "Field value is not one of the possible values". Only `null` clears them
+- a field of the `boolean` type cannot be left empty: `null` and `false` write "no"
+- `opportunity` becomes `0` after `null`
+- `title`, `closeTime`, `beginTime`, and `assignedById` cannot be cleared: the method returns a data type error for `null`. The method skips an empty `title` or replaces it with the default name — see [differences between object types](./rest-v3/items/crm-entity-update-rest-v3.md#types)
+- `contactId` is read-only. To unbind all contacts from a deal, pass `contactsId: []`
+- files are deleted according to the rules in [{#T}](../files/how-to-update-files.md)
+
+To remove a single value from a multiple field, pass an array without that value or use the [crm.&lt;type&gt;.deletefieldvalue](./rest-v3/items/crm-entity-delete-field-value-rest-v3.md) method.
+
+### In the Previous Version {#clear-field-value-previous}
+
+In the methods of the previous version, an empty string `""` clears a field. This clears fields of most types both in the universal [crm.item.update](./universal/crm-item-update.md) method and in object methods such as [crm.deal.update](./deals/crm-deal-update.md), [crm.lead.update](./leads/crm-lead-update.md), and [crm.contact.update](./contacts/crm-contact-update.md). The exceptions are listed in the tables below.
+
+The methods handle other empty values — `null`, `0`, `"0"`, `[]`, `false` — in different ways. A method may skip such a value without an error, write `0`, or write the string `Array`. For example, `crm.deal.update` does not clear a date if you pass `"0"` or `null` in it: the method returns `true`, and the field keeps the previous date.
+
+#### Single Fields {#clear-single-field}
+
+#|
+|| **Field type** | **crm.deal.update and other object methods** | **crm.item.update** ||
+|| `string`, `url`, `crm_status` | `""` or `null`. The values `0` and `"0"` write the string `0`, and `[]` writes the string `Array` | `""`, `null`, `0`, `[]`, or `false`. The value `"0"` writes the string `0` ||
+|| `integer` | `""`. The values `null`, `0`, `"0"`, `[]`, and `false` write `0` | `""`, `null`, `[]`, or `false`. The values `0` and `"0"` write `0` ||
+|| `double` | `""` or `null`. The values `0`, `"0"`, `[]`, and `false` write `0` | `""`, `null`, `[]`, or `false`. The values `0` and `"0"` write `0` ||
+|| `date`, `datetime` | Only `""`. The method skips the values `null`, `0`, `"0"`, `[]`, and `false` without an error, and the date does not change | `""`, `null`, `0`, `"0"`, `[]`, or `false` ||
+|| `boolean` | The field cannot be left empty: `""`, `null`, `0`, `"0"`, `[]`, and `false` write `0` — "no" | The field cannot be left empty: `""`, `null`, `0`, `"0"`, `[]`, and `false` write `0` — "no" ||
+|| `enumeration` | `""` or `null`. The values `0`, `"0"`, `[]`, and `false` write `0`, which is not an option in the list | `""`, `null`, `0`, `"0"`, `[]`, or `false` ||
+|| `employee` | `""` or `null`. The values `0`, `"0"`, `[]`, and `false` write `0` | `""`, `null`, `0`, `"0"`, `[]`, or `false` ||
+|| `crm` | `""`, `null`, `[]`, or `false`. The values `0` and `"0"` write `0` | `""`, `null`, `0`, `"0"`, `[]`, or `false` ||
+|| `money` | `""`, `null`, `[]`, or `false`. The values `0` and `"0"` write a zero amount | `""`, `null`, `0`, `"0"`, `[]`, or `false` ||
+|| `address` | `""`, `null`, `0`, `"0"`, or `false`. The value `[]` creates an address with the text `Array` | `""`, `null`, `0`, `"0"`, `[]`, or `false` ||
+|| `file` | The ways to delete a file are described in [{#T}](../files/how-to-update-files.md) | The ways to delete a file are described in [{#T}](../files/how-to-update-files.md) ||
+|#
+
+Some system fields of a deal are cleared differently:
+
+- `CLOSEDATE` and `BEGINDATE` cannot be cleared: after `""` and other empty values, the field keeps the previous date
+- `ASSIGNED_BY_ID` cannot be cleared: a deal always has a responsible person
+- `OPPORTUNITY` becomes `0` after any empty value
+- `PROBABILITY` is cleared by `""`. In `crm.item.update`, `null` also clears the field, while in `crm.deal.update` the value `null` writes `0`
+- `CONTACT_ID` is cleared by `""` and `0`. In `crm.deal.update`, the method skips the value `null`, and the contact remains. To unbind contacts, use the [crm.deal.contact.items.delete](./deals/contacts/crm-deal-contact-items-delete.md) method
+
+#### Multiple Fields {#clear-multiple-field}
+
+In object methods such as `crm.deal.update`, a multiple field is cleared by `""` or `[]`. A multiple field of the `date` or `datetime` type is cleared only by `""`: the method skips the value `[]`. The method skips the value `null` for fields of all types, and the old values remain.
+
+In `crm.item.update`, a multiple field of an SPA item is cleared by `[]`, `""`, or `null`.
+
+{% note warning "" %}
+
+The `crm.item.update` method does not clear multiple user fields of a deal. The method returns `null` in these fields in the response, but the deal keeps the previous values. To clear a multiple field of a deal, pass `""` in the [crm.deal.update](./deals/crm-deal-update.md) method.
+
+{% endnote %}
+
+To remove a single value from a multiple field, pass an array without that value. Remove values from multifields — phone numbers, email, websites, and messengers — according to the rules in the [crm_multifield](#crm_multifield) section.
 
 ## Language Identifiers for Bitrix24 {#lang-ids}
 

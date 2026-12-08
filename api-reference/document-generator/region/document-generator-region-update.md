@@ -25,9 +25,13 @@ The method `documentgenerator.region.update` updates a user-defined region by it
 || **id***
 [`integer`](../../data-types.md) | Identifier of the user-defined region.
 
-You can obtain the identifier after [creating a region](./document-generator-region-add.md) or by using the [method to get the list of regions](./document-generator-region-list.md) ||
+You can obtain the identifier after [creating a region](./document-generator-region-add.md) or by using the [method to get the list of regions](./document-generator-region-list.md).
+
+If you pass the code of a predefined region, for example `de`, the method does not change the region, does not return an error, and returns its current data ||
 || **fields***
-[`object`](../../data-types.md) | Parameters for updating [(detailed description)](#fields) ||
+[`object`](../../data-types.md) | Parameters for updating [(detailed description)](#fields).
+
+Pass only the fields you need to change. Fields that are not passed retain their current values ||
 |#
 
 ### Parameter fields {#fields}
@@ -36,7 +40,7 @@ You can obtain the identifier after [creating a region](./document-generator-reg
 || **Name**
 `type` | **Description** ||
 || **title**
-[`string`](../../data-types.md) | New name of the region ||
+[`string`](../../data-types.md) | New name of the region. An empty string is not allowed ||
 || **languageId**
 [`string`](../../data-types.md) | Identifier of the region's language, for example `de` ||
 || **formatDate**
@@ -68,12 +72,14 @@ Possible modifiers include:
 
 The keys of the object are strings and can be defined arbitrarily depending on the template. The values of the keys are also strings.
 
+The method updates phrases with the passed codes and adds new ones. Phrases with codes not included in the request are retained.
+
 To understand which fields are used in the document template, retrieve their list using the [documentgenerator.template.getfields](../templates/document-generator-template-get-fields.md) method. This will help you determine which template values require their own language phrases.
 
 Examples:
 
 - `TAX_INCLUDED`: `Tax included in the price`
-- `TAX_NOT_INCLUDED`: `VAT not included in the price`
+- `TAX_NOT_INCLUDED`: `Tax not included in the price`
 ||
 |#
 
@@ -85,247 +91,247 @@ Examples:
 
 - cURL (Webhook)
 
-  ```bash
-  curl -X POST \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json" \
-    -d '{
-      "id": 1,
-      "fields": {
-        "title": "Germany (User-defined)",
-        "formatDate": "YYYY-MM-DD",
-        "phrases": {
-          "TAX_INCLUDED": "Tax included in the price"
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "id": 1,
+        "fields": {
+          "title": "Germany (User-defined)",
+          "formatDate": "YYYY-MM-DD",
+          "phrases": {
+            "TAX_INCLUDED": "Tax included in the price"
+          }
         }
-      }
-    }' \
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.update
-  ```
+      }' \
+      https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.update
+    ```
 
 - cURL (OAuth)
 
-  ```bash
-  curl -X POST \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json" \
-    -d '{
-      "id": 1,
-      "fields": {
-        "title": "Germany (User-defined)",
-        "formatDate": "YYYY-MM-DD",
-        "phrases": {
-          "TAX_INCLUDED": "Tax included in the price"
-        }
-      },
-      "auth": "**put_access_token_here**"
-    }' \
-    https://**put_your_bitrix24_address**/rest/documentgenerator.region.update
-  ```
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "id": 1,
+        "fields": {
+          "title": "Germany (User-defined)",
+          "formatDate": "YYYY-MM-DD",
+          "phrases": {
+            "TAX_INCLUDED": "Tax included in the price"
+          }
+        },
+        "auth": "**put_access_token_here**"
+      }' \
+      https://**put_your_bitrix24_address**/rest/documentgenerator.region.update
+    ```
 
 - JS (TS)
 
-  ```ts
-  // This snippet is an ES module: top-level await requires type="module" or a bundler.
-  // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
-  import { Text } from '@bitrix24/b24jssdk'
-  import type { B24Frame } from '@bitrix24/b24jssdk'
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-  declare const $b24: B24Frame
+    declare const $b24: B24Frame
 
-  // Shape of the payload returned in result (match the "response handling" section of the page)
-  type RegionUpdateResult = {
-    region: {
-      id: string
-      title: string
-      languageId: string
-      formatDate: string
-      formatDatetime: string
-      formatName: string
-      phrases: Record<string, string>
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type RegionUpdateResult = {
+      region: {
+        id: string
+        title: string
+        languageId: string | null
+        formatDate: string | null
+        formatDatetime: string | null
+        formatName: string | null
+        phrases: Record<string, string> | []
+      }
     }
-  }
 
-  try {
-    const response = await $b24.actions.v2.call.make<RegionUpdateResult>({
-      method: 'documentgenerator.region.update',
-      params: {
-        id: 1,
-        fields: {
-          title: 'Germany (Custom)',
-          formatDate: 'YYYY-MM-DD',
-          phrases: {
-            TAX_INCLUDED: 'Tax is included in the price',
+    try {
+      const response = await $b24.actions.v2.call.make<RegionUpdateResult>({
+        method: 'documentgenerator.region.update',
+        params: {
+          id: 1,
+          fields: {
+            title: 'Germany (User-defined)',
+            formatDate: 'YYYY-MM-DD',
+            phrases: {
+              TAX_INCLUDED: 'Tax included in the price',
+            },
           },
         },
-      },
-      requestId: Text.getUuidRfc4122()
-    })
+        requestId: Text.getUuidRfc4122()
+      })
 
-    // The payload is available only on a successful response
-    if (!response.isSuccess) {
-      console.error(response.getErrorMessages().join('; '))
-    } else {
-      const result = response.getData()!.result
-      console.info(result.region.id, result.region.title, result.region.languageId)
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info(result.region.id, result.region.title, result.region.languageId)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
     }
-  } catch (error) {
-    // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
-    console.error(error)
-  }
-  ```
+    ```
 
 - JS (UMD)
 
-  ```html
-  <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
-  <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
-  <script>
-    async function updateRegion() {
-      try {
-        // Initialize the SDK inside a Bitrix24 frame
-        const $b24 = await B24Js.initializeB24Frame()
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function updateRegion() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
 
-        const response = await $b24.actions.v2.call.make({
-          method: 'documentgenerator.region.update',
-          params: {
-            id: 1,
-            fields: {
-              title: 'Germany (Custom)',
-              formatDate: 'YYYY-MM-DD',
-              phrases: {
-                TAX_INCLUDED: 'Tax is included in the price',
+          const response = await $b24.actions.v2.call.make({
+            method: 'documentgenerator.region.update',
+            params: {
+              id: 1,
+              fields: {
+                title: 'Germany (User-defined)',
+                formatDate: 'YYYY-MM-DD',
+                phrases: {
+                  TAX_INCLUDED: 'Tax included in the price',
+                },
               },
             },
-          },
-          requestId: B24Js.Text.getUuidRfc4122()
-        })
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
-        // The payload is available only on a successful response
-        if (!response.isSuccess) {
-          console.error(response.getErrorMessages().join('; '))
-          return
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info(result.region.id, result.region.title, result.region.languageId)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
         }
-
-        const result = response.getData().result
-        console.info(result.region.id, result.region.title, result.region.languageId)
-      } catch (error) {
-        // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
-        console.error(error)
       }
-    }
 
-    document.addEventListener('DOMContentLoaded', updateRegion)
-  </script>
-  ```
+      document.addEventListener('DOMContentLoaded', updateRegion)
+    </script>
+    ```
 
 - Python
 
-  ```python
-  from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
-  region_fields = {
-      "title": "Germany (Custom)",
-      "formatDate": "YYYY-MM-DD",
-      "phrases": {
-          "TAX_INCLUDED": "Tax included in the price",
-      },
-  }
+    region_fields = {
+        "title": "Germany (User-defined)",
+        "formatDate": "YYYY-MM-DD",
+        "phrases": {
+            "TAX_INCLUDED": "Tax included in the price",
+        },
+    }
 
-  try:
-      bitrix_response = client.documentgenerator.region.update(
-          bitrix_id=1,
-          fields=region_fields,
-      ).response
-      result = bitrix_response.result
-      print(result)
-  except BitrixAPIError as error:
-      print(
-          "Bitrix API error",
-          f"error: {error.error}",
-          f"error_description: {error.error_description}",
-          sep="\n",
-      )
-  except BitrixSDKException as error:
-      print(f"Bitrix SDK error: {error.message}")
-  except Exception as error:
-      print(f"Unexpected error: {error}")
-  ```
+    try:
+        bitrix_response = client.documentgenerator.region.update(
+            bitrix_id=1,
+            fields=region_fields,
+        ).response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
 
 - PHP
 
-  ```php
-  try {
-      $response = $b24Service->core->call(
-          'documentgenerator.region.update',
-          [
-              'id' => 1,
-              'fields' => [
-                  'title' => 'Germany (User-defined)',
-                  'formatDate' => 'YYYY-MM-DD',
-                  'phrases' => [
-                      'TAX_INCLUDED' => 'Tax included in the price',
-                  ],
-              ],
-          ]
-      );
-  
-      $result = $response->getResponseData()->getResult();
-      print_r($result);
-  } catch (Throwable $e) {
-      echo $e->getMessage();
-  }
-  ```
+    ```php
+    try {
+        $response = $b24Service->core->call(
+            'documentgenerator.region.update',
+            [
+                'id' => 1,
+                'fields' => [
+                    'title' => 'Germany (User-defined)',
+                    'formatDate' => 'YYYY-MM-DD',
+                    'phrases' => [
+                        'TAX_INCLUDED' => 'Tax included in the price',
+                    ],
+                ],
+            ]
+        );
+
+        $result = $response->getResponseData()->getResult();
+        print_r($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
 
 - BX24.js
 
-  ```js
-  BX24.callMethod(
-      'documentgenerator.region.update',
-      {
-          id: 1,
-          fields: {
-              title: 'Germany (User-defined)',
-              formatDate: 'YYYY-MM-DD',
-              phrases: {
-                  TAX_INCLUDED: 'Tax included in the price'
-              }
-          }
-      },
-      function(result)
-      {
-          if (result.error())
-          {
-              console.error(result.error());
-          }
-          else
-          {
-              console.log(result.data());
-          }
-      }
-  );
-  ```
+    ```js
+    BX24.callMethod(
+        'documentgenerator.region.update',
+        {
+            id: 1,
+            fields: {
+                title: 'Germany (User-defined)',
+                formatDate: 'YYYY-MM-DD',
+                phrases: {
+                    TAX_INCLUDED: 'Tax included in the price'
+                }
+            }
+        },
+        function(result)
+        {
+            if (result.error())
+            {
+                console.error(result.error());
+            }
+            else
+            {
+                console.log(result.data());
+            }
+        }
+    );
+    ```
 
 - PHP CRest
 
-  ```php
-  require_once('crest.php');
-  
-  $result = CRest::call(
-      'documentgenerator.region.update',
-      [
-          'id' => 1,
-          'fields' => [
-              'title' => 'Germany (User-defined)',
-              'formatDate' => 'YYYY-MM-DD',
-              'phrases' => [
-                  'TAX_INCLUDED' => 'Tax included in the price',
-              ],
-          ],
-      ]
-  );
-  
-  print_r($result);
-  ```
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'documentgenerator.region.update',
+        [
+            'id' => 1,
+            'fields' => [
+                'title' => 'Germany (User-defined)',
+                'formatDate' => 'YYYY-MM-DD',
+                'phrases' => [
+                    'TAX_INCLUDED' => 'Tax included in the price',
+                ],
+            ],
+        ]
+    );
+
+    print_r($result);
+    ```
 
 - Go
 
@@ -383,7 +389,7 @@ HTTP Status: **200**
             "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
             "phrases": {
                 "TAX_INCLUDED": "Tax included in the price",
-                "TAX_NOT_INCLUDED": "VAT not included in the price"
+                "TAX_NOT_INCLUDED": "Tax not included in the price"
             }
         }
     },
@@ -438,7 +444,7 @@ HTTP Status: **200**
 || **formatName**
 [`string`](../../data-types.md) | Full name template ||
 || **phrases**
-[`object`](../../data-types.md) | Set of phrases in the format `code: text`, where keys and values are strings.
+[`object`](../../data-types.md) | Set of phrases in the format `code: text`, where keys and values are strings. If there are no phrases, an empty array `[]` is returned.
 
 Examples of keys: `TAX_INCLUDED`, `TAX_NOT_INCLUDED`
 
@@ -466,6 +472,7 @@ HTTP Status: **400**
 || `400` | `100` | Could not find value for parameter {id} | Required parameter `id` is missing ||
 || `400` | `0` | Region not found | The parameter `id` refers to a non-existent region ||
 || `400` | `100` | Could not find value for parameter {fields} | Required parameter `fields` is missing ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field TITLE is required | An empty `title` value is passed in `fields` ||
 || `400` | `0` | You do not have permissions to modify templates | Insufficient permissions to modify document generator templates ||
 |#
 

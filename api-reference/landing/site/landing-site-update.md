@@ -25,7 +25,9 @@ The method `landing.site.update` updates the parameters of the site.
 || **scope**
 [`string`](../../data-types.md) | Internal scope of the landing. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md).
+
+The `scope` value must match the current site type, not the new `fields.TYPE` value. If the site does not belong to the passed `scope`, the method returns the `ACCESS_DENIED` error ||
 || **id*** 
 [`integer`](../../data-types.md) | Identifier of the site.
 
@@ -42,30 +44,41 @@ The site identifier can be obtained using the [landing.site.getList](./landing-s
 || **TITLE**
 [`string`](../../data-types.md) | Title of the site, up to `255` characters ||
 || **CODE**
-[`string`](../../data-types.md) | Symbolic code of the site. If an empty string is passed, the code is generated from `TITLE` or from the string `site`. 
+[`string`](../../data-types.md) | Symbolic code of the site. If an empty string is passed, the code is generated from `TITLE` or from the string `site`.
 
-The code cannot contain `/`, and a code consisting solely of digits receives the prefix `site`, with a maximum length of `253` characters. 
+The code cannot contain `/`, and a code consisting solely of digits receives the prefix `site`, with a maximum length of `253` characters.
 
-If the code is already taken in the domain, a numeric suffix is automatically added ||
+The code must be unique within the site domain. How the method handles a code that is already taken depends on whether the `DOMAIN_ID` parameter is passed together with `CODE`:
+
+- `DOMAIN_ID` is not passed, or the identifier of the current site domain is passed — the method adds a numeric suffix to the code, for example `support-portal2`, and saves the site without an error
+- `DOMAIN_ID` is passed as a domain name — the method does not add a suffix and returns the `CODE_IS_NOT_UNIQUE` error if the code is taken by another site in the current site domain ||
 || **TYPE**
-[`string`](../../data-types.md) | Type of the site. Supported types are `PAGE`, `STORE`, `SMN`, `KNOWLEDGE`, `GROUP`, `MAINPAGE`. 
+[`string`](../../data-types.md) | New type of the site. Supported types are `PAGE`, `STORE`, `SMN`, `KNOWLEDGE`, `GROUP`, `VIBE`. The `MAINPAGE` value and other values outside the list lead to the `BX_INVALID_VALUE` error.
 
-This is the internal type of the landing, related to the internal `scope` [(detailed description)](../types.md) ||
+Unlike [landing.site.add](./landing-site-add.md), the method does not check the new type against the `scope` parameter: the type changes to any type from the list, for example `PAGE` to `STORE` or `KNOWLEDGE`. After the type change, the site moves to a different `scope`. For example, after changing `PAGE` to `KNOWLEDGE`, the site is not returned by [landing.site.getList](./landing-site-get-list.md) without the `scope` parameter, and subsequent method calls for it must be made with `scope` set to `KNOWLEDGE` [(detailed description)](../types.md) ||
 || **DOMAIN_ID**
-[`integer`](../../data-types.md) \| [`string`](../../data-types.md) | Domain of the site. Usually, the domain name is passed. For sites of types `PAGE`, `STORE`, `SMN`, if the parameter is not passed or an empty string is provided, the parameter value is ignored. For `GROUP`, `KNOWLEDGE`, and `MAINPAGE`, the parameter is usually not passed.
+[`integer`](../../data-types.md) \| [`string`](../../data-types.md) | Domain of the site. In Bitrix24, the domain name is passed. If the key is not passed or an empty string is passed, the site domain does not change. The `GROUP`, `KNOWLEDGE`, and `VIBE` types do not use a separate domain, so the parameter is not passed. If a value that is not a domain name is passed, for example a numeric domain identifier, the method returns the `DOMAIN_IS_INCORRECT` error.
 
-For 1C-Bitrix: Site Management, provide the identifier of an existing domain. A domain name as a string is not supported, and the method will return an error ||
+In 1C-Bitrix: Site Management, provide the identifier of an existing domain. If a domain name or the identifier of a non-existent domain is passed, the method returns the `DOMAIN_NOT_FOUND` error ||
 || **DESCRIPTION**
 [`string`](../../data-types.md) | Description of the site, up to `255` characters ||
 || **XML_ID**
 [`string`](../../data-types.md) | External identifier of the site ||
+|| **LANG**
+[`string`](../../data-types.md) | Two-letter code of the site's language zone, for example `en`, `de`, `fr`. The first two characters of the value are saved, and the language code is not validated ||
+|| **TPL_ID**
+[`integer`](../../data-types.md) | Identifier of the [view template](../template/index.md) of the site. The list of templates is returned by the [landing.template.getList](../template/landing-template-get-list.md) method. The template's existence is not checked ||
 || **LANDING_ID_INDEX**
 [`integer`](../../data-types.md) | Identifier of the site page that will be the main one ||
 || **LANDING_ID_404**
-[`integer`](../../data-types.md) | Identifier of the 404 error page ||
+[`integer`](../../data-types.md) | Identifier of the `404` error page ||
 || **LANDING_ID_503**
-[`integer`](../../data-types.md) | Identifier of the 503 error page ||
+[`integer`](../../data-types.md) | Identifier of the `503` error page ||
+|| **ADDITIONAL_FIELDS**
+[`object`](../../data-types.md) | Additional fields of the site, for example `{"THEME_USE": "Y", "THEME_COLOR": "#ff6366"}`. The method changes only the passed codes, and the other additional fields are retained. Available codes and values are described in the article [Additional Website Fields](./additional-fields.md) ||
 |#
+
+Pass in `fields` only the fields that need to be changed. The method ignores the `ACTIVE`, `SPECIAL`, and `TPL_CODE` fields without an error: publication is managed by the [landing.site.publication](./landing-site-publication.md) and [landing.site.unpublic](./landing-site-unpublic.md) methods.
 
 Identifiers for the pages `LANDING_ID_INDEX`, `LANDING_ID_404`, and `LANDING_ID_503` can be obtained using the [landing.landing.getList](../page/methods/landing-landing-get-list.md) method.
 
@@ -89,7 +102,7 @@ Identifiers for the pages `LANDING_ID_INDEX`, `LANDING_ID_404`, and `LANDING_ID_
           "LANDING_ID_INDEX": 987
         }
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.update.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.update"
     ```
 
 - cURL (OAuth)
@@ -107,7 +120,7 @@ Identifiers for the pages `LANDING_ID_INDEX`, `LANDING_ID_404`, and `LANDING_ID_
         },
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.update.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.update"
     ```
 
 - JS (TS)
@@ -382,19 +395,26 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` or `fields` is missing ||
-|| `ACCESS_DENIED` | Insufficient rights to modify the site or specific fields ||
-|| `DOMAIN_NOT_FOUND` | A non-existent domain was specified ||
-|| `DOMAIN_IS_INCORRECT` | An incorrect format of the domain name was provided ||
-|| `DOMAIN_EXIST_TRASH` | The domain is already linked to a site in the trash ||
-|| `DOMAIN_DISABLE` | A prohibited domain name cannot be used in Bitrix24 ||
-|| `DOMAIN_EXIST` | The domain is already occupied ||
-|| `CODE_IS_NOT_UNIQUE` | The site code is not unique within the domain ||
-|| `SLASH_IS_NOT_ALLOWED` | The character `/` was passed in `fields.CODE` ||
-|| `CONTROLLER_ERROR_BADRESPONSE` | Unrecognized response from the external domain registration service ||
-|| `CONTROLLER_ERROR_BADLICENSE` | License error in the external domain registration service ||
-|| `CONTROLLER_ERROR_<ERROR_CODE>` | Error from the external domain registration service with code `<ERROR_CODE>` ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is not passed ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: fields | The required parameter `fields` is not passed ||
+|| `400` | `TYPE_ERROR` | Invalid type of the call argument: fields | A non-object value is passed in `fields` ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field Site name is required. | An empty string is passed in `fields.TITLE` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `ACCESS_DENIED` | Site edit access was denied. | A site with this `id` is not found, the user does not have the "edit settings" access permission for the site, or the site does not belong to the passed `scope` ||
+|| `400` | `BX_INVALID_VALUE` | The value of "Type" is invalid. | A value outside the list is passed in `fields.TYPE`, for example `MAINPAGE` ||
+|| `400` | `SLASH_IS_NOT_ALLOWED` | The site URL must not include a slash character. | The character `/` is passed in the middle of `fields.CODE` ||
+|| `400` | `WRONG_CODE_CHARS` | Site address contains forbidden characters. | `fields.CODE` contains forbidden characters: single, double, or back quotes, `$`, `\`, `<`, `>`, parentheses or curly braces, control characters ||
+|| `400` | `CODE_IS_NOT_UNIQUE` | The site symbolic code is not unique on this domain. | A domain name is passed in `fields.DOMAIN_ID` together with `fields.CODE`, and the code is already taken by another site in the current site domain. Without `DOMAIN_ID`, the method does not return this error but adds a numeric suffix to the code ||
+|| `400` | `DOMAIN_IS_INCORRECT` | The site address is incorrect. Only the following characters are possible: "a-z", "0-9", "-", ".". | In Bitrix24, a value that is not a domain name is passed in `fields.DOMAIN_ID`: invalid characters, no domain zone, or a numeric domain identifier ||
+|| `400` | `DOMAIN_DISABLE` | You cannot use the word "bitrix" in your domain name. | A domain with the word `bitrix` is passed in `fields.DOMAIN_ID` ||
+|| `400` | `DOMAIN_EXIST` | This domain already exists. | The domain from `fields.DOMAIN_ID` is already linked to another site ||
+|| `400` | `DOMAIN_EXIST_TRASH` | This domain already exists but assigned to a site currently in the Recycle Bin. Please unassign the site first, then try again. | The domain from `fields.DOMAIN_ID` is linked to a site in the trash ||
+|| `400` | `DOMAIN_NOT_FOUND` | Domain does not exist. | In 1C-Bitrix: Site Management, the identifier of a non-existent domain is passed in `fields.DOMAIN_ID` ||
+|| `400` | `CONTROLLER_ERROR_BADRESPONSE` | Unknown license server response. | Error from the external domain registration service ||
+|| `400` | `CONTROLLER_ERROR_BADLICENSE` | Your license might have expired, or the license key is invalid. | The domain registration service did not accept the license ||
+|| `400` | `CONTROLLER_ERROR_<ERROR_CODE>` | Registration service error text | Error from the external domain registration service, the code depends on the service response ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | Internal error while executing the method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -403,5 +423,8 @@ HTTP Status: **400**
 
 - [{#T}](./landing-site-add.md)
 - [{#T}](./landing-site-get-list.md)
-- [{#T}](./landing-site-publication.md)
 - [{#T}](./landing-site-delete.md)
+- [{#T}](./landing-site-publication.md)
+- [{#T}](../types.md)
+- [{#T}](./base-fields.md)
+- [{#T}](./additional-fields.md)

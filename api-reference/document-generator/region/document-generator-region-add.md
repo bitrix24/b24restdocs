@@ -34,13 +34,13 @@ The method `documentgenerator.region.add` adds a new custom region.
 || **title***
 [`string`](../../data-types.md) | Region name ||
 || **languageId**
-[`string`](../../data-types.md) | Language identifier for the region, e.g., `de` ||
+[`string`](../../data-types.md) | Language identifier for the region, e.g., `de`. If not passed, `null` is stored ||
 || **formatDate**
-[`string`](../../data-types.md) | Date format ||
+[`string`](../../data-types.md) | Date format, e.g., `DD.MM.YYYY`. If not passed, `null` is stored ||
 || **formatDatetime**
-[`string`](../../data-types.md) | Date and time format ||
+[`string`](../../data-types.md) | Date and time format, e.g., `DD.MM.YYYY HH:MI:SS`. If not passed, `null` is stored ||
 || **formatName**
-[`string`](../../data-types.md) | Full name template, e.g., `#LAST_NAME# #NAME# #SECOND_NAME#`.
+[`string`](../../data-types.md) | Full name template, e.g., `#LAST_NAME# #NAME# #SECOND_NAME#`. If not passed, `null` is stored.
 
 List of possible modifiers:
 
@@ -81,48 +81,48 @@ Examples:
 
 - cURL (Webhook)
 
-  ```bash
-  curl -X POST \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json" \
-    -d '{
-      "fields": {
-        "title": "Germany (Custom)",
-        "languageId": "de",
-        "formatDate": "DD.MM.YYYY",
-        "formatDatetime": "DD.MM.YYYY HH:MI:SS",
-        "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
-        "phrases": {
-          "TAX_INCLUDED": "Tax included in the price",
-          "TAX_NOT_INCLUDED": "Tax not included in the price"
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "fields": {
+          "title": "Germany (Custom)",
+          "languageId": "de",
+          "formatDate": "DD.MM.YYYY",
+          "formatDatetime": "DD.MM.YYYY HH:MI:SS",
+          "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
+          "phrases": {
+            "TAX_INCLUDED": "Tax included in the price",
+            "TAX_NOT_INCLUDED": "Tax not included in the price"
+          }
         }
-      }
-    }' \
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.add
-  ```
+      }' \
+      https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.add
+    ```
 
 - cURL (OAuth)
 
-  ```bash
-  curl -X POST \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json" \
-    -d '{
-      "fields": {
-        "title": "Germany (Custom)",
-        "languageId": "de",
-        "formatDate": "DD.MM.YYYY",
-        "formatDatetime": "DD.MM.YYYY HH:MI:SS",
-        "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
-        "phrases": {
-          "TAX_INCLUDED": "Tax included in the price",
-          "TAX_NOT_INCLUDED": "Tax not included in the price"
-        }
-      },
-      "auth": "**put_access_token_here**"
-    }' \
-    https://**put_your_bitrix24_address**/rest/documentgenerator.region.add
-  ```
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "fields": {
+          "title": "Germany (Custom)",
+          "languageId": "de",
+          "formatDate": "DD.MM.YYYY",
+          "formatDatetime": "DD.MM.YYYY HH:MI:SS",
+          "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
+          "phrases": {
+            "TAX_INCLUDED": "Tax included in the price",
+            "TAX_NOT_INCLUDED": "Tax not included in the price"
+          }
+        },
+        "auth": "**put_access_token_here**"
+      }' \
+      https://**put_your_bitrix24_address**/rest/documentgenerator.region.add
+    ```
 
 - JS (TS)
 
@@ -139,11 +139,11 @@ Examples:
       region: {
         id: string
         title: string
-        languageId: string
-        formatDate: string
-        formatDatetime: string
-        formatName: string
-        phrases: Record<string, string>
+        languageId: string | null
+        formatDate: string | null
+        formatDatetime: string | null
+        formatName: string | null
+        phrases: Record<string, string> | []
       }
     }
 
@@ -158,8 +158,8 @@ Examples:
             formatDatetime: 'DD.MM.YYYY HH:MI:SS',
             formatName: '#LAST_NAME# #NAME# #SECOND_NAME#',
             phrases: {
-              TAX_INCLUDED: 'VAT included in price',
-              TAX_NOT_INCLUDED: 'VAT not included in price',
+              TAX_INCLUDED: 'Tax included in the price',
+              TAX_NOT_INCLUDED: 'Tax not included in the price',
             },
           },
         },
@@ -200,8 +200,8 @@ Examples:
                 formatDatetime: 'DD.MM.YYYY HH:MI:SS',
                 formatName: '#LAST_NAME# #NAME# #SECOND_NAME#',
                 phrases: {
-                  TAX_INCLUDED: 'VAT included in price',
-                  TAX_NOT_INCLUDED: 'VAT not included in price',
+                  TAX_INCLUDED: 'Tax included in the price',
+                  TAX_NOT_INCLUDED: 'Tax not included in the price',
                 },
               },
             },
@@ -228,124 +228,124 @@ Examples:
 
 - Python
 
-  ```python
-  from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
-  region_fields = {
-      "title": "Germany (Custom)",
-      "languageId": "ru",
-      "formatDate": "DD.MM.YYYY",
-      "formatDatetime": "DD.MM.YYYY HH:MI:SS",
-      "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
-      "phrases": {
-          "TAX_INCLUDED": "VAT included in the price",
-          "TAX_NOT_INCLUDED": "VAT not included in the price",
-      },
-  }
+    region_fields = {
+        "title": "Germany (Custom)",
+        "languageId": "de",
+        "formatDate": "DD.MM.YYYY",
+        "formatDatetime": "DD.MM.YYYY HH:MI:SS",
+        "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
+        "phrases": {
+            "TAX_INCLUDED": "Tax included in the price",
+            "TAX_NOT_INCLUDED": "Tax not included in the price",
+        },
+    }
 
-  try:
-      bitrix_response = client.documentgenerator.region.add(
-          fields=region_fields,
-      ).response
-      result = bitrix_response.result
-      print(result)
-  except BitrixAPIError as error:
-      print(
-          "Bitrix API error",
-          f"error: {error.error}",
-          f"error_description: {error.error_description}",
-          sep="\n",
-      )
-  except BitrixSDKException as error:
-      print(f"Bitrix SDK error: {error.message}")
-  except Exception as error:
-      print(f"Unexpected error: {error}")
-  ```
+    try:
+        bitrix_response = client.documentgenerator.region.add(
+            fields=region_fields,
+        ).response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
 
 - PHP
 
-  ```php
-  try {
-      $response = $b24Service->core->call(
-          'documentgenerator.region.add',
-          [
-              'fields' => [
-                  'title' => 'Germany (Custom)',
-                  'languageId' => 'de',
-                  'formatDate' => 'DD.MM.YYYY',
-                  'formatDatetime' => 'DD.MM.YYYY HH:MI:SS',
-                  'formatName' => '#LAST_NAME# #NAME# #SECOND_NAME#',
-                  'phrases' => [
-                      'TAX_INCLUDED' => 'Tax included in the price',
-                      'TAX_NOT_INCLUDED' => 'Tax not included in the price',
-                  ],
-              ],
-          ]
-      );
-  
-      $result = $response->getResponseData()->getResult();
-      print_r($result);
-  } catch (Throwable $e) {
-      echo $e->getMessage();
-  }
-  ```
+    ```php
+    try {
+        $response = $b24Service->core->call(
+            'documentgenerator.region.add',
+            [
+                'fields' => [
+                    'title' => 'Germany (Custom)',
+                    'languageId' => 'de',
+                    'formatDate' => 'DD.MM.YYYY',
+                    'formatDatetime' => 'DD.MM.YYYY HH:MI:SS',
+                    'formatName' => '#LAST_NAME# #NAME# #SECOND_NAME#',
+                    'phrases' => [
+                        'TAX_INCLUDED' => 'Tax included in the price',
+                        'TAX_NOT_INCLUDED' => 'Tax not included in the price',
+                    ],
+                ],
+            ]
+        );
+
+        $result = $response->getResponseData()->getResult();
+        print_r($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
 
 - BX24.js
 
-  ```js
-  BX24.callMethod(
-      'documentgenerator.region.add',
-      {
-          fields: {
-              title: 'Germany (Custom)',
-              languageId: 'de',
-              formatDate: 'DD.MM.YYYY',
-              formatDatetime: 'DD.MM.YYYY HH:MI:SS',
-              formatName: '#LAST_NAME# #NAME# #SECOND_NAME#',
-              phrases: {
-                  TAX_INCLUDED: 'Tax included in the price',
-                  TAX_NOT_INCLUDED: 'Tax not included in the price'
-              }
-          }
-      },
-      function(result)
-      {
-          if (result.error())
-          {
-              console.error(result.error());
-          }
-          else
-          {
-              console.log(result.data());
-          }
-      }
-  );
-  ```
+    ```js
+    BX24.callMethod(
+        'documentgenerator.region.add',
+        {
+            fields: {
+                title: 'Germany (Custom)',
+                languageId: 'de',
+                formatDate: 'DD.MM.YYYY',
+                formatDatetime: 'DD.MM.YYYY HH:MI:SS',
+                formatName: '#LAST_NAME# #NAME# #SECOND_NAME#',
+                phrases: {
+                    TAX_INCLUDED: 'Tax included in the price',
+                    TAX_NOT_INCLUDED: 'Tax not included in the price'
+                }
+            }
+        },
+        function(result)
+        {
+            if (result.error())
+            {
+                console.error(result.error());
+            }
+            else
+            {
+                console.log(result.data());
+            }
+        }
+    );
+    ```
 
 - PHP CRest
 
-  ```php
-  require_once('crest.php');
-  
-  $result = CRest::call(
-      'documentgenerator.region.add',
-      [
-          'fields' => [
-              'title' => 'Germany (Custom)',
-              'languageId' => 'de',
-              'formatDate' => 'DD.MM.YYYY',
-              'formatDatetime' => 'DD.MM.YYYY HH:MI:SS',
-              'formatName' => '#LAST_NAME# #NAME# #SECOND_NAME#',
-              'phrases' => [
-                  'TAX_INCLUDED' => 'Tax included in the price',
-                  'TAX_NOT_INCLUDED' => 'Tax not included in the price',
-              ],
-          ],
-      ]
-  );
-  
-  print_r($result);
-  ```
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'documentgenerator.region.add',
+        [
+            'fields' => [
+                'title' => 'Germany (Custom)',
+                'languageId' => 'de',
+                'formatDate' => 'DD.MM.YYYY',
+                'formatDatetime' => 'DD.MM.YYYY HH:MI:SS',
+                'formatName' => '#LAST_NAME# #NAME# #SECOND_NAME#',
+                'phrases' => [
+                    'TAX_INCLUDED' => 'Tax included in the price',
+                    'TAX_NOT_INCLUDED' => 'Tax not included in the price',
+                ],
+            ],
+        ]
+    );
+
+    print_r($result);
+    ```
 
 - Go
 
@@ -354,7 +354,7 @@ Examples:
     res, err := client.Core().Call(ctx, "documentgenerator.region.add", b24.Params{
     	"fields": b24.Params{
     		"title":          "Germany (Custom)",
-    		"languageId":     "ru",
+    		"languageId":     "de",
     		"formatDate":     "DD.MM.YYYY",
     		"formatDatetime": "DD.MM.YYYY HH:MI:SS",
     		"formatName":     "#LAST_NAME# #NAME# #SECOND_NAME#",
@@ -461,7 +461,7 @@ HTTP Status: **200**
 || **formatName**
 [`string`](../../data-types.md) | Full name template ||
 || **phrases**
-[`object`](../../data-types.md) | Set of phrases in the format `code: text`, where keys and values are strings.
+[`object`](../../data-types.md) | Set of phrases in the format `code: text`, where keys and values are strings. If there are no phrases, an empty array `[]` is returned.
 
 Examples of keys: `TAX_INCLUDED`, `TAX_NOT_INCLUDED`
 
@@ -487,7 +487,7 @@ HTTP Status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `100` | Could not find value for parameter {fields} | Required parameter `fields` is missing or empty ||
-|| `400` | `BX_EMPTY_REQUIRED` | Required field "TITLE" is not filled | The required field `title` is missing in the `fields` parameter ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field TITLE is required | The required field `title` is missing in the `fields` parameter ||
 || `400` | `0` | You do not have permissions to modify templates | Insufficient permissions to modify document generator templates ||
 |#
 

@@ -9,15 +9,19 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Additional website fields are passed in the `ADDITIONAL_FIELDS` array when calling the methods [landing.site.add](./landing-site-add.md) and [landing.site.update](./landing-site-update.md).
+Additional website fields are passed in the `ADDITIONAL_FIELDS` object when calling the methods [landing.site.add](./landing-site-add.md) and [landing.site.update](./landing-site-update.md).
 
 Filled values can be retrieved using the method [landing.site.getadditionalfields](./landing-site-get-additional-fields.md).
 
+> Scope: [`landing`](../../scopes/permissions.md)
+>
+> Who can retrieve the fields: a user with the "view" access permission for sites. Changing the fields requires the "edit settings" access permission for the site
+
 {% note info "" %}
 
-The method `landing.site.getadditionalfields` returns only non-empty website fields.
+The method `landing.site.getadditionalfields` returns only fields with a non-empty value: filled website fields and the `SETTINGS_*` [store settings](#settings) fields that have a default value. Empty fields are not included in the response.
 
-For recording, use the field codes in the `ADDITIONAL_FIELDS` array, for example:
+For recording, use the field codes in the `ADDITIONAL_FIELDS` object, for example:
 
 ```json
 {
@@ -33,10 +37,18 @@ For recording, use the field codes in the `ADDITIONAL_FIELDS` array, for example
 
 ## What You Need to Know
 
-- The set of fields depends on the type of website, settings, and installed modules, so not all fields are available on every website.
+- A field code consists of the settings group code and the parameter code joined by `_`, for example `THEME_CODE`, `BACKGROUND_COLOR`.
+- All values are passed as strings, except for fields of the `integer` type and arrays indicated in the tables.
 - For flag fields, the values `Y` and `N` are used.
-- If a field is empty, the method `landing.site.getadditionalfields` will not return it in the response.
-- The field `BACKGROUND_PICTURE` stores the file identifier when recorded, and the REST method usually returns the file URL in the response.
+- By default, fields outside the [store settings](#settings) are not set and are not saved until they are passed. If a field has a default value, it is specified in the field description.
+- The `*_USE` and `UP_SHOW` flags without a value work as `N`. Exceptions:
+  - `SPEED_USE_LAZY`, `SPEED_USE_WEBPACK`, and `COPYRIGHT_SHOW` without a value work as `Y`, and you can disable them only with the `N` value
+  - `B24BUTTON_USE` without a value: the widget is connected if the `B24BUTTON_CODE` field is filled
+- The set of fields depends on the website type, plan, and installed modules. Some groups are unavailable for the `KNOWLEDGE` and `GROUP` knowledge bases and the `VIBE` main page, the list is in the article [Working with Site Types and Scopes](../types.md).
+- The `landing.site.update` method changes only the codes passed in `ADDITIONAL_FIELDS`, and the other additional fields are retained.
+- The SEO and meta tag fields `METAMAIN_*`, `METAOG_*`, `METAROBOTS_INDEX` are described in the article [Additional Page Fields](../page/additional-fields.md).
+- The file fields `BACKGROUND_PICTURE` and `FAVICON_PICTURE` accept a file identifier when recorded. When read with the `landing.site.getadditionalfields` method from an application, the file URL is returned, and when called via a webhook, the file identifier is returned.
+- In fields with HTML code, for example `HEADBLOCK_CODE` and `METAGOOGLEVERIFICATION_META`, when called via a webhook, the account security filter may modify tags: `<script>` is saved as `<sc ript>`, `<meta` as `<met a`. Such code does not work on the website, so after recording, check the value with the `landing.site.getadditionalfields` method.
 
 ## Theme and Fonts
 
@@ -44,29 +56,29 @@ For recording, use the field codes in the `ADDITIONAL_FIELDS` array, for example
 || **Field**
 `type` | **Description** ||
 || **THEME_CODE**
-[`string`](../../data-types.md) | The color theme code of the website. Available values are listed in the section [Page Color Themes](../page/color-themes.md) ||
+[`string`](../../data-types.md) | The color theme code of the website, for example `1construction`. Available values are listed in the article [Page Color Themes](../page/color-themes.md) ||
 || **THEME_USE**
-[`string`](../../data-types.md) | Enable a custom color palette for the website: `Y` or `N` ||
+[`string`](../../data-types.md) | Custom color palette flag: `Y` or `N`. At the website level, the theme is applied regardless of the flag: if `THEME_COLOR` is filled, this color is used, otherwise the color of the `THEME_CODE` theme. The flag is taken into account only in the [additional page fields](../page/additional-fields.md) ||
 || **THEME_COLOR**
 [`string`](../../data-types.md) | Custom theme color in HEX format, for example `#34bcf2` ||
 || **THEMEFONTS_USE**
-[`string`](../../data-types.md) | Enable custom font settings for the website: `Y` or `N` ||
+[`string`](../../data-types.md) | Custom font settings flag: `Y` or `N`. At the website level, the `THEMEFONTS_*` fields are applied regardless of the flag, at the page level — only with `Y` ||
 || **THEMEFONTS_CODE**
-[`string`](../../data-types.md) | Font for the main text ||
+[`string`](../../data-types.md) | Name of the main text font, for example `Open Sans`, `Roboto`, `Roboto Slab`, `Montserrat`, `PT Sans`. Default is `Open Sans` ||
 || **THEMEFONTS_CODE_H**
-[`string`](../../data-types.md) | Font for headings ||
+[`string`](../../data-types.md) | Name of the heading font in the same format as `THEMEFONTS_CODE`. Default is `Open Sans` ||
 || **THEMEFONTS_SIZE**
-[`string`](../../data-types.md) | Base text size. Supported values are `0.92857`, `1`, `1.14286` ||
+[`string`](../../data-types.md) | Base text size: `0.92857` — small, `1` — medium, `1.14286` — large. Default is `1` ||
 || **THEMEFONTS_COLOR**
-[`string`](../../data-types.md) | Color of the main text in HEX format ||
+[`string`](../../data-types.md) | Color of the main text in HEX format, for example `#000000` ||
 || **THEMEFONTS_COLOR_H**
-[`string`](../../data-types.md) | Color of headings in HEX format ||
+[`string`](../../data-types.md) | Color of headings in HEX format, for example `#000000` ||
 || **THEMEFONTS_LINE_HEIGHT**
-[`string`](../../data-types.md) | Line height. Supported values range from `0.7` to `2` ||
+[`string`](../../data-types.md) | Line height: `0.7`, `0.8`, `0.9`, `1`, `1.1`, `1.2`, `1.3`, `1.4`, `1.5`, `1.6`, `1.7`, `1.8`, `2`. Default is `1.6` ||
 || **THEMEFONTS_FONT_WEIGHT**
-[`string`](../../data-types.md) | Font weight of the main text. Supported values range from `100` to `900` in increments of `100` ||
+[`string`](../../data-types.md) | Font weight of the main text: from `100` to `900` in increments of `100`. Default is `400` ||
 || **THEMEFONTS_FONT_WEIGHT_H**
-[`string`](../../data-types.md) | Font weight of headings. Supported values range from `100` to `900` in increments of `100` ||
+[`string`](../../data-types.md) | Font weight of headings: from `100` to `900` in increments of `100`. Default is `400` ||
 |#
 
 ## Bitrix24 Widget
@@ -77,11 +89,11 @@ For recording, use the field codes in the `ADDITIONAL_FIELDS` array, for example
 || **B24BUTTON_USE**
 [`string`](../../data-types.md) | Enable the Bitrix24 widget: `Y` or `N` ||
 || **B24BUTTON_CODE**
-[`string`](../../data-types.md) | Code or URL of the Bitrix24 widget script. It can be obtained in the widget settings in CRM ||
+[`string`](../../data-types.md) | URL of the Bitrix24 widget script, for example `https://cdn-com.bitrix24.com/b123456/crm/site_button/loader_3_abcdef.js`. It can be obtained in the widget settings in CRM. The `N` value means no widget is selected ||
 || **B24BUTTON_COLOR**
-[`string`](../../data-types.md) | Source of the widget color. Supported values are `site`, `button`, `custom` ||
+[`string`](../../data-types.md) | Source of the widget color: `site` — website theme color, `button` — color from the widget settings, `custom` — color from `B24BUTTON_COLOR_VALUE` ||
 || **B24BUTTON_COLOR_VALUE**
-[`string`](../../data-types.md) | Custom widget color in HEX format. Used if `B24BUTTON_COLOR = custom` ||
+[`string`](../../data-types.md) | Custom widget color in HEX format. Used if `B24BUTTON_COLOR = custom`. Default is `#03c1fe` ||
 |#
 
 ## Back to Top Button
@@ -101,11 +113,11 @@ For recording, use the field codes in the `ADDITIONAL_FIELDS` array, for example
 || **BACKGROUND_USE**
 [`string`](../../data-types.md) | Enable website background settings: `Y` or `N` ||
 || **BACKGROUND_PICTURE**
-[`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Background image of the website. When recorded, the file identifier is passed; when read, the REST method usually returns the file URL ||
+[`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Background image of the website. When recorded, the file identifier is passed. When read from an application, the file URL is returned, and when called via a webhook, the file identifier is returned, for example `"27849"` ||
 || **BACKGROUND_POSITION**
-[`string`](../../data-types.md) | Background display mode. Supported values are `center`, `repeat`, `center_repeat_y`, `no_repeat` ||
+[`string`](../../data-types.md) | Background image display mode: `center` — full screen, `repeat` — tiled, `center_repeat_y` — fit to width, `no_repeat` — no repeat ||
 || **BACKGROUND_COLOR**
-[`string`](../../data-types.md) | Background color of the website in HEX format ||
+[`string`](../../data-types.md) | Background color of the website in HEX format, for example `#ffffff` ||
 |#
 
 ## Analytics
@@ -124,13 +136,21 @@ Analytics fields are not available on all plans. If analytics integrations are n
 || **GACOUNTER_SEND_CLICK**
 [`string`](../../data-types.md) | Send click events: `Y` or `N` ||
 || **GACOUNTER_CLICK_TYPE**
-[`string`](../../data-types.md) | Where to get the signature for the click event. Supported values are `href` and `text` ||
+[`string`](../../data-types.md) | What data to send in the click event: `href` — link address, `text` — link text ||
 || **GACOUNTER_SEND_SHOW**
 [`string`](../../data-types.md) | Send block show events: `Y` or `N` ||
 || **GTM_USE**
 [`string`](../../data-types.md) | Enable Google Tag Manager: `Y` or `N` ||
 || **GTM_COUNTER**
 [`string`](../../data-types.md) | Identifier of the Google Tag Manager container ||
+|| **PIXELFB_USE**
+[`string`](../../data-types.md) | Enable Facebook pixel: `Y` or `N` ||
+|| **PIXELFB_COUNTER**
+[`string`](../../data-types.md) | Identifier of the Facebook pixel ||
+|| **PIXELVK_USE**
+[`string`](../../data-types.md) | Enable the regional social network pixel: `Y` or `N` ||
+|| **PIXELVK_COUNTER**
+[`string`](../../data-types.md) | Identifier of the regional social network pixel, for example `VK-AAAA-123456-BBBBB` ||
 |#
 
 ## Maps
@@ -142,6 +162,10 @@ Analytics fields are not available on all plans. If analytics integrations are n
 [`string`](../../data-types.md) | Enable Google Maps API: `Y` or `N` ||
 || **GMAP_CODE**
 [`string`](../../data-types.md) | Google Maps API key. Maps are connected only if `GMAP_USE = Y` and this field is filled ||
+|| **YMAP_USE**
+[`string`](../../data-types.md) | Enable the regional maps provider API: `Y` or `N` ||
+|| **YMAP_CODE**
+[`string`](../../data-types.md) | API key of the regional maps provider. Maps are connected only if `YMAP_USE = Y` and this field is filled ||
 |#
 
 ## Website View
@@ -150,9 +174,26 @@ Analytics fields are not available on all plans. If analytics integrations are n
 || **Field**
 `type` | **Description** ||
 || **VIEW_USE**
-[`string`](../../data-types.md) | Enable special website view: `Y` or `N` ||
+[`string`](../../data-types.md) | Enable a custom view for the website pages: `Y` or `N` ||
 || **VIEW_TYPE**
-[`string`](../../data-types.md) | Type of view. Supported values are `no`, `ltr`, `all`, `mobile`, `adaptive` ||
+[`string`](../../data-types.md) | Type of view: `no` — no margins, `ltr` — top and side margins, `all` — margins on all sides, `mobile` — for mobile devices, `adaptive` — adaptive container. Applied if `VIEW_USE = Y` ||
+|#
+
+## Site Ownership Verification
+
+These fields set the meta tag that webmaster services use to verify site ownership. The meta tag is output on the website only if the value matches the format from the field description.
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **METAGOOGLEVERIFICATION_USE**
+[`string`](../../data-types.md) | Enable the Google Search Console meta tag: `Y` or `N` ||
+|| **METAGOOGLEVERIFICATION_META**
+[`string`](../../data-types.md) | Google Search Console meta tag in the `<meta name="google-site-verification" content="code" />` format. The code can contain Latin letters, digits, `_`, and `-` ||
+|| **METAYANDEXVERIFICATION_USE**
+[`string`](../../data-types.md) | Enable the meta tag of the regional webmaster service: `Y` or `N` ||
+|| **METAYANDEXVERIFICATION_META**
+[`string`](../../data-types.md) | Meta tag of the regional webmaster service in the `<meta name="yandex-verification" content="code" />` format ||
 |#
 
 ## Robots.txt
@@ -185,10 +226,122 @@ The fields `HEADBLOCK_*` are not available on all plans.
 [`string`](../../data-types.md) | Link to an external CSS file ||
 |#
 
+## Icon and Page Transition
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **FAVICON_PICTURE**
+[`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Website icon in the browser tab. When recording, pass the file identifier. When read from an application, the file URL is returned, and when called via a webhook, the file identifier is returned ||
+|| **TRANSITION_COLOR**
+[`string`](../../data-types.md) | Background color for the page transition animation of the website in HEX format, for example `#ffffff` ||
+|#
+
+## Cookies and Bitrix24 Copyright
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **COOKIES_USE**
+[`string`](../../data-types.md) | Show the cookies banner: `Y` or `N` ||
+|| **COOKIES_AGREEMENT_ID**
+[`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Identifier of the agreement whose text the cookies banner shows. The list of agreements is returned by the [userconsent.agreement.list](../../user-consent/user-consent-agreement-list.md) method ||
+|| **COOKIES_COLOR_BG**
+[`string`](../../data-types.md) | Background color of the cookies banner in HEX format. Default is `#03c1fe` ||
+|| **COOKIES_COLOR_TEXT**
+[`string`](../../data-types.md) | Text color of the cookies banner in HEX format. Default is `#fff` ||
+|| **COOKIES_POSITION**
+[`string`](../../data-types.md) | Position of the cookies banner: `bottom_left` — bottom left, `bottom_right` — bottom right. Default is `bottom_left` ||
+|| **COOKIES_MODE**
+[`string`](../../data-types.md) | Cookies banner mode: `A` — visitor consent is required, `I` — only a notice about cookie collection. Default is `A` ||
+|| **COPYRIGHT_SHOW**
+[`string`](../../data-types.md) | Show the "Powered by Bitrix24" text: `Y` or `N`. Not all plans allow disabling the text ||
+|| **COPYRIGHT_CODE**
+[`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Service number of the text variant from `1` to `32`. Bitrix24 selects it randomly and saves it itself, you do not need to pass this field ||
+|#
+
+## Loading Speed
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **SPEED_USE_LAZY**
+[`string`](../../data-types.md) | Defer image loading: `Y` or `N` ||
+|| **SPEED_USE_WEBPACK**
+[`string`](../../data-types.md) | Optimize page loading time by bundling resources: `Y` or `N` ||
+|| **SPEED_ASSETS**
+[`string`](../../data-types.md) | Service field with the list of resources for optimization. You do not need to pass it ||
+|#
+
+## Store Settings {#settings}
+
+The `SETTINGS_*` fields set the parameters of the store showcase and cart. The `landing.site.getadditionalfields` method returns most of them with default values for a website of any type, even if the fields were not filled. Fields with an empty default value, for example `SETTINGS_SECTION_ID`, are not included in the response.
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **SETTINGS_SECTION_ID**
+[`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Identifier of the catalog section whose products are displayed in the showcase. Default is an empty string ||
+|| **SETTINGS_HIDE_NOT_AVAILABLE**
+[`string`](../../data-types.md) | How to display out-of-stock products: `Y` — do not display, `L` — display at the end of the list, `N` — display together with the others. Default is `L` ||
+|| **SETTINGS_HIDE_NOT_AVAILABLE_OFFERS**
+[`string`](../../data-types.md) | Hide out-of-stock product variants: `Y` or `N`. Default is `N` ||
+|| **SETTINGS_PRODUCT_SUBSCRIPTION**
+[`string`](../../data-types.md) | Allow subscription to product arrival notifications: `Y` or `N`. Default is `Y` ||
+|| **SETTINGS_USE_PRODUCT_QUANTITY**
+[`string`](../../data-types.md) | Show product quantity selection: `Y` or `N`. Default is `Y` ||
+|| **SETTINGS_ADD_TO_BASKET_ACTION**
+[`string`](../../data-types.md) | Action of the add-to-cart button. Only one value is supported, `AUTO` — the default action ||
+|| **SETTINGS_DISPLAY_COMPARE**
+[`string`](../../data-types.md) | Show product comparison: `Y` or `N`. Default is `Y` ||
+|| **SETTINGS_PRICE_CODE**
+[`string[]`](../../data-types.md) | Codes of price types displayed in the showcase. Default is `["BASE"]` ||
+|| **SETTINGS_CURRENCY_ID**
+[`string`](../../data-types.md) | Showcase currency code, for example `EUR`. Default is the Bitrix24 base currency ||
+|| **SETTINGS_PRICE_VAT_INCLUDE**
+[`string`](../../data-types.md) | Include VAT in the price: `Y` or `N`. Default is `Y` ||
+|| **SETTINGS_SHOW_OLD_PRICE**
+[`string`](../../data-types.md) | Show the old price: `Y` or `N`. Default is `Y` ||
+|| **SETTINGS_SHOW_DISCOUNT_PERCENT**
+[`string`](../../data-types.md) | Show the discount percentage: `Y` or `N`. Default is `Y` ||
+|| **SETTINGS_USE_PRICE_COUNT**
+[`string`](../../data-types.md) | Use prices with quantity ranges: `Y` or `N`. Default is `N` ||
+|| **SETTINGS_SHOW_PRICE_COUNT**
+[`integer`](../../data-types.md) | Product quantity for which the price is displayed. Default is `1` ||
+|| **SETTINGS_USE_ENHANCED_ECOMMERCE**
+[`string`](../../data-types.md) | Send e-commerce data to `dataLayer`: `Y` or `N`. Default is `Y` ||
+|| **SETTINGS_DATA_LAYER_NAME**
+[`string`](../../data-types.md) | Name of the e-commerce data container. Default is `dataLayer` ||
+|| **SETTINGS_BRAND_PROPERTY**
+[`string`](../../data-types.md) | Code of the product property with the brand. Default is `BRAND_REF` ||
+|| **SETTINGS_CART_POSITION**
+[`string`](../../data-types.md) | Position of the cart button on the page: `TL` — top left, `TC` — top center, `TR` — top right, `CL` — center left, `CR` — center right, `BL` — bottom left, `BC` — bottom center, `BR` — bottom right. Default is `BL` ||
+|| **SETTINGS_AGREEMENT_USE**
+[`string`](../../data-types.md) | Request buyer consent at checkout: `Y` or `N` ||
+|| **SETTINGS_AGREEMENTS**
+[`object[]`](../../data-types.md) | List of agreements shown at checkout, for example `[{"ID": 30, "CHECKED": "Y", "REQUIRED": "N"}]`. Elements with an empty or duplicate `ID` are not saved [(detailed description)](#agreements) ||
+|| **SETTINGS_AGREEMENT_ID**
+[`integer`](../../data-types.md) | Identifier of the agreement for checkout. Default is `0`. To set several agreements, use `SETTINGS_AGREEMENTS` ||
+|#
+
+### Agreement Object {#agreements}
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **ID**
+[`integer`](../../data-types.md) | Agreement identifier. The list of agreements is returned by the [userconsent.agreement.list](../../user-consent/user-consent-agreement-list.md) method ||
+|| **CHECKED**
+[`string`](../../data-types.md) | Whether the consent checkbox is checked by default: `Y` or `N`. Any value other than `Y` is saved as `N` ||
+|| **REQUIRED**
+[`string`](../../data-types.md) | Whether consent is required to place an order: `Y` or `N`. Any value other than `Y` is saved as `N` ||
+|#
+
 ## Continue Learning
 
-- [landing.site.add](./landing-site-add.md)
-- [landing.site.update](./landing-site-update.md)
-- [landing.site.getadditionalfields](./landing-site-get-additional-fields.md)
-- [Website Fields](./base-fields.md)
-- [Page Color Themes](../page/color-themes.md)
+- [{#T}](./landing-site-add.md)
+- [{#T}](./landing-site-update.md)
+- [{#T}](./landing-site-get-additional-fields.md)
+- [{#T}](./base-fields.md)
+- [{#T}](../page/additional-fields.md)
+- [{#T}](../page/color-themes.md)

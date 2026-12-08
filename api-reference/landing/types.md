@@ -17,55 +17,64 @@ The `scope` parameter in landing methods is not related to the REST scope `landi
 
 {% endnote %}
 
-## What You Need to Know
-
-- The `scope` parameter is not required for `PAGE`, `STORE`, and `SMN` types.
-- For `KNOWLEDGE`, `GROUP`, and `MAINPAGE`, you need to pass the top-level `scope` parameter.
-- If `scope` is not provided, methods will only work with `PAGE`, `STORE`, and `SMN` types.
-- The value of `scope` must match the site type or the filter value by type.
-- The scope affects not only the list of sites and pages but also the set of available blocks and site settings.
-- The `GROUP` type is only available on accounts that support group knowledge bases.
-
 ## Site Types
 
 #| 
-|| **Type** | **Description** | **`scope` in REST request** ||
-|| `PAGE` | Regular site | Do not pass ||
-|| `STORE` | Store | Do not pass ||
-|| `SMN` | Site of the Sites24 section in 1C-Bitrix: Site Management | Do not pass ||
-|| `KNOWLEDGE` | Knowledge base | `KNOWLEDGE` ||
-|| `GROUP` | Group knowledge base | `GROUP` ||
-|| `MAINPAGE` | Main page or vibe | `MAINPAGE` ||
+|| **Type** | **What It Is** | **`scope` Value in the Request** | **Public Path** ||
+|| `PAGE` | Site or landing page | Do not pass | Depends on the domain and site settings ||
+|| `STORE` | Online store | Do not pass | Depends on the domain and site settings ||
+|| `SMN` | Site of the Sites24 section in 1C-Bitrix: Site Management | Do not pass | Depends on the domain and site settings ||
+|| `VIBE` | Bitrix24 main page, the vibe. The former value is `MAINPAGE` | Do not pass, or pass `VIBE` or `MAINPAGE`. With `VIBE` or `MAINPAGE`, methods work only with this type | `/vibe/` ||
+|| `KNOWLEDGE` | Knowledge base | `KNOWLEDGE` | `/knowledge/` ||
+|| `GROUP` | Group knowledge base. This type is available only on accounts that support group knowledge bases | `GROUP` | `/knowledge/group/` ||
 |#
 
 ## How Scope Works
 
-Without the `scope` parameter, REST methods operate in standard mode and only see sites of types `PAGE`, `STORE`, and `SMN`. If you provide `scope`, the methods switch to the corresponding site type. For example, with `scope = "KNOWLEDGE"`, the lists of sites, pages, permissions, and available blocks will only work for knowledge bases.
+Without the `scope` parameter, methods operate in standard mode with the `PAGE`, `STORE`, `SMN`, and `VIBE` types. If you provide `scope`, the methods switch to the corresponding site type. For example, with `scope = "KNOWLEDGE"`, the lists of sites, pages, permissions, and available blocks work only for knowledge bases.
+
+Pass the `scope` parameter at the top level of the request. In the [landing.site.fullExport](./site/landing-site-full-export.md) method, you can also pass it inside `params` as `params.scope`.
+
+For an existing site, `scope` must match its current type. If the site does not belong to the passed `scope`, modification methods return the `ACCESS_DENIED` error, and data retrieval methods do not find the site.
+
+## Which Methods Accept Scope
+
+All `landing.*` methods accept the top-level `scope` parameter: before calling the method, Bitrix24 switches the internal scope based on this parameter. Without `scope`, the method works in standard mode, even if a previous command in a [batch](../../settings/how-to-call-rest-api/batch.md) passed `scope`.
+
+The result depends on `scope` in the method groups that work with sites, pages, blocks, and permissions:
 
 #| 
-|| **scope in request** | **Which site types the methods work with** | **When to use** | **Public path** ||
-|| do not pass | `PAGE`, `STORE`, `SMN` | Regular sites and stores | Depends on the domain and site settings ||
-|| `KNOWLEDGE` | `KNOWLEDGE` | Knowledge bases | `/knowledge/` ||
-|| `GROUP` | `GROUP` | Group knowledge bases | `/knowledge/group/` ||
-|| `MAINPAGE` | `MAINPAGE` | Main page and vibe | `/vibe/` ||
+|| **Method Group** | **What Scope Limits** ||
+|| [landing.site.*](./site/index.md) | Sites, folders, publication, permissions, and export of sites of the selected type ||
+|| [landing.landing.*](./page/methods/index.md) | Pages of sites of the selected type and the blocks on them ||
+|| [landing.block.*](./block/methods/index.md) | Page blocks and the set of blocks in the repository ||
+|| [landing.syspage.*](./page/special-pages/index.md) | Special pages of sites of the selected type ||
+|| [landing.repo.*](./user-blocks/index.md) | Custom blocks available in the selected site type ||
+|| [landing.role.*](./rights/role-model/index.md) | Roles and permissions of the section of the selected type ||
 |#
-
-When creating a site, the value of `scope` must match `fields.TYPE`. When retrieving a list of sites or pages, the value of `scope` must match the filter value by type.
 
 ## What Changes in Special Scopes
 
-Special scopes not only change the selection of sites and pages.
+Special scopes change not only the selection of sites and pages but also the set of available blocks and site settings.
 
 #| 
 || **Scope** | **What Changes for the User** ||
 || `KNOWLEDGE` | Methods only work with knowledge bases. Some site settings are unavailable, such as SEO fields, analytics, pixels, custom code, favicon, cookies banner, Bitrix24 widget, catalog settings, and optimization. ||
 || `GROUP` | Methods only work with group knowledge bases. The restrictions on settings are the same as for `KNOWLEDGE`. ||
-|| `MAINPAGE` | Methods only work with the main page and vibe. In addition to general restrictions, some design settings are unavailable, such as font themes, page appearance animation, and the back-to-top button. ||
+|| `VIBE` | Methods only work with the main page and vibe. In addition to general restrictions, some design settings are unavailable, such as font themes, page appearance animation, and the back-to-top button. ||
 |#
+
+## What You Need to Know
+
+- When creating a site, `fields.TYPE` must be available in the current `scope`, otherwise the [landing.site.add](./site/landing-site-add.md) method returns the `ACCESS_DENIED` error. For knowledge bases, the `scope` value must match `fields.TYPE`
+- The [landing.site.update](./site/landing-site-update.md) method does not check the new `fields.TYPE` against `scope`: you can change the type, for example, from `PAGE` to `KNOWLEDGE`, and after that the site is available only with `scope` set to `KNOWLEDGE`
+- The `MAINPAGE` value is accepted only by the `scope` parameter. It does not work in `fields.TYPE`: [landing.site.add](./site/landing-site-add.md) returns the `ACCESS_DENIED` error, and [landing.site.update](./site/landing-site-update.md) returns the `BX_INVALID_VALUE` error. For the main page, pass `VIBE` in `fields.TYPE`
+- An exact value in the type filter works only if it is a single value available in the current `scope`. If an array or a type outside the current `scope` is passed, the type filter is not applied and the method returns all types of this `scope`. For knowledge bases, pass `scope` with the same value as in the type filter
+- The [landing.site.getList](./site/landing-site-get-list.md) method replaces the `STORE` value in the filter with the `["STORE", "SMN"]` array, so the `"TYPE": "STORE"` filter returns all sites of the `PAGE`, `STORE`, `SMN`, and `VIBE` types. To retrieve only stores, use `{"@TYPE": ["STORE", "SMN"]}`
 
 ## How to Pass Scope in REST
 
-For regular sites, the `scope` parameter is not needed:
+For regular sites, the `scope` parameter is not needed. Example of a request to the [landing.site.getList](./site/landing-site-get-list.md) method:
 
 ```json
 {
@@ -77,7 +86,7 @@ For regular sites, the `scope` parameter is not needed:
 }
 ```
 
-For a knowledge base, pass the top-level `scope`:
+For a knowledge base, pass the top-level `scope`. Example of a request to the [landing.site.getList](./site/landing-site-get-list.md) method:
 
 ```json
 {
@@ -90,15 +99,15 @@ For a knowledge base, pass the top-level `scope`:
 }
 ```
 
-When creating a special type of site, `scope` and `fields.TYPE` must match:
+When creating a knowledge base, `scope` and `fields.TYPE` must match. Example of a request to the [landing.site.add](./site/landing-site-add.md) method:
 
 ```json
 {
-    "scope": "MAINPAGE",
+    "scope": "KNOWLEDGE",
     "fields": {
-        "TITLE": "Company Main Page",
-        "CODE": "mainpage",
-        "TYPE": "MAINPAGE"
+        "TITLE": "Company Knowledge Base",
+        "CODE": "company-knowledge",
+        "TYPE": "KNOWLEDGE"
     }
 }
 ```

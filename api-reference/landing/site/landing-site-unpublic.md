@@ -11,11 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`landing`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with the "publishing" access permission for the site.
+> Who can execute the method: a user with the "publish" access permission for the site
 
-The method `landing.site.unpublic` unpublishes the site and its pages, deactivating the site. For all non-deleted folders of the site, the method also disables activity.
-
-For the Knowledge Base, the method hides the site and its pages from users.
+The method `landing.site.unpublic` unpublishes the site together with its pages and folders and returns the site identifier.
 
 ## Method Parameters
 
@@ -27,12 +25,16 @@ For the Knowledge Base, the method hides the site and its pages from users.
 || **scope**
 [`string`](../../data-types.md) | Internal scope of the landing. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **id***
 [`integer`](../../data-types.md) | Identifier of the site.
 
 The site identifier can be obtained using the [landing.site.getList](./landing-site-get-list.md) method or from the result of the [landing.site.add](./landing-site-add.md) method ||
 |#
+
+After the call, the site gets `ACTIVE = "N"`, and site folders that are not in the trash become inactive. For a knowledge base, the method hides the site and its pages from Bitrix24 users.
+
+You can also unpublish a site with the [landing.site.publication](./landing-site-publication.md) method with the `mark: false` parameter. To publish the site again, call `landing.site.publication` without `mark`.
 
 ## Code Examples
 
@@ -48,7 +50,7 @@ The site identifier can be obtained using the [landing.site.getList](./landing-s
       -d '{
         "id": 1688
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.unpublic.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.unpublic"
     ```
 
 - cURL (OAuth)
@@ -60,7 +62,7 @@ The site identifier can be obtained using the [landing.site.getList](./landing-s
         "id": 1688,
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.unpublic.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.unpublic"
     ```
 
 - JS (TS)
@@ -252,7 +254,7 @@ HTTP Status: **200**
 
 ```json
 {
-    "result": 157,
+    "result": 1688,
     "time": {
         "start": 1773287437,
         "finish": 1773287437.267949,
@@ -293,11 +295,12 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing ||
-|| `ACCESS_DENIED` | Insufficient rights to modify the `ACTIVE` field of the site ||
-|| `TYPE_ERROR` | Data type error in the method call parameters ||
-|| `SYSTEM_ERROR` | Internal error during method execution ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is not passed ||
+|| `400` | `TYPE_ERROR` | Invalid type of a call argument. | A non-numeric value is passed in `id` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `ACCESS_DENIED` | Site publishing access was denied. | A site with this `id` is not found, or the user does not have the "publish" access permission for the site ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | Internal error while executing the method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

@@ -36,171 +36,171 @@ You can obtain the identifier after [creating a region](./document-generator-reg
 
 - cURL (Webhook)
 
-  ```bash
-  curl -X POST \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json" \
-    -d '{"id":1}' \
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.delete
-  ```
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{"id":1}' \
+      https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/documentgenerator.region.delete
+    ```
 
 - cURL (OAuth)
 
-  ```bash
-  curl -X POST \
-    -H "Content-Type: application/json" \
-    -H "Accept: application/json" \
-    -d '{"id":1,"auth":"**put_access_token_here**"}' \
-    https://**put_your_bitrix24_address**/rest/documentgenerator.region.delete
-  ```
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{"id":1,"auth":"**put_access_token_here**"}' \
+      https://**put_your_bitrix24_address**/rest/documentgenerator.region.delete
+    ```
 
 - JS (TS)
 
-  ```ts
-  // This snippet is an ES module: top-level await requires type="module" or a bundler.
-  // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
-  import { Text } from '@bitrix24/b24jssdk'
-  import type { B24Frame } from '@bitrix24/b24jssdk'
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-  declare const $b24: B24Frame
+    declare const $b24: B24Frame
 
-  try {
-    const response = await $b24.actions.v2.call.make<null>({
-      method: 'documentgenerator.region.delete',
-      params: {
-        id: 1,
-      },
-      requestId: Text.getUuidRfc4122()
-    })
+    try {
+      const response = await $b24.actions.v2.call.make<null>({
+        method: 'documentgenerator.region.delete',
+        params: {
+          id: 1,
+        },
+        requestId: Text.getUuidRfc4122()
+      })
 
-    // The payload is available only on a successful response
-    if (!response.isSuccess) {
-      console.error(response.getErrorMessages().join('; '))
-    } else {
-      const result = response.getData()!.result
-      console.info('Region deleted, result:', result)
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Region deleted, result:', result)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
     }
-  } catch (error) {
-    // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
-    console.error(error)
-  }
-  ```
+    ```
 
 - JS (UMD)
 
-  ```html
-  <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
-  <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
-  <script>
-    async function deleteRegion() {
-      try {
-        // Initialize the SDK inside a Bitrix24 frame
-        const $b24 = await B24Js.initializeB24Frame()
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function deleteRegion() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
 
-        const response = await $b24.actions.v2.call.make({
-          method: 'documentgenerator.region.delete',
-          params: {
-            id: 1,
-          },
-          requestId: B24Js.Text.getUuidRfc4122()
-        })
+          const response = await $b24.actions.v2.call.make({
+            method: 'documentgenerator.region.delete',
+            params: {
+              id: 1,
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
-        // The payload is available only on a successful response
-        if (!response.isSuccess) {
-          console.error(response.getErrorMessages().join('; '))
-          return
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Region deleted, result:', result)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
         }
-
-        const result = response.getData().result
-        console.info('Region deleted, result:', result)
-      } catch (error) {
-        // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
-        console.error(error)
       }
-    }
 
-    document.addEventListener('DOMContentLoaded', deleteRegion)
-  </script>
-  ```
+      document.addEventListener('DOMContentLoaded', deleteRegion)
+    </script>
+    ```
 
 - Python
 
-  ```python
-  from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
-  try:
-      bitrix_response = client.documentgenerator.region.delete(
-          bitrix_id=1,
-      ).response
-      result = bitrix_response.result
-      print(result)
-  except BitrixAPIError as error:
-      print(
-          "Bitrix API error",
-          f"error: {error.error}",
-          f"error_description: {error.error_description}",
-          sep="\n",
-      )
-  except BitrixSDKException as error:
-      print(f"Bitrix SDK error: {error.message}")
-  except Exception as error:
-      print(f"Unexpected error: {error}")
-  ```
+    try:
+        bitrix_response = client.documentgenerator.region.delete(
+            bitrix_id=1,
+        ).response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
 
 - PHP
 
-  ```php
-  try {
-      $response = $b24Service->core->call(
-          'documentgenerator.region.delete',
-          [
-              'id' => 1,
-          ]
-      );
-  
-      $result = $response->getResponseData()->getResult();
-      var_dump($result);
-  } catch (Throwable $e) {
-      echo $e->getMessage();
-  }
-  ```
+    ```php
+    try {
+        $response = $b24Service->core->call(
+            'documentgenerator.region.delete',
+            [
+                'id' => 1,
+            ]
+        );
+
+        $result = $response->getResponseData()->getResult();
+        var_dump($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
 
 - BX24.js
 
-  ```js
-  BX24.callMethod(
-      'documentgenerator.region.delete',
-      {
-          id: 1
-      },
-      function(result)
-      {
-          if (result.error())
-          {
-              console.error(result.error());
-          }
-          else
-          {
-              console.log(result.data());
-          }
-      }
-  );
-  ```
+    ```js
+    BX24.callMethod(
+        'documentgenerator.region.delete',
+        {
+            id: 1
+        },
+        function(result)
+        {
+            if (result.error())
+            {
+                console.error(result.error());
+            }
+            else
+            {
+                console.log(result.data());
+            }
+        }
+    );
+    ```
 
 - PHP CRest
 
-  ```php
-  require_once('crest.php');
-  
-  $result = CRest::call(
-      'documentgenerator.region.delete',
-      [
-          'id' => 1,
-      ]
-  );
-  
-  print_r($result);
-  ```
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'documentgenerator.region.delete',
+        [
+            'id' => 1,
+        ]
+    );
+
+    print_r($result);
+    ```
 
 - Go
 
@@ -228,13 +228,13 @@ HTTP Status: **200**
 {
     "result": null,
     "time": {
-        "start": 1742906400,
-        "finish": 1742906400.201234,
+        "start": 1742886000,
+        "finish": 1742886000.201234,
         "duration": 0.2012341022491455,
         "processing": 0,
-        "date_start": "2025-03-25T10:00:00+02:00",
-        "date_finish": "2025-03-25T10:00:00+02:00",
-        "operating_reset_at": 1742907000,
+        "date_start": "2025-03-25T08:00:00+01:00",
+        "date_finish": "2025-03-25T08:00:00+01:00",
+        "operating_reset_at": 1742886600,
         "operating": 0
     }
 }
@@ -248,7 +248,7 @@ HTTP Status: **200**
 || **result**
 `null` | The method deletes the region and returns `null`.
 
-It may also return `null` without errors if a non-existent region is specified in the `id` parameter ||
+The method also returns `null` without an error and deletes nothing if a non-existent region is specified in the `id` parameter. The method does not delete a predefined region, for example `de`: if this code is specified in templates, the method returns the `BX_ERROR` error; otherwise, it returns `null`. To make sure the region was deleted, check the list using the [documentgenerator.region.list](./document-generator-region-list.md) method ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -270,7 +270,7 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `BX_ERROR` | There are templates linked to this region | Deletion is not possible while active templates are linked to the region ||
+|| `400` | `BX_ERROR` | There are templates linked to this region | The region is specified in at least one template, including an inactive one. Reassign the templates to another region using the [documentgenerator.template.update](../templates/document-generator-template-update.md) method or delete them using the [documentgenerator.template.delete](../templates/document-generator-template-delete.md) method ||
 || `400` | `100` | Could not find value for parameter {id} | Required parameter `id` is missing ||
 || `400` | `0` | You do not have permissions to modify templates | Insufficient permissions to modify document generator templates ||
 |#

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "create" access permission for sites
 
-The method `landing.site.add` creates a new unpublished site and returns its identifier. To publish the site, call the [landing.site.publication](./landing-site-publication.md) method.
+The method `landing.site.add` creates an unpublished site and returns its identifier.
 
 ## Method Parameters
 
@@ -25,7 +25,7 @@ The method `landing.site.add` creates a new unpublished site and returns its ide
 || **scope**
 [`string`](../../data-types.md) | Internal scope of landings. It is not related to the REST scope `landing` in the method name.
 
-For `GROUP` and `KNOWLEDGE`, the value of `scope` must match the value of `fields.TYPE`. For the main page, pass `VIBE` or the legacy value `MAINPAGE` in `scope` [(detailed description)](#type-scope) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches `fields.TYPE` [(detailed description)](../types.md) ||
 || **fields***
 [`object`](../../data-types.md) | Set of fields for the new site [(detailed description)](#fields) ||
 |#
@@ -40,38 +40,38 @@ For `GROUP` and `KNOWLEDGE`, the value of `scope` must match the value of `field
 || **TITLE***
 [`string`](../../data-types.md) | Title of the site, up to `255` characters ||
 || **CODE***
-[`string`](../../data-types.md) | Symbolic code of the site. If an empty string is passed, the code will be generated from the `TITLE` field. For codes that consist only of digits, a prefix `site` will be automatically added.
+[`string`](../../data-types.md) | Symbolic code of the site. The key is required: without it, the method returns the `BX_EMPTY_REQUIRED` error. If an empty string is passed, the code will be generated from the `TITLE` field by transliteration, for example `my_shop` for the title `My shop`. For codes that consist only of digits, a prefix `site` will be automatically added. A code longer than `253` characters is truncated to `253` characters.
 
 If such a value already exists in the domain, a numeric suffix will be added, for example, `code2` or `code3` ||
 || **TYPE**
 [`string`](../../data-types.md) | Type of the site. Default is `PAGE`. Supported types are `PAGE`, `STORE`, `SMN`, `KNOWLEDGE`, `GROUP`, `VIBE`.
 
-The value must correspond to the `scope` parameter [(detailed description)](#type-scope). If you pass `MAINPAGE` in `TYPE`, the method returns the `ACCESS_DENIED` error ||
+The value must be available in the passed `scope`: without `scope` — `PAGE`, `STORE`, `SMN`, or `VIBE`, with `scope` — only the type equal to `scope`. Otherwise, the method returns the `ACCESS_DENIED` error. The `MAINPAGE` value in `TYPE` also leads to the `ACCESS_DENIED` error [(detailed description)](../types.md) ||
 || **DOMAIN_ID**
 [`integer`](../../data-types.md) \| [`string`](../../data-types.md) | Domain of the site. The value depends on the platform.
 
-For Bitrix24, specify the domain name of the site. If the parameter is not filled or an empty string is passed, Bitrix24 generates a domain for a site or store based on the system template. Knowledge bases, group sites, and the main page do not get a separate domain: the `DOMAIN_ID` field is `0`.
+For Bitrix24, specify the domain name of the site. If the parameter is not filled or an empty string is passed, Bitrix24 generates a domain for a site or store based on the system template. Knowledge bases, group knowledge bases, and the main page do not get a separate domain: the `DOMAIN_ID` field is `0`. If a value that is not a domain name is passed, for example a numeric domain identifier, the method returns the `DOMAIN_IS_INCORRECT` error.
 
-For 1C-Bitrix: Site Management, you need to pass the identifier of an already existing domain. Domain name as a string is not supported, the method will return an error ||
+For 1C-Bitrix: Site Management, you need to pass the identifier of an already existing domain. If a domain name or the identifier of a non-existent domain is passed, the method returns the `DOMAIN_NOT_FOUND` error ||
 || **DESCRIPTION**
 [`string`](../../data-types.md) | Description of the site, up to `255` characters ||
 || **XML_ID**
 [`string`](../../data-types.md) | External identifier, up to `255` characters ||
 || **ADDITIONAL_FIELDS**
 [`object`](../../data-types.md) | Additional fields of the site, for example, `{"THEME_USE": "Y", "THEME_COLOR": "#ff6366"}`. Available codes and values are described in the article [Additional Website Fields](./additional-fields.md) ||
+|| **LANG**
+[`string`](../../data-types.md) | Two-letter code of the site's language zone, for example `en`, `de`, `fr`. The first two characters of the value are saved, and the language code is not validated ||
+|| **TPL_ID**
+[`integer`](../../data-types.md) | Identifier of the [view template](../template/index.md) of the site. The list of templates is returned by the [landing.template.getList](../template/landing-template-get-list.md) method. The template's existence is not checked ||
+|| **LANDING_ID_INDEX**
+[`integer`](../../data-types.md) | Identifier of the site page that will be the home page ||
+|| **LANDING_ID_404**
+[`integer`](../../data-types.md) | Identifier of the `404` error page ||
+|| **LANDING_ID_503**
+[`integer`](../../data-types.md) | Identifier of the `503` error page ||
 |#
 
-### Correspondence between TYPE and scope {#type-scope}
-
-Site types and rules for selecting the `scope` parameter are described in the article [Working with site types and scopes](../types.md).
-
-#|
-|| **fields.TYPE** | **scope in request** | **When to use** ||
-|| `PAGE`, `STORE`, `SMN` | do not pass | Site or store when the `scope` parameter is not passed ||
-|| `GROUP` | `GROUP` | Group site ||
-|| `KNOWLEDGE` | `KNOWLEDGE` | Knowledge base ||
-|| `VIBE` | `VIBE` or `MAINPAGE` | Main page or vibe ||
-|#
+A new site has no pages yet, and the method does not check whether the pages in `LANDING_ID_INDEX`, `LANDING_ID_404`, and `LANDING_ID_503` exist. Therefore, these fields are usually set after creating the pages with the [landing.site.update](./landing-site-update.md) method. The method ignores the `ACTIVE`, `SPECIAL`, and `TPL_CODE` fields without an error: the site is created unpublished, and you can publish it with the [landing.site.publication](./landing-site-publication.md) method.
 
 ## Code Examples
 
@@ -93,7 +93,7 @@ Site types and rules for selecting the `scope` parameter are described in the ar
           "DESCRIPTION": "Knowledge base site"
         }
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.add.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.add"
     ```
 
 - cURL (OAuth)
@@ -111,7 +111,7 @@ Site types and rules for selecting the `scope` parameter are described in the ar
         },
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.add.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.add"
     ```
 
 - JS (TS)
@@ -130,7 +130,7 @@ Site types and rules for selecting the `scope` parameter are described in the ar
         params: {
           scope: 'KNOWLEDGE',
           fields: {
-            TITLE: 'Company knowledge base',
+            TITLE: 'Company Knowledge Base',
             CODE: '',
             TYPE: 'KNOWLEDGE',
             DESCRIPTION: 'Knowledge base site',
@@ -168,7 +168,7 @@ Site types and rules for selecting the `scope` parameter are described in the ar
             params: {
               scope: 'KNOWLEDGE',
               fields: {
-                TITLE: 'Company knowledge base',
+                TITLE: 'Company Knowledge Base',
                 CODE: '',
                 TYPE: 'KNOWLEDGE',
                 DESCRIPTION: 'Knowledge base site',
@@ -204,7 +204,7 @@ Site types and rules for selecting the `scope` parameter are described in the ar
         bitrix_response = client.landing.site.add(
             scope="KNOWLEDGE",
             fields={
-                "TITLE": "Company knowledge base",
+                "TITLE": "Company Knowledge Base",
                 "CODE": "",
                 "TYPE": "KNOWLEDGE",
                 "DESCRIPTION": "Knowledge base site",
@@ -386,20 +386,24 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | The required parameter `fields` is not passed ||
-|| `ACCESS_DENIED` | Access to create a site is denied: insufficient rights to create a site or an unavailable `TYPE` for the current scope is passed ||
-|| `SITE_LIMIT_REACHED` | Site limit reached: the tariff or license does not allow creating another site ||
-|| `DOMAIN_NOT_FOUND` | Domain does not exist ||
-|| `DOMAIN_IS_INCORRECT` | The site address is entered incorrectly: an incorrect format of the domain name is passed ||
-|| `DOMAIN_EXIST_TRASH` | The domain is already linked to a site in the trash: first unlink the domain from the site in the trash ||
-|| `DOMAIN_DISABLE` | The word bitrix cannot be used in the domain: restriction for domains in Bitrix24 ||
-|| `DOMAIN_EXIST` | Such a domain already exists: the domain is already taken ||
-|| `SLASH_IS_NOT_ALLOWED` | Slash is not allowed in the site address: the character `/` is passed in the middle of `fields.CODE`. The method removes slashes at the beginning and end of the code itself ||
-|| `WRONG_CODE_CHARS` | `fields.CODE` contains forbidden characters: single, double, or back quotes, `$`, `\`, `<`, `>`, parentheses or curly braces, control characters ||
-|| `CONTROLLER_ERROR_BADRESPONSE` | Unrecognized response from the registration service: error from the external domain registration service ||
-|| `CONTROLLER_ERROR_BADLICENSE` | License expired or key is incorrect ||
-|| `CONTROLLER_ERROR_<ERROR_CODE>` | Error from the external domain registration service: the error code depends on the response from the domain registration controller ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: fields | The required parameter `fields` is not passed ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field Site name is required. | The `fields.TITLE` field is not passed or an empty string is passed ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field Site address is required. | The `fields.CODE` field is not passed ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `ACCESS_DENIED` | Site create access was denied. | The user does not have the "create" access permission for sites, or a type unavailable in the current `scope` is passed in `fields.TYPE`, for example `MAINPAGE` ||
+|| `400` | `SITE_LIMIT_REACHED` | You can create or publish up to two sites on your current plan. Please upgrade to one of the major plans to manage more sites. | The plan does not allow creating another site of this type ||
+|| `400` | `SLASH_IS_NOT_ALLOWED` | The site URL must not include a slash character. | The character `/` is passed in the middle of `fields.CODE`. The method removes slashes at the beginning and end of the code itself ||
+|| `400` | `WRONG_CODE_CHARS` | Site address contains forbidden characters. | `fields.CODE` contains forbidden characters: single, double, or back quotes, `$`, `\`, `<`, `>`, parentheses or curly braces, control characters ||
+|| `400` | `DOMAIN_IS_INCORRECT` | The site address is incorrect. Only the following characters are possible: "a-z", "0-9", "-", ".". | In Bitrix24, a value that is not a domain name is passed in `fields.DOMAIN_ID`: invalid characters, no domain zone, or a numeric domain identifier ||
+|| `400` | `DOMAIN_DISABLE` | You cannot use the word "bitrix" in your domain name. | A domain with the word `bitrix` is passed in `fields.DOMAIN_ID` ||
+|| `400` | `DOMAIN_EXIST` | This domain already exists. | The domain from `fields.DOMAIN_ID` is already linked to another site ||
+|| `400` | `DOMAIN_EXIST_TRASH` | This domain already exists but assigned to a site currently in the Recycle Bin. Please unassign the site first, then try again. | The domain from `fields.DOMAIN_ID` is linked to a site in the trash ||
+|| `400` | `DOMAIN_NOT_FOUND` | Domain does not exist. | In 1C-Bitrix: Site Management, the identifier of a non-existent domain is passed in `fields.DOMAIN_ID` ||
+|| `400` | `CONTROLLER_ERROR_BADRESPONSE` | Unknown license server response. | Error from the external domain registration service ||
+|| `400` | `CONTROLLER_ERROR_BADLICENSE` | Your license might have expired, or the license key is invalid. | The domain registration service did not accept the license ||
+|| `400` | `CONTROLLER_ERROR_<ERROR_CODE>` | Registration service error text | Error from the external domain registration service, the code depends on the service response ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | Internal error while executing the method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -409,3 +413,7 @@ HTTP status: **400**
 - [{#T}](./landing-site-update.md)
 - [{#T}](./landing-site-get-list.md)
 - [{#T}](./landing-site-delete.md)
+- [{#T}](./landing-site-publication.md)
+- [{#T}](../types.md)
+- [{#T}](./base-fields.md)
+- [{#T}](./additional-fields.md)

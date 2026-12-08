@@ -25,7 +25,7 @@ The method `landing.site.addFolder` creates a folder in the specified site and r
 || **scope**
 [`string`](../../data-types.md) | Internal scope of the landing pages. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **siteId*** 
 [`integer`](../../data-types.md) | Identifier of the site where the folder needs to be created.
 
@@ -42,16 +42,36 @@ The site identifier can be obtained using the method [landing.site.getList](./la
 || **Name**
 `type` | **Description** ||
 || **TITLE*** 
-[`string`](../../data-types.md) | Title of the folder, maximum length `255` characters ||
+[`string`](../../data-types.md) | Title of the folder. A value longer than `255` characters is truncated without an error ||
 || **CODE** 
-[`string`](../../data-types.md) | Symbolic code of the folder for the URL, maximum length `255` characters. If not provided or empty, the code is generated from `TITLE` using transliteration.
+[`string`](../../data-types.md) | Symbolic code of the folder for the page address, for example `catalog`. A value longer than `255` characters is truncated without an error.
 
-If the code is empty after transliteration, a random string of `12` characters is created ||
+The code must be unique among folders with the same `PARENT_ID` in this site. You cannot use the `/` character, single, double, and back quotes, `$`, `\`, `<`, `>`, parentheses and curly braces, or control characters.
+
+If not provided or empty, the code is generated from `TITLE` using transliteration: spaces and punctuation marks are removed, for example `New Folder` → `newfolder`. If the code is empty after transliteration, a random string of `12` characters is created ||
 || **PARENT_ID** 
-[`integer`](../../data-types.md) | Identifier of the parent folder. If the value is `0`, `null`, or empty, the folder is created at the root of the site ||
+[`integer`](../../data-types.md) | Identifier of the parent folder of the same site. You can get it with the [landing.site.getFolders](./landing-site-get-folders.md) method.
+
+If the value is `0`, `null`, or the parameter is not passed, the folder is created at the root of the site ||
 || **ACTIVE** 
-[`string`](../../data-types.md) | Flag indicating the folder's activity `Y/N`, default is `N` ||
+[`string`](../../data-types.md) | Folder publication flag:
+- `Y` — published
+- `N` — not published
+
+Default is `N`. Any value other than `Y` is saved as `N` ||
 |#
+
+{% note warning "" %}
+
+The method does not check that the folder from `PARENT_ID` exists and belongs to this site. Pass an identifier from the [landing.site.getFolders](./landing-site-get-folders.md) response for the same `siteId`.
+
+{% endnote %}
+
+{% note tip "" %}
+
+`ACTIVE: "Y"` publishes only the folder being created. To publish the folder together with its parent folders, call [landing.site.publicationFolder](./landing-site-publication-folder.md).
+
+{% endnote %}
 
 ## Code Examples
 
@@ -73,7 +93,7 @@ If the code is empty after transliteration, a random string of `12` characters i
           "PARENT_ID": 736
         }
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.addFolder.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.addFolder"
     ```
 
 - cURL (OAuth)
@@ -91,7 +111,7 @@ If the code is empty after transliteration, a random string of `12` characters i
         },
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.addFolder.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.addFolder"
     ```
 
 - JS (TS)
@@ -110,7 +130,7 @@ If the code is empty after transliteration, a random string of `12` characters i
         params: {
           siteId: 1817,
           fields: {
-            TITLE: 'New folder',
+            TITLE: 'New Folder',
             CODE: 'new-folder',
             ACTIVE: 'Y',
             PARENT_ID: 736,
@@ -148,7 +168,7 @@ If the code is empty after transliteration, a random string of `12` characters i
             params: {
               siteId: 1817,
               fields: {
-                TITLE: 'New folder',
+                TITLE: 'New Folder',
                 CODE: 'new-folder',
                 ACTIVE: 'Y',
                 PARENT_ID: 736,
@@ -184,7 +204,7 @@ If the code is empty after transliteration, a random string of `12` characters i
         bitrix_response = client.landing.site.add_folder(
             site_id=1817,
             fields={
-                "TITLE": "New folder",
+                "TITLE": "New Folder",
                 "CODE": "new-folder",
                 "ACTIVE": "Y",
                 "PARENT_ID": 736,
@@ -366,11 +386,16 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** ||
-|| `ACCESS_DENIED` | Site not found or access to it is denied ||
-|| `BX_EMPTY_REQUIRED` | Required field is not filled, such as `TITLE` or `CODE` ||
-|| `FOLDER_IS_NOT_UNIQUE` | A folder with this name is already defined. This error occurs when there is a conflict with `CODE` within the site and parent folder ||
-|| `SLASH_IS_NOT_ALLOWED` | The character `/` is passed in `fields.CODE` ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: siteId | The `siteId` or `fields` parameter is not passed. The text lists all missing parameters ||
+|| `400` | `TYPE_ERROR` | Invalid type of the call argument: fields | A non-object value is passed in `fields` ||
+|| `400` | `TYPE_ERROR` | Invalid type of a call argument. | A non-numeric value is passed in `siteId` ||
+|| `400` | `ACCESS_DENIED` | Site was not found or access was denied | There is no site with this `siteId`, or the user does not have the "edit" access permission for this site ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field Folder name is required. | `fields.TITLE` is not passed or an empty string is passed ||
+|| `400` | `FOLDER_IS_NOT_UNIQUE` | Folder with this name already exists | A folder with this `CODE` already exists in this site at the same nesting level ||
+|| `400` | `SLASH_IS_NOT_ALLOWED` | Folder address cannot include slash characters. | The character `/` is passed in `fields.CODE` ||
+|| `400` | `WRONG_CODE_CHARS` | Folder address contains forbidden characters. | A forbidden character is passed in `fields.CODE`: a quote, `$`, `\`, `<`, `>`, a bracket, or a control character ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -380,3 +405,6 @@ HTTP Status: **400**
 - [{#T}](./landing-site-update-folder.md)
 - [{#T}](./landing-site-get-folders.md)
 - [{#T}](./landing-site-mark-folder-delete.md)
+- [{#T}](./landing-site-mark-folder-undelete.md)
+- [{#T}](./landing-site-publication-folder.md)
+- [{#T}](./landing-site-unpublic-folder.md)

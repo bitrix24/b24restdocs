@@ -15,8 +15,6 @@ Choose a tool for working with an AI agent:
 
 The method `landing.site.markDelete` marks the site as deleted, moves it to the trash, and unpublishes it.
 
-The site and its pages remain in the database. To restore the site, use the [landing.site.markUnDelete](./landing-site-mark-undelete.md) method. By default, sites are kept in the trash for 30 days and are then deleted automatically. To delete a site immediately and irreversibly, use the [landing.site.delete](./landing-site-delete.md) method.
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -27,7 +25,7 @@ The site and its pages remain in the database. To restore the site, use the [lan
 || **scope**
 [`string`](../../data-types.md) | Internal scope of landings. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **id*** 
 [`integer`](../../data-types.md) | Identifier of the site.
 
@@ -37,6 +35,10 @@ The site identifier can be obtained using the method [landing.site.getList](./la
 
 If `false` is passed, the method restores the site from the trash. This scenario typically uses [landing.site.markUnDelete](./landing-site-mark-undelete.md) ||
 |#
+
+After the call, the site gets `DELETED = "Y"` and `ACTIVE = "N"`. By default, the [landing.site.getList](./landing-site-get-list.md) method does not return such a site: to find it, pass `DELETED` in the filter.
+
+The site and its pages remain in the database. To restore the site, use the [landing.site.markUnDelete](./landing-site-mark-undelete.md) method. By default, sites are kept in the trash for 30 days, unless a different period is set in the settings, and are then deleted automatically. To delete a site immediately and irreversibly, use the [landing.site.delete](./landing-site-delete.md) method.
 
 ## Code Examples
 
@@ -52,7 +54,7 @@ If `false` is passed, the method restores the site from the trash. This scenario
       -d '{
         "id": 143
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.markDelete.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.markDelete"
     ```
 
 - cURL (OAuth)
@@ -64,7 +66,7 @@ If `false` is passed, the method restores the site from the trash. This scenario
         "id": 143,
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.markDelete.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.markDelete"
     ```
 
 - JS (TS)
@@ -297,12 +299,13 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing ||
-|| `ACCESS_DENIED` | Insufficient permissions to modify the `DELETED` field of the site ||
-|| `ACCESS_DENIED_DELETED` | Deleting the site is not available when a domain provider is connected in Bitrix24 ||
-|| `TYPE_ERROR` | Data type error in the method call parameters ||
-|| `SYSTEM_ERROR` | Internal error while executing the method ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is not passed ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `ACCESS_DENIED` | Site delete access was denied. | A site with this `id` is not found, or the user does not have the "delete" access permission for sites ||
+|| `400` | `ACCESS_DENIED_DELETED` | Site delete access was denied. | A domain provider is connected to the site domain ||
+|| `400` | `TOTAL_SITE_REACHED` | You can create or publish up to two sites on your current plan. Please upgrade to one of the major plans to manage more sites. | `mark: false` is passed, and the plan does not allow restoring another site ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | Internal error while executing the method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "delete" access permission for sites
 
-The method `landing.site.delete` only deletes an empty site without pages.
+The method `landing.site.delete` deletes a site without the possibility of recovery, including a site from the trash.
 
 ## Method Parameters
 
@@ -25,12 +25,18 @@ The method `landing.site.delete` only deletes an empty site without pages.
 || **scope**
 [`string`](../../data-types.md) | Internal scope for landings. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **id*** 
-[`integer`](../../data-types.md) | Site identifier
+[`integer`](../../data-types.md) | Site identifier.
 
 The site identifier can be obtained using the method [landing.site.getList](./landing-site-get-list.md) or from the result of the method [landing.site.add](./landing-site-add.md) ||
 |#
+
+{% note warning "" %}
+
+You can delete only a site that has no pages outside the trash. Before deleting a site, delete its pages with the [landing.landing.delete](../page/methods/landing-landing-delete.md) method or move them to the trash with the [landing.landing.markDelete](../page/methods/landing-landing-mark-delete.md) method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -46,7 +52,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
       -d '{
         "id": 206
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.delete.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.delete"
     ```
 
 - cURL (OAuth)
@@ -58,7 +64,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
         "id": 206,
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.delete.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.delete"
     ```
 
 - JS (TS)
@@ -291,14 +297,15 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing ||
-|| `ACCESS_DENIED` | Insufficient permissions to delete the site ||
-|| `ACCESS_DENIED_DELETED` | Deletion of the site is not available with a connected domain provider in Bitrix24 ||
-|| `SITE_IS_NOT_EMPTY` | The site has at least one page, including pages in the trash ||
-|| `SITE_IS_LOCK` | The site is locked for deletion ||
-|| `TYPE_ERROR` | Data type error in the method call parameters ||
-|| `SYSTEM_ERROR` | Internal error during method execution ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is not passed ||
+|| `400` | `TYPE_ERROR` | Invalid type of a call argument. | A non-numeric value is passed in `id` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `ACCESS_DENIED` | Site delete access was denied. | A site with this `id` is not found, or the user does not have the "delete" access permission for sites ||
+|| `400` | `SITE_IS_NOT_EMPTY` | The site contains pages. | The site has at least one page outside the trash. Delete the pages with the [landing.landing.delete](../page/methods/landing-landing-delete.md) method ||
+|| `400` | `SITE_IS_LOCK` | Site cannot be deleted | The site is protected from deletion ||
+|| `400` | `ACCESS_DENIED_DELETED` | Site delete access was denied. | A domain provider is connected to the site domain ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | Internal error while executing the method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

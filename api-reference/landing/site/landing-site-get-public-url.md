@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with access to the "Sites and Stores" section
 
-The method `landing.site.getPublicUrl` returns the complete public URL of a site or multiple sites.
+The method `landing.site.getPublicUrl` returns the complete public URL of a site or multiple sites, including unpublished ones.
 
 ## Method Parameters
 
@@ -25,9 +25,9 @@ The method `landing.site.getPublicUrl` returns the complete public URL of a site
 || **scope**
 [`string`](../../data-types.md) | Internal scope of the landing pages. It is not related to the REST scope `landing` in the method name.
 
-The value of `scope` must correspond to the type of site [(detailed description)](../types.md) ||
+Possible values: `KNOWLEDGE`, `GROUP`, `VIBE`, or the legacy value `MAINPAGE`. For sites of the `PAGE`, `STORE`, and `SMN` types, do not pass the parameter, for `VIBE`, either do not pass it or pass `VIBE` or `MAINPAGE`. For the `KNOWLEDGE` and `GROUP` knowledge bases, pass a `scope` that matches the site type [(detailed description)](../types.md) ||
 || **id*** 
-[`integer`](../../data-types.md) \| [`array`](../../data-types.md) | Identifier of the site or an array of site identifiers. If a single identifier is provided, the `result` will return a URL string.
+[`integer`](../../data-types.md) \| [`integer[]`](../../data-types.md) | Identifier of the site or an array of integer site identifiers, for example `[301, 303]`. If a single identifier is provided, the `result` will return a URL string.
 
 If an array of identifiers is provided, the `result` will return an object in the form `{"<ID>": "<URL>"}` only for the found sites.
 
@@ -48,7 +48,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
       -d '{
         "id": [3, 135]
       }' \
-      "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/landing.site.getPublicUrl.json"
+      "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.getPublicUrl"
     ```
 
 - cURL (OAuth)
@@ -60,7 +60,7 @@ The site identifier can be obtained using the method [landing.site.getList](./la
         "id": [3, 135],
         "auth": "**put_access_token_here**"
       }' \
-      "https://**put.your-domain-here**/rest/landing.site.getPublicUrl.json"
+      "https://**put_your_bitrix24_address**/rest/landing.site.getPublicUrl"
     ```
 
 - JS (TS)
@@ -238,19 +238,21 @@ The site identifier can be obtained using the method [landing.site.getList](./la
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "landing.site.getPublicUrl", b24.Params{
     	"id": []int{3, 135},
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("landing.site.getPublicUrl: %w", err)
     }
 
-    var item struct {
-    	F3   string `json:"3"`
-    	F135 string `json:"135"`
+    // If no site is found, the method returns an empty array []
+    urls := map[string]string{}
+    if string(res.Result) != "[]" {
+    	if err := json.Unmarshal(res.Result, &urls); err != nil {
+    		return fmt.Errorf("parse response: %w", err)
+    	}
     }
-    if err := json.Unmarshal(res.Result, &item); err != nil {
-    	return fmt.Errorf("parse response: %w", err)
+    for id, url := range urls {
+    	fmt.Println(id, url)
     }
-    fmt.Println(item.F3, item.F135)
     ```
 
 {% endlist %}
@@ -262,8 +264,8 @@ HTTP Status: **200**
 ```json
 {
     "result": {
-        "3": "https://vilka.bitrix24.site",
-        "135": "https://b24-odhzt3.bitrix24site.com"
+        "3": "https://b24-a1b2c3.bitrix24site.com",
+        "135": "https://b24-d4e5f6.bitrix24site.com"
     },
     "time": {
         "start": 1773277610,
@@ -272,6 +274,24 @@ HTTP Status: **200**
         "processing": 0,
         "date_start": "2026-03-12T04:06:50+01:00",
         "date_finish": "2026-03-12T04:06:51+01:00",
+        "operating_reset_at": 1773278211,
+        "operating": 0
+    }
+}
+```
+
+If a single `id` is passed, for example `"id": 3`, `result` returns a string:
+
+```json
+{
+    "result": "https://b24-a1b2c3.bitrix24site.com",
+    "time": {
+        "start": 1773277610,
+        "finish": 1773277611.040785,
+        "duration": 1.0407850742340088,
+        "processing": 0,
+        "date_start": "2026-03-12T02:06:50+01:00",
+        "date_finish": "2026-03-12T02:06:51+01:00",
         "operating_reset_at": 1773278211,
         "operating": 0
     }
@@ -288,9 +308,11 @@ HTTP Status: **200**
 
 If a single `id` is provided, the method returns a string with the site URL. If an array of `id` is provided, the method returns an object in the form `{"<ID>": "<URL>"}` [(detailed description)](#result-map).
 
+The method does not check whether the site is published: for an unpublished site and a site in the trash, it returns the same address at which the site will open after publication. You can publish the site with the [landing.site.publication](./landing-site-publication.md) method.
+
 The domain in the URL is returned in Unicode, not in Punycode: for example, `https://müller-shop.de`, not `https://xn--mller-shop-9db.de`.
 
-If the site is not found, an empty string `""` is returned for a single `id`, and an empty array `[]` may be returned for an array of `id` ||
+If the site is not found, an empty string `""` is returned for a single `id`, for an array of `id`, sites that are not found are skipped, and if none is found, an empty array `[]` is returned ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -300,7 +322,7 @@ If the site is not found, an empty string `""` is returned for a single `id`, an
 #| 
 || **Name**
 `type` | **Description** ||
-|| **<Site ID>**
+|| **`<Site ID>`**
 [`string`](../../data-types.md) | Full public URL of the site. The URL may be returned without a trailing `/` ||
 |#
 
@@ -320,11 +342,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing ||
-|| `ACCESS_DENIED` | Insufficient permissions to call the method ||
-|| `TYPE_ERROR` | Data type error in the method call parameters ||
-|| `SYSTEM_ERROR` | Internal error during method execution ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is not passed ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the Sites and Stores section ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | Internal error while executing the method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -333,6 +354,6 @@ HTTP Status: **400**
 
 - [{#T}](./landing-site-add.md)
 - [{#T}](./landing-site-update.md)
-- [{#T}](./landing-site-get-preview.md)
 - [{#T}](./landing-site-get-list.md)
+- [{#T}](./landing-site-get-preview.md)
 - [{#T}](./landing-site-get-folders.md)
