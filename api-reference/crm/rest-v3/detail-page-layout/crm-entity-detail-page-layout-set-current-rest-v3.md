@@ -31,6 +31,9 @@ The selection applies within one pipeline. An additional view can be selected on
 || Lead | `crm.lead.detailpagelayout.setcurrent` ||
 || Contact | `crm.contact.detailpagelayout.setcurrent` ||
 || Company | `crm.company.detailpagelayout.setcurrent` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.setcurrent` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.setcurrent` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.setcurrent` ||
 || Estimate | `crm.quote.detailpagelayout.setcurrent` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.setcurrent` ||
 || CRM document | `crm.smartdocument.detailpagelayout.setcurrent` ||

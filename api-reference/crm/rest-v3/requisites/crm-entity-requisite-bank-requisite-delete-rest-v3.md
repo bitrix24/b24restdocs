@@ -26,6 +26,9 @@ The `crm.<type>.requisite.bankrequisite.delete` method deletes a bank detail. Th
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.bankrequisite.delete` ||
+|| Vendor contact | `crm.contractorcontact.requisite.bankrequisite.delete` ||
+|| Signing contact | `crm.documentcontact.requisite.bankrequisite.delete` ||
+|| Vendor | `crm.contractorcompany.requisite.bankrequisite.delete` ||
 || Contact | `crm.contact.requisite.bankrequisite.delete` ||
 |#
 

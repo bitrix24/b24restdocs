@@ -411,3 +411,4 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION`, HTTP status: **4
 - [{#T}](./fields-quote.md)
 - [{#T}](./crm-entity-get-rest-v3.md)
 - [{#T}](./crm-entity-add-rest-v3.md)
+- [{#T}](./crm-deal-convert-rest-v3.md)

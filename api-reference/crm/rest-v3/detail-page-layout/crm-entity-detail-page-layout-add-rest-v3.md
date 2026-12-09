@@ -31,6 +31,9 @@ An additional view is a set of card sections and fields with a name and a list o
 || Lead | `crm.lead.detailpagelayout.add` ||
 || Contact | `crm.contact.detailpagelayout.add` ||
 || Company | `crm.company.detailpagelayout.add` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.add` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.add` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.add` ||
 || Estimate | `crm.quote.detailpagelayout.add` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.add` ||
 || CRM document | `crm.smartdocument.detailpagelayout.add` ||

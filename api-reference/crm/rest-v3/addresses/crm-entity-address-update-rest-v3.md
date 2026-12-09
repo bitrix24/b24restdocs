@@ -27,6 +27,9 @@ The `crm.<type>.address.update` method updates the fields of a contact or compan
 || **Object type** | **Method** ||
 || Contact | `crm.contact.address.update` ||
 || Company | `crm.company.address.update` ||
+|| Vendor contact | `crm.contractorcontact.address.update` ||
+|| Signing contact | `crm.documentcontact.address.update` ||
+|| Vendor | `crm.contractorcompany.address.update` ||
 |#
 
 A lead address is updated by the [crm.lead.address.set](./crm-lead-address-set-rest-v3.md) method.

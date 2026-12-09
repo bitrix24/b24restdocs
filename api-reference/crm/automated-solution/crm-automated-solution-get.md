@@ -68,6 +68,7 @@ The method `crm.automatedsolution.get` returns the digital workplace by the iden
         id: number
         title: string
         typeIds: number[]
+        additionalTypeIds: number[]
       }
     }
 
@@ -258,7 +259,8 @@ HTTP status: **200**
 				77,
 				157,
 				225
-			]
+			],
+			"additionalTypeIds": []
 		}
 	},
 	"time": {
@@ -298,6 +300,8 @@ HTTP status: **200**
 [`string`](../../data-types.md) | Name of the digital workplace ||
 || **typeIds**
 [`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the smart processes linked to the workplace. If no smart processes are linked, an empty array is returned ||
+|| **additionalTypeIds**
+[`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the smart processes additionally placed in the workplace. Their primary workplace is a different one. If there are no additional smart processes, an empty array is returned ||
 |#
 
 {% note warning %}

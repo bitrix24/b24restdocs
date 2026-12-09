@@ -31,6 +31,9 @@ The ID is required for the [crm.&lt;type&gt;.detailpagelayout.get](./crm-entity-
 || Lead | `crm.lead.detailpagelayout.getpersonallayoutid` ||
 || Contact | `crm.contact.detailpagelayout.getpersonallayoutid` ||
 || Company | `crm.company.detailpagelayout.getpersonallayoutid` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.getpersonallayoutid` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.getpersonallayoutid` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.getpersonallayoutid` ||
 || Estimate | `crm.quote.detailpagelayout.getpersonallayoutid` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.getpersonallayoutid` ||
 || CRM document | `crm.smartdocument.detailpagelayout.getpersonallayoutid` ||

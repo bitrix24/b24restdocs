@@ -1,0 +1,13 @@
+title: Email Templates
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Get a List of Email Templates
+    href: crm-email-template-list-rest-v3.md
+  - name: Get an Email Template by ID
+    href: crm-email-template-get-rest-v3.md
+  - name: Get a List of Email Template Fields
+    href: crm-email-template-field-list-rest-v3.md
+  - name: Get an Email Template Field Description
+    href: crm-email-template-field-get-rest-v3.md

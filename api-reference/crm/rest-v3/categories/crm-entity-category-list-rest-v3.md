@@ -28,8 +28,13 @@ The `crm.<type>.category.list` method returns the pipelines of a CRM object type
 || Deal | `crm.deal.category.list` ||
 || Contact | `crm.contact.category.list` ||
 || Company | `crm.company.category.list` ||
+|| Vendor contact | `crm.contractorcontact.category.list` ||
+|| Signing contact | `crm.documentcontact.category.list` ||
+|| Vendor | `crm.contractorcompany.category.list` ||
 || SPA | `crm.smartprocess<entityTypeId>.category.list`, for example, `crm.smartprocess1038.category.list` ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes its type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method.
 

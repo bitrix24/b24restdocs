@@ -31,6 +31,9 @@ A repeated call for an open activity changes nothing and also returns `true`. To
 || Lead | `crm.lead.activity.uncomplete` ||
 || Contact | `crm.contact.activity.uncomplete` ||
 || Company | `crm.company.activity.uncomplete` ||
+|| Vendor contact | `crm.contractorcontact.activity.uncomplete` ||
+|| Signing contact | `crm.documentcontact.activity.uncomplete` ||
+|| Vendor | `crm.contractorcompany.activity.uncomplete` ||
 || Estimate | `crm.quote.activity.uncomplete` ||
 || Invoice | `crm.smartinvoice.activity.uncomplete` ||
 || CRM document | `crm.smartdocument.activity.uncomplete` ||

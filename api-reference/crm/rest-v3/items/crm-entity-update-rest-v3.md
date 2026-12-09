@@ -29,6 +29,9 @@ The `crm.<type>.update` method updates the fields of an existing CRM item. The o
 || Lead | `crm.lead.update` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.update` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.update` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.update` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.update` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.update` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.update` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.update` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.update` | [My company fields](./fields-my-company.md) ||

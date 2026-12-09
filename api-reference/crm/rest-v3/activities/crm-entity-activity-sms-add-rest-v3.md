@@ -29,6 +29,9 @@ Saves as an activity of a CRM item an SMS that has already been sent by other me
 || Lead | `crm.lead.activity.sms.add` ||
 || Contact | `crm.contact.activity.sms.add` ||
 || Company | `crm.company.activity.sms.add` ||
+|| Vendor Contact | `crm.contractorcontact.activity.sms.add` ||
+|| Signing Contact | `crm.documentcontact.activity.sms.add` ||
+|| Vendor | `crm.contractorcompany.activity.sms.add` ||
 || Estimate | `crm.quote.activity.sms.add` ||
 || Invoice | `crm.smartinvoice.activity.sms.add` ||
 || CRM Document | `crm.smartdocument.activity.sms.add` ||

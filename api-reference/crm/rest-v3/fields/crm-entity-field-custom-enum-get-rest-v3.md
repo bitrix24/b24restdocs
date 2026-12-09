@@ -29,10 +29,15 @@ The `crm.<type>.field.custom.enum.get` method returns an option of a custom list
 || Lead | `crm.lead.field.custom.enum.get` | [Lead fields](../items/fields-lead.md) ||
 || Contact | `crm.contact.field.custom.enum.get` | [Contact fields](../items/fields-contact.md) ||
 || Company | `crm.company.field.custom.enum.get` | [Company fields](../items/fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.field.custom.enum.get` | [Contact fields](../items/fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.field.custom.enum.get` | [Contact fields](../items/fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.field.custom.enum.get` | [Company fields](../items/fields-company.md) ||
 || Estimate | `crm.quote.field.custom.enum.get` | [Estimate fields](../items/fields-quote.md) ||
 || Invoice | `crm.smartinvoice.field.custom.enum.get` | [Invoice fields](../items/fields-smart-invoice.md) ||
 || SPA | `crm.smartprocess<entityTypeId>.field.custom.enum.get`, for example, `crm.smartprocess1038.field.custom.enum.get` | [SPA fields](../items/fields-smart-process.md) ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes the type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method. SPAs have list field option methods regardless of the type settings. My company does not have these methods: for `crm.mycompany.field.custom.enum.get`, Bitrix24 returns the ["Method Not Found"](#method-not-found) error.
 

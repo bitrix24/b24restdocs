@@ -28,8 +28,13 @@ The `crm.<type>.category.add` method creates a pipeline for a CRM object type an
 || Deal | `crm.deal.category.add` ||
 || Contact | `crm.contact.category.add` ||
 || Company | `crm.company.category.add` ||
+|| Vendor contact | `crm.contractorcontact.category.add` ||
+|| Signing contact | `crm.documentcontact.category.add` ||
+|| Vendor | `crm.contractorcompany.category.add` ||
 || SPA | `crm.smartprocess<entityTypeId>.category.add`, for example, `crm.smartprocess1038.category.add` ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes its type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method.
 

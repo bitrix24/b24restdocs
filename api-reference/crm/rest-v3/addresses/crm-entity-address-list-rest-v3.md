@@ -29,6 +29,9 @@ The addresses of all contacts, companies, and leads in Bitrix24 are returned by 
 || **Object type** | **Method** ||
 || Contact | `crm.contact.address.list` ||
 || Company | `crm.company.address.list` ||
+|| Vendor contact | `crm.contractorcontact.address.list` ||
+|| Signing contact | `crm.documentcontact.address.list` ||
+|| Vendor | `crm.contractorcompany.address.list` ||
 |#
 
 A lead address is returned by the [crm.lead.address.get](./crm-entity-address-get-rest-v3.md) method.

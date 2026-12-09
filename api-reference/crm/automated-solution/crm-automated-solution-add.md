@@ -30,7 +30,8 @@ In cloud Bitrix24, the maximum number of digital workspaces depends on the plan.
 ```js
 "fields": {
     "title": "value",
-    "typeIds": []
+    "typeIds": [],
+    "additionalTypeIds": []
 }
 ```
  ||
@@ -51,6 +52,12 @@ In cloud Bitrix24, the maximum number of digital workspaces depends on the plan.
 If an SPA is already linked to another workspace or to CRM, it is removed from its previous place when linked to the new workspace. To move an SPA from CRM, the "User can edit preferences" CRM permission is also required.
 
 A digital workspace without SPAs is not displayed in the left menu, but it can be found in the list of digital workspaces ||
+|| **additionalTypeIds**
+[`crm_dynamic_type.id[]`](../data-types.md) | An array of SPA type identifiers (`id`, not `entityTypeId`) to additionally place in this workspace. The primary workspace of these SPAs remains a different one. If not passed, the workspace is created without additional SPAs.
+
+The same SPA cannot be passed in both `typeIds` and `additionalTypeIds`.
+
+Only a CRM administrator can add an SPA without a primary workspace, that is, an SPA from CRM, as an additional SPA ||
 |#
 
 ## Code Examples
@@ -97,6 +104,7 @@ A digital workspace without SPAs is not displayed in the left menu, but it can b
             id: number
             title: string
             typeIds: number[]
+            additionalTypeIds: number[]
           }
         }
 
@@ -288,6 +296,7 @@ A digital workspace without SPAs is not displayed in the left menu, but it can b
             id: number
             title: string
             typeIds: number[]
+            additionalTypeIds: number[]
           }
         }
 
@@ -446,7 +455,8 @@ HTTP status: **200**
                 1,
                 2,
                 3
-            ]
+            ],
+            "additionalTypeIds": []
         }
     },
     "time": {
@@ -486,6 +496,8 @@ HTTP status: **200**
 [`string`](../../data-types.md) | Name of the digital workspace ||
 || **typeIds**
 [`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the SPAs linked to the workspace. If `typeIds` was not passed on creation, an empty array is returned ||
+|| **additionalTypeIds**
+[`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the SPAs additionally placed in the workspace. Their primary workspace is a different one. If there are no additional SPAs, an empty array is returned ||
 |#
 
 ## Error Handling
@@ -505,7 +517,8 @@ HTTP status: **400**
 
 #|
 || **Code** | **Description** ||
-|| `ACCESS_DENIED` | Insufficient permissions ||
+|| `ACCESS_DENIED` | Insufficient permissions. The error also occurs if a user who is not a CRM administrator passes an SPA without a primary workspace in `additionalTypeIds` ||
+|| `INVALID_ARG_VALUE` | Types can not be both in typeIds and additionalTypeIds: 145. The same SPA is passed in both `typeIds` and `additionalTypeIds` ||
 || `ADDRESS_BUSY` | Another address change is still being saved. Please try again. The section address is locked by a concurrent operation; the wait time is up to 3 seconds ||
 || `ADDRESS_ALREADY_EXISTS` | This address is already in use ||
 || `LIMIT_EXCEEDED` | The number of available digital workspaces has been exceeded ||
@@ -518,6 +531,7 @@ HTTP status: **400**
 ## Continue Learning
 
 - [{#T}](./index.md)
+- [{#T}](./crm-automated-solution-add-rest-v3.md)
 - [{#T}](./crm-automated-solution-update.md)
 - [{#T}](./crm-automated-solution-get.md)
 - [{#T}](./crm-automated-solution-list.md)

@@ -1,0 +1,13 @@
+title: Product Barcodes
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Get a List of Product Barcodes
+    href: catalog-product-barcode-list.md
+  - name: Set Product Barcodes
+    href: catalog-product-barcode-set.md
+  - name: Get a List of Product Barcode Fields
+    href: catalog-product-barcode-field-list.md
+  - name: Get a Product Barcode Field
+    href: catalog-product-barcode-field-get.md

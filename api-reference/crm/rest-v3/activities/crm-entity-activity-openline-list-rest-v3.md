@@ -31,6 +31,9 @@ The list includes only Open Channel chats: the method skips activities of other 
 || Lead | `crm.lead.activity.openline.list` ||
 || Contact | `crm.contact.activity.openline.list` ||
 || Company | `crm.company.activity.openline.list` ||
+|| Vendor contact | `crm.contractorcontact.activity.openline.list` ||
+|| Signing contact | `crm.documentcontact.activity.openline.list` ||
+|| Vendor | `crm.contractorcompany.activity.openline.list` ||
 || Estimate | `crm.quote.activity.openline.list` ||
 || Invoice | `crm.smartinvoice.activity.openline.list` ||
 || CRM document | `crm.smartdocument.activity.openline.list` ||

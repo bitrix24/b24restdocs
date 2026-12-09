@@ -28,8 +28,13 @@ The `crm.<type>.category.update` method updates the name, order, and default fla
 || Deal | `crm.deal.category.update` ||
 || Contact | `crm.contact.category.update` ||
 || Company | `crm.company.category.update` ||
+|| Vendor contact | `crm.contractorcontact.category.update` ||
+|| Signing contact | `crm.documentcontact.category.update` ||
+|| Vendor | `crm.contractorcompany.category.update` ||
 || SPA | `crm.smartprocess<entityTypeId>.category.update`, for example, `crm.smartprocess1038.category.update` ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes its type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method.
 

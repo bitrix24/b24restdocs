@@ -30,8 +30,13 @@ Only an empty pipeline can be deleted. First move the items to another pipeline 
 || Deal | `crm.deal.category.delete` ||
 || Contact | `crm.contact.category.delete` ||
 || Company | `crm.company.category.delete` ||
+|| Vendor contact | `crm.contractorcontact.category.delete` ||
+|| Signing contact | `crm.documentcontact.category.delete` ||
+|| Vendor | `crm.contractorcompany.category.delete` ||
 || SPA | `crm.smartprocess<entityTypeId>.category.delete`, for example, `crm.smartprocess1038.category.delete` ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes its type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method.
 

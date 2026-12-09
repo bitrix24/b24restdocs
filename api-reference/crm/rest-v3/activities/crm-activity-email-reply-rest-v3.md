@@ -70,6 +70,14 @@ Default: the CRM address from the settings if it is available to the user; other
 [`integer`](../../../data-types.md) | Sender ID. Use with `from`: the address of the sender with this ID must match `from` ||
 || **mailboxId**
 [`integer`](../../../data-types.md) | Mailbox ID. Use with `from`: the mailbox address must match `from` ||
+|| **documentsId**
+[`integer[]`](../../../data-types.md) | IDs of document generator documents to attach to the reply, up to 10. The PDF version of a document is attached to the email, or the DOCX version if there is no PDF. Positive integers only.
+
+Document IDs are returned by the [crm.documentgenerator.document.list](../../document-generator/documents/crm-document-generator-document-list.md) method ||
+|| **diskFilesId**
+[`integer[]`](../../../data-types.md) | IDs of Drive files to attach to the reply, up to 10. The file must be available to the current user. A copy of the file is retained with the email. Positive integers only.
+
+File IDs are returned by the [disk.folder.getchildren](../../../disk/folder/disk-folder-get-children.md) method ||
 |#
 
 No other fields are accepted in `fields`: the recipients `to`, subject `subject`, and reply bindings are taken from the original email. Any other field results in a validation error.
@@ -451,10 +459,18 @@ Error code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `fields` | Required field `fields` is not specified | Pass a `fields` object with the reply text ||
 || `body` | body is required. | Pass the reply text in `fields.body` ||
 || `body` | body must be a non-empty string. | Pass non-empty text in `body` ||
-|| `#FIELD#` | `#FIELD#` is not accepted by a reply: the answer goes to the thread of the letter. | Remove the field from `fields`. A reply accepts only `body`, `cc`, `bcc`, `from`, `senderId`, and `mailboxId` ||
+|| `#FIELD#` | `#FIELD#` is not accepted by a reply: the answer goes to the thread of the letter. | Remove the field from `fields`. A reply accepts only `body`, `cc`, `bcc`, `from`, `senderId`, `mailboxId`, `documentsId`, and `diskFilesId` ||
 || `cc.#INDEX#`, `bcc.#INDEX#` | `#FIELD#` must contain email addresses only. | Remove empty strings from `cc` and `bcc` ||
 || `cc`, `bcc` | This request requires data type `array` in field `#FIELD#` | Pass the addresses as an array of strings, even for a single address ||
 || `senderId`, `mailboxId` | This request requires data type `int` in field `#FIELD#` | Pass the ID as a number ||
+|| `documentsId.0` | documentsId must contain positive integer IDs. | Pass document IDs as positive integers. The method validates `diskFilesId` in the same way ||
+|| `documentsId` | Too many documents. | Pass no more than 10 documents ||
+|| `diskFilesId` | Too many Disk files. | Pass no more than 10 Drive files ||
+|| `documentsId` | Document 999999999 is not available. | The document does not exist or you do not have access to it. Check the ID with the [crm.documentgenerator.document.list](../../document-generator/documents/crm-document-generator-document-list.md) method ||
+|| `diskFilesId` | Disk file 999999999 is not available. | The file does not exist or you do not have access to it. Check the ID ||
+|| `documentsId` | Documents are not supported on this portal. | The document generator is not available in Bitrix24. Send the reply without `documentsId` ||
+|| `diskFilesId` | Disk files are not supported on this portal. | Drive is not available in Bitrix24. Send the reply without `diskFilesId` ||
+|| `-` | Attachments are too large. | The total size of attachments exceeds the mail limit. Reduce the number or size of attachments ||
 |#
 
 #### Field Validation Errors

@@ -29,11 +29,16 @@ The `crm.<type>.field.get` method returns the description of a single field of a
 || Lead | `crm.lead.field.get` | [Lead fields](../items/fields-lead.md) ||
 || Contact | `crm.contact.field.get` | [Contact fields](../items/fields-contact.md) ||
 || Company | `crm.company.field.get` | [Company fields](../items/fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.field.get` | [Contact fields](../items/fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.field.get` | [Contact fields](../items/fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.field.get` | [Company fields](../items/fields-company.md) ||
 || Estimate | `crm.quote.field.get` | [Estimate fields](../items/fields-quote.md) ||
 || Invoice | `crm.smartinvoice.field.get` | [Invoice fields](../items/fields-smart-invoice.md) ||
 || My company | `crm.mycompany.field.get` | [My company fields](../items/fields-my-company.md) ||
 || SPA | `crm.smartprocess<entityTypeId>.field.get`, for example, `crm.smartprocess1038.field.get` | [SPA fields](../items/fields-smart-process.md) ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes the type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method. SPAs have field description methods regardless of the type settings.
 

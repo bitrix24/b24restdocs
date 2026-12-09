@@ -31,6 +31,9 @@ To retrieve an activity regardless of the type, use the [crm.activity.get](./crm
 || Lead | `crm.lead.activity.get` ||
 || Contact | `crm.contact.activity.get` ||
 || Company | `crm.company.activity.get` ||
+|| Vendor contact | `crm.contractorcontact.activity.get` ||
+|| Signing contact | `crm.documentcontact.activity.get` ||
+|| Vendor | `crm.contractorcompany.activity.get` ||
 || Estimate | `crm.quote.activity.get` ||
 || Invoice | `crm.smartinvoice.activity.get` ||
 || CRM document | `crm.smartdocument.activity.get` ||

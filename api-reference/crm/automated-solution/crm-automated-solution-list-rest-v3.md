@@ -64,21 +64,16 @@ The method name is written in lowercase: `crm.automatedsolution.list`. For the n
 
 ### The filter Parameter {#filter}
 
-A filter is an array of conditions. The method combines the conditions in the array with AND logic. A condition is written in the format `["field", "operator", value]`, for example, `["title", "like", "%procure%"]`.
+A filter is an array of conditions. The method combines the conditions in the array with AND logic. A condition is written in the format `["field", "operator", value]`, for example, `["title", "in", ["Procurement", "Warehouse"]]`.
 
 You can filter by the `id` and `title` fields. Operators:
 
 - for `id`: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `between`
-- for `title`: `=`, `!=`, `in`, `like`
+- for `title`: `=`, `!=`, `in`
 
 Pass the `id` value as a number: the string `"1"` causes a validation error. The `title` value is a string of up to 255 characters. For `in`, pass a list of values, for example, `["id", "in", [1, 3]]`; for `between`, pass a pair of non-zero numbers, for example, `["id", "between", [1, 10]]`. An `in` condition with an empty list matches no workspaces.
 
-The `like` operator compares `title` with an SQL LIKE pattern, case-insensitive:
-
-- `%` — any number of any characters, for example, `"%procure%"` finds names that contain "procure"
-- `_` — any single character
-
-A pattern without `%` and `_` works as an exact match: `["title", "like", "Procure"]` does not find "Procurement". The pattern cannot be an empty string and cannot end with an unpaired backslash `\`.
+The `=`, `!=`, and `in` operators compare the whole `title`, case-insensitive: `["title", "=", "procurement"]` finds "Procurement", but `["title", "=", "Procure"]` does not. Search by part of the name is not supported: the method does not accept the `like` operator and returns the error `Operator "like" is not enabled for dto field "title".` To find a workspace by part of its name, retrieve the list and select the ones you need on your side.
 
 What each operator does is described in the [REST 3.0 overview](../../rest-v3.md#operators).
 
@@ -88,7 +83,7 @@ To combine conditions with OR logic, pass a group — an object with these keys:
 - `negative` — `true` selects workspaces that do not meet the group condition
 - `conditions` — an array of conditions and nested groups
 
-Example: workspace `1` or workspaces whose name contains "warehouse".
+Example: workspace `1` or the workspace named "Warehouse".
 
 ```json
 {
@@ -96,7 +91,7 @@ Example: workspace `1` or workspaces whose name contains "warehouse".
         "logic": "or",
         "conditions": [
             ["id", "=", 1],
-            ["title", "like", "%warehouse%"]
+            ["title", "=", "Warehouse"]
         ]
     }
 }
@@ -144,7 +139,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 {% endnote %}
 
-The examples retrieve up to 10 workspaces whose name contains "procure", with the ID, name, and primary SPAs, in alphabetical order.
+The examples retrieve up to 10 workspaces named "Procurement" or "Warehouse", with the ID, name, and primary SPAs, in alphabetical order.
 
 {% list tabs %}
 
@@ -154,7 +149,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","title","primarySmartProcessTypeIds"],"filter":[["title","like","%procure%"]],"order":{"title":"ASC"},"pagination":{"limit":10}}' \
+    -d '{"select":["id","title","primarySmartProcessTypeIds"],"filter":[["title","in",["Procurement","Warehouse"]]],"order":{"title":"ASC"},"pagination":{"limit":10}}' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/crm.automatedsolution.list
     ```
 
@@ -164,7 +159,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","title","primarySmartProcessTypeIds"],"filter":[["title","like","%procure%"]],"order":{"title":"ASC"},"pagination":{"limit":10},"auth":"**put_access_token_here**"}' \
+    -d '{"select":["id","title","primarySmartProcessTypeIds"],"filter":[["title","in",["Procurement","Warehouse"]]],"order":{"title":"ASC"},"pagination":{"limit":10},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/api/crm.automatedsolution.list
     ```
 
@@ -192,7 +187,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
         {
           select: ['id', 'title', 'primarySmartProcessTypeIds'],
           filter: [
-            ['title', 'like', '%procure%'],
+            ['title', 'in', ['Procurement', 'Warehouse']],
           ],
           order: {
             title: 'ASC',
@@ -232,7 +227,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
             {
               select: ['id', 'title', 'primarySmartProcessTypeIds'],
               filter: [
-                ['title', 'like', '%procure%'],
+                ['title', 'in', ['Procurement', 'Warehouse']],
               ],
               order: {
                 title: 'ASC',
@@ -279,7 +274,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
             params={
                 "select": ["id", "title", "primarySmartProcessTypeIds"],
                 "filter": [
-                    ["title", "like", "%procure%"],
+                    ["title", "in", ["Procurement", "Warehouse"]],
                 ],
                 "order": {
                     "title": "ASC",
@@ -318,7 +313,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
                 [
                     'select' => ['id', 'title', 'primarySmartProcessTypeIds'],
                     'filter' => [
-                        ['title', 'like', '%procure%'],
+                        ['title', 'in', ['Procurement', 'Warehouse']],
                     ],
                     'order' => [
                         'title' => 'ASC',
@@ -349,7 +344,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
         {
             select: ['id', 'title', 'primarySmartProcessTypeIds'],
             filter: [
-                ['title', 'like', '%procure%'],
+                ['title', 'in', ['Procurement', 'Warehouse']],
             ],
             order: {
                 title: 'ASC',
@@ -379,7 +374,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
         [
             'select' => ['id', 'title', 'primarySmartProcessTypeIds'],
             'filter' => [
-                ['title', 'like', '%procure%'],
+                ['title', 'in', ['Procurement', 'Warehouse']],
             ],
             'order' => [
                 'title' => 'ASC',
@@ -402,7 +397,7 @@ The examples retrieve up to 10 workspaces whose name contains "procure", with th
     res, err := client.Core().Call(ctx, "crm.automatedsolution.list", b24.Params{
     	"select": []string{"id", "title", "primarySmartProcessTypeIds"},
     	"filter": []any{
-    		[]any{"title", "like", "%procure%"},
+    		[]any{"title", "in", []string{"Procurement", "Warehouse"}},
     	},
     	"order": b24.Params{
     		"title": "ASC",
@@ -490,7 +485,7 @@ HTTP status: **400**
 {
     "error": {
         "code": "BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION",
-        "message": "Invalid filter \"Operator \"like\" requires a non-empty string pattern for dto field \"title\".\"."
+        "message": "Invalid filter \"Operator \"like\" is not enabled for dto field \"title\".\"."
     }
 }
 ```
@@ -517,9 +512,8 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION`
 #|
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | Invalid filter `Unknown filter condition` | Pass `filter` as an array of conditions or a group object, not as a string ||
-|| `-` | Invalid filter `Operator ">" cannot be used for dto field "title" with type string.` | For `title`, use `=`, `!=`, `in`, or `like` ||
-|| `-` | Invalid filter `Operator "like" requires a non-empty string pattern for dto field "title".` | Pass a non-empty pattern to `like`, for example, `"%procure%"` ||
-|| `-` | Invalid filter `Operator "like" pattern for dto field "title" must not end with an unpaired escape character.` | Remove the backslash `\` at the end of the pattern or double it ||
+|| `-` | Invalid filter `Operator ">" cannot be used for dto field "title" with type string.` | For `title`, use `=`, `!=`, or `in` ||
+|| `-` | Invalid filter `Operator "like" is not enabled for dto field "title".` | The `like` operator is supported neither for `title` nor for `id`. Use `=`, `!=`, or `in` with the full name ||
 |#
 
 #### Unknown Field Error
@@ -567,3 +561,4 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION`, HTTP status: **4
 - [{#T}](./crm-automated-solution-list.md)
 - [{#T}](../rest-v3/smart-process-types/crm-smart-process-list-rest-v3.md)
 - [{#T}](./crm-automated-solution-field-list-rest-v3.md)
+- [{#T}](./crm-automated-solution-add-rest-v3.md)

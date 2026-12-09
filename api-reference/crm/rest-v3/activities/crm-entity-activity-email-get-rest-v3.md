@@ -33,6 +33,9 @@ To retrieve an email regardless of its object type, use the [crm.activity.email.
 || Lead | `crm.lead.activity.email.get` ||
 || Contact | `crm.contact.activity.email.get` ||
 || Company | `crm.company.activity.email.get` ||
+|| Vendor Contact | `crm.contractorcontact.activity.email.get` ||
+|| Signing Contact | `crm.documentcontact.activity.email.get` ||
+|| Vendor | `crm.contractorcompany.activity.email.get` ||
 || Estimate | `crm.quote.activity.email.get` ||
 || Invoice | `crm.smartinvoice.activity.email.get` ||
 || CRM Document | `crm.smartdocument.activity.email.get` ||

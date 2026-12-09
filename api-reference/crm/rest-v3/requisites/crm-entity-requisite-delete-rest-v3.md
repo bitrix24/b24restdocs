@@ -26,6 +26,9 @@ The `crm.<type>.requisite.delete` method deletes a requisite of a contact or com
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.delete` ||
+|| Vendor contact | `crm.contractorcontact.requisite.delete` ||
+|| Signing contact | `crm.documentcontact.requisite.delete` ||
+|| Vendor | `crm.contractorcompany.requisite.delete` ||
 || Contact | `crm.contact.requisite.delete` ||
 |#
 

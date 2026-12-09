@@ -59,6 +59,12 @@ A detailed description of the selector value is provided [below](#selector-value
 || **preventHistory**
 [`boolean`](../../../data-types.md) | If `true` is passed, the method will not add the change to the page history.
 
+Default is `false`.
+
+If `data` contains several selectors and at least one of them has the `styleImage` key, changes to all selectors are added to the history as a single step ||
+|| **returnStyleImageFiles**
+[`boolean`](../../../data-types.md) | If `true` is passed, the method returns a `styleImageFiles` object with the IDs of the background files saved via the `styleImage` key instead of `true`. [Response description](#style-image-files).
+
 Default is `false` ||
 |#
 
@@ -96,7 +102,44 @@ If the selector value is passed as an object, the field is required. Without `cl
 To remove a property and restore its default value, pass an empty string for it: `{ "color": "" }`. A string of spaces only works the same way.
 
 If the field is not passed and the element does not have a `background-image`, the current inline style remains unchanged. If `background-image` is already set, the method retains only this property and removes other inline styles ||
+|| **styleImage**
+[`object`](../../../data-types.md) | Background image of the element. Works for the `#wrapper` block wrapper and for nodes with the `styleimg` type in the block manifest. The node type is returned by the [landing.block.getcontent](./landing-block-get-content.md) method in `manifest.nodes`. [Object description](#style-image) ||
 |#
+
+#### styleImage Object {#style-image}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id***
+[`integer`](../../../data-types.md) | Background file ID. The file must be uploaded to this block with the [landing.block.uploadfile](./landing-block-upload-file.md) method; otherwise, the background does not change.
+
+To set a background from an external URL, pass `0` and the image URL in `src` ||
+|| **id2x**
+[`integer`](../../../data-types.md) | Background file ID for high-density screens. This file must also be uploaded to the block ||
+|| **src**
+[`string`](../../../data-types.md) | Background image URL. Used only if `id` is `0` ||
+|| **src2x**
+[`string`](../../../data-types.md) | Background image URL for high-density screens. Used together with `src` ||
+|#
+
+Example: set the block wrapper background to a file uploaded to the block and retrieve the IDs of the saved files.
+
+```json
+{
+    "lid": 313,
+    "block": 6134,
+    "data": {
+        "#wrapper": {
+            "classList": ["landing-block", "g-bg-gray-light-v5"],
+            "styleImage": {
+                "id": 41691
+            }
+        }
+    },
+    "returnStyleImageFiles": true
+}
+```
 
 Instead of an object, you can pass a string with a single class or an array of classes directly. This format is equivalent to the `classList` field.
 
@@ -491,10 +534,34 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Result of the style update. Upon successful execution, the method returns `true` ||
+[`boolean`](../../../data-types.md) \| [`object`](../../../data-types.md) | Result of the style update. Upon successful execution, the method returns `true`.
+
+If `returnStyleImageFiles: true` is passed, the method returns a `styleImageFiles` object. [Object description](#style-image-files) ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the execution time of the request ||
 |#
+
+#### styleImageFiles Object {#style-image-files}
+
+The object keys are the selectors from `data` that have `styleImage` passed. Each value is an array of the elements found by the selector, in the order of their positions. Each element has two fields:
+
+- `id` — background file ID, `0` for a background from an external URL
+- `id2x` — background file ID for high-density screens, `0` if there is no such file
+
+```json
+{
+    "result": {
+        "styleImageFiles": {
+            "#wrapper": [
+                {
+                    "id": 41691,
+                    "id2x": 0
+                }
+            ]
+        }
+    }
+}
+```
 
 ## Error Handling
 

@@ -33,6 +33,7 @@ The sections of the Commercial Catalog cover essential data and settings:
 || Create and modify prices, price types, and rounding rules | [Price](./price/index.md), [Price Types](./price-type/index.md), [Rounding Rules](./rounding-rule/index.md) ||
 || Configure product properties, list values, and display parameters | [Product and Variation Properties](./product-property/index.md), [List Property Values](./product-property-enum/index.md), [Product and Variation Property Parameters](./product-property-feature/index.md), [Section Settings for Properties](./product-property-section/index.md) ||
 || Work with product and variation images | [Product and Variation Images](./product-image/index.md) ||
+|| Retrieve and set barcodes of products and variations | [Product Barcodes](./product-barcode/index.md) ||
 || Work with warehouses, stock levels, and inventory documents | [Warehouses](./store/index.md), [Stock Levels by Warehouse](./store-product/index.md), [Inventory Accounting](./document/index.md) ||
 || Get catalog reference values | [Enumerations](./enum/index.md), [Units of Measurement](./measure/index.md), [VAT Rates](./vat/index.md), [Markups](./extra/index.md) ||
 || Get notified when catalog objects are added, updated, or deleted without repeated `list` requests | [Product Events](./product/events/index.md), [Price Events](./price/events/index.md), [Price Type Events](./price-type/events/index.md), [Rounding Rule Events](./rounding-rule/events/index.md), [Measurement Unit Events](./measure/events/index.md) ||
@@ -63,7 +64,7 @@ See the complete scenario for creating a product with properties and a price in 
 [REST 3.0](../rest-v3.md) provides methods for trade catalogs, sections, products, services, products with variations, product images and properties, property values, parameters, and section settings, warehouses and inventory balances, inventory accounting documents, units of measurement, VAT rates, prices, price types, rounding rules, markups, and unit of measurement coefficients. Methods available in both API versions are marked `v 3.0` in the tables. The specifics of the new version are described on the overview pages of the subsections:
 
 - [Trade Catalog](./catalog/index.md), [Catalog Sections](./section/index.md)
-- [Products](./product/index.md), [Parent Products](./product/sku/index.md), [Variations](./product/offer/index.md), [Services](./product/service/index.md), [Product and Variation Images](./product-image/index.md), [Product and Variation Properties](./product-property/index.md), [List Property Values](./product-property-enum/index.md), [Property Parameters](./product-property-feature/index.md), [Section Property Settings](./product-property-section/index.md)
+- [Products](./product/index.md), [Parent Products](./product/sku/index.md), [Variations](./product/offer/index.md), [Services](./product/service/index.md), [Product and Variation Images](./product-image/index.md), [Product Barcodes](./product-barcode/index.md), [Product and Variation Properties](./product-property/index.md), [List Property Values](./product-property-enum/index.md), [Property Parameters](./product-property-feature/index.md), [Section Property Settings](./product-property-section/index.md)
 - [Price](./price/index.md), [Price Types](./price-type/index.md), [Price Rounding Rules](./rounding-rule/index.md), [Markups](./extra/index.md)
 - [Units of Measure](./measure/index.md), [Unit of Measure Coefficient](./ratio/index.md), [VAT Rates](./vat/index.md)
 - [Warehouses](./store/index.md), [Inventory Balances](./store-product/index.md), [Inventory Management](./document/index.md), [Inventory Document Products](./document/document-element/index.md), [Inventory Document Custom Fields](./userfield-document/index.md), [Working with CRM Vendors](./documentcontractor/index.md), [Inventory Management Vendors](./contractor/index.md)
@@ -115,6 +116,7 @@ By default, only the Bitrix24 administrator can edit the catalog and configure a
 || [Services](./product/service/index.md) | Methods for working with services ||
 || [Catalog Sections](./section/index.md) | Methods for working with catalog sections ||
 || [Product and Variation Images](./product-image/index.md) | Methods for working with product and variation images ||
+|| [Product Barcodes](./product-barcode/index.md) | Methods for retrieving and replacing barcodes of products and variations ||
 |#
 
 ### Prices and Pricing

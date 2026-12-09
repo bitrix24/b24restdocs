@@ -31,6 +31,9 @@ The method counts the same items that [crm.&lt;type&gt;.list](./crm-entity-list-
 || Lead | `crm.lead.aggregate` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.aggregate` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.aggregate` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.aggregate` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.aggregate` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.aggregate` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.aggregate` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.aggregate` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.aggregate` | [My company fields](./fields-my-company.md) ||

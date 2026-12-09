@@ -31,6 +31,9 @@ The [crm.&lt;type&gt;.update](./crm-entity-update-rest-v3.md) method writes a mu
 || Lead | `crm.lead.addfieldvalue` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.addfieldvalue` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.addfieldvalue` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.addfieldvalue` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.addfieldvalue` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.addfieldvalue` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.addfieldvalue` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.addfieldvalue` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.addfieldvalue` | [My company fields](./fields-my-company.md) ||

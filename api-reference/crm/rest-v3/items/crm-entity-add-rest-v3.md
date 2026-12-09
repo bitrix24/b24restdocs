@@ -29,6 +29,9 @@ The `crm.<type>.add` method creates a CRM item and returns its ID. The object ty
 || Lead | `crm.lead.add` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.add` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.add` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.add` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.add` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.add` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.add` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.add` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.add` | [My company fields](./fields-my-company.md) ||

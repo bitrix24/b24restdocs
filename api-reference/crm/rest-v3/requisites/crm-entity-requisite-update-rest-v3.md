@@ -26,6 +26,9 @@ The `crm.<type>.requisite.update` method updates the fields of a contact or comp
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.update` ||
+|| Vendor contact | `crm.contractorcontact.requisite.update` ||
+|| Signing contact | `crm.documentcontact.requisite.update` ||
+|| Vendor | `crm.contractorcompany.requisite.update` ||
 || Contact | `crm.contact.requisite.update` ||
 |#
 

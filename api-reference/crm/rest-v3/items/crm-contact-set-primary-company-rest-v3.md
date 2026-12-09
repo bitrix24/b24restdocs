@@ -21,6 +21,8 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 The `crm.contact.setprimarycompany` method makes one of the companies already linked to a contact the primary company.
 
+For a vendor contact, use the `crm.contractorcontact.setprimarycompany` method, and for a signing contact, use `crm.documentcontact.setprimarycompany`. Their parameters and response are the same. [More about method groups](./index.md#system-categories)
+
 ## Method Parameters
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}

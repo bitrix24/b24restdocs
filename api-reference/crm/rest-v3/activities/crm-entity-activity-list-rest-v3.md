@@ -31,6 +31,9 @@ The list includes activities with any binding to the item, and each activity is 
 || Lead | `crm.lead.activity.list` ||
 || Contact | `crm.contact.activity.list` ||
 || Company | `crm.company.activity.list` ||
+|| Vendor contact | `crm.contractorcontact.activity.list` ||
+|| Signing contact | `crm.documentcontact.activity.list` ||
+|| Vendor | `crm.contractorcompany.activity.list` ||
 || Estimate | `crm.quote.activity.list` ||
 || Invoice | `crm.smartinvoice.activity.list` ||
 || CRM document | `crm.smartdocument.activity.list` ||

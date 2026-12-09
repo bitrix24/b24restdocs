@@ -26,6 +26,9 @@ The `crm.<type>.requisite.address.delete` method deletes the requisite address o
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.address.delete` ||
+|| Vendor contact | `crm.contractorcontact.requisite.address.delete` ||
+|| Signing contact | `crm.documentcontact.requisite.address.delete` ||
+|| Vendor | `crm.contractorcompany.requisite.address.delete` ||
 || Contact | `crm.contact.requisite.address.delete` ||
 |#
 

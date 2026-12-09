@@ -29,6 +29,9 @@ The `crm.<type>.delete` method deletes a CRM item by ID. The object type is set 
 || Lead | `crm.lead.delete` ||
 || Contact | `crm.contact.delete` ||
 || Company | `crm.company.delete` ||
+|| Vendor contact | `crm.contractorcontact.delete` ||
+|| Signing contact | `crm.documentcontact.delete` ||
+|| Vendor | `crm.contractorcompany.delete` ||
 || Estimate | `crm.quote.delete` ||
 || Invoice | `crm.smartinvoice.delete` ||
 || My company | `crm.mycompany.delete` ||

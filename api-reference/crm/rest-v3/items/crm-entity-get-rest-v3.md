@@ -29,6 +29,9 @@ The `crm.<type>.get` method returns the fields of a CRM item by ID. The object t
 || Lead | `crm.lead.get` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.get` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.get` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.get` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.get` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.get` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.get` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.get` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.get` | [My company fields](./fields-my-company.md) ||
@@ -490,6 +493,8 @@ Without the `select` parameter, the method returns only the ID:
 `type` | **Description** ||
 || **result**
 [`object`](../../../data-types.md) | Object with response data ||
+|| **result.isTruncated**
+[`boolean`](../../../data-types.md) | Present in the `crm.contact.get` and `crm.company.get` response only if requisites `requisite` are requested in `select`. `true` — more than 1000 requisites or addresses were selected and some of them were not returned, `false` — all of them were returned ||
 || **result.item**
 [`object`](../../../data-types.md) | Values of the item fields from `select`. Linked objects are nested under their names, for example, `stage` and `assignedBy`. The fields are described on the fields page of the object type, see the links in the description of the [select parameter](#select) ||
 || **time**

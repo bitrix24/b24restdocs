@@ -30,7 +30,8 @@ The method `crm.automatedsolution.update` modifies the digital workplace with th
 ```js
 "fields": {
     "title": "value",
-    "typeIds": []
+    "typeIds": [],
+    "additionalTypeIds": []
 }
 ```
 ||
@@ -55,6 +56,14 @@ The `typeIds` list is overwritten entirely: pass the full set of required SPAs. 
 {% endnote %}
 
  ||
+|| **additionalTypeIds**
+[`crm_dynamic_type.id[]`](../data-types.md) | An array of SPA type identifiers (`id`, not `entityTypeId`) to additionally place in this workplace. The primary workplace of these SPAs remains a different one.
+
+The `additionalTypeIds` list is overwritten entirely: pass the full set of required SPAs. An empty array removes all additional SPAs. If `additionalTypeIds` is not passed, the current set is retained, even if `typeIds` changes.
+
+The same SPA cannot be passed in both `typeIds` and `additionalTypeIds`.
+
+Only a CRM administrator can add an SPA without a primary workplace, that is, an SPA from CRM, as an additional SPA ||
 |#
 
 ## Code Examples
@@ -101,6 +110,7 @@ The `typeIds` list is overwritten entirely: pass the full set of required SPAs. 
             id: number
             title: string
             typeIds: number[]
+            additionalTypeIds: number[]
           }
         }
 
@@ -294,6 +304,7 @@ The `typeIds` list is overwritten entirely: pass the full set of required SPAs. 
             id: number
             title: string
             typeIds: number[]
+            additionalTypeIds: number[]
           }
         }
 
@@ -487,6 +498,7 @@ The `typeIds` list is overwritten entirely: pass the full set of required SPAs. 
             id: number
             title: string
             typeIds: number[]
+            additionalTypeIds: number[]
           }
         }
 
@@ -649,7 +661,8 @@ HTTP status: **200**
             "title": "HR & Customer Success",
             "typeIds": [
                 14
-            ]
+            ],
+            "additionalTypeIds": []
         }
     },
     "time": {
@@ -689,6 +702,8 @@ HTTP status: **200**
 [`string`](../../data-types.md) | Title of the digital workplace ||
 || **typeIds**
 [`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the SPAs linked to the workplace. If no SPAs are linked, an empty array is returned ||
+|| **additionalTypeIds**
+[`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the SPAs additionally placed in the workplace. Their primary workplace is a different one. If there are no additional SPAs, an empty array is returned ||
 |#
 
 ## Error Handling
@@ -708,7 +723,8 @@ HTTP status: **400**
 
 #|
 || **Code** | **Description** ||
-|| `ACCESS_DENIED` | Insufficient permissions ||
+|| `ACCESS_DENIED` | Insufficient permissions. The error also occurs if a user who is not a CRM administrator passes an SPA without a primary workplace in `additionalTypeIds` ||
+|| `INVALID_ARG_VALUE` | Types can not be both in typeIds and additionalTypeIds: 145. The same SPA is passed in both `typeIds` and `additionalTypeIds` ||
 || `BX_EMPTY_REQUIRED` | An empty `title` value was passed ||
 || `NOT_FOUND` | A digital workplace with this `id` was not found ||
 || `RESTRICTED_BY_TARIFF` | The workplace was installed from the Automated solution gallery and is locked: your current plan does not allow working with it ||
@@ -720,6 +736,7 @@ HTTP status: **400**
 ## Continue Learning
 
 - [{#T}](./index.md)
+- [{#T}](./crm-automated-solution-update-rest-v3.md)
 - [{#T}](./crm-automated-solution-add.md)
 - [{#T}](./crm-automated-solution-get.md)
 - [{#T}](./crm-automated-solution-list.md)

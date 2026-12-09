@@ -31,6 +31,9 @@ Only an additional view can be deleted. The personal and common views cannot be 
 || Lead | `crm.lead.detailpagelayout.delete` ||
 || Contact | `crm.contact.detailpagelayout.delete` ||
 || Company | `crm.company.detailpagelayout.delete` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.delete` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.delete` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.delete` ||
 || Estimate | `crm.quote.detailpagelayout.delete` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.delete` ||
 || CRM document | `crm.smartdocument.detailpagelayout.delete` ||

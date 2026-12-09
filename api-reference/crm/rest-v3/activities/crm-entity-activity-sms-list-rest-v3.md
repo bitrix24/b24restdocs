@@ -29,6 +29,9 @@ Returns SMS messages bound to a single CRM item, with the text, recipient number
 || Lead | `crm.lead.activity.sms.list` ||
 || Contact | `crm.contact.activity.sms.list` ||
 || Company | `crm.company.activity.sms.list` ||
+|| Vendor Contact | `crm.contractorcontact.activity.sms.list` ||
+|| Signing Contact | `crm.documentcontact.activity.sms.list` ||
+|| Vendor | `crm.contractorcompany.activity.sms.list` ||
 || Estimate | `crm.quote.activity.sms.list` ||
 || Invoice | `crm.smartinvoice.activity.sms.list` ||
 || CRM Document | `crm.smartdocument.activity.sms.list` ||

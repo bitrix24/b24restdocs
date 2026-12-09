@@ -29,6 +29,9 @@ The `crm.<type>.history.list` method returns records about changes to the fields
 || Lead | `crm.lead.history.list` ||
 || Contact | `crm.contact.history.list` ||
 || Company | `crm.company.history.list` ||
+|| Vendor contact | `crm.contractorcontact.history.list` ||
+|| Signing contact | `crm.documentcontact.history.list` ||
+|| Vendor | `crm.contractorcompany.history.list` ||
 || Invoice | `crm.smartinvoice.history.list` ||
 || SPA | `crm.smartprocess<entityTypeId>.history.list`, for example, `crm.smartprocess1038.history.list` ||
 |#

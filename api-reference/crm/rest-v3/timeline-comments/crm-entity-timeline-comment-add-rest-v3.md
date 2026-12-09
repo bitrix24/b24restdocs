@@ -29,6 +29,9 @@ This method is part of REST 3.0. The calling conventions and response format of 
 || Lead | `crm.lead.timeline.comment.add` ||
 || Contact | `crm.contact.timeline.comment.add` ||
 || Company | `crm.company.timeline.comment.add` ||
+|| Vendor contact | `crm.contractorcontact.timeline.comment.add` ||
+|| Signing contact | `crm.documentcontact.timeline.comment.add` ||
+|| Vendor | `crm.contractorcompany.timeline.comment.add` ||
 || My company | `crm.mycompany.timeline.comment.add` ||
 || Estimate | `crm.quote.timeline.comment.add` ||
 || Invoice | `crm.smartinvoice.timeline.comment.add` ||

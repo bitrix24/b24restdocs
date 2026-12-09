@@ -37,7 +37,7 @@ Boolean fields accept and return `true` or `false`. The values `Y`, `N`, `1`, an
 
 Fields of the `date` type accept and return a date in the `YYYY-MM-DD` format, for example, `2026-11-03`. Such a field does not accept a date with time or a date in the `03.11.2026` format. Fields of the `datetime` type are returned in ISO 8601 format, for example, `2026-11-03T14:47:23+03:00`. In a filter by a `datetime` field, also pass a date with time: the method does not accept the value `2026-11-03`.
 
-You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items and of the `lastCommunication` and `utm` objects, for example, `["company.title", "=", "Müller GmbH"]` or `["utm.source", "=", "google"]`. Filtering by fields of employees, stage, pipeline, deal type, and source, for example, `assignedBy.id` or `stage.semanticId`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
+You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items and of the `lastCommunication` and `utm` objects, for example, `["company.title", "=", "Müller GmbH"]` or `["utm.source", "=", "google"]`. You can filter and sort by the text of the primary client fields and by fields of the primary contact and company. For details, see the [Filtering and Sorting by Client Fields](#client-fields) section. Filtering by fields of employees, stage, pipeline, deal type, and source, for example, `assignedBy.id` or `stage.semanticId`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
 
 ## Deal Object {#item}
 
@@ -172,6 +172,18 @@ Read-only. Requested in `select` ||
 [`object`](#last-communication) | Dates of the last communications with the client on the deal. An object of type [last communication](#last-communication).
 
 Read-only. Requested in `select`. Can be filtered by object fields using dot notation, for example, `["lastCommunication.callTime", ">=", "2026-11-01T00:00:00+03:00"]` ||
+|| **workflowStates**
+[`object[]`](#workflow-state) | Workflow states of the deal. An array of objects of type [workflow state](#workflow-state): one for each deal workflow template that the current user can see.
+
+Read-only. Requested in `select`. Cannot be filtered or sorted ||
+|| **nearestActivity**
+[```object | null```](#nearest-activity) | Nearest incomplete activity of the deal. An object of type [nearest activity](#nearest-activity). If there are no activities, `null`.
+
+Read-only. The field is available only in the [crm.deal.list](./crm-entity-list-rest-v3.md) method: the `get` method returns the error 'Unknown field "nearestActivity"'. Requested in `select` as a whole or by fields using dot notation, for example, `nearestActivity.deadlineTime`. Can be sorted: `{"nearestActivity": "ASC"}`. Cannot be filtered ||
+|| **repeatSaleSegmentId**
+[`integer[]`](../../../data-types.md) | IDs of the repeat sales scripts that created the deal. If the deal was not created by a repeat sale, an empty array. The list of scripts is returned by the [crm.repeatsale.segment.list](../repeat-sale-segments/crm-repeat-sale-segment-list-rest-v3.md) method.
+
+Read-only. The field is available only in the [crm.deal.list](./crm-entity-list-rest-v3.md) and [crm.deal.aggregate](./crm-entity-aggregate-rest-v3.md) methods and is not included in the response without `select`. The `get` method returns the error 'Unknown field "repeatSaleSegmentId"'. Can be filtered with the `=` and `in` operators, for example, `["repeatSaleSegmentId", "in", [5, 9]]`, and sorted. If the user has no permission for repeat sales scripts, selecting, filtering, and sorting by the field fail with an error ||
 || **entityTypeId**
 [`integer`](../../../data-types.md) | Object type ID. For a deal, `2`.
 
@@ -343,6 +355,36 @@ A related object is requested in `select` by the field name without the `Id` suf
 A linked CRM item — `contact`, `company`, `myCompany`, `lead`, `quote`, `related<type code>` — returns only `id` when requested by its whole name. Request the other item fields using dot notation, for example, `["company.title", "company.url"]`.
 
 If a link is not set, the object is returned as `null`, and an array of objects, for example, `observers` or `contacts`, is returned as an empty array.
+
+### Filtering and Sorting by Client Fields {#client-fields}
+
+The primary client of a deal is the primary contact `contact` and the company `company`. Their fields are available in `select` using dot notation, including:
+
+- `contact.fullName` — full name of the contact
+- `company.bankingDetails` and `myCompany.bankingDetails` — bank details of the company as text
+
+In `filter`, you can search by the text of three primary client fields:
+
+- `contact.fullName` — full name of the contact
+- `contact.comments` — comment on the contact
+- `company.comments` — comment on the company
+
+Operators for these fields:
+
+- `=` with a string — case-insensitive search by part of the text. For example, `["contact.fullName", "=", "klaus"]` finds deals with the contact Klaus Weber
+- `!=` with a string — the text does not contain the string. The result also includes deals without a contact or company
+- `=` with the `null` value — the field is empty. The result also includes deals without a contact or company
+- `!=` with the `null` value — the field is filled in
+- `in` — the text exactly matches one of the values
+
+The `search` operator does not work for these fields: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error.
+
+In `order`, you can sort by primary client fields using dot notation, for example, `{"company.title": "ASC"}`:
+
+- contact — `contact.id`, `contact.name`, `contact.lastName`, `contact.secondName`, `contact.birthdayTime`, `contact.post`, `contact.typeId`, `contact.assignedById`, `contact.sourceId`, `contact.export`, `contact.createdById`, `contact.createdTime`, `contact.updatedById`, `contact.updatedTime`, `contact.webformId`
+- company — `company.id`, `company.title`, `company.typeId`, `company.employeesId`, `company.assignedById`, `company.industryId`, `company.revenue`, `company.currencyId`, `company.createdById`, `company.createdTime`, `company.updatedById`, `company.updatedTime`, `company.webformId`
+
+For other fields, for example, `contact.fullName`, the method returns an error stating that the field 'requires attribute "Sortable"'.
 
 ### Employee Object {#employee}
 
@@ -557,6 +599,72 @@ Field `utm`. Each tag is a string of up to 255 characters. Tags that were not pa
 [```string | null```](../../../data-types.md) | Ad content, the `utm_content` tag ||
 || **term**
 [```string | null```](../../../data-types.md) | Keyword, the `utm_term` tag ||
+|#
+
+### Workflow State Object {#workflow-state}
+
+An element of the `workflowStates` array. The array mirrors the workflow template columns in the deal list: templates that the current user cannot see are not included in the array.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **templateId**
+[`integer`](../../../data-types.md) | Workflow template ID. Templates are returned by the [bizproc.workflow.template.list](../../../bizproc/template/bizproc-workflow-template-list.md) method ||
+|| **templateName**
+[`string`](../../../data-types.md) | Template name ||
+|| **stateTitle**
+[`string`](../../../data-types.md) | Name of the current workflow state for this template. If no workflow has been started for the deal from this template, an empty string `""` is returned. If there are several workflows for the template, the state of one of them is returned ||
+|#
+
+### Nearest Activity Object {#nearest-activity}
+
+Field `nearestActivity`. The fields are described in detail in the [Activity Fields](../activities/index.md#fields) section.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../../data-types.md) | Activity ID ||
+|| **type**
+[`string`](../../../data-types.md) | Kind of activity, for example, `provider` ||
+|| **providerId**
+[`string`](../../../data-types.md) | Activity provider ID, for example, `CRM_TODO` ||
+|| **providerTypeId**
+[`string`](../../../data-types.md) | Activity subtype within the provider, for example, `TODO` ||
+|| **subject**
+[`string`](../../../data-types.md) | Activity subject ||
+|| **description**
+[`string`](../../../data-types.md) | Activity description ||
+|| **descriptionType**
+[`string`](../../../data-types.md) | Description format: `plain` — text, `bbcode` — BB code, `html` — HTML ||
+|| **isCompleted**
+[`boolean`](../../../data-types.md) | `true` — the activity is completed, `false` — in progress ||
+|| **assignedById**
+[`integer`](../../../data-types.md) | ID of the user responsible for the activity ||
+|| **authorId**
+[`integer`](../../../data-types.md) | ID of the activity author ||
+|| **editorId**
+[`integer`](../../../data-types.md) | ID of the employee who last changed the activity ||
+|| **originatorId**
+[```string | null```](../../../data-types.md) | External system the activity was imported from ||
+|| **originId**
+[```string | null```](../../../data-types.md) | Activity ID in the external system ||
+|| **isImportant**
+[`boolean`](../../../data-types.md) | `true` — the activity has high importance ||
+|| **direction**
+[`string`](../../../data-types.md) | Communication direction: `incoming` — incoming, `outgoing` — outgoing, `undefined` — no direction ||
+|| **isIncomingChannel**
+[`boolean`](../../../data-types.md) | `true` — the activity came from an incoming request channel ||
+|| **createdTime**
+[`datetime`](../../../data-types.md) | Date and time of creation ||
+|| **updatedTime**
+[`datetime`](../../../data-types.md) | Date and time of the last change ||
+|| **startTime**
+[```datetime | null```](../../../data-types.md) | Start date and time ||
+|| **endTime**
+[```datetime | null```](../../../data-types.md) | End date and time ||
+|| **deadlineTime**
+[```datetime | null```](../../../data-types.md) | Deadline ||
 |#
 
 ## Custom Fields {#userfields}

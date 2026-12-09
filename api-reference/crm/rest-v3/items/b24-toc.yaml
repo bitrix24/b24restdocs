@@ -33,6 +33,8 @@ items:
     href: crm-contact-set-primary-company-rest-v3.md
   - name: Create a Deal from an Estimate
     href: crm-quote-convert-rest-v3.md
+  - name: Create an Invoice or Estimate from a Deal
+    href: crm-deal-convert-rest-v3.md
   - name: Get Requisites and Contacts of My Company
     href: crm-my-company-basic-get-rest-v3.md
   - name: Get a List of My Companies with Requisites and Contacts

@@ -26,8 +26,13 @@ The `crm.<type>.requisite.preset.list` method returns all active requisite templ
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.preset.list` ||
+|| Vendor | `crm.contractorcompany.requisite.preset.list` ||
 || Contact | `crm.contact.requisite.preset.list` ||
+|| Vendor contact | `crm.contractorcontact.requisite.preset.list` ||
+|| Signing contact | `crm.documentcontact.requisite.preset.list` ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 Template methods only read data. Templates are created and configured in the Bitrix24 interface.
 
@@ -111,6 +116,7 @@ The examples retrieve the templates for company requisites. For a contact, repla
         name: string
         isDefault: boolean
         sort: number
+        countryId: number
         fields: PresetField[]
       }>
     }
@@ -325,6 +331,7 @@ HTTP status: **200**
                 "name": "Unternehmen",
                 "isDefault": true,
                 "sort": 500,
+                "countryId": 46,
                 "fields": [
                     {
                         "name": "companyTitle",
@@ -347,6 +354,7 @@ HTTP status: **200**
                 "name": "Natürliche Person",
                 "isDefault": false,
                 "sort": 500,
+                "countryId": 46,
                 "fields": [
                     {
                         "name": "lastName",
@@ -387,7 +395,7 @@ HTTP status: **200**
 || **result**
 [`object`](../../../data-types.md) | Object with response data ||
 || **result.items**
-[`object[]`](../../../data-types.md) | All active templates. The template fields are the same as in the [crm.&lt;type&gt;.requisite.preset.get](./crm-entity-requisite-preset-get-rest-v3.md) method response ||
+[`object[]`](../../../data-types.md) | All active templates. The template fields are the same as in the [crm.&lt;type&gt;.requisite.preset.get](./crm-entity-requisite-preset-get-rest-v3.md) method response, including `countryId`, the ID of the template country ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#

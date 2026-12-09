@@ -29,6 +29,9 @@ Sends an SMS to a client from a CRM item and saves it as an activity of that ite
 || Lead | `crm.lead.activity.sms.send` ||
 || Contact | `crm.contact.activity.sms.send` ||
 || Company | `crm.company.activity.sms.send` ||
+|| Vendor Contact | `crm.contractorcontact.activity.sms.send` ||
+|| Signing Contact | `crm.documentcontact.activity.sms.send` ||
+|| Vendor | `crm.contractorcompany.activity.sms.send` ||
 || Estimate | `crm.quote.activity.sms.send` ||
 || Invoice | `crm.smartinvoice.activity.sms.send` ||
 || CRM Document | `crm.smartdocument.activity.sms.send` ||

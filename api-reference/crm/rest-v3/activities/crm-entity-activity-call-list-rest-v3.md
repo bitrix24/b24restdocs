@@ -31,6 +31,9 @@ The list includes only calls: the method skips activities of other kinds, and th
 || Lead | `crm.lead.activity.call.list` ||
 || Contact | `crm.contact.activity.call.list` ||
 || Company | `crm.company.activity.call.list` ||
+|| Vendor contact | `crm.contractorcontact.activity.call.list` ||
+|| Signing contact | `crm.documentcontact.activity.call.list` ||
+|| Vendor | `crm.contractorcompany.activity.call.list` ||
 || Estimate | `crm.quote.activity.call.list` ||
 || Invoice | `crm.smartinvoice.activity.call.list` ||
 || CRM document | `crm.smartdocument.activity.call.list` ||

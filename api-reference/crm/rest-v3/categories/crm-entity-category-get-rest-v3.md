@@ -28,8 +28,13 @@ The `crm.<type>.category.get` method returns the fields of a single pipeline by 
 || Deal | `crm.deal.category.get` ||
 || Contact | `crm.contact.category.get` ||
 || Company | `crm.company.category.get` ||
+|| Vendor contact | `crm.contractorcontact.category.get` ||
+|| Signing contact | `crm.documentcontact.category.get` ||
+|| Vendor | `crm.contractorcompany.category.get` ||
 || SPA | `crm.smartprocess<entityTypeId>.category.get`, for example, `crm.smartprocess1038.category.get` ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes its type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method.
 

@@ -31,6 +31,9 @@ The list includes only the additional views available to the user, that is, the 
 || Lead | `crm.lead.detailpagelayout.list` ||
 || Contact | `crm.contact.detailpagelayout.list` ||
 || Company | `crm.company.detailpagelayout.list` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.list` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.list` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.list` ||
 || Estimate | `crm.quote.detailpagelayout.list` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.list` ||
 || CRM document | `crm.smartdocument.detailpagelayout.list` ||

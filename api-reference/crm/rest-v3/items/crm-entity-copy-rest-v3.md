@@ -29,6 +29,9 @@ The `crm.<type>.copy` method creates a copy of a CRM item and returns the ID of 
 || Lead | `crm.lead.copy` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.copy` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.copy` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.copy` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.copy` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.copy` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.copy` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.copy` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.copy` | [My company fields](./fields-my-company.md) ||

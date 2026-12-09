@@ -31,6 +31,9 @@ For the personal and common views, only the set of sections and fields `configur
 || Lead | `crm.lead.detailpagelayout.update` ||
 || Contact | `crm.contact.detailpagelayout.update` ||
 || Company | `crm.company.detailpagelayout.update` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.update` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.update` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.update` ||
 || Estimate | `crm.quote.detailpagelayout.update` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.update` ||
 || CRM document | `crm.smartdocument.detailpagelayout.update` ||

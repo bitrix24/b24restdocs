@@ -26,8 +26,13 @@ The `crm.<type>.requisite.preset.get` method returns a requisite template by ID 
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.preset.get` ||
+|| Vendor | `crm.contractorcompany.requisite.preset.get` ||
 || Contact | `crm.contact.requisite.preset.get` ||
+|| Vendor contact | `crm.contractorcontact.requisite.preset.get` ||
+|| Signing contact | `crm.documentcontact.requisite.preset.get` ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 Template methods only read data. Templates are created and configured in the Bitrix24 interface.
 
@@ -106,6 +111,7 @@ The examples retrieve the German "Unternehmen" template with the ID `1`. On your
         name: string
         isDefault: boolean
         sort: number
+        countryId: number
         fields: PresetField[]
       }
     }
@@ -281,6 +287,7 @@ The examples retrieve the German "Unternehmen" template with the ID `1`. On your
     		ID        int    `json:"id"`
     		Name      string `json:"name"`
     		IsDefault bool   `json:"isDefault"`
+    		CountryID int    `json:"countryId"`
     		Fields    []struct {
     			Name string `json:"name"`
     			Kind string `json:"kind"`
@@ -309,6 +316,7 @@ HTTP status: **200**
             "name": "Unternehmen",
             "isDefault": true,
             "sort": 500,
+            "countryId": 46,
             "fields": [
                 {
                     "name": "companyTitle",
@@ -376,6 +384,8 @@ HTTP status: **200**
 [`boolean`](../../../data-types.md) | `true` if the template is the default one for the owner type from the method name. The same template can be the default for companies and a regular one for contacts ||
 || **result.item.sort**
 [`integer`](../../../data-types.md) | Template sort order ||
+|| **result.item.countryId**
+[`integer`](../../../data-types.md) | ID of the country the template belongs to, for example, `46` for Germany. The list of countries is returned by the [crm.requisite.preset.countries](../../requisites/presets/crm-requisite-preset-countries.md) method ||
 || **result.item.fields**
 [`object[]`](../../../data-types.md) | Template fields in the order they appear in the card. Each element contains:
 

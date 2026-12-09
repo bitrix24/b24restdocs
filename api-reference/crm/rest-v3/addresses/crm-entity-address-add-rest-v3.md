@@ -27,6 +27,9 @@ The `crm.<type>.address.add` method adds an address to a contact or company and 
 || **Object type** | **Method** ||
 || Contact | `crm.contact.address.add` ||
 || Company | `crm.company.address.add` ||
+|| Vendor contact | `crm.contractorcontact.address.add` ||
+|| Signing contact | `crm.documentcontact.address.add` ||
+|| Vendor | `crm.contractorcompany.address.add` ||
 |#
 
 A lead address is set by the [crm.lead.address.set](./crm-lead-address-set-rest-v3.md) method.

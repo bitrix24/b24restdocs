@@ -26,6 +26,9 @@ The `crm.<type>.requisite.get` method returns a requisite of a contact or compan
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.get` ||
+|| Vendor contact | `crm.contractorcontact.requisite.get` ||
+|| Signing contact | `crm.documentcontact.requisite.get` ||
+|| Vendor | `crm.contractorcompany.requisite.get` ||
 || Contact | `crm.contact.requisite.get` ||
 |#
 

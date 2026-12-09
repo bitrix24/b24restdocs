@@ -29,6 +29,9 @@ Returns everything needed to send an SMS from a CRM item: SMS channels with send
 || Lead | `crm.lead.activity.sms.sendconfig` ||
 || Contact | `crm.contact.activity.sms.sendconfig` ||
 || Company | `crm.company.activity.sms.sendconfig` ||
+|| Vendor Contact | `crm.contractorcontact.activity.sms.sendconfig` ||
+|| Signing Contact | `crm.documentcontact.activity.sms.sendconfig` ||
+|| Vendor | `crm.contractorcompany.activity.sms.sendconfig` ||
 || Estimate | `crm.quote.activity.sms.sendconfig` ||
 || Invoice | `crm.smartinvoice.activity.sms.sendconfig` ||
 || CRM Document | `crm.smartdocument.activity.sms.sendconfig` ||

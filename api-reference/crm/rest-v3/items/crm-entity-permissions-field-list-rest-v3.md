@@ -29,6 +29,9 @@ The `crm.<type>.permissions.field.list` method returns a list of the response fi
 || Lead | `crm.lead.permissions.field.list` ||
 || Contact | `crm.contact.permissions.field.list` ||
 || Company | `crm.company.permissions.field.list` ||
+|| Vendor contact | `crm.contractorcontact.permissions.field.list` ||
+|| Signing contact | `crm.documentcontact.permissions.field.list` ||
+|| Vendor | `crm.contractorcompany.permissions.field.list` ||
 || Estimate | `crm.quote.permissions.field.list` ||
 || Invoice | `crm.smartinvoice.permissions.field.list` ||
 || SPA | `crm.smartprocess<entityTypeId>.permissions.field.list`, for example, `crm.smartprocess1038.permissions.field.list` ||

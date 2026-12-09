@@ -26,6 +26,9 @@ The `crm.<type>.requisite.address.update` method updates the fields of a requisi
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.address.update` ||
+|| Vendor contact | `crm.contractorcontact.requisite.address.update` ||
+|| Signing contact | `crm.documentcontact.requisite.address.update` ||
+|| Vendor | `crm.contractorcompany.requisite.address.update` ||
 || Contact | `crm.contact.requisite.address.update` ||
 |#
 

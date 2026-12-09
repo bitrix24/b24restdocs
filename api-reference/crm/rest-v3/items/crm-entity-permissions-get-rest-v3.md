@@ -29,6 +29,9 @@ The `crm.<type>.permissions.get` method returns the current user's permissions f
 || Lead | `crm.lead.permissions.get` ||
 || Contact | `crm.contact.permissions.get` ||
 || Company | `crm.company.permissions.get` ||
+|| Vendor contact | `crm.contractorcontact.permissions.get` ||
+|| Signing contact | `crm.documentcontact.permissions.get` ||
+|| Vendor | `crm.contractorcompany.permissions.get` ||
 || Estimate | `crm.quote.permissions.get` ||
 || Invoice | `crm.smartinvoice.permissions.get` ||
 || SPA | `crm.smartprocess<entityTypeId>.permissions.get`, for example, `crm.smartprocess1038.permissions.get` ||

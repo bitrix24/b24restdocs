@@ -418,3 +418,4 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION`, HTTP status: **4
 - [{#T}](./crm-automated-solution-get.md)
 - [{#T}](../rest-v3/smart-process-types/crm-smart-process-get-rest-v3.md)
 - [{#T}](./crm-automated-solution-field-list-rest-v3.md)
+- [{#T}](./crm-automated-solution-update-rest-v3.md)

@@ -35,6 +35,9 @@ If the user has not selected a view, the method returns the common view. The com
 || Lead | `crm.lead.detailpagelayout.getcurrent` ||
 || Contact | `crm.contact.detailpagelayout.getcurrent` ||
 || Company | `crm.company.detailpagelayout.getcurrent` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.getcurrent` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.getcurrent` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.getcurrent` ||
 || Estimate | `crm.quote.detailpagelayout.getcurrent` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.getcurrent` ||
 || CRM document | `crm.smartdocument.detailpagelayout.getcurrent` ||

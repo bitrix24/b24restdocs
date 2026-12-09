@@ -29,6 +29,9 @@ Returns an SMS bound to a CRM item: the text, recipient number, channel, sender,
 || Lead | `crm.lead.activity.sms.get` ||
 || Contact | `crm.contact.activity.sms.get` ||
 || Company | `crm.company.activity.sms.get` ||
+|| Vendor Contact | `crm.contractorcontact.activity.sms.get` ||
+|| Signing Contact | `crm.documentcontact.activity.sms.get` ||
+|| Vendor | `crm.contractorcompany.activity.sms.get` ||
 || Estimate | `crm.quote.activity.sms.get` ||
 || Invoice | `crm.smartinvoice.activity.sms.get` ||
 || CRM Document | `crm.smartdocument.activity.sms.get` ||

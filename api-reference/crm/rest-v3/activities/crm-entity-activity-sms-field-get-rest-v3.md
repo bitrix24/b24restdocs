@@ -29,6 +29,9 @@ Returns the description of an SMS field of a CRM item by name.
 || Lead | `crm.lead.activity.sms.field.get` ||
 || Contact | `crm.contact.activity.sms.field.get` ||
 || Company | `crm.company.activity.sms.field.get` ||
+|| Vendor Contact | `crm.contractorcontact.activity.sms.field.get` ||
+|| Signing Contact | `crm.documentcontact.activity.sms.field.get` ||
+|| Vendor | `crm.contractorcompany.activity.sms.field.get` ||
 || Estimate | `crm.quote.activity.sms.field.get` ||
 || Invoice | `crm.smartinvoice.activity.sms.field.get` ||
 || CRM Document | `crm.smartdocument.activity.sms.field.get` ||

@@ -39,6 +39,9 @@ To reply to an email in the same thread, use the [crm.activity.email.reply](./cr
 || Lead | `crm.lead.activity.email.send` ||
 || Contact | `crm.contact.activity.email.send` ||
 || Company | `crm.company.activity.email.send` ||
+|| Vendor Contact | `crm.contractorcontact.activity.email.send` ||
+|| Signing Contact | `crm.documentcontact.activity.email.send` ||
+|| Vendor | `crm.contractorcompany.activity.email.send` ||
 || Estimate | `crm.quote.activity.email.send` ||
 || Invoice | `crm.smartinvoice.activity.email.send` ||
 || CRM Document | `crm.smartdocument.activity.email.send` ||
@@ -87,6 +90,14 @@ Default: the CRM address from the settings if it is available to the user; other
 [`integer`](../../../data-types.md) | ID of a sender address verified without connecting a mailbox. Use with `from`: the sender address must match `from`. This field is not returned in the response ||
 || **mailboxId**
 [`integer`](../../../data-types.md) | ID of the connected mailbox. Use with `from`: the mailbox address must match `from`. This field is not returned in the response ||
+|| **documentsId**
+[`integer[]`](../../../data-types.md) | IDs of document generator documents to attach to the email, up to 10. The PDF version of a document is attached to the email, or the DOCX version if there is no PDF. Positive integers only.
+
+Document IDs are returned by the [crm.documentgenerator.document.list](../../document-generator/documents/crm-document-generator-document-list.md) method ||
+|| **diskFilesId**
+[`integer[]`](../../../data-types.md) | IDs of Drive files to attach to the email, up to 10. The file must be available to the current user. A copy of the file is retained with the email. Positive integers only.
+
+File IDs are returned by the [disk.folder.getchildren](../../../disk/folder/disk-folder-get-children.md) method ||
 |#
 
 Usually, `from` is sufficient: the method finds the mailbox or sender with this address automatically. The `senderId` and `mailboxId` parameters are needed only to select a specific mailbox or sender when the same address is available to the user in several ways. These parameters do not work without `from`: the method returns `CRM_EMAIL_SENDER_NOT_AVAILABLE`.
@@ -480,6 +491,14 @@ Error code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `to` | This request requires data type `array` in field `to` | Pass the addresses as an array, even for a single address: `["client@example.com"]`. The method validates `cc` and `bcc` in the same way ||
 || `body` | body must be a non-empty string. | Pass the email text in `body` ||
 || `ownerId` | This request requires data type `int` in field `ownerId` | Pass the item ID as a number ||
+|| `documentsId.0` | documentsId must contain positive integer IDs. | Pass document IDs as positive integers. The method validates `diskFilesId` in the same way ||
+|| `documentsId` | Too many documents. | Pass no more than 10 documents ||
+|| `diskFilesId` | Too many Disk files. | Pass no more than 10 Drive files ||
+|| `documentsId` | Document 999999999 is not available. | The document does not exist or you do not have access to it. Check the ID with the [crm.documentgenerator.document.list](../../document-generator/documents/crm-document-generator-document-list.md) method ||
+|| `diskFilesId` | Disk file 999999999 is not available. | The file does not exist or you do not have access to it. Check the ID ||
+|| `documentsId` | Documents are not supported on this portal. | The document generator is not available in Bitrix24. Send the email without `documentsId` ||
+|| `diskFilesId` | Disk files are not supported on this portal. | Drive is not available in Bitrix24. Send the email without `diskFilesId` ||
+|| `-` | Attachments are too large. | The total size of attachments exceeds the mail limit. Reduce the number or size of attachments ||
 |#
 
 #### Field Validation Errors

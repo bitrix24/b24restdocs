@@ -29,6 +29,9 @@ The `crm.<type>.field.required.set` method makes a field required in the entire 
 || Lead | `crm.lead.field.required.set` | [Lead fields](../items/fields-lead.md) ||
 || Contact | `crm.contact.field.required.set` | [Contact fields](../items/fields-contact.md) ||
 || Company | `crm.company.field.required.set` | [Company fields](../items/fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.field.required.set` | [Contact fields](../items/fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.field.required.set` | [Contact fields](../items/fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.field.required.set` | [Company fields](../items/fields-company.md) ||
 || Estimate | `crm.quote.field.required.set` | [Estimate fields](../items/fields-quote.md) ||
 || Invoice | `crm.smartinvoice.field.required.set` | [Invoice fields](../items/fields-smart-invoice.md) ||
 || SPA | `crm.smartprocess<entityTypeId>.field.required.set`, for example, `crm.smartprocess1038.field.required.set` | [SPA fields](../items/fields-smart-process.md) ||

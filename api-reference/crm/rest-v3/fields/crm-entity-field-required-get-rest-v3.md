@@ -29,6 +29,9 @@ The `crm.<type>.field.required.get` method returns the field requirement configu
 || Lead | `crm.lead.field.required.get` | [Lead fields](../items/fields-lead.md) ||
 || Contact | `crm.contact.field.required.get` | [Contact fields](../items/fields-contact.md) ||
 || Company | `crm.company.field.required.get` | [Company fields](../items/fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.field.required.get` | [Contact fields](../items/fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.field.required.get` | [Contact fields](../items/fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.field.required.get` | [Company fields](../items/fields-company.md) ||
 || Estimate | `crm.quote.field.required.get` | [Estimate fields](../items/fields-quote.md) ||
 || Invoice | `crm.smartinvoice.field.required.get` | [Invoice fields](../items/fields-smart-invoice.md) ||
 || SPA | `crm.smartprocess<entityTypeId>.field.required.get`, for example, `crm.smartprocess1038.field.required.get` | [SPA fields](../items/fields-smart-process.md) ||

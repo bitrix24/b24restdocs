@@ -35,6 +35,9 @@ Without `select`, the method returns only the comment ID: `{"item":{"id":77161}}
 || Lead | `crm.lead.timeline.comment.get` ||
 || Contact | `crm.contact.timeline.comment.get` ||
 || Company | `crm.company.timeline.comment.get` ||
+|| Vendor contact | `crm.contractorcontact.timeline.comment.get` ||
+|| Signing contact | `crm.documentcontact.timeline.comment.get` ||
+|| Vendor | `crm.contractorcompany.timeline.comment.get` ||
 || My company | `crm.mycompany.timeline.comment.get` ||
 || Estimate | `crm.quote.timeline.comment.get` ||
 || Invoice | `crm.smartinvoice.timeline.comment.get` ||

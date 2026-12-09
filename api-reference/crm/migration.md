@@ -66,7 +66,7 @@ https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_y
 
 **Universal methods `crm.item.*`.** In REST 3.0, the object type is part of the method name, so the `entityTypeId` parameter is not needed. For example, `crm.item.add` with `entityTypeId: 2` becomes the `crm.deal.add` method, and `crm.item.list` with `entityTypeId: 1038` becomes the `crm.smartprocess1038.list` method. Product items of an item also get the type in the name: for a deal, `crm.item.productrow.add` becomes `crm.deal.productrow.add`. The segments of all types are listed in the [CRM overview](./index.md#method-name).
 
-**Digital workplaces.** The `crm.automatedsolution.get` and `crm.automatedsolution.list` methods exist in both versions under the same names: [crm.automatedsolution.get](./automated-solution/crm-automated-solution-get-rest-v3.md) and [crm.automatedsolution.list](./automated-solution/crm-automated-solution-list-rest-v3.md). In REST 3.0, the workplace SPAs are returned as `entityTypeId` identifiers in the `primarySmartProcessTypeIds` and `additionalSmartProcessTypeIds` fields, not as type `id` values in the `typeIds` field.
+**Digital workplaces.** The `crm.automatedsolution.*` methods exist in both versions under the same names: [crm.automatedsolution.add](./automated-solution/crm-automated-solution-add-rest-v3.md), [crm.automatedsolution.update](./automated-solution/crm-automated-solution-update-rest-v3.md), [crm.automatedsolution.delete](./automated-solution/crm-automated-solution-delete-rest-v3.md), [crm.automatedsolution.get](./automated-solution/crm-automated-solution-get-rest-v3.md), and [crm.automatedsolution.list](./automated-solution/crm-automated-solution-list-rest-v3.md). In REST 3.0, the workplace SPAs are passed and returned as `entityTypeId` identifiers in the `primarySmartProcessTypeIds` and `additionalSmartProcessTypeIds` fields, not as type `id` values in the `typeIds` field.
 
 **Other methods have different names in REST 3.0.** They are listed in the table. The table uses deal methods as examples, and company methods for requisites and addresses. For other object types, the name contains their segment instead of `deal` or `company`: `crm.lead.field.list`, `crm.contact.requisite.add`.
 
@@ -128,7 +128,6 @@ For these tasks, keep the calls of the previous version at the `/rest/` address.
 || Retrieve the short object type codes `D`, `L`, `C` | [crm.enum.ownertype](./auxiliary/enum/crm-enum-owner-type.md) ||
 || Find out the CRM mode without administrator permissions | [crm.settings.mode.get](./crm-settings-mode-get.md) ||
 || Retrieve the internal `id` of an SPA type | [crm.type.list](./universal/user-defined-object-types/crm-type-list.md) ||
-|| Create, update, or delete a digital workplace | [crm.automatedsolution.*](./automated-solution/index.md) ||
 || Work with the timeline, document generator, automation, currencies, call lists, duplicates, sales intelligence, payments, and deliveries | The methods of these sections in the [CRM overview](./index.md#all-methods) ||
 |#
 

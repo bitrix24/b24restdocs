@@ -26,6 +26,9 @@ The `crm.<type>.requisite.list` method returns the requisites of one contact or 
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.list` ||
+|| Vendor contact | `crm.contractorcontact.requisite.list` ||
+|| Signing contact | `crm.documentcontact.requisite.list` ||
+|| Vendor | `crm.contractorcompany.requisite.list` ||
 || Contact | `crm.contact.requisite.list` ||
 |#
 

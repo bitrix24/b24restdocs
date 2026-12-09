@@ -1,0 +1,11 @@
+title: Repeat Sales Segments
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Get a List of Repeat Sales Segments
+    href: crm-repeat-sale-segment-list-rest-v3.md
+  - name: Get a List of Repeat Sales Segment Fields
+    href: crm-repeat-sale-segment-field-list-rest-v3.md
+  - name: Get a Repeat Sales Segment Field Description
+    href: crm-repeat-sale-segment-field-get-rest-v3.md

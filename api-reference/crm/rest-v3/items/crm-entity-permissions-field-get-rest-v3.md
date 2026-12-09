@@ -29,6 +29,9 @@ The `crm.<type>.permissions.field.get` method returns the description of a CRM i
 || Lead | `crm.lead.permissions.field.get` ||
 || Contact | `crm.contact.permissions.field.get` ||
 || Company | `crm.company.permissions.field.get` ||
+|| Vendor contact | `crm.contractorcontact.permissions.field.get` ||
+|| Signing contact | `crm.documentcontact.permissions.field.get` ||
+|| Vendor | `crm.contractorcompany.permissions.field.get` ||
 || Estimate | `crm.quote.permissions.field.get` ||
 || Invoice | `crm.smartinvoice.permissions.field.get` ||
 || SPA | `crm.smartprocess<entityTypeId>.permissions.field.get`, for example, `crm.smartprocess1038.permissions.field.get` ||

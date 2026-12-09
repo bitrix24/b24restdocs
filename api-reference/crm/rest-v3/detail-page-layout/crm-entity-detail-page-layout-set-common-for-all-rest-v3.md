@@ -31,6 +31,9 @@ The method resets the selection of personal and additional views for all users. 
 || Lead | `crm.lead.detailpagelayout.setcommonforall` ||
 || Contact | `crm.contact.detailpagelayout.setcommonforall` ||
 || Company | `crm.company.detailpagelayout.setcommonforall` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.setcommonforall` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.setcommonforall` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.setcommonforall` ||
 || Estimate | `crm.quote.detailpagelayout.setcommonforall` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.setcommonforall` ||
 || CRM document | `crm.smartdocument.detailpagelayout.setcommonforall` ||

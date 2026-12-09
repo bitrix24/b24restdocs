@@ -5,8 +5,12 @@ items:
     href: index.md
   - name: Create a Digital Workspace
     href: crm-automated-solution-add.md
+  - name: Create a Digital Workspace v 3.0
+    href: crm-automated-solution-add-rest-v3.md
   - name: Modify a Digital Workspace
     href: crm-automated-solution-update.md
+  - name: Modify a Digital Workspace v 3.0
+    href: crm-automated-solution-update-rest-v3.md
   - name: Retrieve Digital Workspace Data by ID
     href: crm-automated-solution-get.md
   - name: Retrieve Digital Workspace Data by ID v 3.0
@@ -17,6 +21,8 @@ items:
     href: crm-automated-solution-list-rest-v3.md
   - name: Delete a Digital Workspace
     href: crm-automated-solution-delete.md
+  - name: Delete a Digital Workspace v 3.0
+    href: crm-automated-solution-delete-rest-v3.md
   - name: Retrieve Digital Workspace Fields
     href: crm-automated-solution-fields.md
   - name: Get a List of Digital Workspace Fields v 3.0

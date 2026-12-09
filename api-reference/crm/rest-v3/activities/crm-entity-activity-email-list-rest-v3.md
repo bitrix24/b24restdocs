@@ -31,6 +31,9 @@ The list includes only emails: the method skips other kinds of activities, which
 || Lead | `crm.lead.activity.email.list` ||
 || Contact | `crm.contact.activity.email.list` ||
 || Company | `crm.company.activity.email.list` ||
+|| Vendor Contact | `crm.contractorcontact.activity.email.list` ||
+|| Signing Contact | `crm.documentcontact.activity.email.list` ||
+|| Vendor | `crm.contractorcompany.activity.email.list` ||
 || Estimate | `crm.quote.activity.email.list` ||
 || Invoice | `crm.smartinvoice.activity.email.list` ||
 || CRM Document | `crm.smartdocument.activity.email.list` ||

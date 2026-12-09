@@ -26,6 +26,9 @@ The `crm.<type>.requisite.address.list` method retrieves the addresses of one re
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.address.list` ||
+|| Vendor contact | `crm.contractorcontact.requisite.address.list` ||
+|| Signing contact | `crm.documentcontact.requisite.address.list` ||
+|| Vendor | `crm.contractorcompany.requisite.address.list` ||
 || Contact | `crm.contact.requisite.address.list` ||
 |#
 

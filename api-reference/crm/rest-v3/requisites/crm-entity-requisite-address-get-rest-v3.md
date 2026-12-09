@@ -26,6 +26,9 @@ The `crm.<type>.requisite.address.get` method retrieves the requisite address of
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.address.get` ||
+|| Vendor contact | `crm.contractorcontact.requisite.address.get` ||
+|| Signing contact | `crm.documentcontact.requisite.address.get` ||
+|| Vendor | `crm.contractorcompany.requisite.address.get` ||
 || Contact | `crm.contact.requisite.address.get` ||
 |#
 

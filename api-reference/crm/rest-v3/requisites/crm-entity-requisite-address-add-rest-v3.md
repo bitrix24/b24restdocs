@@ -26,6 +26,9 @@ The `crm.<type>.requisite.address.add` method adds an address to a requisite of 
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.address.add` ||
+|| Vendor contact | `crm.contractorcontact.requisite.address.add` ||
+|| Signing contact | `crm.documentcontact.requisite.address.add` ||
+|| Vendor | `crm.contractorcompany.requisite.address.add` ||
 || Contact | `crm.contact.requisite.address.add` ||
 |#
 

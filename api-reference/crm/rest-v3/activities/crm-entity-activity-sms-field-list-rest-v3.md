@@ -29,6 +29,9 @@ Returns the list of SMS fields of a CRM item with their flags: which fields are 
 || Lead | `crm.lead.activity.sms.field.list` ||
 || Contact | `crm.contact.activity.sms.field.list` ||
 || Company | `crm.company.activity.sms.field.list` ||
+|| Vendor Contact | `crm.contractorcontact.activity.sms.field.list` ||
+|| Signing Contact | `crm.documentcontact.activity.sms.field.list` ||
+|| Vendor | `crm.contractorcompany.activity.sms.field.list` ||
 || Estimate | `crm.quote.activity.sms.field.list` ||
 || Invoice | `crm.smartinvoice.activity.sms.field.list` ||
 || CRM Document | `crm.smartdocument.activity.sms.field.list` ||

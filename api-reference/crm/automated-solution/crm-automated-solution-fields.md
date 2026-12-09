@@ -253,6 +253,16 @@ HTTP status: **200**
             "isDynamic": false,
             "title": "TYPE_IDS",
             "upperName": "TYPE_IDS"
+        },
+        "additionalTypeIds": {
+            "type": "crm_dynamic_type",
+            "isRequired": false,
+            "isReadOnly": false,
+            "isImmutable": false,
+            "isMultiple": true,
+            "isDynamic": false,
+            "title": "ADDITIONAL_TYPE_IDS",
+            "upperName": "ADDITIONAL_TYPE_IDS"
         }
     },
     "time": {
@@ -279,7 +289,7 @@ HTTP status: **200**
 [`time`](../../data-types.md) | Information about the execution time of the request ||
 |#
 
-The method returns three fields:
+The method returns four fields:
 
 #|
 || **Name**
@@ -290,6 +300,8 @@ The method returns three fields:
 [`string`](../../data-types.md) | Title of the digital workplace. Required field ||
 || **typeIds**
 [`crm_dynamic_type.id[]`](../data-types.md) | SPA type identifiers (`id`) linked to the workplace. The value is passed as an array ||
+|| **additionalTypeIds**
+[`crm_dynamic_type.id[]`](../data-types.md) | SPA type identifiers (`id`) additionally placed in the workplace. Their primary workplace is a different one. The value is passed as an array ||
 |#
 
 The field names in the response match the keys of the `fields` parameter in the [crm.automatedsolution.add](./crm-automated-solution-add.md) and [crm.automatedsolution.update](./crm-automated-solution-update.md) methods.

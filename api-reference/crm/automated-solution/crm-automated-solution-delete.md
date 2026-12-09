@@ -15,7 +15,7 @@ Choose a tool for working with an AI agent:
 
 The method `crm.automatedsolution.delete` deletes the digital workplace with the identifier `id`.
 
-Only a workplace without linked SPAs can be deleted. If it has SPAs, first unlink them using the [crm.automatedsolution.update](./crm-automated-solution-update.md) method with an empty `typeIds`, or link them to another workplace.
+Only a workplace that is not primary for any SPA can be deleted. SPAs additionally placed in the workplace do not prevent deletion and remain in their primary places. If there are primary SPAs, first unlink them using the [crm.automatedsolution.update](./crm-automated-solution-update.md) method with an empty `typeIds`, or link them to another workplace.
 
 ## Method Parameters
 
@@ -275,7 +275,7 @@ HTTP Status: **400**
 #|
 || **Code** | **Description** ||
 || `ACCESS_DENIED` | Insufficient permissions ||
-|| `HAS_BOUND_TYPES` | SPAs are linked to the digital workplace. Unlink them before deletion ||
+|| `HAS_BOUND_TYPES` | The digital workplace is primary for one or more SPAs. Unlink them before deletion ||
 || `RESTRICTED_BY_TARIFF` | The workplace was installed from the Automated solution gallery and is locked: your current plan does not allow working with it ||
 |#
 
@@ -284,6 +284,7 @@ HTTP Status: **400**
 ## Continue Learning
 
 - [{#T}](./index.md)
+- [{#T}](./crm-automated-solution-delete-rest-v3.md)
 - [{#T}](./crm-automated-solution-add.md)
 - [{#T}](./crm-automated-solution-update.md)
 - [{#T}](./crm-automated-solution-get.md)

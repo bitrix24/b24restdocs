@@ -27,6 +27,9 @@ The `crm.<type>.address.get` method returns a contact, company, or lead address.
 || **Object type** | **Method** ||
 || Contact | `crm.contact.address.get` ||
 || Company | `crm.company.address.get` ||
+|| Vendor contact | `crm.contractorcontact.address.get` ||
+|| Signing contact | `crm.documentcontact.address.get` ||
+|| Vendor | `crm.contractorcompany.address.get` ||
 || Lead | `crm.lead.address.get` ||
 |#
 

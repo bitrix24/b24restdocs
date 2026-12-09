@@ -31,6 +31,9 @@ The ID is required for the [crm.&lt;type&gt;.detailpagelayout.get](./crm-entity-
 || Lead | `crm.lead.detailpagelayout.getcommonlayoutid` ||
 || Contact | `crm.contact.detailpagelayout.getcommonlayoutid` ||
 || Company | `crm.company.detailpagelayout.getcommonlayoutid` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.getcommonlayoutid` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.getcommonlayoutid` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.getcommonlayoutid` ||
 || Estimate | `crm.quote.detailpagelayout.getcommonlayoutid` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.getcommonlayoutid` ||
 || CRM document | `crm.smartdocument.detailpagelayout.getcommonlayoutid` ||

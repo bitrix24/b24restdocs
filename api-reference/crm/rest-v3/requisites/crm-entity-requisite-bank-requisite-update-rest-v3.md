@@ -26,6 +26,9 @@ The `crm.<type>.requisite.bankrequisite.update` method updates the fields of a b
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.bankrequisite.update` ||
+|| Vendor contact | `crm.contractorcontact.requisite.bankrequisite.update` ||
+|| Signing contact | `crm.documentcontact.requisite.bankrequisite.update` ||
+|| Vendor | `crm.contractorcompany.requisite.bankrequisite.update` ||
 || Contact | `crm.contact.requisite.bankrequisite.update` ||
 |#
 

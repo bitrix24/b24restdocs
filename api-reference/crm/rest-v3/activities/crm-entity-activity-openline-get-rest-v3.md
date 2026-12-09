@@ -31,6 +31,9 @@ The object type is set by the `<type>` segment of the method name: the method fi
 || Lead | `crm.lead.activity.openline.get` ||
 || Contact | `crm.contact.activity.openline.get` ||
 || Company | `crm.company.activity.openline.get` ||
+|| Vendor contact | `crm.contractorcontact.activity.openline.get` ||
+|| Signing contact | `crm.documentcontact.activity.openline.get` ||
+|| Vendor | `crm.contractorcompany.activity.openline.get` ||
 || Estimate | `crm.quote.activity.openline.get` ||
 || Invoice | `crm.smartinvoice.activity.openline.get` ||
 || CRM document | `crm.smartdocument.activity.openline.get` ||

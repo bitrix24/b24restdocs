@@ -29,10 +29,15 @@ The `crm.<type>.field.custom.list` method returns the custom fields of an object
 || Lead | `crm.lead.field.custom.list` | [Lead fields](../items/fields-lead.md) ||
 || Contact | `crm.contact.field.custom.list` | [Contact fields](../items/fields-contact.md) ||
 || Company | `crm.company.field.custom.list` | [Company fields](../items/fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.field.custom.list` | [Contact fields](../items/fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.field.custom.list` | [Contact fields](../items/fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.field.custom.list` | [Company fields](../items/fields-company.md) ||
 || Estimate | `crm.quote.field.custom.list` | [Estimate fields](../items/fields-quote.md) ||
 || Invoice | `crm.smartinvoice.field.custom.list` | [Invoice fields](../items/fields-smart-invoice.md) ||
 || SPA | `crm.smartprocess<entityTypeId>.field.custom.list`, for example, `crm.smartprocess1038.field.custom.list` | [SPA fields](../items/fields-smart-process.md) ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes the type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method. SPAs have custom field methods regardless of the type settings. My company does not have these methods: Bitrix24 responds to `crm.mycompany.field.custom.list` with the ["Method Not Found"](#method-not-found) error.
 

@@ -31,6 +31,9 @@ A repeated call for a completed activity changes nothing and also returns `true`
 || Lead | `crm.lead.activity.complete` ||
 || Contact | `crm.contact.activity.complete` ||
 || Company | `crm.company.activity.complete` ||
+|| Vendor contact | `crm.contractorcontact.activity.complete` ||
+|| Signing contact | `crm.documentcontact.activity.complete` ||
+|| Vendor | `crm.contractorcompany.activity.complete` ||
 || Estimate | `crm.quote.activity.complete` ||
 || Invoice | `crm.smartinvoice.activity.complete` ||
 || CRM document | `crm.smartdocument.activity.complete` ||

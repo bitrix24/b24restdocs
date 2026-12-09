@@ -53,6 +53,10 @@ items:
     include:  
       path: product-image/b24-toc.yaml  
       mode: link  
+  - name: Product Barcodes
+    include:
+      path: product-barcode/b24-toc.yaml
+      mode: link
   - name: Unit of Measurement Ratio  
     include:  
       path: ratio/b24-toc.yaml  

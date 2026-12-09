@@ -40,7 +40,7 @@ Boolean fields accept and return `true` or `false`. The values `Y`, `N`, `1`, an
 
 Fields of the `date` type — `beginTime` and `closeTime` — accept and return a date in the `YYYY-MM-DD` format, for example, `2026-11-03`. Such a field does not accept a date with time or a date in the `03.11.2026` format. Fields of the `datetime` type are returned in ISO 8601 format, for example, `2026-11-03T14:52:21+03:00`. In a filter by a `datetime` field, also pass a date with time.
 
-You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items and of the `lastCommunication` object, for example, `["company.title", "=", "Müller GmbH"]` or `["myCompany.title", "=", "My company"]`. Filtering by fields of employees, stage, and source, for example, `assignedBy.id` or `stage.semanticId`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
+You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items and of the `lastCommunication` object, for example, `["company.title", "=", "Müller GmbH"]` or `["myCompany.title", "=", "My company"]`. You can filter and sort by the text of the primary client fields and by fields of the primary contact and company. For details, see the [Filtering and Sorting by Client Fields](#client-fields) section. Filtering by fields of employees, stage, and source, for example, `assignedBy.id` or `stage.semanticId`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
 
 {% note warning "" %}
 
@@ -268,6 +268,10 @@ Read-only. Requested in `select` ||
 [`object`](#last-communication) | Dates of the last communications on the invoice. An object of type [last communication](#last-communication).
 
 Read-only. Requested in `select`. Can be filtered by object fields using dot notation, for example, `["lastCommunication.callTime", ">=", "2026-11-01T00:00:00+03:00"]` ||
+|| **nearestActivity**
+[```object | null```](#nearest-activity) | Nearest incomplete activity of the invoice. An object of type [nearest activity](#nearest-activity). If there are no activities, `null`.
+
+Read-only. The field is available only in the [crm.smartinvoice.list](./crm-entity-list-rest-v3.md) method: the `get` method returns the error 'Unknown field "nearestActivity"'. Requested in `select` as a whole or by fields using dot notation, for example, `nearestActivity.deadlineTime`. Can be sorted: `{"nearestActivity": "ASC"}`. Cannot be filtered ||
 || **entityTypeId**
 [`integer`](../../../data-types.md) | Object type ID. For an invoice, `31`.
 
@@ -289,6 +293,36 @@ A related object is requested in `select` by the field name without the `Id` suf
 A linked CRM item — `contact`, `contacts`, `company`, `myCompany`, `relatedDeal`, `relatedQuote` — returns only `id` when requested by its whole name. Request the other item fields using dot notation. Dot notation gives access to the fields of the [CRM item object](#crm-item) and to any fields of the linked item's type, for example, `["company.title", "company.phone", "myCompany.title"]`.
 
 If a link is not set, the object is returned as `null`, and an array of objects, for example, `observers` or `contacts`, is returned as an empty array.
+
+### Filtering and Sorting by Client Fields {#client-fields}
+
+The primary client of an invoice is the primary contact `contact` and the company `company`. Their fields are available in `select` using dot notation, including:
+
+- `contact.fullName` — full name of the contact
+- `company.bankingDetails` and `myCompany.bankingDetails` — bank details of the company as text
+
+In `filter`, you can search by the text of three primary client fields:
+
+- `contact.fullName` — full name of the contact
+- `contact.comments` — comment on the contact
+- `company.comments` — comment on the company
+
+Operators for these fields:
+
+- `=` with a string — case-insensitive search by part of the text. For example, `["contact.fullName", "=", "klaus"]` finds invoices with the contact Klaus Weber
+- `!=` with a string — the text does not contain the string. The result also includes invoices without a contact or company
+- `=` with the `null` value — the field is empty. The result also includes invoices without a contact or company
+- `!=` with the `null` value — the field is filled in
+- `in` — the text exactly matches one of the values
+
+The `search` operator does not work for these fields: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error.
+
+In `order`, you can sort by primary client fields using dot notation, for example, `{"contact.lastName": "ASC"}`:
+
+- contact — `contact.id`, `contact.name`, `contact.lastName`, `contact.secondName`, `contact.birthdayTime`, `contact.post`, `contact.typeId`, `contact.assignedById`, `contact.sourceId`, `contact.export`, `contact.createdById`, `contact.createdTime`, `contact.updatedById`, `contact.updatedTime`, `contact.webformId`
+- company — `company.id`, `company.title`, `company.typeId`, `company.employeesId`, `company.assignedById`, `company.industryId`, `company.revenue`, `company.currencyId`, `company.createdById`, `company.createdTime`, `company.updatedById`, `company.updatedTime`, `company.webformId`
+
+For other fields, for example, `contact.fullName`, the method returns an error stating that the field 'requires attribute "Sortable"'.
 
 ### Employee Object {#employee}
 
@@ -437,6 +471,57 @@ Field `currency`.
 [```integer | null```](../../../data-types.md) | ID of the user who created the currency ||
 || **updatedById**
 [```integer | null```](../../../data-types.md) | ID of the user who updated the currency ||
+|#
+
+### Nearest Activity Object {#nearest-activity}
+
+Field `nearestActivity`. The fields are described in detail in the [Activity Fields](../activities/index.md#fields) section.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../../data-types.md) | Activity ID ||
+|| **type**
+[`string`](../../../data-types.md) | Kind of activity, for example, `provider` ||
+|| **providerId**
+[`string`](../../../data-types.md) | Activity provider ID, for example, `CRM_TODO` ||
+|| **providerTypeId**
+[`string`](../../../data-types.md) | Activity subtype within the provider, for example, `TODO` ||
+|| **subject**
+[`string`](../../../data-types.md) | Activity subject ||
+|| **description**
+[`string`](../../../data-types.md) | Activity description ||
+|| **descriptionType**
+[`string`](../../../data-types.md) | Description format: `plain` — text, `bbcode` — BB code, `html` — HTML ||
+|| **isCompleted**
+[`boolean`](../../../data-types.md) | `true` — the activity is completed, `false` — in progress ||
+|| **assignedById**
+[`integer`](../../../data-types.md) | ID of the user responsible for the activity ||
+|| **authorId**
+[`integer`](../../../data-types.md) | ID of the activity author ||
+|| **editorId**
+[`integer`](../../../data-types.md) | ID of the employee who last changed the activity ||
+|| **originatorId**
+[```string | null```](../../../data-types.md) | External system the activity was imported from ||
+|| **originId**
+[```string | null```](../../../data-types.md) | Activity ID in the external system ||
+|| **isImportant**
+[`boolean`](../../../data-types.md) | `true` — the activity has high importance ||
+|| **direction**
+[`string`](../../../data-types.md) | Communication direction: `incoming` — incoming, `outgoing` — outgoing, `undefined` — no direction ||
+|| **isIncomingChannel**
+[`boolean`](../../../data-types.md) | `true` — the activity came from an incoming request channel ||
+|| **createdTime**
+[`datetime`](../../../data-types.md) | Date and time of creation ||
+|| **updatedTime**
+[`datetime`](../../../data-types.md) | Date and time of the last change ||
+|| **startTime**
+[```datetime | null```](../../../data-types.md) | Start date and time ||
+|| **endTime**
+[```datetime | null```](../../../data-types.md) | End date and time ||
+|| **deadlineTime**
+[```datetime | null```](../../../data-types.md) | Deadline ||
 |#
 
 ## Custom Fields {#userfields}

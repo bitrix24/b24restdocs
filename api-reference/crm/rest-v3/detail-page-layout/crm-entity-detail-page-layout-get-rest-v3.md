@@ -31,6 +31,9 @@ If the personal or common view has not been configured yet, the method returns t
 || Lead | `crm.lead.detailpagelayout.get` ||
 || Contact | `crm.contact.detailpagelayout.get` ||
 || Company | `crm.company.detailpagelayout.get` ||
+|| Vendor contact | `crm.contractorcontact.detailpagelayout.get` ||
+|| Signing contact | `crm.documentcontact.detailpagelayout.get` ||
+|| Vendor | `crm.contractorcompany.detailpagelayout.get` ||
 || Estimate | `crm.quote.detailpagelayout.get` ||
 || Invoice | `crm.smartinvoice.detailpagelayout.get` ||
 || CRM document | `crm.smartdocument.detailpagelayout.get` ||

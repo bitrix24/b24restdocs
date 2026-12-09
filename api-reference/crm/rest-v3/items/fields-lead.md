@@ -37,7 +37,7 @@ Boolean fields accept and return `true` or `false`. The values `Y`, `N`, `1`, an
 
 Fields of the `date` type accept and return a date in the `YYYY-MM-DD` format, for example, `1990-05-15`. Such a field does not accept a date with time or a date in the `15.05.1990` format. Fields of the `datetime` type are returned in ISO 8601 format, for example, `2026-11-03T14:48:48+03:00`. In a filter by a `datetime` field, also pass a date with time: the method does not accept the value `2026-11-03`.
 
-You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items, of phone, email, website, and messenger values, and of the `lastCommunication` and `utm` objects, for example, `["company.title", "=", "Müller GmbH"]` or `["im.valueTypeId", "=", "IMOL"]`. Filtering by fields of employees, stage, and source, for example, `assignedBy.id` or `stage.semanticId`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
+You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items, of phone, email, website, and messenger values, and of the `lastCommunication` and `utm` objects, for example, `["company.title", "=", "Müller GmbH"]` or `["im.valueTypeId", "=", "IMOL"]`. You can filter and sort by the `address.*` address fields, and in the filter they also support the `like` operator, for example, `["address.city", "like", "%Berl%"]`. Filtering by fields of employees, stage, and source, for example, `assignedBy.id` or `stage.semanticId`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
 
 {% note warning "" %}
 
@@ -170,6 +170,20 @@ Read-only. Requested in `select` ||
 [`object`](#last-communication) | Dates of the last communications with the client on the lead. An object of type [last communication](#last-communication).
 
 Read-only. Requested in `select`. Can be filtered by object fields using dot notation, for example, `["lastCommunication.imolTime", ">=", "2026-11-01T00:00:00+03:00"]` ||
+|| **address**
+[`object`](#address) | Lead address. An object of type [address](#address). If the address is not filled in, all object fields are returned as empty strings.
+
+Read-only: the `add` and `update` methods return the error 'Field "address" is read-only'. You can set the address with the [crm.lead.address.set](../addresses/crm-lead-address-set-rest-v3.md) method.
+
+Requested in `select` as a whole — `address` — or by fields using dot notation, for example, `address.city`. Can be filtered and sorted by object fields using dot notation, for example, `["address.city", "=", "Berlin"]` or `{"address.city": "ASC"}`. Filter operators: `=`, `!=`, `in`, `like` ||
+|| **workflowStates**
+[`object[]`](#workflow-state) | Workflow states of the lead. An array of objects of type [workflow state](#workflow-state): one for each lead workflow template that the current user can see.
+
+Read-only. Requested in `select`. Cannot be filtered or sorted ||
+|| **nearestActivity**
+[```object | null```](#nearest-activity) | Nearest incomplete activity of the lead. An object of type [nearest activity](#nearest-activity). If there are no activities, `null`.
+
+Read-only. The field is available only in the [crm.lead.list](./crm-entity-list-rest-v3.md) method: the `get` method returns the error 'Unknown field "nearestActivity"'. Requested in `select` as a whole or by fields using dot notation, for example, `nearestActivity.deadlineTime`. Can be sorted: `{"nearestActivity": "ASC"}`. Cannot be filtered ||
 || **entityTypeId**
 [`integer`](../../../data-types.md) | Object type ID. For a lead, `1`.
 
@@ -546,6 +560,95 @@ Field `utm`. Each tag is a string of up to 255 characters. Tags that were not pa
 [```string | null```](../../../data-types.md) | Ad content, the `utm_content` tag ||
 || **term**
 [```string | null```](../../../data-types.md) | Keyword, the `utm_term` tag ||
+|#
+
+### Address Object {#address}
+
+Field `address`. Each object field is a string. Fields that are not filled in are returned as an empty string `""`.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **address1**
+[`string`](../../../data-types.md) | Street, building, block, structure ||
+|| **address2**
+[`string`](../../../data-types.md) | Apartment or office ||
+|| **city**
+[`string`](../../../data-types.md) | City ||
+|| **region**
+[`string`](../../../data-types.md) | District ||
+|| **province**
+[`string`](../../../data-types.md) | Region ||
+|| **postalCode**
+[`string`](../../../data-types.md) | Postal code ||
+|| **country**
+[`string`](../../../data-types.md) | Country ||
+|#
+
+### Workflow State Object {#workflow-state}
+
+An element of the `workflowStates` array. The array mirrors the workflow template columns in the lead list: templates that the current user cannot see are not included in the array.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **templateId**
+[`integer`](../../../data-types.md) | Workflow template ID. Templates are returned by the [bizproc.workflow.template.list](../../../bizproc/template/bizproc-workflow-template-list.md) method ||
+|| **templateName**
+[`string`](../../../data-types.md) | Template name ||
+|| **stateTitle**
+[`string`](../../../data-types.md) | Name of the current workflow state for this template. If no workflow has been started for the lead from this template, an empty string `""` is returned. If there are several workflows for the template, the state of one of them is returned ||
+|#
+
+### Nearest Activity Object {#nearest-activity}
+
+Field `nearestActivity`. The fields are described in detail in the [Activity Fields](../activities/index.md#fields) section.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../../data-types.md) | Activity ID ||
+|| **type**
+[`string`](../../../data-types.md) | Kind of activity, for example, `provider` ||
+|| **providerId**
+[`string`](../../../data-types.md) | Activity provider ID, for example, `CRM_TODO` ||
+|| **providerTypeId**
+[`string`](../../../data-types.md) | Activity subtype within the provider, for example, `TODO` ||
+|| **subject**
+[`string`](../../../data-types.md) | Activity subject ||
+|| **description**
+[`string`](../../../data-types.md) | Activity description ||
+|| **descriptionType**
+[`string`](../../../data-types.md) | Description format: `plain` — text, `bbcode` — BB code, `html` — HTML ||
+|| **isCompleted**
+[`boolean`](../../../data-types.md) | `true` — the activity is completed, `false` — in progress ||
+|| **assignedById**
+[`integer`](../../../data-types.md) | ID of the user responsible for the activity ||
+|| **authorId**
+[`integer`](../../../data-types.md) | ID of the activity author ||
+|| **editorId**
+[`integer`](../../../data-types.md) | ID of the employee who last changed the activity ||
+|| **originatorId**
+[```string | null```](../../../data-types.md) | External system the activity was imported from ||
+|| **originId**
+[```string | null```](../../../data-types.md) | Activity ID in the external system ||
+|| **isImportant**
+[`boolean`](../../../data-types.md) | `true` — the activity has high importance ||
+|| **direction**
+[`string`](../../../data-types.md) | Communication direction: `incoming` — incoming, `outgoing` — outgoing, `undefined` — no direction ||
+|| **isIncomingChannel**
+[`boolean`](../../../data-types.md) | `true` — the activity came from an incoming request channel ||
+|| **createdTime**
+[`datetime`](../../../data-types.md) | Date and time of creation ||
+|| **updatedTime**
+[`datetime`](../../../data-types.md) | Date and time of the last change ||
+|| **startTime**
+[```datetime | null```](../../../data-types.md) | Start date and time ||
+|| **endTime**
+[```datetime | null```](../../../data-types.md) | End date and time ||
+|| **deadlineTime**
+[```datetime | null```](../../../data-types.md) | Deadline ||
 |#
 
 ## Custom Fields {#userfields}

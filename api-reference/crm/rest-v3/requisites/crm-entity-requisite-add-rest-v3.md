@@ -26,6 +26,9 @@ The `crm.<type>.requisite.add` method adds a requisite to a contact or company a
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.add` ||
+|| Vendor contact | `crm.contractorcontact.requisite.add` ||
+|| Signing contact | `crm.documentcontact.requisite.add` ||
+|| Vendor | `crm.contractorcompany.requisite.add` ||
 || Contact | `crm.contact.requisite.add` ||
 |#
 

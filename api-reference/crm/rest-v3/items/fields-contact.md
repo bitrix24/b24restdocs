@@ -38,7 +38,7 @@ Boolean fields accept and return `true` or `false`. The values `Y`, `N`, `1`, an
 
 The `birthdayTime` field of the `date` type accepts and returns a date in the `YYYY-MM-DD` format, for example, `1990-05-15`. The field does not accept a date with time or a date in the `15.05.1990` format. Fields of the `datetime` type are returned in ISO 8601 format, for example, `2026-11-03T14:42:28+03:00`. In a filter by a `datetime` field, also pass a date with time.
 
-You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items, of phone, email, website, and messenger values, and of the `utm` and `lastCommunication` objects, for example, `["company.title", "=", "Müller GmbH"]` or `["phone.value", "=", "+49300000003"]`. Filtering by fields of employees and reference lists, for example, `assignedBy.id` or `type.name`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
+You can filter and sort only by the fields whose description says so. For other fields, the `list` method returns an error stating that the field 'requires attribute "Filterable"' or '"Sortable"'. Dot notation lets you filter by fields of linked CRM items, of phone, email, website, and messenger values, and of the `utm` and `lastCommunication` objects, for example, `["company.title", "=", "Müller GmbH"]` or `["phone.value", "=", "+49300000003"]`. Contact requisites are filtered through `requisite.*`. For details, see the [Requisites in select and filter](#requisite) section. Filtering by fields of employees and reference lists, for example, `assignedBy.id` or `type.name`, is not supported: the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. The filter format is described on the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) page and in the [REST API 3.0 Overview](../../../rest-v3.md#filter) article.
 
 {% note warning "" %}
 
@@ -71,6 +71,10 @@ Can be edited, filtered, and sorted ||
 [`string`](../../../data-types.md) | Full name of the contact, which Bitrix24 builds from the last name, first name, and middle name, for example, `Weber Klaus Peter`. To change it, pass `name`, `secondName`, or `lastName`.
 
 Read-only. Cannot be filtered or sorted ||
+|| **fullName**
+[`string`](../../../data-types.md) | First and last name of the contact, which Bitrix24 builds from the `name` and `lastName` fields, for example, `Klaus Weber`.
+
+Read-only: the `add` and `update` methods accept the field without an error but do not save the value. Cannot be filtered or sorted ||
 || **honorificId**
 [`string`](../../../data-types.md) | Salutation ID, for example, `HNR_RU_1`. The values are returned by the [crm.dictionary.honorific.list](../dictionaries/crm-dictionary-list-rest-v3.md) method.
 
@@ -263,6 +267,18 @@ Read-only. Requested in `select` ||
 [`object`](#last-communication) | Dates of the last communications with the contact. An object of type [last communication](#last-communication).
 
 Read-only. Requested in `select`. Can be filtered by object fields using dot notation, for example, `["lastCommunication.callTime", ">=", "2026-11-01T00:00:00+03:00"]` ||
+|| **workflowStates**
+[`object[]`](#workflow-state) | Workflow states of the contact. An array of objects of type [workflow state](#workflow-state): one for each contact workflow template that the current user can see.
+
+Read-only. Requested in `select`. Cannot be filtered or sorted ||
+|| **nearestActivity**
+[```object | null```](#nearest-activity) | Nearest incomplete activity of the contact. An object of type [nearest activity](#nearest-activity). If there are no activities, `null`.
+
+Read-only. The field is available only in the [crm.contact.list](./crm-entity-list-rest-v3.md) method: the `get` method returns the error 'Unknown field "nearestActivity"'. Requested in `select` as a whole or by fields using dot notation, for example, `nearestActivity.deadlineTime`. Can be sorted: `{"nearestActivity": "ASC"}`. Cannot be filtered ||
+|| **requisite**
+[`object[]`](#requisite) | Contact requisites. An array of requisite objects. For details, see the [Requisites in select and filter](#requisite) section.
+
+Read-only. Requested in `select`. Can be filtered by requisite fields using dot notation, cannot be sorted ||
 || **entityTypeId**
 [`integer`](../../../data-types.md) | Object type ID. For a contact, `3`.
 
@@ -382,6 +398,72 @@ Field `utm`. When writing data, pass only the tags you need: on creation, the ot
 [```string | null```](../../../data-types.md) | Keyword, the `utm_term` tag ||
 |#
 
+### Workflow State Object {#workflow-state}
+
+An element of the `workflowStates` array. The array mirrors the workflow template columns in the contact list: templates that the current user cannot see are not included in the array.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **templateId**
+[`integer`](../../../data-types.md) | Workflow template ID. Templates are returned by the [bizproc.workflow.template.list](../../../bizproc/template/bizproc-workflow-template-list.md) method ||
+|| **templateName**
+[`string`](../../../data-types.md) | Template name ||
+|| **stateTitle**
+[`string`](../../../data-types.md) | Name of the current workflow state for this template. If no workflow has been started for the contact from this template, an empty string `""` is returned. If there are several workflows for the template, the state of one of them is returned ||
+|#
+
+### Nearest Activity Object {#nearest-activity}
+
+Field `nearestActivity`. The fields are described in detail in the [Activity Fields](../activities/index.md#fields) section.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../../data-types.md) | Activity ID ||
+|| **type**
+[`string`](../../../data-types.md) | Kind of activity, for example, `provider` ||
+|| **providerId**
+[`string`](../../../data-types.md) | Activity provider ID, for example, `CRM_TODO` ||
+|| **providerTypeId**
+[`string`](../../../data-types.md) | Activity subtype within the provider, for example, `TODO` ||
+|| **subject**
+[`string`](../../../data-types.md) | Activity subject ||
+|| **description**
+[`string`](../../../data-types.md) | Activity description ||
+|| **descriptionType**
+[`string`](../../../data-types.md) | Description format: `plain` — text, `bbcode` — BB code, `html` — HTML ||
+|| **isCompleted**
+[`boolean`](../../../data-types.md) | `true` — the activity is completed, `false` — in progress ||
+|| **assignedById**
+[`integer`](../../../data-types.md) | ID of the user responsible for the activity ||
+|| **authorId**
+[`integer`](../../../data-types.md) | ID of the activity author ||
+|| **editorId**
+[`integer`](../../../data-types.md) | ID of the employee who last changed the activity ||
+|| **originatorId**
+[```string | null```](../../../data-types.md) | External system the activity was imported from ||
+|| **originId**
+[```string | null```](../../../data-types.md) | Activity ID in the external system ||
+|| **isImportant**
+[`boolean`](../../../data-types.md) | `true` — the activity has high importance ||
+|| **direction**
+[`string`](../../../data-types.md) | Communication direction: `incoming` — incoming, `outgoing` — outgoing, `undefined` — no direction ||
+|| **isIncomingChannel**
+[`boolean`](../../../data-types.md) | `true` — the activity came from an incoming request channel ||
+|| **createdTime**
+[`datetime`](../../../data-types.md) | Date and time of creation ||
+|| **updatedTime**
+[`datetime`](../../../data-types.md) | Date and time of the last change ||
+|| **startTime**
+[```datetime | null```](../../../data-types.md) | Start date and time ||
+|| **endTime**
+[```datetime | null```](../../../data-types.md) | End date and time ||
+|| **deadlineTime**
+[```datetime | null```](../../../data-types.md) | Deadline ||
+|#
+
 ## Related Objects {#relations}
 
 A related object is requested in `select` by the field name without the `Id` suffix: `assignedBy`, `honorific`, `company`. The whole object name returns all of its fields, and a dot-notation path returns only the selected ones, for example, `["type.name", "assignedBy.firstName"]`. The path supports one level of nesting: the method does not accept `company.createdBy.firstName`.
@@ -389,6 +471,29 @@ A related object is requested in `select` by the field name without the `Id` suf
 A linked CRM item — `company`, `companies`, `lead` — returns only `id` when requested by its whole name. Request the other item fields using dot notation. Dot notation gives access to the fields of the [CRM item object](#crm-item) and to any fields of the linked item's type, for example, `["company.title", "company.phone", "company.industryId"]`. Company fields are described in the [Company Fields in REST 3.0](./fields-company.md) article.
 
 If a link is not set, the object is returned as `null`, and an array of objects, for example, `observers` or `companies`, is returned as an empty array.
+
+### Requisites in select and filter {#requisite}
+
+Contact requisites can be retrieved together with the contact in the [crm.contact.get](./crm-entity-get-rest-v3.md) and [crm.contact.list](./crm-entity-list-rest-v3.md) methods. The `requisite` field is an array with one object for each contact requisite. `select` options:
+
+- `requisite` — all requisite fields except addresses
+- `requisite.<field>` — selected fields, for example, `requisite.inn`, `requisite.countryId`
+- `requisite.addresses` — requisite addresses
+- `requisite.addresses.<field>` — selected address fields, for example, `requisite.addresses.city`
+
+Requisite fields are described in the [Requisite Fields](../requisites/index.md#fields) section, and address fields in the [Requisite Address Fields](../requisites/index.md#address-fields) section.
+
+If `select` contains requisites, the `isTruncated` key appears in the response next to `item` or `items`: `true` — more than 1000 requisites or addresses were selected and some of them were not returned, `false` — all were returned.
+
+The following requisite fields work in `filter`:
+
+- text requisite fields, for example, `requisite.inn`, `requisite.kpp`, `requisite.companyTitle`, `requisite.firstName`, `requisite.lastName`, `requisite.emailAddress`, `requisite.phoneNumber` — the `=`, `!=`, `in`, and `like` operators
+- `requisite.vatPayer` — the `=` and `in` operators with the value `true` or `false`
+- `requisite.countryId` — only the `=` operator
+- the address fields `requisite.addresses.address1`, `requisite.addresses.city`, `requisite.addresses.region`, `requisite.addresses.province`, `requisite.addresses.postalCode`, `requisite.addresses.country` — the `=`, `!=`, `in`, and `like` operators
+- `requisite.addresses.typeId` — only the `=` operator
+
+A contact is included in the result if at least one of its requisites or addresses matches the condition. Filtering by the `requisite.id`, `requisite.name`, `requisite.presetId`, `requisite.addresses.address2`, and `requisite.addresses.countryCode` fields is not supported: the method returns the error 'Unknown field'. Sorting by requisites is not supported.
 
 ### Employee Object {#employee}
 

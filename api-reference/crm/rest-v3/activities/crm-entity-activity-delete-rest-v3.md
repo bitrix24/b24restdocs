@@ -31,6 +31,9 @@ If the Recycle Bin is enabled in the CRM settings, the activity is moved to the 
 || Lead | `crm.lead.activity.delete` ||
 || Contact | `crm.contact.activity.delete` ||
 || Company | `crm.company.activity.delete` ||
+|| Vendor contact | `crm.contractorcontact.activity.delete` ||
+|| Signing contact | `crm.documentcontact.activity.delete` ||
+|| Vendor | `crm.contractorcompany.activity.delete` ||
 || Estimate | `crm.quote.activity.delete` ||
 || Invoice | `crm.smartinvoice.activity.delete` ||
 || CRM document | `crm.smartdocument.activity.delete` ||

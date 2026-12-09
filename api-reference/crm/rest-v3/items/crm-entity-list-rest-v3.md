@@ -31,6 +31,9 @@ The list includes only the items the user can view. The method skips items the u
 || Lead | `crm.lead.list` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.list` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.list` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.list` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.list` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.list` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.list` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.list` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.list` | [My company fields](./fields-my-company.md) ||
@@ -90,7 +93,7 @@ Related objects are requested by the field name without the `Id` suffix: `assign
 - the whole related object name, for example, `assignedBy`, returns all fields of the object
 - a dot-notation path, for example, `assignedBy.firstName`, `stage.name`, or `company.title`, returns only the selected fields
 
-A path can contain only one dot: `company.assignedBy.firstName` causes an unknown field error. For employees — `assignedBy`, `createdBy`, and others — the name is stored in the `firstName` and `lastName` fields; there is no `name` field. For more information about related fields, see the [REST 3.0 overview](../../../rest-v3.md#connection).
+A path can contain only one dot: `company.assignedBy.firstName` causes an unknown field error. The exception is requisite addresses of contacts and companies, for example, `requisite.addresses.city`. For employees — `assignedBy`, `createdBy`, and others — the name is stored in the `firstName` and `lastName` fields; there is no `name` field. For more information about related fields, see the [REST 3.0 overview](../../../rest-v3.md#connection).
 
 Custom fields are passed by name, for example, `UF_CRM_1687529546`. Their list is returned by the [crm.&lt;type&gt;.field.custom.list](../fields/crm-entity-field-custom-list-rest-v3.md) method.
 
@@ -103,7 +106,7 @@ A filter is an array of conditions. The conditions in the array are combined wit
 - `["field", "operator", value]` — for example, `["opportunity", ">=", 10000]`
 - `["field", value]` — the `=` operator, or `in` for an array value: `["id", [17, 19]]`
 
-Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `between`. They are described in the [REST 3.0 overview](../../../rest-v3.md#operators). The `comments` field also supports the `search` operator for [comment text search](#comments-search). There are no other operators: `like` and partial string search are not supported for other fields, and `["title", "=", "Supply"]` finds only items with exactly this title.
+Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `in`, `between`. They are described in the [REST 3.0 overview](../../../rest-v3.md#operators). The `comments` field also supports the `search` operator for [comment text search](#comments-search). The `like` operator is available only for the lead address fields `address.*` and the requisite fields `requisite.*` of contacts and companies. There are no other operators: `like` and partial string search are not supported for other fields, and `["title", "=", "Supply"]` finds only items with exactly this title.
 
 You can filter by fields whose `filterable` attribute is `true` in the [crm.&lt;type&gt;.field.list](../fields/crm-entity-field-list-rest-v3.md) response. The value must match the field type:
 
@@ -111,7 +114,7 @@ You can filter by fields whose `filterable` attribute is `true` in the [crm.&lt;
 || **Field type** | **Value format** ||
 || `int`, `float` | Number: `69`, `10000` ||
 || `bool` | `true` or `false`. The strings `Y` and `N` cause a validation error ||
-|| `date-time` | Date and time with a time zone: `2026-11-03T14:41:00+03:00`. A value without a time zone or a date only causes a validation error ||
+|| `date-time` | Date and time with a time zone: `2026-11-03T12:41:00+01:00`. A value without a time zone or a date only causes a validation error ||
 || `date` | Date: `2026-11-01` ||
 || `string` | String, compared for an exact match ||
 |#
@@ -159,7 +162,10 @@ A condition can be set on a field of a related object using dot notation:
 - a field of a linked CRM item — `["company.title", "=", "Müller GmbH"]`, `["myCompany.title", "=", "My company"]`, `["contact.name", "=", "Klaus"]`
 - a phone, email, website, or messenger value — `["phone.value", "=", "+49300000000"]`, for a deal — `["contact.phone.value", "=", "+49300000000"]`. Only the `=` and `in` operators are available for these fields
 - a UTM tag — `["utm.source", "=", "google"]`, the fields `source`, `medium`, `campaign`, `content`, `term`
-- the time of the last communication — `["lastCommunication.callTime", ">", "2026-11-01T00:00:00+03:00"]`
+- the time of the last communication — `["lastCommunication.callTime", ">", "2026-11-01T00:00:00+01:00"]`
+- the text of the primary client for deals, invoices, and SPAs — `["contact.fullName", "=", "klaus"]`, `["contact.comments", "=", "delivery"]`, `["company.comments", "=", "wholesale"]`. The `=` operator searches by part of the text, case-insensitive. For estimates, only `contact.fullName` works. For more information, see the [deal fields](./fields-deal.md#client-fields) page
+- the lead address — `["address.city", "=", "Munich"]`. The address fields also support the `like` operator. For more information, see the [lead fields](./fields-lead.md#address) page
+- contact and company requisites — `["requisite.inn", "=", "21/815/08150"]`, `["requisite.addresses.city", "like", "%Munic%"]`. For more information, see the [company fields](./fields-company.md#requisite) page
 
 Fields of employees, stages, pipelines, and other reference lists cannot be filtered using dot notation: `["assignedBy.lastName", "=", "Schmidt"]` causes the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. Filter by ID instead: `assignedById`, `stageId`, `categoryId`.
 
@@ -228,7 +234,11 @@ If `filter` is passed as neither an array nor an object, for example, as a strin
 
 ### The order Parameter {#order}
 
-An object where the key is a field name and the value is the sort direction. You can sort by fields whose `sortable` attribute is `true` in the [crm.&lt;type&gt;.field.list](../fields/crm-entity-field-list-rest-v3.md) response. Dot-notation fields of related objects and multiple fields, for example, `contactsId`, do not support sorting.
+An object where the key is a field name and the value is the sort direction. You can sort by fields whose `sortable` attribute is `true` in the [crm.&lt;type&gt;.field.list](../fields/crm-entity-field-list-rest-v3.md) response. Multiple fields, for example, `contactsId`, do not support sorting. Dot-notation fields of related objects cannot be sorted either, except in three cases:
+
+- fields of the primary contact and company for deals, invoices, and SPAs, for example, `{"company.title": "ASC"}`. The list of fields is on the [deal fields](./fields-deal.md#client-fields) page
+- lead address fields, for example, `{"address.city": "ASC"}`
+- the nearest activity for leads, deals, contacts, companies, invoices, and SPAs — `{"nearestActivity": "ASC"}`
 
 Possible direction values:
 
@@ -635,8 +645,8 @@ HTTP status: **200**
         "finish": 1793706441.814752,
         "duration": 0.8147521018981934,
         "processing": 0,
-        "date_start": "2026-11-03T14:47:21+03:00",
-        "date_finish": "2026-11-03T14:47:21+03:00",
+        "date_start": "2026-11-03T12:47:21+01:00",
+        "date_finish": "2026-11-03T12:47:21+01:00",
         "operating_reset_at": 1793706780,
         "operating": 0.14652299880981445
     }
@@ -650,6 +660,8 @@ HTTP status: **200**
 `type` | **Description** ||
 || **result**
 [`object`](../../../data-types.md) | Object with response data ||
+|| **result.isTruncated**
+[`boolean`](../../../data-types.md) | Present in the `crm.contact.list` and `crm.company.list` response only if requisites `requisite` are requested in `select`. `true` — more than 1000 requisites or addresses were selected and some of them were not returned, `false` — all of them were returned ||
 || **result.items**
 [`array`](../../../data-types.md) | Array of items on the current page. If no items match the filter or the page is beyond the end of the list, the array is empty ||
 || **result.items[]**

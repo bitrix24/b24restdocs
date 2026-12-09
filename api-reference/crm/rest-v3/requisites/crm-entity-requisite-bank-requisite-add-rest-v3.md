@@ -26,6 +26,9 @@ The `crm.<type>.requisite.bankrequisite.add` method adds a bank detail — a ban
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.requisite.bankrequisite.add` ||
+|| Vendor contact | `crm.contractorcontact.requisite.bankrequisite.add` ||
+|| Signing contact | `crm.documentcontact.requisite.bankrequisite.add` ||
+|| Vendor | `crm.contractorcompany.requisite.bankrequisite.add` ||
 || Contact | `crm.contact.requisite.bankrequisite.add` ||
 |#
 

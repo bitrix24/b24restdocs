@@ -29,6 +29,9 @@ The `crm.<type>.deletefieldvalue` method removes a single value from a multiple 
 || Lead | `crm.lead.deletefieldvalue` | [Lead fields](./fields-lead.md) ||
 || Contact | `crm.contact.deletefieldvalue` | [Contact fields](./fields-contact.md) ||
 || Company | `crm.company.deletefieldvalue` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.deletefieldvalue` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.deletefieldvalue` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.deletefieldvalue` | [Company fields](./fields-company.md) ||
 || Estimate | `crm.quote.deletefieldvalue` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `crm.smartinvoice.deletefieldvalue` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `crm.mycompany.deletefieldvalue` | [My company fields](./fields-my-company.md) ||

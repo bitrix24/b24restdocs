@@ -15,7 +15,7 @@ These methods belong to REST 3.0. The call specifics and response format of the 
 
 {% endnote %}
 
-The methods in this group create, update, retrieve, and delete CRM items: deals, leads, contacts, companies, estimates, invoices, my companies, and SPA items. The object type is part of the method name: `crm.deal.add` creates a deal, `crm.lead.add` creates a lead, and `crm.smartprocess1038.add` creates an SPA item with the type ID `1038`. Separate methods return the current user's permissions for an item, set the primary company of a contact, and create a deal from an estimate.
+The methods in this group create, update, retrieve, and delete CRM items: deals, leads, contacts, companies, estimates, invoices, my companies, and SPA items. The object type is part of the method name: `crm.deal.add` creates a deal, `crm.lead.add` creates a lead, and `crm.smartprocess1038.add` creates an SPA item with the type ID `1038`. Separate methods return the current user's permissions for an item, set the primary company of a contact, create a deal from an estimate, and create an invoice or estimate from a deal.
 
 > Quick navigation: [all methods](#all-methods)
 
@@ -29,6 +29,9 @@ The documentation has one page per action that covers all object types. Each pag
 || Lead | `lead` | `crm.lead.add` | [Lead fields](./fields-lead.md) ||
 || Contact | `contact` | `crm.contact.add` | [Contact fields](./fields-contact.md) ||
 || Company | `company` | `crm.company.add` | [Company fields](./fields-company.md) ||
+|| Vendor contact | `contractorcontact` | `crm.contractorcontact.add` | [Contact fields](./fields-contact.md) ||
+|| Signing contact | `documentcontact` | `crm.documentcontact.add` | [Contact fields](./fields-contact.md) ||
+|| Vendor | `contractorcompany` | `crm.contractorcompany.add` | [Company fields](./fields-company.md) ||
 || Estimate | `quote` | `crm.quote.add` | [Estimate fields](./fields-quote.md) ||
 || Invoice | `smartinvoice` | `crm.smartinvoice.add` | [Invoice fields](./fields-smart-invoice.md) ||
 || My company | `mycompany` | `crm.mycompany.add` | [My company fields](./fields-my-company.md) ||
@@ -53,6 +56,29 @@ My company is the company on whose behalf you work with clients: its requisites 
 
 The `crm.mycompany.*` methods are available only to a CRM administrator. To read the name, contacts, and requisites of my company without administrator permissions, use [crm.mycompany.basic.get](./crm-my-company-basic-get-rest-v3.md) and [crm.mycompany.basic.list](./crm-my-company-basic-list-rest-v3.md): they require only the permission to view companies, invoices, or documents.
 
+## Vendors and Signing Contacts {#system-categories}
+
+Vendor contacts and companies, as well as contacts for signing documents, are stored in system pipelines of contacts and companies. The `crm.contact.*` and `crm.company.*` methods do not return such records. They have separate groups of methods:
+
+#|
+|| **Method group** | **Records** | **Methods** ||
+|| `crm.contractorcontact.*` | Vendor contacts, the system contact pipeline with the code `CATALOG_CONTRACTOR_CONTACT` | Same as `crm.contact.*` ||
+|| `crm.documentcontact.*` | Contacts for signing documents, the system contact pipeline with the code `SMART_DOCUMENT_CONTACT` | Same as `crm.contact.*` ||
+|| `crm.contractorcompany.*` | Vendors, the system company pipeline with the code `CATALOG_CONTRACTOR_COMPANY` | Same as `crm.company.*` ||
+|#
+
+The parameters, fields, and responses of these groups match the contact and company methods. They have no separate pages: the method name for each group is listed in the "Method Name for the Object Type" table on the method page. For example, a vendor contact is created by the `crm.contractorcontact.add` method following the rules of [crm.&lt;type&gt;.add](./crm-entity-add-rest-v3.md), and its fields are described on the [contact fields](./fields-contact.md) page.
+
+The pipeline is defined by the method group, so you do not need to pass it. The `crm.contractorcontact.add` method creates a contact directly in the vendor pipeline. The methods for items, requisites, addresses, activities, comments, history, and card views work only with records of their own pipeline. For a record ID from another pipeline, they return the error "Entity with ID `2185` was not found".
+
+{% note warning "" %}
+
+Settings methods apply to all contacts or all companies, not only to the records of the group: `category.*`, `field.get`, `field.list`, `field.custom.*`, `field.custom.enum.*`, `history.field.*`, `activity.field.*`, `requisite.preset.*`. For example, `crm.contractorcontact.field.custom.add` creates a custom field for all contacts, and `crm.contractorcontact.category.list` returns all contact pipelines.
+
+{% endnote %}
+
+How to set up a vendor for inventory documents is described in the article [How to Create a Vendor in CRM](../../../../tutorials/crm/how-to-add-crm-objects/how-to-add-contractor.md).
+
 ## Relationship with Other Objects
 
 A CRM item is linked to pipelines, custom fields, contacts and companies, other CRM items, products, requisites, activities, change history, the recycle bin, and the card view.
@@ -64,6 +90,8 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, other 
 **Contacts and companies.** Deals, leads, estimates, invoices, and SPA items are linked to contacts via the `contactsId` field and to a company via `companyId`. The primary contact is set by the [crm.&lt;type&gt;.setprimarycontact](./crm-entity-set-primary-contact-rest-v3.md) method. A contact is linked to companies via the `companiesId` field, and its primary company is returned in `companyId`. The primary company of a contact is set by the [crm.contact.setprimarycompany](./crm-contact-set-primary-company-rest-v3.md) method.
 
 **Estimate and deal.** A deal is created based on an estimate by the [crm.quote.convert](./crm-quote-convert-rest-v3.md) method with `entityTypeId` equal to `2`. The method checks the required deal fields and runs the deal's automation rules and workflows. The estimate's custom fields must be synchronized with the deal fields, otherwise the deal is not created.
+
+**Deal, invoice, and estimate.** An invoice or estimate is created based on a deal by the [crm.deal.convert](./crm-deal-convert-rest-v3.md) method: `entityTypeIds` is `[31]` for an invoice or `[7]` for an estimate. The deal's title, amount, currency, client, and products are transferred to the document. Each call creates a new document.
 
 **Product rows.** Products of deals, leads, estimates, invoices, and SPAs are stored separately from the item fields. They are handled by the [crm.&lt;type&gt;.productrow.*](../product-rows/crm-entity-product-row-list-rest-v3.md) group of methods.
 
@@ -96,6 +124,7 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, other 
 || [crm.&lt;type&gt;.permissions.field.list](./crm-entity-permissions-field-list-rest-v3.md) | Returns a list of item permission fields ||
 || [crm.&lt;type&gt;.permissions.field.get](./crm-entity-permissions-field-get-rest-v3.md) | Returns the description of an item permission field by name ||
 || [crm.quote.convert](./crm-quote-convert-rest-v3.md) | Creates a deal from an estimate ||
+|| [crm.deal.convert](./crm-deal-convert-rest-v3.md) | Creates an invoice or estimate from a deal ||
 |#
 
 ### Multiple Fields and Contacts

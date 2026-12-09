@@ -29,6 +29,9 @@ The `crm.<type>.field.required.clear` method removes the field requirement in a 
 || Lead | `crm.lead.field.required.clear` | [Lead fields](../items/fields-lead.md) ||
 || Contact | `crm.contact.field.required.clear` | [Contact fields](../items/fields-contact.md) ||
 || Company | `crm.company.field.required.clear` | [Company fields](../items/fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.field.required.clear` | [Contact fields](../items/fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.field.required.clear` | [Contact fields](../items/fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.field.required.clear` | [Company fields](../items/fields-company.md) ||
 || Estimate | `crm.quote.field.required.clear` | [Estimate fields](../items/fields-quote.md) ||
 || Invoice | `crm.smartinvoice.field.required.clear` | [Invoice fields](../items/fields-smart-invoice.md) ||
 || SPA | `crm.smartprocess<entityTypeId>.field.required.clear`, for example, `crm.smartprocess1038.field.required.clear` | [SPA fields](../items/fields-smart-process.md) ||

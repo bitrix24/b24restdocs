@@ -29,6 +29,9 @@ The requisite in which a contact or company address was stored remains after the
 || **Object type** | **Method** ||
 || Contact | `crm.contact.address.delete` ||
 || Company | `crm.company.address.delete` ||
+|| Vendor contact | `crm.contractorcontact.address.delete` ||
+|| Signing contact | `crm.documentcontact.address.delete` ||
+|| Vendor | `crm.contractorcompany.address.delete` ||
 || Lead | `crm.lead.address.delete` ||
 |#
 

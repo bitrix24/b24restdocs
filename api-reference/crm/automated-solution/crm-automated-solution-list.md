@@ -115,6 +115,7 @@ The formula for calculating the `start` parameter value:
           id: number
           title: string
           typeIds: number[]
+          additionalTypeIds: number[]
         }
 
         // Shape of the payload returned in result (match the "response handling" section of the page)
@@ -361,6 +362,7 @@ The formula for calculating the `start` parameter value:
           id: number
           title: string
           typeIds: number[]
+          additionalTypeIds: number[]
         }
 
         // Shape of the payload returned in result (match the "response handling" section of the page)
@@ -620,6 +622,7 @@ The formula for calculating the `start` parameter value:
           id: number
           title: string
           typeIds: number[]
+          additionalTypeIds: number[]
         }
 
         // Shape of the payload returned in result (match the "response handling" section of the page)
@@ -921,12 +924,14 @@ HTTP status: **200**
 				"title": "HR",
 				"typeIds": [
 					129
-				]
+				],
+				"additionalTypeIds": []
 			},
 			{
 				"id": 240,
 				"title": "Customer Success",
-				"typeIds": []
+				"typeIds": [],
+				"additionalTypeIds": []
 			},
 			{
 				"id": 267,
@@ -934,7 +939,8 @@ HTTP status: **200**
 				"typeIds": [
 					14,
 					158
-				]
+				],
+				"additionalTypeIds": []
 			}
 		]
 	},
@@ -980,6 +986,8 @@ HTTP status: **200**
 [`string`](../../data-types.md) | Name of the digital workspace ||
 || **typeIds**
 [`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the SPAs linked to the workspace. If no SPAs are linked, an empty array is returned ||
+|| **additionalTypeIds**
+[`crm_dynamic_type.id[]`](../data-types.md) | Identifiers of the SPAs additionally placed in the workspace. Their primary workspace is a different one. If there are no additional SPAs, an empty array is returned ||
 |#
 
 ## Error Handling

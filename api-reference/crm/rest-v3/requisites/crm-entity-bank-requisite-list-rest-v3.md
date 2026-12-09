@@ -26,6 +26,9 @@ The `crm.<type>.bankrequisite.list` method retrieves the bank details of all req
 #|
 || **Object type** | **Method** ||
 || Company | `crm.company.bankrequisite.list` ||
+|| Vendor contact | `crm.contractorcontact.bankrequisite.list` ||
+|| Signing contact | `crm.documentcontact.bankrequisite.list` ||
+|| Vendor | `crm.contractorcompany.bankrequisite.list` ||
 || Contact | `crm.contact.bankrequisite.list` ||
 |#
 

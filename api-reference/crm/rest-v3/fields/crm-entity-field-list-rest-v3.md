@@ -31,11 +31,16 @@ The response includes standard fields, related objects, for example, `assignedBy
 || Lead | `crm.lead.field.list` | [Lead fields](../items/fields-lead.md) ||
 || Contact | `crm.contact.field.list` | [Contact fields](../items/fields-contact.md) ||
 || Company | `crm.company.field.list` | [Company fields](../items/fields-company.md) ||
+|| Vendor contact | `crm.contractorcontact.field.list` | [Contact fields](../items/fields-contact.md) ||
+|| Signing contact | `crm.documentcontact.field.list` | [Contact fields](../items/fields-contact.md) ||
+|| Vendor | `crm.contractorcompany.field.list` | [Company fields](../items/fields-company.md) ||
 || Estimate | `crm.quote.field.list` | [Estimate fields](../items/fields-quote.md) ||
 || Invoice | `crm.smartinvoice.field.list` | [Invoice fields](../items/fields-smart-invoice.md) ||
 || My company | `crm.mycompany.field.list` | [My company fields](../items/fields-my-company.md) ||
 || SPA | `crm.smartprocess<entityTypeId>.field.list`, for example, `crm.smartprocess1038.field.list` | [SPA fields](../items/fields-smart-process.md) ||
 |#
+
+The `crm.contractorcontact.*`, `crm.documentcontact.*`, and `crm.contractorcompany.*` methods in this group apply to all contacts or all companies, not only to the records of their own pipeline. [More about method groups](../items/index.md#system-categories)
 
 For an SPA, the method name includes the type ID `entityTypeId`. SPA type IDs `entityTypeId` are returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method. SPAs have field description methods regardless of the type settings.
 
