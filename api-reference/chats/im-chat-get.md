@@ -23,9 +23,9 @@ The method `im.chat.get` retrieves the chat ID.
 || **Name**
 `type` | **Description** ||
 || **ENTITY_TYPE***
-[`string`](../data-types.md) | The type of object for linking the chat to an external context. Passed as a string.
+[`string`](../data-types.md) | The type of object for linking the chat to an external context. Passed as a string. Required if `DIALOG_ID` is not provided.
 
-Possible values:
+Main values:
 - `VIDEOCONF` — video conference chat
 - `AI_ASSISTANT_PRIVATE` — private chat with an AI assistant
 - `LINES` — open line chat from the operator's side
@@ -40,20 +40,37 @@ Possible values:
 - `CALL` — chat related to a call
 ||
 || **ENTITY_ID***
-[`string`](../data-types.md) | Identifier of the object within `ENTITY_TYPE`.
+[`string`](../data-types.md) | Identifier of the object within `ENTITY_TYPE`. Required if `DIALOG_ID` is not provided.
 
 Passed as a string. The format depends on the selected `ENTITY_TYPE`.
 
-Supported formats for common types:
-- `CRM` — `<CRM_TYPE>`\|`<ID>`, for example `LEAD`\|`13`, `DEAL`\|`1663`, `CONTACT`\|`25`, `COMPANY`\|`7`. For smart processes — `DYNAMIC_<entityTypeId>`\|`<itemId>`
-- `LINES` — `<connectorId>`\|`<lineId>`\|`<connectorChatId>`\|`<connectorUserId>`, for example `telegrambot`\|`2`\|`209607941`\|`744`
-- `LIVECHAT` — `<connectorId>`\|`<lineId>`
+Supported formats for common types. The parts of the value are separated by a vertical bar:
+- `CRM` — the CRM item type, for example `DEAL`, and its identifier. For SPAs, the type is `DYNAMIC_<entityTypeId>`
+- `LINES` — connector code, open line identifier, and the chat and user identifiers in the external messenger
+- `LIVECHAT` — open line identifier and visitor identifier
 - `TASKS`, `TASKS_TASK` — task identifier, for example `8293`
 - `CALENDAR` — calendar event identifier
 - `SONET_GROUP` — group identifier
+- `MAIL` — identifier of the email in the Mail module. Bitrix24 creates one chat per email
+- `CALL` — the phone number from the call, or `UNIFY_CALL_CHAT` if telephony is configured to group calls into a single chat. Each employee has their own chat with this number. The method returns the first one found
+- `VIDEOCONF`, `AI_ASSISTANT_PRIVATE`, `ANNOUNCEMENT` — the method does not find such chats: Bitrix24 creates them without `ENTITY_ID`. It finds only a chat that was given an `ENTITY_ID` when created with [im.chat.add](./im-chat-add.md)
+
+Example values for `CRM`, `LINES`, and `LIVECHAT`:
+
+```text
+LEAD|13
+DEAL|1663
+CONTACT|25
+COMPANY|7
+DYNAMIC_<entityTypeId>|<itemId>
+telegrambot|2|209607941|744
+<lineId>|<userId>
+```
 
 For other `ENTITY_TYPE`, the format is defined by the module or integration.
 ||
+|| **DIALOG_ID**
+[`string`](../data-types.md) | Dialog identifier: `chatXXX` for a chat, `sgXXX` for a group or project chat, or a user identifier for a private dialog. If the parameter is provided, the method ignores `ENTITY_TYPE` and `ENTITY_ID` and returns the chat data the same way as the [im.dialog.get](./im-dialog-get.md) method ||
 |#
 
 ## Specifics of Searching Group and Project Chats
@@ -62,7 +79,7 @@ The method is designed to search by a unique pair of `ENTITY_TYPE` and `ENTITY_I
 
 To retrieve the ID of the standard group or project chat, pass `ENTITY_TYPE` with the `SONET_GROUP` value and `ENTITY_ID` with the group identifier value.
 
-If a duplicate system chat was created for the group using [im.chat.add](./im-chat-add.md), the search becomes ambiguous: `im.chat.get` can return the standard chat, while `im.dialog.get` with `DIALOG_ID=sg<group identifier>` can return another chat.
+If a duplicate system chat was created for the group using [im.chat.add](./im-chat-add.md), this method can return the standard chat, while [im.dialog.get](./im-dialog-get.md) with `DIALOG_ID=sg<group identifier>` can return another chat.
 
 ## Code Examples
 
@@ -103,7 +120,7 @@ If a duplicate system chat was created for the group using [im.chat.add](./im-ch
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type ImChatGetResult = {
       ID: number
-    }
+    } | null
 
     try {
       const response = await $b24.actions.v2.call.make<ImChatGetResult>({
@@ -120,7 +137,8 @@ If a duplicate system chat was created for the group using [im.chat.add](./im-ch
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Chat ID:', result.ID)
+        // result is null when the chat is not found
+        console.info('Chat ID:', result ? result.ID : 'not found')
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -155,7 +173,8 @@ If a duplicate system chat was created for the group using [im.chat.add](./im-ch
           }
 
           const result = response.getData().result
-          console.info('Chat ID:', result.ID)
+          // result is null when the chat is not found
+          console.info('Chat ID:', result ? result.ID : 'not found')
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -269,6 +288,12 @@ If a duplicate system chat was created for the group using [im.chat.add](./im-ch
     	return fmt.Errorf("im.chat.get: %w", err)
     }
 
+    // result is null when the chat is not found
+    if string(res.Result) == "null" {
+    	fmt.Println("chat not found")
+    	return nil
+    }
+
     var item struct {
     	ID b24.ID `json:"ID"`
     }
@@ -308,9 +333,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | Returns an object with the chat ID `ID`. 
+[`object`](../data-types.md) \| `null` | When searching by `ENTITY_TYPE` and `ENTITY_ID`, an object with a single field, `ID` [`integer`](../data-types.md), that contains the chat identifier. If `DIALOG_ID` is provided, an object with the chat data, as returned by the [im.dialog.get](./im-dialog-get.md) method. In this object, the chat identifier is in the `id` field.
 
-The method will return `null`:
+When searching by `ENTITY_TYPE` and `ENTITY_ID`, the method returns `null`:
 - if the chat is not found
 - if required parameters are not specified
 - if parameters are filled incorrectly
@@ -321,18 +346,24 @@ The method will return `null`:
 
 ## Error Handling
 
-HTTP Status: **401**
+HTTP Status: **400**, **403**
 
 ```json
 {
-    "error": "INVALID_CREDENTIALS",
-    "error_description": "Invalid request credentials"
+    "error": "DIALOG_ID_EMPTY",
+    "error_description": "Dialog ID can't be empty"
 }
 ```
 
-The method has no error codes of its own — only system REST API errors are possible.
-
 {% include notitle [error handling](../../_includes/error-info.md) %}
+
+### Possible Error Codes
+
+#|
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | `DIALOG_ID` contains a value in an invalid format. Only when searching by `DIALOG_ID` ||
+|| `403` | `ACCESS_ERROR` | You do not have access to the specified dialog | No access to the `DIALOG_ID` dialog, or the dialog does not exist. Only when searching by `DIALOG_ID` ||
+|#
 
 {% include [system errors](../../_includes/system-errors.md) %}
 

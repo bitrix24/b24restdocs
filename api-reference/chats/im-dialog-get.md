@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`im`](../scopes/permissions.md)
 >
-> Who can execute the method: any user — chat participant
+> Who can execute the method: a chat participant or a user with access to the chat, for example to the General chat
 
 The method `im.dialog.get` retrieves information about a chat.
 
@@ -93,8 +93,8 @@ Examples: `chat1435`, `sg103` ||
         leave_owner: boolean
         send: boolean
         user_list: boolean
-        path: string
-        path_title: string
+        path?: string
+        path_title?: string
       }
       last_message_id: number
       last_id: number
@@ -108,7 +108,7 @@ Examples: `chat1435`, `sg103` ||
       mute_list: number[]
       date_create: ISODate
       message_type: string
-      public: string
+      public: string | { code: string; link: string }
       role: string
       entity_link: {
         type: string
@@ -135,7 +135,11 @@ Examples: `chat1435`, `sg103` ||
       manager_list: number[]
       last_message_views: {
         message_id: number
-        first_viewers: number[]
+        first_viewers: {
+          user_id: number
+          user_name: string
+          date: ISODate | null
+        }[]
         count_of_viewers: number
       }
       dialog_id: string
@@ -321,7 +325,7 @@ HTTP Status: **200**
 ```json
 {
     "result": {
-        "id": 1439,
+        "id": 1435,
         "parent_chat_id": 0,
         "parent_message_id": 0,
         "name": "Deal Chat",
@@ -400,7 +404,7 @@ HTTP Status: **200**
             "first_viewers": [],
             "count_of_viewers": 0
         },
-        "dialog_id": "chat1439"
+        "dialog_id": "chat1435"
     },
     "time": {
         "start": 1772030091,
@@ -450,7 +454,29 @@ HTTP Status: **200**
 || **color**
 [`string`](../data-types.md) | Chat color in HEX format ||
 || **type**
-[`string`](../data-types.md) | Chat type ||
+[`string`](../data-types.md) | Chat type. Main values:
+- `chat` — group chat
+- `open` — open chat
+- `private` — private chat
+- `general` — the General chat
+- `channel` — channel
+- `openChannel` — open channel
+- `generalChannel` — the Bitrix24 general channel
+- `comment` — comments on a channel post
+- `collab` — group, project, or collab chat
+- `lines` — open line chat
+- `copilot` — chat with BitrixGPT
+- `tasksTask` — task chat in the [new task card](../tasks/tasks-new.md)
+- `crm` — CRM item chat
+- `tasks` — task chat in the old task card
+- `calendar` — calendar event chat
+- `mail` — email chat
+- `call` — call chat
+- `videoconf` — video conference chat
+- `announcement` — announcement chat
+- `sonetGroup` — group chat with the `SONET_GROUP` binding, for example one created with the [im.chat.add](./im-chat-add.md) method
+
+If a group or open chat has a different `entity_type`, the field contains its value in camelCase, for example `thread` for `THREAD` ||
 || **counter**
 [`integer`](../data-types.md) | Unread message counter ||
 || **user_counter**
@@ -484,11 +510,27 @@ HTTP Status: **200**
 || **date_create**
 [`datetime`](../data-types.md) | Chat creation date in ATOM format ||
 || **message_type**
-[`string`](../data-types.md) | Type of chat messages ||
+[`string`](../data-types.md) | Chat type code. Possible values:
+- `P` — private chat
+- `C` — group chat
+- `O` — open chat
+- `L` — open line chat
+- `N` — channel
+- `J` — open channel
+- `T` — comments
+- `A` — chat with BitrixGPT
+- `B` — collab
+- `E` — open collab
+- `S` — system chat
+- `X` — chat of an external module, for example a task chat in the new task card ||
 || **public**
-[`string`](../data-types.md) | Indicator of chat public status ||
+[`string`](../data-types.md) \| [`object`](../data-types.md) | Public link to the chat. An empty string if there is no link. For a video conference — an object with the code `code` and the link `link` ||
 || **role**
-[`string`](../data-types.md) | Current user's role in the chat ||
+[`string`](../data-types.md) | Current user's role in the chat:
+- `owner` — owner
+- `manager` — chat manager
+- `member` — participant
+- `guest` — can view the chat but is not a participant, for example in the General chat ||
 || **entity_link**
 [`object`](../data-types.md) | Link to the related object [(detailed description)](#entity-link) ||
 || **text_field_enabled**
@@ -533,9 +575,9 @@ HTTP Status: **200**
 || **user_list**
 [`boolean`](../data-types.md) | Availability of viewing the participant list ||
 || **path**
-[`string`](../data-types.md) | Link to the chat ||
+[`string`](../data-types.md) | Link to the chat. Not returned for every chat; a CRM chat, for example, has it ||
 || **path_title**
-[`string`](../data-types.md) | Text of the link to the chat ||
+[`string`](../data-types.md) | Text of the link to the chat. Returned together with `path` ||
 |#
 
 #### Object entity_link {#entity-link}
@@ -621,7 +663,7 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | Required parameter `DIALOG_ID` not provided ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | `DIALOG_ID` not provided, or the value has an invalid format ||
 || `403` | `ACCESS_ERROR` | You do not have access to the specified dialog | Insufficient rights to view the dialog ||
 |#
 

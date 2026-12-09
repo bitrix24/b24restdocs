@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-To work with users in chats, use the group of methods `im.user.*`. They return the data the way the messenger shows it: the display name, avatar, color, status in the chat, the time of the last activity, and the flags of a bot, an external user, or an Open Channel user. The subsection is part of the [Chats in Bitrix24](../index.md) section.
+To work with users in chats, use the group of methods `im.user.*`. They return the data the way the messenger shows it: the display name, avatar, color, the time of the last activity, and the flags of a bot, an external user, or an Open Channel user. The subsection is part of the [Chats in Bitrix24](../index.md) section.
 
 The `im.user.*` methods are current and have no `im.v2` counterparts. The exception is the automatic *Away* status methods — they are placed in a separate group, [Methods for the Previous Version of the Chat](#legacy-methods).
 
@@ -36,13 +36,33 @@ The `im.user.*` methods are current and have no `im.v2` counterparts. The except
 
 **Departments.** You can retrieve the identifiers of employees and managers by the company structure with the methods of the [Departments](../departments/index.md) subsection.
 
-**Extranet.** An extranet user has access only to the members of their extranet groups. In this case, the [im.user.get](./im-user-get.md) method returns the `ACCESS_DENIED` error, while [im.user.list.get](./im-user-list-get.md) silently skips the unavailable identifiers.
+**Extranet.** An extranet user has access only to the members of their extranet groups and to themselves. In this case, the [im.user.get](./im-user-get.md) method returns the `ACCESS_DENIED` error, while [im.user.list.get](./im-user-list-get.md) silently skips the unavailable identifiers.
 
-## User Status in Chats
+## User Data in the Response
+
+The [im.user.get](./im-user-get.md) and [im.user.list.get](./im-user-list-get.md) methods return the messenger user object. Key fields:
+
+#|
+|| **Field** | **Type** | **Contents** ||
+|| `id` | `integer` | User identifier ||
+|| `name` | `string` | First and last name displayed in the chat ||
+|| `active` | `boolean` | Whether the user is active ||
+|| `type` | `string` | User type: `user`, `bot`, `extranet`, `collaber`, or `guest` ||
+|| `departments` | `array` | Department identifiers ||
+|| `last_activity_date` | `datetime` | Date of the last activity, or `false` if the user has never logged in to Bitrix24 ||
+|| `status` | `string` | Always `online` ||
+|| `idle` | `boolean` | Always `false` ||
+|#
+
+For the full list of fields, see the [im.user.get](./im-user-get.md#result-object) page.
+
+## User Status in Chats {#user-status}
 
 The user status controls notifications and is displayed in the messenger. The [im.user.status.set](./im-user-status-set.md) and [im.user.status.get](./im-user-status-get.md) methods work only for the current user: you cannot set or read the status of another employee.
 
 The [im.user.status.set](./im-user-status-set.md) method accepts four values: `online`, `dnd`, `away`, and `break`. In the interface of the current chat version, only `online` is displayed — the other statuses are set but not shown.
+
+In the user object, the `status` field is always `online`. Only [im.user.status.get](./im-user-status-get.md) returns the actual status. If the *Away* status was enabled by the [im.user.status.idle.start](./im-user-status-idle-start.md) method, calling [im.user.status.idle.end](./im-user-status-idle-end.md) or [im.user.status.set](./im-user-status-set.md) clears it. The time this status started is available in the `idle` field of the [im.search.user.list](../search/im-search-user-list.md) method; in the user object, the `idle` field is always `false`.
 
 {% note tip "User Documentation" %}
 

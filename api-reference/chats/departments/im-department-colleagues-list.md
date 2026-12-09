@@ -17,6 +17,8 @@ The method `im.department.colleagues.list` retrieves the list of colleagues for 
 
 ## Method Parameters
 
+All parameters are optional.
+
 #|
 || **Name**
 `type` | **Description** ||
@@ -29,9 +31,11 @@ Possible values:
 
 Default: `N` ||
 || **OFFSET**
-[`integer`](../../data-types.md) | Offset for user selection. Default is `0` ||
+[`integer`](../../data-types.md) | Offset for user selection. Default is `0`.
+
+To retrieve the full list, repeat the call with `OFFSET` set to `next` from the previous response until `next` is no longer returned ||
 || **LIMIT**
-[`integer`](../../data-types.md) | Number of items in the selection. Default is `10`. Maximum value is `50` ||
+[`integer`](../../data-types.md) | Number of items in the selection. Default is `10`. Maximum value is `50`: the method replaces a larger value with `50` without an error ||
 |#
 
 ## Code Examples
@@ -77,7 +81,7 @@ Default: `N` ||
       name: string
       first_name: string
       last_name: string
-      work_position: string
+      work_position: string | null
       color: string
       avatar: string
       avatar_hr: string
@@ -88,14 +92,16 @@ Default: `N` ||
       bot: boolean
       connector: boolean
       external_auth_id: string
+      internal_account: boolean
+      intranet_user: boolean
       status: string
-      idle: ISODate | false
-      last_activity_date: ISODate
+      idle: boolean
+      last_activity_date: ISODate | false
       mobile_last_date: ISODate | false
       desktop_last_date: ISODate | false
       absent: ISODate | false
       departments: number[]
-      phones: { personal_mobile?: string; inner_phone?: string } | false
+      phones: { work_phone?: string; personal_mobile?: string; personal_phone?: string; inner_phone?: string } | false
       bot_data: object | null
       type: string
       website: string
@@ -103,9 +109,9 @@ Default: `N` ||
     }
 
     try {
-      // im.department.colleagues.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
+      // im.department.colleagues.list returns one page (max 50 records). List helpers
+      // callList and fetchList return only the first page here: to get every colleague,
+      // repeat the call with OFFSET = next until the response has no next
       const response = await $b24.actions.v2.call.make<ColleagueUser[]>({
         method: 'im.department.colleagues.list',
         params: {
@@ -140,9 +146,9 @@ Default: `N` ||
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // im.department.colleagues.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
+          // im.department.colleagues.list returns one page (max 50 records). List helpers
+          // callList and fetchList return only the first page here: to get every colleague,
+          // repeat the call with OFFSET = next until the response has no next
           const response = await $b24.actions.v2.call.make({
             method: 'im.department.colleagues.list',
             params: {
@@ -281,11 +287,18 @@ Default: `N` ||
     	return fmt.Errorf("im.department.colleagues.list: %w", err)
     }
 
-    var items []b24.ID
-    if err := json.Unmarshal(res.Result, &items); err != nil {
+    // With USER_DATA = Y, result contains user objects
+    var users []struct {
+    	ID           b24.ID `json:"id"`
+    	Name         string `json:"name"`
+    	WorkPosition string `json:"work_position"`
+    }
+    if err := json.Unmarshal(res.Result, &users); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println("received:", len(items))
+    for _, user := range users {
+    	fmt.Println(user.ID, user.Name)
+    }
     ```
 
 {% endlist %}
@@ -336,6 +349,8 @@ HTTP Status: **200**
                 "bot": false,
                 "connector": false,
                 "external_auth_id": "socservices",
+                "internal_account": true,
+                "intranet_user": true,
                 "status": "online",
                 "idle": false,
                 "last_activity_date": "2023-03-10T17:16:44+01:00",
@@ -353,8 +368,7 @@ HTTP Status: **200**
                 "email": "anna.smith@mysite.com"
             }
         ],
-        "next": 5,
-        "total": 7,
+        "total": 1,
         "time": {
             "start": 1772521273,
             "finish": 1772521273.83899,
@@ -376,7 +390,9 @@ HTTP Status: **200**
 || **result**
 [`array`](../../data-types.md) | List of users.
 - When `USER_DATA = 'N'`, contains user IDs
-- When `USER_DATA = 'Y'`, contains user objects [(detailed description)](#user-object) ||
+- When `USER_DATA = 'Y'`, contains user objects [(detailed description)](#user-object)
+
+The list includes employees and managers of the current user's departments, except the current user ||
 || **total**
 [`integer`](../../data-types.md) | Total number of users in the selection ||
 || **next**
@@ -401,7 +417,7 @@ HTTP Status: **200**
 || **last_name**
 [`string`](../../data-types.md) | User's last name ||
 || **work_position**
-[`string`](../../data-types.md) | User's job title ||
+[`string`](../../data-types.md) | User's job title or `null` if it is not specified ||
 || **color**
 [`string`](../../data-types.md) | User's color in hex format ||
 || **avatar**
@@ -409,7 +425,9 @@ HTTP Status: **200**
 || **avatar_hr**
 [`string`](../../data-types.md) | Link to high-resolution avatar ||
 || **gender**
-[`string`](../../data-types.md) | User's gender ||
+[`string`](../../data-types.md) | User's gender. Possible values:
+- `F` — female
+- `M` — male or not specified ||
 || **birthday**
 [`string`](../../data-types.md) | Birthday in `DD-MM` format or an empty string ||
 || **extranet**
@@ -422,12 +440,16 @@ HTTP Status: **200**
 [`boolean`](../../data-types.md) | Open Channels user status ||
 || **external_auth_id**
 [`string`](../../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../../data-types.md) | Indicates a regular Bitrix24 account. `false` for service users: chatbots, Open Channels users, and guests ||
+|| **intranet_user**
+[`boolean`](../../data-types.md) | Indicates a user from the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
-[`string`](../../data-types.md) | User status ||
+[`string`](../../data-types.md) | Always `online`. The actual status of the current user is returned by the [im.user.status.get](../users/im-user-status-get.md) method ||
 || **idle**
-[`datetime`](../../data-types.md) | User's idle date or `false` ||
+[`boolean`](../../data-types.md) | Always `false` ||
 || **last_activity_date**
-[`datetime`](../../data-types.md) | User's last activity date ||
+[`datetime`](../../data-types.md) | User's last activity date, or `false` if the user has never logged in to Bitrix24. For chatbots, `false` ||
 || **mobile_last_date**
 [`datetime`](../../data-types.md) | Last activity date in the mobile app or `false` ||
 || **desktop_last_date**
@@ -437,11 +459,16 @@ HTTP Status: **200**
 || **departments**
 [`array`](../../data-types.md) | Array of department IDs ||
 || **phones**
-[`object`](../../data-types.md) | User's phones or `false` [(detailed description)](#phones) ||
+[`object`](../../data-types.md) | User's phones [(detailed description)](#phones). The object includes only the phone numbers that are specified. If none are specified, `false` ||
 || **bot_data**
-[`object`](../../data-types.md) | Bot data or `null` ||
+[`object`](../../data-types.md) | Chatbot data: code, type, and settings. For a user who is not a chatbot, `null` ||
 || **type**
-[`string`](../../data-types.md) | User type ||
+[`string`](../../data-types.md) | User type. Possible values:
+- `user` — employee or Open Channels user
+- `bot` — chatbot
+- `extranet` — extranet user
+- `collaber` — collab user
+- `guest` — guest ||
 || **website**
 [`string`](../../data-types.md) | User's website ||
 || **email**
@@ -455,6 +482,8 @@ HTTP Status: **200**
 `type` | **Description** ||
 || **personal_mobile**
 [`string`](../../data-types.md) | Mobile phone ||
+|| **personal_phone**
+[`string`](../../data-types.md) | Personal phone ||
 || **inner_phone**
 [`string`](../../data-types.md) | Internal phone ||
 |#
@@ -476,7 +505,7 @@ HTTP Status: **403**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `403` | `ACCESS_ERROR` | Only intranet users have access to this method | The method is not available for extranet users and bots ||
+|| `403` | `ACCESS_ERROR` | Only intranet users have access to this method. | The method is not available for extranet users and bots ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

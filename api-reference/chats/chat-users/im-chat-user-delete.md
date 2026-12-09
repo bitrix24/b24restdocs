@@ -1,4 +1,4 @@
-# Exclude Participants from Chat im.chat.user.delete
+# Exclude Participant from Chat im.chat.user.delete
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`im`](../../scopes/permissions.md)
 >
-> Who can execute the method: chat participant with permission to exclude participants from the chat
+> Who can execute the method: chat owner. Any participant can exclude themselves
 
-The method `im.chat.user.delete` removes a user from the chat.
+The method `im.chat.user.delete` excludes a participant from the chat.
 
 ## Method Parameters
 
@@ -23,11 +23,15 @@ The method `im.chat.user.delete` removes a user from the chat.
 || **Name**
 `type` | **Description** ||
 || **CHAT_ID***
-[`integer`](../../data-types.md) | Identifier of the chat.
+[`integer`](../../data-types.md) | Identifier of the chat. Pass a number without the `chat` prefix. Required if `DIALOG_ID` is not provided.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method ||
+|| **DIALOG_ID**
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
+
+The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
 || **USER_ID***
-[`integer`](../../data-types.md) | Identifier of the user to be excluded from the chat.
+[`integer`](../../data-types.md) | Identifier of the user to be excluded from the chat. Pass a single number: the method excludes one participant per call.
 
 The identifier can be obtained using the [im.chat.user.list](./im-chat-user-list.md) method ||
 |#
@@ -255,8 +259,8 @@ HTTP Status: **200**
         "finish": 1772482407.879069,
         "duration": 0.8790690898895264,
         "processing": 0,
-        "date_start": "2026-03-02T13:13:27+01:00",
-        "date_finish": "2026-03-02T13:13:27+01:00",
+        "date_start": "2026-03-02T21:13:27+01:00",
+        "date_finish": "2026-03-02T21:13:27+01:00",
         "operating_reset_at": 1772483007,
         "operating": 0.7018318176269531
     }
@@ -290,13 +294,16 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided ||
-|| `USER_ID_EMPTY` | User ID can't be empty | `USER_ID` not provided ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat ||
-|| `ACCESS_ERROR` | It is forbidden to delete users of this chat | Users cannot be removed from this chat ||
-|| `ACCESS_DENIED_KICK` | Insufficient rights to exclude participants from the chat | Insufficient rights to remove participants from the chat ||
-|| `USER_NOT_FOUND` | The specified user is not in the chat | User not found among the participants of the specified chat ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
+|| `400` | `USER_ID_EMPTY` | User ID can't be empty | `USER_ID` not provided, or the value is not greater than zero ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | The chat is the General chat, from which participants cannot be excluded ||
+|| `403` | `ACCESS_ERROR` | It is forbidden to delete users of this chat | Participants cannot be excluded from this chat, for example from a workgroup or project chat ||
+|| `400` | `ACCESS_DENIED_KICK` | Insufficient permission to kick chat members. | The current user cannot exclude participants, is not a chat participant, or there is no chat with this `CHAT_ID`. The error text is returned in the language of the Bitrix24 account ||
+|| `400` | `IM_ERROR_KICK` | Only the chat owner can ban users. | Only the chat owner can exclude other participants. The error text is returned in the language of the Bitrix24 account ||
+|| `403` | `LEAVE_OWNER_FORBIDDEN` | Cannot dismiss chat owner. | The owner cannot exclude themselves from this chat, for example from a CRM chat. The error text is returned in the language of the Bitrix24 account ||
+|| `400` | `USER_NOT_FOUND` | The specified user is not in chat. | The user specified in `USER_ID` is not a chat participant. The error text is returned in the language of the Bitrix24 account ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

@@ -27,13 +27,13 @@ The method `im.chat.updateAvatar` updates the chat avatar.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method ||
 || **DIALOG_ID**
-[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`.
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
 
 The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
 || **AVATAR***
-[`string`](../../data-types.md) | Image in [Base64](../../files/how-to-upload-files.md) format.
+[`string`](../../data-types.md) \| [`array`](../../data-types.md) | Image, such as PNG, JPEG, GIF, or BMP, in [Base64](../../files/how-to-upload-files.md) format. Pass it as a string or as an array of the file name and the Base64 string, for example `["avatar.png", "iVBORw0KG..."]`.
 
-Maximum image size is 5000x5000 ||
+The maximum image size is 5000×5000 pixels. The method does not accept SVG or HEIC images ||
 |#
 
 ## Code Examples
@@ -259,8 +259,8 @@ HTTP Status: **200**
         "finish": 1772459339.565761,
         "duration": 1.5657610893249512,
         "processing": 1,
-        "date_start": "2026-03-02T13:48:58+01:00",
-        "date_finish": "2026-03-02T13:48:59+01:00",
+        "date_start": "2026-03-02T14:48:58+01:00",
+        "date_finish": "2026-03-02T14:48:59+01:00",
         "operating_reset_at": 1772459938,
         "operating": 0.7875189781188965
     }
@@ -280,7 +280,7 @@ HTTP Status: **200**
 
 ## Error Handling
 
-HTTP Status: **400**
+HTTP Status: **400**, **403**
 
 ```json
 {
@@ -294,21 +294,22 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, or the value contains the `chat` prefix ||
-|| `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
-|| `ACCESS_DENIED` | Access denied | Insufficient permissions to change the avatar ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat ||
-|| `ACCESS_ERROR` | The avatar of this chat cannot be changed | Cannot change the avatar of this chat ||
-|| `AVATAR_ERROR` | Avatar incorrect type | The file is not of image type ||
-|| `AVATAR_ERROR` | Avatar incorrect size (max 5000x5000) | Image size exceeds the limit ||
-|| `WRONG_REQUEST` | Chat doesn't exist | The specified chat does not exist ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user cannot change the chat appearance, or the avatar of this chat cannot be changed, for example in a CRM chat ||
+|| `403` | `ACCESS_ERROR` | The avatar of this chat cannot be changed | Cannot change the avatar of this chat ||
+|| `400` | `AVATAR_ERROR` | Avatar incorrect type | `AVATAR` not provided, or the file is not an image ||
+|| `400` | `AVATAR_ERROR` | Avatar incorrect size (max 5000x5000) | The image is larger than 5000×5000 pixels or in an unsupported format, such as SVG or HEIC ||
 |#
+
+If there is no chat with this `CHAT_ID`, Bitrix24 returns HTTP status **500** and the `INTERNAL_SERVER_ERROR` error. You can check whether the chat exists with the [im.dialog.get](../im-dialog-get.md) method.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](../im-chat-add.md)
 - [{#T}](../chat-users/im-chat-user-add.md)
 - [{#T}](./im-chat-update-title.md)

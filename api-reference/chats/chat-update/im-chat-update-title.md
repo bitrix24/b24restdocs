@@ -27,13 +27,13 @@ The method `im.chat.updateTitle` updates the chat title.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method. ||
 || **DIALOG_ID**
-[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`.
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
 
 The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
 || **TITLE***
-[`string`](../../data-types.md) | Chat title.
+[`string`](../../data-types.md) | Chat title, up to 255 characters. The method truncates a longer title without an error.
 
-The value is automatically trimmed of whitespace and line breaks. ||
+The method trims leading and trailing whitespace and line breaks. BB code and HTML tags remain in the title as plain text. Emoji are allowed. ||
 |#
 
 ## Code Examples
@@ -273,7 +273,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | `true` if the chat title was updated. ||
+[`boolean`](../../data-types.md) | `true` if the request was executed.
+
+The method returns `true` both for a chat that does not exist and when the title has not changed. To check the new title, call the [im.dialog.get](../im-dialog-get.md) method and check the `name` field in the response. ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
@@ -294,18 +296,19 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, or the value contains the `chat` prefix. ||
-|| `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID`. ||
-|| `TITLE_EMPTY` | Title can't be empty | `TITLE` not provided or empty after trimming. ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat. ||
-|| `ACCESS_ERROR` | This chat cannot be renamed | This chat cannot be renamed. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix. ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID`. ||
+|| `400` | `TITLE_EMPTY` | Title can't be empty | `TITLE` not provided, contains only whitespace, or is the string `0`. ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | The chat is the General chat, and the user cannot post in it. ||
+|| `403` | `ACCESS_ERROR` | This chat cannot be renamed | This chat cannot be renamed: for example, it is a group, project, or CRM chat. ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](../im-chat-add.md)
 - [{#T}](../chat-users/im-chat-user-add.md)
 - [{#T}](./im-chat-update-avatar.md)

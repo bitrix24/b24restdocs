@@ -186,11 +186,17 @@ No parameters.
     	return fmt.Errorf("im.user.status.get: %w", err)
     }
 
-    var value string
-    if err := json.Unmarshal(res.Result, &value); err != nil {
+    // If the status is not found, result is false
+    if string(res.Result) == "false" {
+    	fmt.Println("Status not found")
+    	return nil
+    }
+
+    var status string
+    if err := json.Unmarshal(res.Result, &status); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println("result:", value)
+    fmt.Println("status:", status)
     ```
 
 {% endlist %}
@@ -203,13 +209,13 @@ HTTP Status: **200**
 {
     "result": "dnd",
     "time": {
-        "start": 1760000000.0,
-        "finish": 1760000000.05,
+        "start": 1772433000.0,
+        "finish": 1772433000.05,
         "duration": 0.05,
         "processing": 0.02,
         "date_start": "2026-03-02T09:30:00+01:00",
         "date_finish": "2026-03-02T09:30:00+01:00",
-        "operating_reset_at": 1760030000,
+        "operating_reset_at": 1772433600,
         "operating": 0
     }
 }

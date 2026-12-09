@@ -37,17 +37,19 @@ The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) m
 
 Default: `N` ||
 || **SKIP_EXTERNAL_EXCEPT_TYPES**
-[`string`](../../data-types.md) | A list of types of system users to keep in the selection, separated by commas.
+[`string`](../../data-types.md) | A list of types of system users to keep in the selection, separated by commas, for example `bot, email`. The method excludes all other system users, even if `SKIP_EXTERNAL` is not provided or equals `N`.
 
-For example: `bot, email` ||
+Possible values: `bot`, `email`, `__controller`, `replica`, `imconnector`, `sale`, `saleanonymous`, `shop`, `call`, `document_editor`, `calendar_sharing`, `im_guest`, `rest_system`. The user type is returned in the `external_auth_id` field ||
 || **LIMIT**
-[`integer`](../../data-types.md) | Number of items per page. Default: `50`. Maximum value: `200` ||
+[`integer`](../../data-types.md) | Number of items per page. Default: `50`. Maximum value: `200`. The method replaces a value of `0` or less with `50` ||
 || **LAST_ID**
 [`integer`](../../data-types.md) | Identifier of the last user from the selection `LIMIT`.
 
-Used for sequential loading of the list ||
+The method returns participants with an identifier greater than `LAST_ID`, in ascending order of identifier. For the first page, pass `0`. If `LAST_ID` is `0` or greater, the method ignores `OFFSET` and does not return `total` and `next`. The last page is the one that returned fewer than `LIMIT` participants ||
 || **OFFSET**
-[`integer`](../../data-types.md) | Offset for pagination. Default: `0` ||
+[`integer`](../../data-types.md) | Offset for pagination. Default: `0`.
+
+Works only if `LAST_ID` is not provided ||
 |#
 
 ## Code Examples
@@ -104,15 +106,17 @@ Used for sequential loading of the list ||
       bot: boolean
       connector: boolean
       external_auth_id: string
+      internal_account: boolean
+      intranet_user: boolean
       status: string
-      idle: ISODate | false
-      last_activity_date: ISODate
+      idle: boolean
+      last_activity_date: ISODate | false
       mobile_last_date: ISODate | false
       desktop_last_date: ISODate | false
       absent: ISODate | false
       departments: number[]
-      phones: { work_phone?: string; personal_mobile?: string; personal_phone?: string } | false
-      bot_data: object | null
+      phones: { work_phone?: string; personal_mobile?: string; personal_phone?: string; inner_phone?: string } | false
+      bot_data: Record<string, unknown> | null
       type: string
       website: string
       email: string
@@ -122,9 +126,10 @@ Used for sequential loading of the list ||
       const response = await $b24.actions.v2.call.make<DialogUser[]>({
         method: 'im.dialog.users.list',
         params: {
-          DIALOG_ID: 'chat13',
+          DIALOG_ID: 'chat2935',
           SKIP_EXTERNAL: 'Y',
           LIMIT: 20,
+          OFFSET: 0,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -156,9 +161,10 @@ Used for sequential loading of the list ||
           const response = await $b24.actions.v2.call.make({
             method: 'im.dialog.users.list',
             params: {
-              DIALOG_ID: 'chat13',
+              DIALOG_ID: 'chat2935',
               SKIP_EXTERNAL: 'Y',
               LIMIT: 20,
+              OFFSET: 0,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -344,6 +350,8 @@ HTTP Status: **200**
         "bot": false,
         "connector": false,
         "external_auth_id": "socservices",
+        "internal_account": true,
+        "intranet_user": true,
         "status": "online",
         "idle": false,
         "last_activity_date": "2026-03-02T17:45:59+02:00",
@@ -376,6 +384,8 @@ HTTP Status: **200**
         "bot": false,
         "connector": false,
         "external_auth_id": "socservices",
+        "internal_account": true,
+        "intranet_user": true,
         "status": "online",
         "idle": false,
         "last_activity_date": "2026-03-02T17:44:31+02:00",
@@ -406,6 +416,8 @@ HTTP Status: **200**
         "bot": false,
         "connector": false,
         "external_auth_id": "socservices",
+        "internal_account": true,
+        "intranet_user": true,
         "status": "online",
         "idle": false,
         "last_activity_date": "2026-03-02T17:45:02+02:00",
@@ -426,8 +438,8 @@ HTTP Status: **200**
         "finish": 1772477165.266759,
         "duration": 0.26675891876220703,
         "processing": 0,
-        "date_start": "2026-03-02T17:46:05+02:00",
-        "date_finish": "2026-03-02T17:46:05+02:00",
+        "date_start": "2026-03-02T20:46:05+02:00",
+        "date_finish": "2026-03-02T20:46:05+02:00",
         "operating_reset_at": 1772477765,
         "operating": 0
     }
@@ -440,9 +452,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../data-types.md) | An array of objects with [dialog participant data](#result) ||
+[`array`](../../data-types.md) | An array of objects with [dialog participant data](#user-object) ||
 || **total**
-[`integer`](../../data-types.md) | Total number of participants available to the current user ||
+[`integer`](../../data-types.md) | Number of active chat participants, taking `SKIP_EXTERNAL` and `SKIP_EXTERNAL_EXCEPT_TYPES` into account ||
 || **next**
 [`integer`](../../data-types.md) | Offset for the next page of results.
 
@@ -451,7 +463,7 @@ Returned if there is a next page ||
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
-#### Result Object {#result}
+#### User Object {#user-object}
 
 #|
 || **Name**
@@ -467,54 +479,65 @@ Returned if there is a next page ||
 || **last_name**
 [`string`](../../data-types.md) | User's last name ||
 || **work_position**
-[`string`](../../data-types.md) | User's position. Can be `null` ||
+[`string`](../../data-types.md) | User's position, or `null` if the position is not specified ||
 || **color**
-[`string`](../../data-types.md) | User's color in HEX format ||
+[`string`](../../data-types.md) | User's color in hex format ||
 || **avatar**
-[`string`](../../data-types.md) | Link to the avatar. If empty, the avatar is not set ||
+[`string`](../../data-types.md) | Link to the avatar ||
 || **avatar_hr**
 [`string`](../../data-types.md) | Link to the high-resolution avatar ||
 || **gender**
-[`string`](../../data-types.md) | User's gender ||
+[`string`](../../data-types.md) | User's gender. Possible values:
+- `F` — female
+- `M` — male or not specified ||
 || **birthday**
 [`string`](../../data-types.md) | Birthday in `DD-MM` format or an empty string ||
 || **extranet**
-[`boolean`](../../data-types.md) | Indicator of an external extranet user ||
+[`boolean`](../../data-types.md) | Indicator of an external user ||
 || **network**
-[`boolean`](../../data-types.md) | Indicator of a Bitrix24.Network user ||
+[`boolean`](../../data-types.md) | Indicator of a Bitrix24 Network user ||
 || **bot**
 [`boolean`](../../data-types.md) | Indicator of a bot ||
 || **connector**
 [`boolean`](../../data-types.md) | Indicator of an Open Channels user ||
 || **external_auth_id**
 [`string`](../../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../../data-types.md) | Indicator of a regular Bitrix24 account. `false` for service users: chatbots, Open Channels users, and guests ||
+|| **intranet_user**
+[`boolean`](../../data-types.md) | Indicator of a user from the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
-[`string`](../../data-types.md) | User status ||
+[`string`](../../data-types.md) | Always `online`. The actual status of the current user is returned by the [im.user.status.get](../users/im-user-status-get.md) method ||
 || **idle**
-[`datetime`](../../data-types.md) | Date when the user stepped away from the computer. If not set, `false` ||
+[`boolean`](../../data-types.md) | Always `false` ||
 || **last_activity_date**
-[`datetime`](../../data-types.md) | Date of the user's last activity ||
+[`datetime`](../../data-types.md) | Date of the user's last activity, or `false` if the user has never logged in to Bitrix24. For chatbots, `false` ||
 || **mobile_last_date**
-[`datetime`](../../data-types.md) | Date of the last activity in the mobile application. If not set, `false` ||
+[`datetime`](../../data-types.md) | Date of the last activity in the mobile application, or `false` ||
 || **desktop_last_date**
-[`datetime`](../../data-types.md) | Date of the last activity in the desktop application. If not set, `false` ||
+[`datetime`](../../data-types.md) | Date of the last activity in the desktop application, or `false` ||
 || **absent**
-[`datetime`](../../data-types.md) | Date of the user's absence. If not set, `false` ||
+[`datetime`](../../data-types.md) | End date of the user's absence, or `false` ||
 || **departments**
-[`array`](../../data-types.md) | List of user department identifiers ||
+[`array`](../../data-types.md) | Array of department identifiers ||
 || **phones**
-[`object`](../../data-types.md) | Contact [user phones](#result-phones). Can be `false` ||
+[`object`](../../data-types.md) | User's phones [(detailed description)](#phones). The object includes only the phone numbers that are specified. If none are specified, `false` ||
 || **bot_data**
-[`object`](../../data-types.md) | Bot data. For a regular user, it can be `null` ||
+[`object`](../../data-types.md) | Chatbot data: code, type, and settings. For a user who is not a chatbot, `null` ||
 || **type**
-[`string`](../../data-types.md) | User type ||
+[`string`](../../data-types.md) | User type. Possible values:
+- `user` — employee or Open Channels user
+- `bot` — chatbot
+- `extranet` — extranet user
+- `collaber` — collab user
+- `guest` — guest ||
 || **website**
 [`string`](../../data-types.md) | User's website ||
 || **email**
 [`string`](../../data-types.md) | User's email ||
 |#
 
-#### Phones Object {#result-phones}
+#### Phones Object {#phones}
 
 #|
 || **Name**
@@ -524,7 +547,9 @@ Returned if there is a next page ||
 || **personal_mobile**
 [`string`](../../data-types.md) | Mobile phone ||
 || **personal_phone**
-[`string`](../../data-types.md) | Home phone ||
+[`string`](../../data-types.md) | Personal phone ||
+|| **inner_phone**
+[`string`](../../data-types.md) | Internal phone ||
 |#
 
 ## Error Handling
@@ -543,10 +568,10 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `DIALOG_ID_EMPTY` | Dialog ID can't be empty | The `DIALOG_ID` was not provided or is invalid ||
-|| `ACCESS_ERROR` | You do not have access to the specified dialog | No access to the specified dialog ||
-|| `ACCESS_ERROR` | You don't have access to this chat | No access to the specified chat ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | The `DIALOG_ID` was not provided or is invalid ||
+|| `403` | `ACCESS_ERROR` | You do not have access to the specified dialog | No access to the specified dialog, or there is no dialog with this `DIALOG_ID` ||
+|| `400` | `ACCESS_ERROR` | You don't have access to this chat | No access to the specified chat ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

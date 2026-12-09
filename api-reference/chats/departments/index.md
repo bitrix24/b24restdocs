@@ -37,7 +37,8 @@ The `im.department.*` methods are current and have no `im.v2` counterparts or de
 
 - by default, the methods return only user identifiers, and [im.department.get](./im-department-get.md) — the fields of the department itself. To add detailed user data to the response, pass `USER_DATA` with the value `Y`
 - pagination is available only for the [im.department.colleagues.list](./im-department-colleagues-list.md) method: it is set by the `OFFSET` and `LIMIT` parameters, and the response contains `total` and `next`. The other methods return the whole result at once
-- the methods work only for company employees: they are not available to extranet users and bots
+- the methods work only for company employees: for an extranet user or a bot, they return the `ACCESS_ERROR` error with HTTP status 403. Other errors are described in the "Error Handling" section on the method pages
+- [im.department.managers.get](./im-department-managers-get.md) and [im.department.employees.get](./im-department-employees-get.md) do not include nested departments — pass the identifiers of the subdepartments in `ID`. You can retrieve them with the [get department list method](../../departments/department-get.md) using the `PARENT` filter
 
 ## Overview of Methods {#all-methods}
 

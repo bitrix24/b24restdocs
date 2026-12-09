@@ -27,7 +27,7 @@ The method has no required parameters: without any parameters it creates a close
 || **USERS**
 [`array`](../data-types.md) | An array of user IDs to be added to the chat.
 
-The chat Creator is automatically added to the chat as the Owner ||
+The chat creator is automatically added to the chat as the owner ||
 || **TYPE**
 [`string`](../data-types.md) | Type of chat: 
 - `OPEN` — open chat
@@ -57,7 +57,9 @@ If the parameter is not provided, the title will be automatically generated usin
 - `SAND` — sand
 - `MARENGO` — marengo
 - `GRAY` — gray
-- `GRAPHITE` — graphite ||
+- `GRAPHITE` — graphite
+
+If the parameter is not provided or the value is not in the list, Bitrix24 selects the color itself ||
 || **MESSAGE**
 [`string`](../data-types.md) | The first message in the chat ||
 || **AVATAR**
@@ -77,7 +79,7 @@ Maximum image size is 5000x5000.
 
 Possible values:
 - `VIDEOCONF` — video conference chat
-- `AI_ASSISTANT_PRIVATE` — private chat with AI assistant
+- `AI_ASSISTANT_PRIVATE` — private chat with AI assistant. If you pass this value, the method creates a group chat, not a private one
 - `LINES` — open line chat from the operator's side
 - `LIVECHAT` — open line chat from the client's side
 - `ANNOUNCEMENT` — announcement chat
@@ -94,13 +96,25 @@ Possible values:
 
 Passed as a string. The format depends on the selected `ENTITY_TYPE`.
 
-Supported formats for common types:
-- `CRM` — `<CRM_TYPE>`\|`<ID>`, for example `LEAD`\|`13`, `DEAL`\|`1663`, `CONTACT`\|`25`, `COMPANY`\|`7`. For smart processes — `DYNAMIC_<entityTypeId>`\|`<itemId>`
-- `LINES` — `<connectorId>`\|`<lineId>`\|`<connectorChatId>`\|`<connectorUserId>`, for example `telegrambot`\|`2`\|`209607941`\|`744`
-- `LIVECHAT` — `<connectorId>`\|`<lineId>`
+Supported formats for common types. The parts of the value are separated by a vertical bar:
+- `CRM` — the CRM item type, for example `DEAL`, and its identifier. For SPAs, the type is `DYNAMIC_<entityTypeId>`
+- `LINES` — connector code, open line identifier, and the chat and user identifiers in the external messenger
+- `LIVECHAT` — open line identifier and visitor identifier
 - `TASKS` — task identifier, for example `8293`
 - `CALENDAR` — calendar event identifier
 - `SONET_GROUP` — group identifier. The pair of `ENTITY_TYPE` with the `SONET_GROUP` value and `ENTITY_ID` with the group identifier value must refer only to the standard chat of this group
+
+Example values for `CRM`, `LINES`, and `LIVECHAT`:
+
+```text
+LEAD|13
+DEAL|1663
+CONTACT|25
+COMPANY|7
+DYNAMIC_<entityTypeId>|<itemId>
+telegrambot|2|209607941|744
+<lineId>|<userId>
+```
 
 For other `ENTITY_TYPE`, the format is defined by the module or integration.
 ||
@@ -125,12 +139,12 @@ The system chat of a group or project uses this pair of parameters:
 
 The `ENTITY_TYPE` parameter receives the `SONET_GROUP` string value. The `ENTITY_ID` parameter receives the group or project identifier.
 
-Do not pass this pair to `im.chat.add` with the identifier of an existing group or project to create an additional chat within the group. This call can create a second system chat with the same binding.
+If you need an additional chat within an existing group or project, do not pass this pair. A call with it can create a second system chat with the same binding.
 
 A duplicate system chat can disrupt task chats in this group:
 
-- `tasks.task.add` creates a task without `chatId` and can return the `ERROR_UNKNOWN_ADD_TASK_ERROR: There was an error while saving task chat` error
-- `tasks.task.update` and `tasks.task.delete` for this task can return the `0: There was an error while creating new task chat` error
+- [tasks.task.add](../tasks/tasks-task-add.md) creates a task without `chatId` and can return the `ERROR_UNKNOWN_ADD_TASK_ERROR: There was an error while saving task chat` error
+- [tasks.task.update](../tasks/tasks-task-update.md) and [tasks.task.delete](../tasks/tasks-task-delete.md) for this task can return the `0: There was an error while creating new task chat` error
 
 Chats with the `SONET_GROUP` binding are used as standard group and project chats. They cannot be renamed, deleted, left, or rebound using standard chat management methods.
 
@@ -421,18 +435,23 @@ HTTP Status: **200**
 
 ## Error Handling
 
-HTTP Status: **401**
+HTTP Status: **400**
 
 ```json
 {
-    "error": "INVALID_CREDENTIALS",
-    "error_description": "Invalid request credentials"
+    "error": "INVALID_FORMAT",
+    "error_description": "Parameter USERS has wrong type"
 }
 ```
 
-The method has no error codes of its own — only system REST API errors are possible.
-
 {% include notitle [error handling](../../_includes/error-info.md) %}
+
+### Possible Error Codes
+
+#|
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `INVALID_FORMAT` | Parameter USERS has wrong type | A `USERS` element is neither a number nor a string, for example an object ||
+|#
 
 {% include [system errors](../../_includes/system-errors.md) %}
 

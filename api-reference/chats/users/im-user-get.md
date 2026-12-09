@@ -75,7 +75,7 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
       name: string
       first_name: string
       last_name: string
-      work_position: string
+      work_position: string | null
       color: string
       avatar: string
       avatar_hr: string
@@ -86,18 +86,16 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
       bot: boolean
       connector: boolean
       external_auth_id: string
+      internal_account: boolean
+      intranet_user: boolean
       status: string
-      idle: ISODate | false
-      last_activity_date: ISODate
+      idle: boolean
+      last_activity_date: ISODate | false
       mobile_last_date: ISODate | false
       desktop_last_date: ISODate | false
       absent: ISODate | false
       departments: number[]
-      phones: false | {
-        work_phone: string
-        personal_mobile: string
-        inner_phone: string
-      }
+      phones: { work_phone?: string; personal_mobile?: string; personal_phone?: string; inner_phone?: string } | false
       website: string
       email: string
       bot_data: null | Record<string, unknown>
@@ -300,6 +298,8 @@ HTTP Status: **200**
         "bot": false,
         "connector": false,
         "external_auth_id": "default",
+        "internal_account": true,
+        "intranet_user": true,
         "status": "online",
         "idle": false,
         "last_activity_date": "2026-03-02T09:30:00+01:00",
@@ -318,13 +318,13 @@ HTTP Status: **200**
         "type": "user"
     },
     "time": {
-        "start": 1760000000.0,
-        "finish": 1760000000.2,
+        "start": 1772433000.0,
+        "finish": 1772433000.2,
         "duration": 0.2,
         "processing": 0.08,
         "date_start": "2026-03-02T09:30:00+01:00",
         "date_finish": "2026-03-02T09:30:00+01:00",
-        "operating_reset_at": 1760030000,
+        "operating_reset_at": 1772433600,
         "operating": 0
     }
 }
@@ -359,7 +359,7 @@ The structure of the object is described in detail [below](#result-object) ||
 || **last_name**
 [`string`](../../data-types.md) | User's last name ||
 || **work_position**
-[`string`](../../data-types.md) | User's job title ||
+[`string`](../../data-types.md) | User's job title or `null` if it is not specified ||
 || **color**
 [`string`](../../data-types.md) | User's color in hex format ||
 || **avatar**
@@ -367,7 +367,9 @@ The structure of the object is described in detail [below](#result-object) ||
 || **avatar_hr**
 [`string`](../../data-types.md) | Link to the high-resolution avatar ||
 || **gender**
-[`string`](../../data-types.md) | User's gender ||
+[`string`](../../data-types.md) | User's gender. Possible values:
+- `F` — female
+- `M` — male or not specified ||
 || **birthday**
 [`string`](../../data-types.md) | Birthday in `DD-MM` format or an empty string ||
 || **extranet**
@@ -380,12 +382,16 @@ The structure of the object is described in detail [below](#result-object) ||
 [`boolean`](../../data-types.md) | Open Channels user status ||
 || **external_auth_id**
 [`string`](../../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../../data-types.md) | Indicates a regular Bitrix24 account. `false` for service users: chatbots, Open Channels users, and guests ||
+|| **intranet_user**
+[`boolean`](../../data-types.md) | Indicates a user from the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
-[`string`](../../data-types.md) | User status ||
+[`string`](../../data-types.md) | Always `online`. The actual status of the current user is returned by the [im.user.status.get](./im-user-status-get.md) method ||
 || **idle**
-[`datetime`](../../data-types.md) | User's idle date or `false` ||
+[`boolean`](../../data-types.md) | Always `false` ||
 || **last_activity_date**
-[`datetime`](../../data-types.md) | User's last activity date ||
+[`datetime`](../../data-types.md) | User's last activity date, or `false` if the user has never logged in to Bitrix24. For chatbots, `false` ||
 || **mobile_last_date**
 [`datetime`](../../data-types.md) | Last activity date in the mobile app or `false` ||
 || **desktop_last_date**
@@ -395,11 +401,16 @@ The structure of the object is described in detail [below](#result-object) ||
 || **departments**
 [`array`](../../data-types.md) | Array of department identifiers ||
 || **phones**
-[`object`](../../data-types.md) | User's phones or `false` [(detailed description)](#phones) ||
+[`object`](../../data-types.md) | User's phones [(detailed description)](#phones). The object includes only the phone numbers that are specified. If none are specified, `false` ||
 || **bot_data**
-[`object`](../../data-types.md) | Bot data or `null` ||
+[`object`](../../data-types.md) | Chatbot data: code, type, and settings. For a user who is not a chatbot, `null` ||
 || **type**
-[`string`](../../data-types.md) | User type ||
+[`string`](../../data-types.md) | User type. Possible values:
+- `user` — employee or Open Channels user
+- `bot` — chatbot
+- `extranet` — extranet user
+- `collaber` — collab user
+- `guest` — guest ||
 || **website**
 [`string`](../../data-types.md) | User's website ||
 || **email**
@@ -415,6 +426,8 @@ The structure of the object is described in detail [below](#result-object) ||
 [`string`](../../data-types.md) | Work phone ||
 || **personal_mobile**
 [`string`](../../data-types.md) | Mobile phone ||
+|| **personal_phone**
+[`string`](../../data-types.md) | Personal phone ||
 || **inner_phone**
 [`string`](../../data-types.md) | Internal phone ||
 |#
@@ -435,10 +448,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ID_EMPTY` | User ID can't be empty | Provided `ID <= 0` ||
-|| `USER_NOT_EXISTS` | User does not exist | User with the specified `ID` not found ||
-|| `ACCESS_DENIED` | You can request only users who are part of your extranet group | The current extranet user is requesting a user not from their extranet group ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ID_EMPTY` | User ID can't be empty | The provided `ID` is less than or equal to `0` or is not a number ||
+|| `400` | `USER_NOT_EXISTS` | User is not exists | User with the specified `ID` not found ||
+|| `400` | `ACCESS_DENIED` | You can request only users who consist of your extranet group | The extranet user is requesting a user who is not in their extranet group ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

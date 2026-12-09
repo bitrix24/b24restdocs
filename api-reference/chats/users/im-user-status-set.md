@@ -13,9 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `im.user.status.set` sets the current user's status.
-
-To check the current status, use the method [im.user.status.get](./im-user-status-get.md).
+The method `im.user.status.set` sets the current user's status. The call also clears the "Away" status if it was enabled by the [im.user.status.idle.start](./im-user-status-idle-start.md) method.
 
 ## Method Parameters
 
@@ -245,13 +243,13 @@ HTTP Status: **200**
 {
     "result": true,
     "time": {
-        "start": 1760000000.0,
-        "finish": 1760000000.1,
+        "start": 1772433000.0,
+        "finish": 1772433000.1,
         "duration": 0.1,
         "processing": 0.04,
         "date_start": "2026-03-02T09:30:00+01:00",
         "date_finish": "2026-03-02T09:30:00+01:00",
-        "operating_reset_at": 1760030000,
+        "operating_reset_at": 1772433600,
         "operating": 0
     }
 }
@@ -284,8 +282,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `STATUS_ERROR` | Status is not available | The provided `STATUS` value is not in the list of available statuses ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `STATUS_ERROR` | Status is not available | The provided `STATUS` value is not in the list of available statuses ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

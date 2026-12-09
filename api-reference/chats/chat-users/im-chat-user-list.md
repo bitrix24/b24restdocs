@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`im`](../../scopes/permissions.md)
 >
-> Who can execute the method: chat participant
+> Who can execute the method: a user with access to the chat
 
 The method `im.chat.user.list` returns a list of chat participant IDs.
 
@@ -23,9 +23,13 @@ The method `im.chat.user.list` returns a list of chat participant IDs.
 || **Name**
 `type` | **Description** ||
 || **CHAT_ID***
-[`integer`](../../data-types.md) | Identifier of the chat.
+[`integer`](../../data-types.md) | Identifier of the chat. Pass a number without the `chat` prefix. Required if `DIALOG_ID` is not provided.
 
 The chat ID can be obtained using the [im.chat.get](../im-chat-get.md) method ||
+|| **DIALOG_ID**
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
+
+The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
 |#
 
 ## Code Examples
@@ -244,8 +248,8 @@ HTTP Status: **200**
         "finish": 1772453354.969984,
         "duration": 0.9699840545654297,
         "processing": 0,
-        "date_start": "2026-03-02T11:09:14+01:00",
-        "date_finish": "2026-03-02T11:09:14+01:00",
+        "date_start": "2026-03-02T13:09:14+01:00",
+        "date_finish": "2026-03-02T13:09:14+01:00",
         "operating_reset_at": 1772453954,
         "operating": 0
     }
@@ -260,7 +264,7 @@ HTTP Status: **200**
 || **result**
 [`array`](../../data-types.md) | An array of chat participant IDs.
 
-An empty array indicates that the user does not have permission to view the chat participant IDs ||
+If the user has no access to the chat, the method returns the `ACCESS_ERROR` error, not an empty array ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -281,9 +285,11 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | The chat is the General chat, whose participants the method does not return ||
+|| `403` | `ACCESS_ERROR` | You don't have access to this chat | The user has no access to the chat, or there is no chat with this `CHAT_ID` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

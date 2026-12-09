@@ -15,7 +15,7 @@ Choose a tool for working with an AI agent:
 
 The method `im.user.status.idle.start` enables the automatic status "Away" for the current user.
 
-This method was designed for the previous version of the chat. In the current M1 chat version, it works, but the results are not displayed in the interface.
+The method is intended for the previous version of the chat and has no replacement — see [the overview](./index.md#legacy-methods) for details.
 
 {% note tip "User Documentation" %}
 
@@ -237,13 +237,13 @@ HTTP Status: **200**
 {
     "result": true,
     "time": {
-        "start": 1760000000.0,
-        "finish": 1760000000.05,
+        "start": 1772433000.0,
+        "finish": 1772433000.05,
         "duration": 0.05,
         "processing": 0.02,
         "date_start": "2026-03-02T09:30:00+01:00",
         "date_finish": "2026-03-02T09:30:00+01:00",
-        "operating_reset_at": 1760030000,
+        "operating_reset_at": 1772433600,
         "operating": 0
     }
 }

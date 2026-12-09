@@ -27,13 +27,13 @@ The method `im.chat.setOwner` changes the owner of the chat.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method. ||
 || **DIALOG_ID**
-[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`.
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
 
 The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
 || **USER_ID***
-[`integer`](../../data-types.md) | Identifier of the new chat owner.
+[`integer`](../../data-types.md) | Identifier of the new chat owner. The new owner must be a chat participant. If the user is not in the chat, add them with the [im.chat.user.add](../chat-users/im-chat-user-add.md) method.
 
-The identifier can be obtained using the [im.chat.user.list](../chat-users/im-chat-user-list.md) method. ||
+Participant identifiers are returned by the [im.chat.user.list](../chat-users/im-chat-user-list.md) method. ||
 |#
 
 ## Code Examples
@@ -259,8 +259,8 @@ HTTP Status: **200**
         "finish": 1772480720.22065,
         "duration": 0.22064995765686035,
         "processing": 0,
-        "date_start": "2026-03-02T16:45:20+01:00",
-        "date_finish": "2026-03-02T16:45:20+01:00",
+        "date_start": "2026-03-02T20:45:20+01:00",
+        "date_finish": "2026-03-02T20:45:20+01:00",
         "operating_reset_at": 1772481320,
         "operating": 0
     }
@@ -273,7 +273,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | `true` if the chat owner was successfully changed. ||
+[`boolean`](../../data-types.md) | `true` if the chat owner was changed. If `USER_ID` contains the current owner, the method also returns `true` and changes nothing.
+
+The new owner becomes a chat manager, and the previous owner loses this role. ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
@@ -294,18 +296,19 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, or the value contains the `chat` prefix. ||
-|| `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID`. ||
-|| `USER_ID_EMPTY` | User ID can't be empty | `USER_ID` not provided. ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat. ||
-|| `WRONG_REQUEST` | Change owner can only owner and user must be member in chat | Only the current owner can change the owner, and the new owner must be a participant in the chat. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix. ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID`. ||
+|| `400` | `USER_ID_EMPTY` | User ID can't be empty | `USER_ID` not provided, or the value is not greater than zero. ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | The owner of the General chat cannot be changed. ||
+|| `400` | `WRONG_REQUEST` | Change owner can only owner and user must be member in chat | The current user is not the chat owner, the new owner is not a chat participant, or there is no chat with this `CHAT_ID`. ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](../im-chat-add.md)
 - [{#T}](../chat-users/im-chat-user-add.md)
 - [{#T}](./im-chat-update-title.md)

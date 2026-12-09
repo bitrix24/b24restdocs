@@ -23,10 +23,20 @@ The method `im.chat.leave` removes the current user from the chat.
 || **Name**
 `type` | **Description** ||
 || **CHAT_ID***
-[`integer`](../../data-types.md) | Identifier of the chat.
+[`integer`](../../data-types.md) | Identifier of the chat. Pass a number without the `chat` prefix. Required if `DIALOG_ID` is not provided.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method ||
+|| **DIALOG_ID**
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
+
+The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
 |#
+
+{% note warning "" %}
+
+You cannot leave the General chat or workgroup and project chats. The owner of a CRM chat cannot leave it until they transfer the role to another participant with the [im.chat.setOwner](../chat-update/im-chat-set-owner.md) method. For details, see [Who Can Manage Participants](./index.md#permissions)
+
+{% endnote %}
 
 ## Code Examples
 
@@ -244,8 +254,8 @@ HTTP Status: **200**
         "finish": 1772482559.780171,
         "duration": 0.7801709175109863,
         "processing": 0,
-        "date_start": "2026-03-02T13:15:59+01:00",
-        "date_finish": "2026-03-02T13:15:59+01:00",
+        "date_start": "2026-03-02T21:15:59+01:00",
+        "date_finish": "2026-03-02T21:15:59+01:00",
         "operating_reset_at": 1772483159,
         "operating": 0.10254502296447754
     }
@@ -279,11 +289,13 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat ||
-|| `ACCESS_ERROR` | It is forbidden to delete users of this chat | Cannot leave this chat using this method ||
-|| `ACCESS_DENIED_KICK` | Access denied to kick user from chat | The user is not a participant of the chat or cannot leave this chat ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | The chat is the General chat, which cannot be left ||
+|| `403` | `ACCESS_ERROR` | It is forbidden to delete users of this chat | This chat cannot be left, for example a workgroup or project chat ||
+|| `403` | `LEAVE_OWNER_FORBIDDEN` | Cannot dismiss chat owner. | The owner cannot leave this chat, for example a CRM chat. The error text is returned in the language of the Bitrix24 account ||
+|| `400` | `ACCESS_DENIED_KICK` | Insufficient permission to kick chat members. | The user is not a chat participant, or there is no chat with this `CHAT_ID`. The error text is returned in the language of the Bitrix24 account ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

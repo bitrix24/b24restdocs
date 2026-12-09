@@ -23,9 +23,13 @@ The method `im.chat.user.add` adds users to a chat.
 || **Name**
 `type` | **Description** ||
 || **CHAT_ID***
-[`integer`](../../data-types.md) | Identifier of the chat.
+[`integer`](../../data-types.md) | Identifier of the chat. Pass a number without the `chat` prefix. Required if `DIALOG_ID` is not provided.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method ||
+|| **DIALOG_ID**
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
+
+The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
 || **USERS***
 [`array`](../../data-types.md) | Array of user identifiers to be added to the chat.
 
@@ -33,9 +37,9 @@ User identifiers can be obtained using the [user.get](../../user/user-get.md) an
 || **HIDE_HISTORY**
 [`string`](../../data-types.md) | Hide chat history for added users:
 - `Y` — hide
-- `N` — do not hide 
+- `N` — do not hide
 
-Default: `Y` ||
+Default: `Y`. In the on-premise version, the default can be changed in the Messenger module settings ||
 |#
 
 ## Code Examples
@@ -271,8 +275,8 @@ HTTP Status: **200**
         "finish": 1772452546.179628,
         "duration": 0.1796278953552246,
         "processing": 0,
-        "date_start": "2026-03-02T10:55:46+01:00",
-        "date_finish": "2026-03-02T10:55:46+01:00",
+        "date_start": "2026-03-02T12:55:46+01:00",
+        "date_finish": "2026-03-02T12:55:46+01:00",
         "operating_reset_at": 1772453146,
         "operating": 0.1326589584350586
     }
@@ -285,7 +289,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | `true` if users were added to the chat ||
+[`boolean`](../../data-types.md) | `true` if the request was executed.
+
+Without returning an error, the method skips invalid identifiers in `USERS` and users who are already in the chat. So `true` does not mean that all users were added. You can check the chat participants with the [im.chat.user.list](./im-chat-user-list.md) method ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -306,11 +312,12 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat ||
-|| `ACCESS_ERROR` | It is forbidden to add users to this chat | Users cannot be added to this chat ||
-|| `ACCESS_DENIED_EXTEND` | Insufficient permissions to add participants to the chat | Not enough permissions to add participants to the chat ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | The chat is the General chat, to which participants cannot be added ||
+|| `403` | `ACCESS_ERROR` | It is forbidden to add users to this chat | Users cannot be added to this chat ||
+|| `400` | `ACCESS_DENIED_EXTEND` | Insufficient permission to add chat members. | The current user is not a chat participant or cannot add participants. The error text is returned in the language of the Bitrix24 account ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

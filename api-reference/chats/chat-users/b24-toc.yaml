@@ -9,7 +9,7 @@ items:
     href: im-chat-user-list.md
   - name: Get List of Participants
     href: im-dialog-users-list.md
-  - name: Exclude Participants from Chat
+  - name: Exclude Participant from Chat
     href: im-chat-user-delete.md
   - name: Leave Chat
     href: im-chat-leave.md

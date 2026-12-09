@@ -27,9 +27,9 @@ The method `im.chat.updateColor` updates the chat color for the mobile applicati
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method ||
 || **DIALOG_ID**
-[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`.
+[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the chat identifier. Can be provided instead of `CHAT_ID`. If both parameters are provided, the method uses `DIALOG_ID`.
 
-The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error ||
+The method works only with group chats: for a private dialog it returns the `DIALOG_ID_EMPTY` error. The method accepts the `sgXXX` format, but it does not change the color of a group or project chat and returns the `WRONG_REQUEST` error ||
 || **COLOR***
 [`string`](../../data-types.md) | Chat color. It is displayed in the mobile application and wherever the chat has no avatar. Possible values:
 - `RED` — red
@@ -47,7 +47,10 @@ The method works only with group chats: for a private dialog it returns the `DIA
 - `SAND` — sand
 - `MARENGO` — marengo
 - `GRAY` — gray
-- `GRAPHITE` — graphite ||
+- `GRAPHITE` — graphite
+- `COPILOT` — the color of BitrixGPT chats. It has no name, so the name in the system message about the color change is empty
+
+Pass the value in uppercase: the method does not accept `sand` ||
 |#
 
 ## Code Examples
@@ -273,8 +276,8 @@ HTTP Status: **200**
         "finish": 1772459571.876142,
         "duration": 0.8761420249938965,
         "processing": 0,
-        "date_start": "2026-03-02T13:52:51+01:00",
-        "date_finish": "2026-03-02T13:52:51+01:00",
+        "date_start": "2026-03-02T14:52:51+01:00",
+        "date_finish": "2026-03-02T14:52:51+01:00",
         "operating_reset_at": 1772460171,
         "operating": 0
     }
@@ -287,7 +290,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | `true` if the chat color has been updated ||
+[`boolean`](../../data-types.md) | `true` if the chat color has been updated. The current color is returned by the [im.dialog.get](../im-dialog-get.md) method in the `color` field as a HEX code, for example `#4ba984` for `MINT` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -308,18 +311,19 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, or the value contains the `chat` prefix ||
-|| `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
-|| `ACCESS_ERROR` | Action unavailable | Operation not available for this chat ||
-|| `WRONG_COLOR` | This color currently unavailable | Invalid color provided ||
-|| `WRONG_REQUEST` | This color currently set or chat doesn't exist | Color already set or chat does not exist ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided, the value is not greater than zero, or it contains the `chat` prefix ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | A private dialog or an invalid format was provided in `DIALOG_ID` ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | The chat is the General chat, and the user cannot post in it ||
+|| `400` | `WRONG_COLOR` | This color currently unavailable | `COLOR` not provided, the value is not in the list, or it is written in lowercase ||
+|| `400` | `WRONG_REQUEST` | This color currently set or chat isn't exists | The chat already has this color, the chat does not exist, or the user has no permission to change the chat appearance ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](../im-chat-add.md)
 - [{#T}](../chat-users/im-chat-user-add.md)
 - [{#T}](./im-chat-update-title.md)

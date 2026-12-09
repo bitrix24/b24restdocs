@@ -25,6 +25,8 @@ The method `im.department.employees.get` retrieves a list of employees from the 
 || **ID***
 [`array`](../../data-types.md) | An array of department IDs. You can pass a string with a JSON array of IDs.
 
+Employees of nested departments are not included in the response — to retrieve the entire department, pass the IDs of the department and all its subdepartments.
+
 You can obtain the department identifier using the [get department list method](../../departments/department-get.md) or the [search departments by name method](../search/im-search-department-list.md) ||
 || **USER_DATA**
 [`string`](../../data-types.md) | Return detailed user data.
@@ -78,7 +80,7 @@ Default: `N` ||
       name: string
       first_name: string
       last_name: string
-      work_position: string
+      work_position: string | null
       color: string
       avatar: string
       avatar_hr: string
@@ -89,14 +91,16 @@ Default: `N` ||
       bot: boolean
       connector: boolean
       external_auth_id: string
+      internal_account: boolean
+      intranet_user: boolean
       status: string
-      idle: ISODate | false
-      last_activity_date: ISODate
+      idle: boolean
+      last_activity_date: ISODate | false
       mobile_last_date: ISODate | false
       desktop_last_date: ISODate | false
       absent: ISODate | false
       departments: number[]
-      phones: { inner_phone?: string; personal_mobile?: string } | false
+      phones: { work_phone?: string; personal_mobile?: string; personal_phone?: string; inner_phone?: string } | false
       bot_data: object | null
       type: string
       website: string
@@ -329,6 +333,8 @@ HTTP Status: **200**
                     "bot": false,
                     "connector": false,
                     "external_auth_id": "socservices",
+                    "internal_account": true,
+                    "intranet_user": true,
                     "status": "online",
                     "idle": false,
                     "last_activity_date": "2015-02-16T19:41:09+01:00",
@@ -357,6 +363,7 @@ HTTP Status: **200**
                     "work_position": "Manager",
                     "color": "#df532d",
                     "avatar": "",
+                    "avatar_hr": "",
                     "gender": "F",
                     "birthday": "",
                     "extranet": false,
@@ -364,6 +371,8 @@ HTTP Status: **200**
                     "bot": false,
                     "connector": false,
                     "external_auth_id": "default",
+                    "internal_account": true,
+                    "intranet_user": true,
                     "status": "online",
                     "idle": false,
                     "last_activity_date": "2026-03-03T09:36:00+01:00",
@@ -402,7 +411,9 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | The root object where the key is the department ID, and the value:
 - when `USER_DATA = 'N'` contains an array of employee IDs,
-- when `USER_DATA = 'Y'` contains an array of objects describing users [(detailed description)](#user-object) ||
+- when `USER_DATA = 'Y'` contains an array of objects describing users [(detailed description)](#user-object)
+
+Departments without employees are not included in `result`. If none of the provided departments has employees, `result` is an empty array `[]` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -423,7 +434,7 @@ HTTP Status: **200**
 || **last_name**
 [`string`](../../data-types.md) | User's last name ||
 || **work_position**
-[`string`](../../data-types.md) | User's job title ||
+[`string`](../../data-types.md) | User's job title or `null` if it is not specified ||
 || **color**
 [`string`](../../data-types.md) | User's color in hex format ||
 || **avatar**
@@ -431,7 +442,9 @@ HTTP Status: **200**
 || **avatar_hr**
 [`string`](../../data-types.md) | Link to the high-resolution avatar ||
 || **gender**
-[`string`](../../data-types.md) | User's gender ||
+[`string`](../../data-types.md) | User's gender. Possible values:
+- `F` — female
+- `M` — male or not specified ||
 || **birthday**
 [`string`](../../data-types.md) | Birthday in `DD-MM` format or an empty string ||
 || **extranet**
@@ -444,12 +457,16 @@ HTTP Status: **200**
 [`boolean`](../../data-types.md) | Open Channels user status ||
 || **external_auth_id**
 [`string`](../../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../../data-types.md) | Indicates a regular Bitrix24 account. `false` for service users: chatbots, Open Channels users, and guests ||
+|| **intranet_user**
+[`boolean`](../../data-types.md) | Indicates a user from the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
-[`string`](../../data-types.md) | User status ||
+[`string`](../../data-types.md) | Always `online`. The actual status of the current user is returned by the [im.user.status.get](../users/im-user-status-get.md) method ||
 || **idle**
-[`datetime`](../../data-types.md) | User's idle date or `false` ||
+[`boolean`](../../data-types.md) | Always `false` ||
 || **last_activity_date**
-[`datetime`](../../data-types.md) | User's last activity date ||
+[`datetime`](../../data-types.md) | User's last activity date, or `false` if the user has never logged in to Bitrix24. For chatbots, `false` ||
 || **mobile_last_date**
 [`datetime`](../../data-types.md) | User's last activity date in the mobile app or `false` ||
 || **desktop_last_date**
@@ -459,11 +476,16 @@ HTTP Status: **200**
 || **departments**
 [`array`](../../data-types.md) | Array of department IDs ||
 || **phones**
-[`object`](../../data-types.md) | User's phones or `false` [(detailed description)](#phones) ||
+[`object`](../../data-types.md) | User's phones [(detailed description)](#phones). The object includes only the phone numbers that are specified. If none are specified, `false` ||
 || **bot_data**
-[`object`](../../data-types.md) | Bot data or `null` ||
+[`object`](../../data-types.md) | Chatbot data: code, type, and settings. For a user who is not a chatbot, `null` ||
 || **type**
-[`string`](../../data-types.md) | User type ||
+[`string`](../../data-types.md) | User type. Possible values:
+- `user` — employee or Open Channels user
+- `bot` — chatbot
+- `extranet` — extranet user
+- `collaber` — collab user
+- `guest` — guest ||
 || **website**
 [`string`](../../data-types.md) | User's website ||
 || **email**
@@ -477,6 +499,8 @@ HTTP Status: **200**
 `type` | **Description** ||
 || **personal_mobile**
 [`string`](../../data-types.md) | Mobile phone ||
+|| **personal_phone**
+[`string`](../../data-types.md) | Personal phone ||
 || **inner_phone**
 [`string`](../../data-types.md) | Internal phone ||
 |#
@@ -499,7 +523,7 @@ HTTP Status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `ID_EMPTY` | Department ID can't be empty | The required parameter `ID` is missing, incorrectly provided, or empty ||
-|| `403` | `ACCESS_ERROR` | Only intranet users have access to this method | The method is not available for extranet users and bots ||
+|| `403` | `ACCESS_ERROR` | Only intranet users have access to this method. | The method is not available for extranet users and bots ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

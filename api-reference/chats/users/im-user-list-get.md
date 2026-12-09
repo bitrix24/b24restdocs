@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `im.user.list.get` returns data about users based on a list of identifiers.
+The method `im.user.list.get` returns data about users based on a list of identifiers — the entire list in a single call, without pagination.
 
 If the current user is an extranet user, the method will return data only for users from their extranet groups. User identifiers outside these groups will be skipped without error.
 
@@ -26,7 +26,7 @@ If the current user is an extranet user, the method will return data only for us
 `Type` | **Description** ||
 || **ID*** 
 [`array`](../../data-types.md) 
-[`string`](../../data-types.md) | An array of user identifiers or a JSON string containing an array.
+[`string`](../../data-types.md) | An array of user identifiers or a JSON string containing an array. Values are cast to integers; the method skips non-positive values and removes duplicates.
 
 User identifiers can be obtained using the methods [user.get](../../user/user-get.md), [user.search](../../user/user-search.md), or [im.chat.user.list](../chat-users/im-chat-user-list.md) ||
 || **AVATAR_HR**
@@ -34,7 +34,7 @@ User identifiers can be obtained using the methods [user.get](../../user/user-ge
 
 Currently, the `avatar_hr` field is always returned, regardless of the parameter value ||
 || **RESULT_TYPE**
-[`string`](../../data-types.md) | Format of the `result`. The value `array` will return a standard array of user objects, any other value will return an object with user identifier keys ||
+[`string`](../../data-types.md) | Format of the `result`. The value `array`, in any letter case, will return a standard array of user objects, any other value will return an object with user identifier keys ||
 |#
 
 ## Code Examples
@@ -59,7 +59,7 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
     curl -X POST \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
-      -d '{"ID":[4,5],"RESULT_TYPE":"array","auth":"**put_access_token_here**"}' \
+      -d '{"ID":[4,5],"AVATAR_HR":"Y","RESULT_TYPE":"array","auth":"**put_access_token_here**"}' \
       https://**put_your_bitrix24_address**/rest/im.user.list.get
     ```
 
@@ -80,7 +80,7 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
       name: string
       first_name: string
       last_name: string
-      work_position: string
+      work_position: string | null
       color: string
       avatar: string
       avatar_hr: string
@@ -91,14 +91,16 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
       bot: boolean
       connector: boolean
       external_auth_id: string
+      internal_account: boolean
+      intranet_user: boolean
       status: string
-      idle: ISODate | false
-      last_activity_date: ISODate
+      idle: boolean
+      last_activity_date: ISODate | false
       mobile_last_date: ISODate | false
       desktop_last_date: ISODate | false
       absent: ISODate | false
       departments: number[]
-      phones: { work_phone: string; personal_mobile: string; inner_phone: string } | false
+      phones: { work_phone?: string; personal_mobile?: string; personal_phone?: string; inner_phone?: string } | false
       website: string
       email: string
       bot_data: object | null
@@ -106,7 +108,7 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
     }
 
     try {
-      const response = await $b24.actions.v2.call.make<ImUserInfo[]>({
+      const response = await $b24.actions.v2.call.make<(ImUserInfo | null)[]>({
         method: 'im.user.list.get',
         params: {
           ID: [4, 5],
@@ -121,7 +123,8 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Users:', result.length, result.map(u => u.name))
+        // A user that does not exist comes as null
+        console.info('Users:', result.length, result.map(u => u?.name ?? null))
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -157,7 +160,8 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
           }
 
           const result = response.getData().result
-          console.info('Users:', result.length, result.map(u => u.name))
+          // A user that does not exist comes as null
+          console.info('Users:', result.length, result.map(u => u?.name ?? null))
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -180,6 +184,7 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
                 5,
             ],
             avatar_hr=True,
+            result_type="array",
         ).response
         result = bitrix_response.result
         print(result)
@@ -271,7 +276,8 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
     	return fmt.Errorf("im.user.list.get: %w", err)
     }
 
-    var items []struct {
+    // A nonexistent user is returned as null — the pointer becomes nil
+    var items []*struct {
     	ID           b24.ID `json:"id"`
     	Active       bool   `json:"active"`
     	Name         string `json:"name"`
@@ -283,6 +289,10 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
     	return fmt.Errorf("parse response: %w", err)
     }
     for _, it := range items {
+    	if it == nil {
+    		fmt.Println("user not found")
+    		continue
+    	}
     	fmt.Println(it.ID, it.Active)
     }
     ```
@@ -293,90 +303,152 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
 
 HTTP Status: **200**
 
-```json
-{
-    "result": [
-        {
-            "id": 4,
-            "active": true,
-            "name": "Emily Smith",
-            "first_name": "Emily",
-            "last_name": "Smith",
-            "work_position": "Analyst",
-            "color": "#df532d",
-            "avatar": "https://example.bitrix24.com/upload/main/avatar4.png",
-            "avatar_hr": "https://example.bitrix24.com/upload/main/avatar4_hr.png",
-            "gender": "F",
-            "birthday": "",
-            "extranet": false,
-            "network": false,
-            "bot": false,
-            "connector": false,
-            "external_auth_id": "default",
-            "status": "online",
-            "idle": false,
-            "last_activity_date": "2026-03-02T09:30:00+01:00",
-            "mobile_last_date": false,
-            "desktop_last_date": false,
-            "absent": false,
-            "departments": [7, 5],
-            "phones": {
-                "work_phone": "+12123456789",
-                "personal_mobile": "+12123456789",
-                "inner_phone": "22"
+- By default, an object whose keys are user identifiers. Example response to a request with `ID` `[4, 9999999]`, where user `9999999` does not exist:
+
+    ```json
+    {
+        "result": {
+            "4": {
+                "id": 4,
+                "active": true,
+                "name": "Emily Smith",
+                "first_name": "Emily",
+                "last_name": "Smith",
+                "work_position": "Analyst",
+                "color": "#df532d",
+                "avatar": "https://example.bitrix24.com/upload/main/avatar4.png",
+                "avatar_hr": "https://example.bitrix24.com/upload/main/avatar4_hr.png",
+                "gender": "F",
+                "birthday": "",
+                "extranet": false,
+                "network": false,
+                "bot": false,
+                "connector": false,
+                "external_auth_id": "default",
+                "internal_account": true,
+                "intranet_user": true,
+                "status": "online",
+                "idle": false,
+                "last_activity_date": "2026-03-02T09:30:00+01:00",
+                "mobile_last_date": false,
+                "desktop_last_date": false,
+                "absent": false,
+                "departments": [7, 5],
+                "phones": {
+                    "work_phone": "+12123456789",
+                    "personal_mobile": "+12123456789",
+                    "inner_phone": "22"
+                },
+                "website": "example.com",
+                "email": "emily.smith@example.com",
+                "bot_data": null,
+                "type": "user"
             },
-            "website": "example.com",
-            "email": "emily.smith@example.com",
-            "bot_data": null,
-            "type": "user"
+            "9999999": null
         },
-        {
-            "id": 5,
-            "active": true,
-            "name": "John Johnson",
-            "first_name": "John",
-            "last_name": "Johnson",
-            "work_position": "Manager",
-            "color": "#048bd0",
-            "avatar": "https://example.bitrix24.com/upload/main/avatar.png",
-            "avatar_hr": "https://example.bitrix24.com/upload/main/avatar_hr.png",
-            "gender": "M",
-            "birthday": "",
-            "extranet": false,
-            "network": false,
-            "bot": false,
-            "connector": false,
-            "external_auth_id": "default",
-            "status": "online",
-            "idle": false,
-            "last_activity_date": "2026-03-02T09:30:00+01:00",
-            "mobile_last_date": false,
-            "desktop_last_date": false,
-            "absent": false,
-            "departments": [10],
-            "phones": {
-                "work_phone": "+12123456788",
-                "personal_mobile": "+12123456788",
-                "inner_phone": "21"
-            },
-            "website": "example.com",
-            "email": "user@example.com",
-            "bot_data": null,
-            "type": "user"
+        "time": {
+            "start": 1772449081,
+            "finish": 1772449081.887056,
+            "duration": 0.8870561122894287,
+            "processing": 0,
+            "date_start": "2026-03-02T13:58:01+01:00",
+            "date_finish": "2026-03-02T13:58:01+01:00",
+            "operating_reset_at": 1772449681,
+            "operating": 0
         }
-    ],
-    "time": {
-        "start": 1772449081,
-        "finish": 1772449081.887056,
-        "duration": 0.8870561122894287,
-        "processing": 0,
-        "date_start": "2026-03-02T13:58:01+01:00",
-        "date_finish": "2026-03-02T13:58:01+01:00",
-        "operating_reset_at": 1772449681,
-        "operating": 0
     }
-}
-```
+    ```
+
+- With `RESULT_TYPE = 'array'`, an array of objects in the order in which the identifiers first appear in `ID`. Example response to a request with `ID` `[4, 5]`:
+
+    ```json
+    {
+        "result": [
+            {
+                "id": 4,
+                "active": true,
+                "name": "Emily Smith",
+                "first_name": "Emily",
+                "last_name": "Smith",
+                "work_position": "Analyst",
+                "color": "#df532d",
+                "avatar": "https://example.bitrix24.com/upload/main/avatar4.png",
+                "avatar_hr": "https://example.bitrix24.com/upload/main/avatar4_hr.png",
+                "gender": "F",
+                "birthday": "",
+                "extranet": false,
+                "network": false,
+                "bot": false,
+                "connector": false,
+                "external_auth_id": "default",
+                "internal_account": true,
+                "intranet_user": true,
+                "status": "online",
+                "idle": false,
+                "last_activity_date": "2026-03-02T09:30:00+01:00",
+                "mobile_last_date": false,
+                "desktop_last_date": false,
+                "absent": false,
+                "departments": [7, 5],
+                "phones": {
+                    "work_phone": "+12123456789",
+                    "personal_mobile": "+12123456789",
+                    "inner_phone": "22"
+                },
+                "website": "example.com",
+                "email": "emily.smith@example.com",
+                "bot_data": null,
+                "type": "user"
+            },
+            {
+                "id": 5,
+                "active": true,
+                "name": "John Johnson",
+                "first_name": "John",
+                "last_name": "Johnson",
+                "work_position": "Manager",
+                "color": "#048bd0",
+                "avatar": "https://example.bitrix24.com/upload/main/avatar.png",
+                "avatar_hr": "https://example.bitrix24.com/upload/main/avatar_hr.png",
+                "gender": "M",
+                "birthday": "",
+                "extranet": false,
+                "network": false,
+                "bot": false,
+                "connector": false,
+                "external_auth_id": "default",
+                "internal_account": true,
+                "intranet_user": true,
+                "status": "online",
+                "idle": false,
+                "last_activity_date": "2026-03-02T09:30:00+01:00",
+                "mobile_last_date": false,
+                "desktop_last_date": false,
+                "absent": false,
+                "departments": [10],
+                "phones": {
+                    "work_phone": "+12123456788",
+                    "personal_mobile": "+12123456788",
+                    "inner_phone": "21"
+                },
+                "website": "example.com",
+                "email": "user@example.com",
+                "bot_data": null,
+                "type": "user"
+            }
+        ],
+        "time": {
+            "start": 1772449081,
+            "finish": 1772449081.887056,
+            "duration": 0.8870561122894287,
+            "processing": 0,
+            "date_start": "2026-03-02T13:58:01+01:00",
+            "date_finish": "2026-03-02T13:58:01+01:00",
+            "operating_reset_at": 1772449681,
+            "operating": 0
+        }
+    }
+    ```
 
 ### Returned Data
 
@@ -386,6 +458,8 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) 
 [`array`](../../data-types.md) | User data. By default, an object with identifier keys is returned; when `RESULT_TYPE = 'array'`, an array is returned.
+
+If there is no user with a provided `ID`, `null` is returned in place of their data: as the value of their key in the object, or as a separate element in the array. Users outside the extranet groups of the current extranet user are omitted from the response entirely: there is neither a key nor a `null` element for them. If the response contains no users at all, `result` is an empty array `[]`.
 
 The structure of the user object is described in detail [below](#user-object) ||
 || **time**
@@ -408,7 +482,7 @@ The structure of the user object is described in detail [below](#user-object) ||
 || **last_name**
 [`string`](../../data-types.md) | User's last name ||
 || **work_position**
-[`string`](../../data-types.md) | User's job title ||
+[`string`](../../data-types.md) | User's job title or `null` if it is not specified ||
 || **color**
 [`string`](../../data-types.md) | User's color in hex format ||
 || **avatar**
@@ -416,7 +490,9 @@ The structure of the user object is described in detail [below](#user-object) ||
 || **avatar_hr**
 [`string`](../../data-types.md) | Link to the high-resolution avatar ||
 || **gender**
-[`string`](../../data-types.md) | User's gender ||
+[`string`](../../data-types.md) | User's gender. Possible values:
+- `F` — female
+- `M` — male or not specified ||
 || **birthday**
 [`string`](../../data-types.md) | Birthday in `DD-MM` format or an empty string ||
 || **extranet**
@@ -429,12 +505,16 @@ The structure of the user object is described in detail [below](#user-object) ||
 [`boolean`](../../data-types.md) | Open Channels user status ||
 || **external_auth_id**
 [`string`](../../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../../data-types.md) | Indicates a regular Bitrix24 account. `false` for service users: chatbots, Open Channels users, and guests ||
+|| **intranet_user**
+[`boolean`](../../data-types.md) | Indicates a user from the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
-[`string`](../../data-types.md) | User status ||
+[`string`](../../data-types.md) | Always `online`. The actual status of the current user is returned by the [im.user.status.get](./im-user-status-get.md) method ||
 || **idle**
-[`datetime`](../../data-types.md) | User's idle date or `false` ||
+[`boolean`](../../data-types.md) | Always `false` ||
 || **last_activity_date**
-[`datetime`](../../data-types.md) | User's last activity date ||
+[`datetime`](../../data-types.md) | User's last activity date, or `false` if the user has never logged in to Bitrix24. For chatbots, `false` ||
 || **mobile_last_date**
 [`datetime`](../../data-types.md) | User's last activity date in the mobile app or `false` ||
 || **desktop_last_date**
@@ -444,11 +524,16 @@ The structure of the user object is described in detail [below](#user-object) ||
 || **departments**
 [`array`](../../data-types.md) | Array of department identifiers ||
 || **phones**
-[`object`](../../data-types.md) | User's phones or `false` [(detailed description)](#phones) ||
+[`object`](../../data-types.md) | User's phones [(detailed description)](#phones). The object includes only the phone numbers that are specified. If none are specified, `false` ||
 || **bot_data**
-[`object`](../../data-types.md) | Bot data or `null` ||
+[`object`](../../data-types.md) | Chatbot data: code, type, and settings. For a user who is not a chatbot, `null` ||
 || **type**
-[`string`](../../data-types.md) | User type ||
+[`string`](../../data-types.md) | User type. Possible values:
+- `user` — employee or Open Channels user
+- `bot` — chatbot
+- `extranet` — extranet user
+- `collaber` — collab user
+- `guest` — guest ||
 || **website**
 [`string`](../../data-types.md) | User's website ||
 || **email**
@@ -464,6 +549,8 @@ The structure of the user object is described in detail [below](#user-object) ||
 [`string`](../../data-types.md) | Work phone ||
 || **personal_mobile**
 [`string`](../../data-types.md) | Mobile phone ||
+|| **personal_phone**
+[`string`](../../data-types.md) | Personal phone ||
 || **inner_phone**
 [`string`](../../data-types.md) | Internal phone ||
 |#
@@ -484,8 +571,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `INVALID_FORMAT` | A wrong format for the ID field is passed | The `ID` parameter is not provided or is in an incorrect format ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `INVALID_FORMAT` | A wrong format for the ID field is passed | The `ID` parameter is not provided, is in an incorrect format, or contains no positive numbers ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}
@@ -495,5 +582,5 @@ HTTP Status: **400**
 - [{#T}](./im-user-get.md)
 - [{#T}](./im-user-status-set.md)
 - [{#T}](./im-user-status-get.md)
-- [{#T}](./im-user-status-idle-start.md)
-- [{#T}](./im-user-status-idle-end.md)
+- [{#T}](./im-user-status-idle-start.md) — for the previous version of the chat
+- [{#T}](./im-user-status-idle-end.md) — for the previous version of the chat
