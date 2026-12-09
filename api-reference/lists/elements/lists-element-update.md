@@ -15,12 +15,6 @@ Choose a tool for working with an AI agent:
 
 The method `lists.element.update` updates a list element.
 
-{% note warning "" %}
-
-The method completely overwrites the element. Fields whose values are not provided will be cleared.
-
-{% endnote %}
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -34,14 +28,14 @@ The method completely overwrites the element. Fields whose values are not provid
 Standard types:
 - `lists` — universal lists
 - `bitrix_processes` — processes
-- `lists_socnet` — group lists
+- `lists_socnet` — workgroup and project lists, requires the `SOCNET_GROUP_ID` parameter
 
 In the on-premise version, you can also specify the ID of any existing custom information block type. `IBLOCK_ID` or `IBLOCK_CODE` must point to an information block of this type. Access to the operation is determined by the user's standard permissions for the information block, section, or element ||
 || **IBLOCK_ID***
 [`integer`](../../data-types.md) | Identifier of the information block.
 
 The identifier can be obtained using the [lists.get](../lists/lists-get.md) method. ||
-|| **IBLOCK_CODE*** 
+|| **IBLOCK_CODE***
 [`string`](../../data-types.md) | Symbolic code of the information block.
 
 The code can be obtained using the [lists.get](../lists/lists-get.md) method.
@@ -58,6 +52,10 @@ The identifier can be obtained using the [lists.element.get](./lists-element-get
 || **ELEMENT_CODE***
 [`string`](../../data-types.md) | Symbolic code of the element.
 
+If both `ELEMENT_ID` and `ELEMENT_CODE` are passed, the element is searched for by both values. If the code does not match the current one, the method returns the `ERROR_ELEMENT_NOT_FOUND` error, so you cannot assign a new code to an element with this method.
+
+If the element has a code, pass it in every call: when searching only by `ELEMENT_ID`, the method saves the element with an empty code.
+
 The code can be obtained using the [lists.element.get](./lists-element-get.md) method.
 
 {% note info "" %}
@@ -66,14 +64,14 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
 
 {% endnote %} ||
 || **FIELDS***
-[`array`](../../data-types.md) | Array of fields.
+[`object`](../../data-types.md) | Element field values in the format `{"field": "value"}` [(detailed description)](#parametr-fields) ||
+|| **SOCNET_GROUP_ID**
+[`integer`](../../data-types.md) | Identifier of the workgroup or project. Required for the `lists_socnet` type, and the Lists tool must be enabled in the group. Do not pass the parameter for the `lists` and `bitrix_processes` types, otherwise the method returns an access error.
 
-[Detailed description](#parametr-fields) ||
+The identifier can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md), [sonet_group.get](../../sonet-group/sonet-group-get.md), and [sonet_group.user.groups](../../sonet-group/sonet-group-user-groups.md) methods ||
 |#
 
 ### FIELDS Parameter {#parametr-fields}
-
-{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
@@ -83,25 +81,38 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
 || **PREVIEW_PICTURE**
 [`array`](../../data-types.md) \| [`integer`](../../data-types.md) | Preview image, if the field is added to the list. Pass an array of the file name and its contents in [base64](../../files/how-to-upload-files.md), for example `["image.png", "iVBORw0KGgo..."]`.
 
-You can pass a file ID only if it matches the current field value — the image then stays unchanged. Any other ID causes the `ERROR_ELEMENT_FIELD_VALUE` error ||
+If the field is not passed, the current image is retained. You can pass a file ID only if it matches the current field value — the image then stays unchanged. Any other ID causes the `ERROR_ELEMENT_FIELD_VALUE` error ||
 || **DETAIL_PICTURE**
 [`array`](../../data-types.md) \| [`integer`](../../data-types.md) | Detail image, if the field is added to the list. Passed the same way as `PREVIEW_PICTURE` ||
-|| **PROPERTY_PropertyId** | Custom properties.
+|| **PREVIEW_PICTURE_DEL**
+[`string`](../../data-types.md) | Deletes the preview image. Pass `Y` ||
+|| **DETAIL_PICTURE_DEL**
+[`string`](../../data-types.md) | Deletes the detail image. Pass `Y` ||
+|| **IBLOCK_SECTION_ID**
+[`integer`](../../data-types.md) | Identifier of the section to move the element to. `0` moves it to the root of the list.
 
-Any property of the element can be configured as multiple. For multiple properties, pass an array, even if there is only one value.
-  
-To pass a value in a File type field, specify:
-- for File type — [base64](../../files/how-to-upload-files.md) or an array with the name and base64
-- for File type (Drive) — file identifier from Drive
+If the field is not passed, the element stays in its current section.
 
-More about working with files in the article [How to Update and Delete Files](../../files/how-to-update-files.md#lists-element-update)
+The identifier can be obtained using the [lists.section.get](../sections/lists-section-get.md) method ||
+|| **PROPERTY_PropertyId**
+[`string`](../../data-types.md) \| [`array`](../../data-types.md) \| [`object`](../../data-types.md) | Custom property value, where `PropertyId` is the numeric property identifier, for example `PROPERTY_951`.
 
-||
+For a multiple property, pass an array, even if there is only one value. To replace a specific value of a multiple property, pass an object: the key is the value identifier from the [lists.element.get](./lists-element-get.md#property) response, and the value is the new value, for example `{"3743": "15"}`. Values that are not in the object are deleted.
+
+Value formats for each property type are described in the [lists.element.add](./lists-element-add.md#parametr-fields) method.
+
+A File property retains its current files even if it is not passed. Pass new files as an array of the name and the contents in base64. Deletion is described in the article [How to Update and Delete Files](../../files/how-to-update-files.md#lists-element-update) ||
 |#
+
+{% note warning "" %}
+
+The method completely overwrites the element. Values of fields and properties not passed in `FIELDS` are cleared. The exceptions are the element section, the `PREVIEW_PICTURE` and `DETAIL_PICTURE` images, and File properties. File (Drive) properties are cleared like all others. To change a single field, retrieve the current values using the [lists.element.get](./lists-element-get.md) method and pass them together with the new value.
+
+{% endnote %}
 
 {% note info "" %}
 
-You can get data about the list fields using the [lists.field.get](../fields/lists-field-get.md) method.
+In addition to `NAME`, pass all fields marked as required in the list. The types and identifiers of properties are returned by the [lists.field.get](../fields/lists-field-get.md) method.
 
 {% endnote %}
 
@@ -117,7 +128,7 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_ID":6999,"FIELDS":{"NAME":"Test Element (updated)","PROPERTY_951":["1269"]}}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_CODE":"laptop_purchase","FIELDS":{"NAME":"Laptop purchase for the sales department","PROPERTY_951":["15"],"PROPERTY_1003":"2024-12-31 23:59:59"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.element.update
     ```
 
@@ -127,7 +138,7 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_ID":6999,"FIELDS":{"NAME":"Test Element (updated)","PROPERTY_951":["1269"]},"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_CODE":"laptop_purchase","FIELDS":{"NAME":"Laptop purchase for the sales department","PROPERTY_951":["15"],"PROPERTY_1003":"2024-12-31 23:59:59"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.element.update
     ```
 
@@ -147,10 +158,11 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
         params: {
           IBLOCK_TYPE_ID: 'lists',
           IBLOCK_ID: 47,
-          ELEMENT_ID: 6999,
+          ELEMENT_CODE: 'laptop_purchase',
           FIELDS: {
-            NAME: 'Test element (updated)',
-            PROPERTY_951: ['1269'],
+            NAME: 'Laptop purchase for the sales department',
+            PROPERTY_951: ['15'],
+            PROPERTY_1003: '2024-12-31 23:59:59',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -185,10 +197,11 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
             params: {
               IBLOCK_TYPE_ID: 'lists',
               IBLOCK_ID: 47,
-              ELEMENT_ID: 6999,
+              ELEMENT_CODE: 'laptop_purchase',
               FIELDS: {
-                NAME: 'Test element (updated)',
-                PROPERTY_951: ['1269'],
+                NAME: 'Laptop purchase for the sales department',
+                PROPERTY_951: ['15'],
+                PROPERTY_1003: '2024-12-31 23:59:59',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -218,17 +231,18 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "NAME": "Test item (updated)",
+        "NAME": "Laptop purchase for the sales department",
         "PROPERTY_951": [
-            "1269",
+            "15",
         ],
+        "PROPERTY_1003": "2024-12-31 23:59:59",
     }
 
     try:
         bitrix_response = client.lists.element.update(
             iblock_type_id="lists",
             iblock_id=47,
-            element_id=6999,
+            element_code="laptop_purchase",
             fields=fields,
         ).response
         result = bitrix_response.result
@@ -245,6 +259,7 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -256,10 +271,11 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
                 [
                     'IBLOCK_TYPE_ID' => 'lists',
                     'IBLOCK_ID' => 47,
-                    'ELEMENT_ID' => 6999,
+                    'ELEMENT_CODE' => 'laptop_purchase',
                     'FIELDS' => [
-                        'NAME' => 'Test Element (updated)',
-                        'PROPERTY_951' => ["1269"]
+                        'NAME' => 'Laptop purchase for the sales department',
+                        'PROPERTY_951' => ["15"],
+                        'PROPERTY_1003' => "2024-12-31 23:59:59"
                     ]
                 ]
             );
@@ -269,7 +285,6 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
             ->getResult();
 
         echo 'Success: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -285,10 +300,11 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
         {
             IBLOCK_TYPE_ID: 'lists',
             IBLOCK_ID: 47,
-            ELEMENT_ID: 6999,
+            ELEMENT_CODE: 'laptop_purchase',
             FIELDS: {
-                NAME: 'Test Element (updated)',
-                PROPERTY_951: ["1269"]
+                NAME: 'Laptop purchase for the sales department',
+                PROPERTY_951: ["15"],
+                PROPERTY_1003: "2024-12-31 23:59:59"
             }
         },
         function(res) {
@@ -311,10 +327,11 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
         [
             'IBLOCK_TYPE_ID' => 'lists',
             'IBLOCK_ID' => 47,
-            'ELEMENT_ID' => 6999,
+            'ELEMENT_CODE' => 'laptop_purchase',
             'FIELDS' => [
-                'NAME' => 'Test Element (updated)',
-                'PROPERTY_951' => ["1269"]
+                'NAME' => 'Laptop purchase for the sales department',
+                'PROPERTY_951' => ["15"],
+                'PROPERTY_1003' => "2024-12-31 23:59:59"
             ]
         ]
     );
@@ -331,10 +348,11 @@ You can get data about the list fields using the [lists.field.get](../fields/lis
     res, err := client.Core().Call(ctx, "lists.element.update", b24.Params{
     	"IBLOCK_TYPE_ID": "lists",
     	"IBLOCK_ID":      47,
-    	"ELEMENT_ID":     6999,
+    	"ELEMENT_CODE":   "laptop_purchase",
     	"FIELDS": b24.Params{
-    		"NAME":         "Test Element (updated)",
-    		"PROPERTY_951": []string{"1269"},
+    		"NAME":          "Laptop purchase for the sales department",
+    		"PROPERTY_951":  []string{"15"},
+    		"PROPERTY_1003": "2024-12-31 23:59:59",
     	},
     })
     if err != nil {
@@ -387,8 +405,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_ELEMENT_FIELD_VALUE",
-    "error_description":"Writing file values by ID is not supported"
+    "error": "ERROR_ELEMENT_FIELD_VALUE",
+    "error_description": "Writing file values by ID is not supported"
 }
 ```
 
@@ -397,18 +415,32 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided. ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found. ||
-|| `ERROR_ELEMENT_NOT_FOUND` | Element not found | Element with such `ID`/`CODE` not found. ||
-|| `ERROR_UPDATE_ELEMENT` | — | Error updating the element. ||
-|| `ERROR_ELEMENT_FIELD_VALUE` | Writing file values by ID is not supported | A file ID that does not match the current field value was passed in `PREVIEW_PICTURE`, `DETAIL_PICTURE`, or a File property. Pass the file as an array of the name and the contents in base64 ||
-|| `ACCESS_DENIED` | Access denied | Insufficient permissions to update the element. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | The `IBLOCK_TYPE_ID` parameter is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "ELEMENT_ID" is missing | Neither `ELEMENT_ID` nor `ELEMENT_CODE` is passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | The list with the specified `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type, or `SOCNET_GROUP_ID` is passed for a list whose type is not `lists_socnet` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to edit the element ||
+|| `400` | `ACCESS_DENIED` | Access denied | The `FIELDS.IBLOCK_SECTION_ID` section is not found in the list, is not passed as a number, or the user does not have permission to add elements to this section ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group from `SOCNET_GROUP_ID` ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view the lists of the group from `SOCNET_GROUP_ID` or of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_ELEMENT_PARAM_VALUE` | Value of the "ELEMENT_CODE" is not correct | An array or an object is passed in `ELEMENT_CODE` instead of a string ||
+|| `400` | `ERROR_ELEMENT_NOT_FOUND` | Element not found | The element with the specified `ELEMENT_ID` or `ELEMENT_CODE` is not found. If both parameters are passed, they point to different elements or the element code differs from `ELEMENT_CODE` ||
+|| `400` | `ERROR_ELEMENT_FIELD_VALUE` | The field "Name" is required | The `NAME` field or another required list field is not passed. The error text contains the field name ||
+|| `400` | `ERROR_ELEMENT_FIELD_VALUE` | Value of the "Amount" field is not correct | A non-numeric value is passed to a Number property, or an unavailable object is passed to a Link to CRM elements property ||
+|| `400` | `ERROR_ELEMENT_FIELD_VALUE` | Wrong format value of field `PROPERTY_1339`. | Several values are passed to a single String, Number, List, or Link to elements property, or the property value is passed as a nested array. The error text contains the property key ||
+|| `400` | `ERROR_ELEMENT_FIELD_VALUE` | Writing file values by ID is not supported | A file ID that does not match the current field value was passed in `PREVIEW_PICTURE`, `DETAIL_PICTURE`, or a File property. Pass the file as an array of the name and the contents in base64 ||
+|| `400` | `ERROR_UPDATE_ELEMENT` | Invalid "Bind to user" field format | The value failed validation on save, for example a value that is not a user identifier is passed to a Link to employee property. The error text contains the field type name and ends with the HTML tag `<br>` ||
+|| `400` | `ERROR_ADD_ELEMENT` | Workflow constants need to be configured | The list has a workflow that starts automatically when an element is updated, and its constants are not configured ||
+|| `400` | `0` | You do not have enough permissions to edit this record in its current bizproc state | The current workflow status does not allow the user to edit the element. The changes are not saved ||
+|| `400` | `0` | Internal error updating list element. Try updating again. | Internal error while saving the element. Repeat the request ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./lists-element-add.md)
 - [{#T}](./lists-element-get.md)

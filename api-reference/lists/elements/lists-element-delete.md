@@ -28,14 +28,14 @@ The method `lists.element.delete` removes a list element.
 Standard types:
 - `lists` — universal lists
 - `bitrix_processes` — processes
-- `lists_socnet` — group lists
+- `lists_socnet` — workgroup and project lists, requires the `SOCNET_GROUP_ID` parameter
 
 In the on-premise version, you can also specify the ID of any existing custom information block type. `IBLOCK_ID` or `IBLOCK_CODE` must point to an information block of this type. Access to the operation is determined by the user's standard permissions for the information block, section, or element ||
 || **IBLOCK_ID***
 [`integer`](../../data-types.md) | Identifier of the information block.
 
 The identifier can be obtained using the [lists.get](../lists/lists-get.md) method ||
-|| **IBLOCK_CODE*** 
+|| **IBLOCK_CODE***
 [`string`](../../data-types.md) | Symbolic code of the information block.
 
 The code can be obtained using the [lists.get](../lists/lists-get.md) method
@@ -52,6 +52,8 @@ The identifier can be obtained using the [lists.element.get](./lists-element-get
 || **ELEMENT_CODE***
 [`string`](../../data-types.md) | Symbolic code of the element.
 
+If both `ELEMENT_ID` and `ELEMENT_CODE` are passed, the element must match both values, otherwise the method returns the `ERROR_ELEMENT_NOT_FOUND` error.
+
 The code can be obtained using the [lists.element.get](./lists-element-get.md)
 
 {% note info "" %}
@@ -59,11 +61,15 @@ The code can be obtained using the [lists.element.get](./lists-element-get.md)
 At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
 
 {% endnote %} ||
+|| **SOCNET_GROUP_ID**
+[`integer`](../../data-types.md) | Identifier of the workgroup or project. Required for the `lists_socnet` type, and the Lists tool must be enabled in the group. Do not pass the parameter for the `lists` and `bitrix_processes` types, otherwise the method returns an access error.
+
+The identifier can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md), [sonet_group.get](../../sonet-group/sonet-group-get.md), and [sonet_group.user.groups](../../sonet-group/sonet-group-user-groups.md) methods ||
 |#
 
-{% note info "" %}
+{% note warning "" %}
 
-When deleting an element, files from fields of type "File (Drive)" are removed from the drive only if they are not used anywhere else
+The element is deleted permanently. Links to files in File (Drive) properties are deleted together with the element, while the files themselves remain on Drive.
 
 {% endnote %}
 
@@ -191,6 +197,7 @@ When deleting an element, files from fields of type "File (Drive)" are removed f
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -211,7 +218,6 @@ When deleting an element, files from fields of type "File (Drive)" are removed f
             ->getResult();
 
         echo 'Success: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -317,8 +323,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter is missing"
+    "error": "ERROR_ELEMENT_NOT_FOUND",
+    "error_description": "Element not found"
 }
 ```
 
@@ -327,19 +333,29 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found ||
-|| `ERROR_ELEMENT_NOT_FOUND` | Element not found | Element with such `ID`/`CODE` not found ||
-|| `ERROR_DELETE_ELEMENT` | — | Error deleting element ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to update the element ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | The `IBLOCK_TYPE_ID` parameter is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "ELEMENT_ID" is missing | Neither `ELEMENT_ID` nor `ELEMENT_CODE` is passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | The list with the specified `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type, or `SOCNET_GROUP_ID` is passed for a list whose type is not `lists_socnet` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to edit list elements ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group from `SOCNET_GROUP_ID` ||
+|| `400` | `ACCESS_DENIED` | Access denied | Possible reasons:
+- the user does not have permission to delete this element
+- the user does not have permission to view the lists of the group from `SOCNET_GROUP_ID` or of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_ELEMENT_PARAM_VALUE` | Value of the "ELEMENT_CODE" is not correct | An array or an object is passed in `ELEMENT_CODE` instead of a string ||
+|| `400` | `ERROR_ELEMENT_NOT_FOUND` | Element not found | The element with the specified `ELEMENT_ID` or `ELEMENT_CODE` is not found or has already been deleted ||
+|| `400` | `ERROR_UPDATE_ELEMENT` | Unknown error | The element is not deleted, and the reason is not returned. If an event handler canceled the deletion, the error description contains its text ||
+|| `400` | `0` | Internal error deleting list element. Try deleting again. | Internal error while deleting the element. Repeat the request ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./lists-element-add.md)
-- [{#T}](./lists-element-get.md)
 - [{#T}](./lists-element-update.md)
+- [{#T}](./lists-element-get.md)
 - [{#T}](./lists-element-get-file-url.md)

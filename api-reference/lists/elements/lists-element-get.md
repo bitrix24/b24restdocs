@@ -28,14 +28,14 @@ The method `lists.element.get` returns an element or a list of elements.
 Standard types:
 - `lists` — universal lists
 - `bitrix_processes` — processes
-- `lists_socnet` — group lists
+- `lists_socnet` — workgroup and project lists, requires the `SOCNET_GROUP_ID` parameter
 
 In the on-premise version, you can also specify the ID of any existing custom information block type. `IBLOCK_ID` or `IBLOCK_CODE` must point to an information block of this type. Access to the operation is determined by the user's standard permissions for the information block, section, or element ||
 || **IBLOCK_ID***
 [`integer`](../../data-types.md) | Identifier of the information block.
 
 The identifier can be obtained using the [lists.get](../lists/lists-get.md) method ||
-|| **IBLOCK_CODE*** 
+|| **IBLOCK_CODE***
 [`string`](../../data-types.md) | Symbolic code of the information block.
 
 The code can be obtained using the [lists.get](../lists/lists-get.md) method
@@ -46,103 +46,85 @@ At least one of the parameters must be specified: `IBLOCK_ID` or `IBLOCK_CODE`
 
 {% endnote %} ||
 || **ELEMENT_ID**
-[`integer`](../../data-types.md) | Identifier of the element.
+[`integer`](../../data-types.md) | Identifier of the element. Pass it to retrieve a single element.
 
-The identifier can be obtained using the [lists.element.get](./lists-element-get.md) method ||
+The identifier is returned by the [lists.element.add](./lists-element-add.md) method when the element is created ||
 || **ELEMENT_CODE**
-[`string`](../../data-types.md) | Symbolic code of the element.
+[`string`](../../data-types.md) | Symbolic code of the element. Pass it to retrieve a single element by its code.
 
-The code can be obtained using the [lists.element.get](./lists-element-get.md) method
+If both `ELEMENT_ID` and `ELEMENT_CODE` are passed, the element must match both values ||
+|| **SOCNET_GROUP_ID**
+[`integer`](../../data-types.md) | Identifier of the workgroup or project. Required for the `lists_socnet` type, and the Lists tool must be enabled in the group. Do not pass the parameter for the `lists` and `bitrix_processes` types, otherwise the method returns an access error.
 
-{% note info "" %}
-
-To retrieve element data, at least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
-
-{% endnote %} ||
+The identifier can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md), [sonet_group.get](../../sonet-group/sonet-group-get.md), and [sonet_group.user.groups](../../sonet-group/sonet-group-user-groups.md) methods ||
 || **SELECT**
-[`array`](../../data-types.md) | An array containing a list of fields to select. If no fields are specified, all available fields are returned by default.
+[`array`](../../data-types.md) | List of fields to return. If the parameter is not passed, all list fields and filled properties are returned.
 
-Available fields:
+Fields that can always be selected:
 - `ID` — element identifier
-- `CODE` — element code
+- `IBLOCK_ID` — list identifier
 - `NAME` — element name
-- `IBLOCK_SECTION_ID` — identifier of the section to which the element is added
+- `IBLOCK_SECTION_ID` — identifier of the section the element is in
 - `CREATED_BY` — identifier of the user who created the element
-- `CREATED_USER_NAME` — name of the user who created the element (deprecated)
-- `ACTIVE_TO` — end date of activity (deprecated)
-- `BP_PUBLISHED` — publication within the business process (deprecated)
+- `BP_PUBLISHED` — flag of publication within the workflow
+- `CODE` — symbolic code of the element
+
+Fields that are returned only if they are added to the list:
 - `DATE_CREATE` — element creation date
-- `PREVIEW_TEXT` — preview text (deprecated)
-- `DETAIL_TEXT` — detailed text (deprecated)
-- `SORT` — sorting
-- `PREVIEW_TEXT_TYPE` — type of preview text (deprecated)
-- `DETAIL_TEXT_TYPE` — type of detailed text (deprecated)
-- `PROPERTY_PropertyId` — custom properties
+- `TIMESTAMP_X` — element modification date
+- `MODIFIED_BY` — identifier of the user who modified the element
+- `CREATED_USER_NAME`, `USER_NAME` — names of the users who created and modified the element, returned together with the Created by and Modified by fields
+- `ACTIVE_FROM`, `ACTIVE_TO` — activity start and end dates
+- `SORT` — sort index
+- `PREVIEW_TEXT`, `DETAIL_TEXT` — preview text and detailed text
+- `PREVIEW_PICTURE`, `DETAIL_PICTURE` — image identifiers
 
-  The property identifier can be obtained using the [lists.field.get](../fields/lists-field-get.md) method.
+Specify properties in the `PROPERTY_PropertyId` format, where `PropertyId` is the numeric property identifier. The symbolic property code is not supported in `SELECT`. The property identifier can be obtained using the [lists.field.get](../fields/lists-field-get.md) method.
 
-The `ID` field is always returned. The method skips fields and properties that are not in the list without an error
-|| 
+The `ID` field is always returned. The method skips fields and properties that are not in the list without an error ||
 || **FILTER**
-[`object`] | An object for filtering element fields in the format `{"field_1": "value_1", ... "field_N": "value_N"}`. The filterable field can take the following values:
+[`object`](../../data-types.md) | Element selection conditions in the format `{"field": "value"}`. If `ELEMENT_ID`, `ELEMENT_CODE`, and `FILTER` are not passed, the method returns all elements of the list.
 
+Fields for filtering:
 - `ID` — element identifier
 - `NAME` — element name
-- `IBLOCK_SECTION_ID` — identifier of the section to which the element is added
+- `SECTION_ID` — section identifier. The `IBLOCK_SECTION_ID` field is not supported in the filter
 - `CREATED_BY` — identifier of the user who created the element
-- `ACTIVE_TO` — end date of activity (deprecated)
-- `BP_PUBLISHED` — publication within the business process (deprecated)
+- `MODIFIED_BY` — identifier of the user who modified the element
 - `DATE_CREATE` — element creation date
-- `PREVIEW_TEXT` — preview text (deprecated)
-- `DETAIL_TEXT` — detailed text (deprecated)
-- `SORT` — sorting
-- `PREVIEW_TEXT_TYPE` — type of preview text (deprecated)
-- `DETAIL_TEXT_TYPE` — type of detailed text (deprecated)
-- `PROPERTY_PropertyId` — custom properties
+- `TIMESTAMP_X` — element modification date
+- `SORT` — sort index
+- `ACTIVE_FROM`, `ACTIVE_TO` — activity start and end dates
+- `PREVIEW_TEXT`, `DETAIL_TEXT` — preview text and detailed text
+- `PROPERTY_PropertyId` or `PROPERTY_CODE` — custom property by numeric identifier or symbolic code
 
-  The property identifier can be obtained using the [lists.field.get](../fields/lists-field-get.md) method.
+Pass dates in ISO 8601 format, for example `2025-01-01T00:00:00+01:00`, or `2025-01-01`.
 
-An additional prefix can be assigned to the key to specify the filter behavior. Possible prefix values:
-- `>=` — greater than or equal to
-- `>` — greater than
-- `<=` — less than or equal to
-- `<` — less than
-- `=` — equal, exact match. Used by default
-- `!=`, `!` — not equal
-- `@` — IN, an array is passed as the value
-- `!@` — NOT IN, an array is passed as the value
-- `%` — LIKE, substring search. The `%` character should not be included in the filter value. The search looks for the substring in any position of the string
-- `=%` — LIKE, substring search. The `%` character should be included in the value. Examples:
-    - `"mol%"` — searches for values starting with "mol"
-    - `"%mol"` — searches for values ending with "mol"
-    - `"%mol%"` — searches for values where "mol" can be in any position
-- `!%` — NOT LIKE, substring search. The `%` character should not be included in the filter value. The search goes from both sides
-- `!=%` — NOT LIKE, substring search. The `%` character should be included in the value. Examples:
-    - `"mol%"` — searches for values not starting with "mol"
-    - `"%mol"` — searches for values not ending with "mol"
-    - `"%mol%"` — searches for values where the substring "mol" is not present in any position
+The prefix before the field name sets the condition:
+- no prefix — equal. For strings, you can use the `%` mask: `"laptop%"` finds values that start with "laptop". If you pass an array, the method finds elements with any of the values
+- `=` — exact match
+- `!` — not equal
+- `>`, `>=`, `<`, `<=` — greater than, greater than or equal to, less than, less than or equal to
+- `><` — within a range, the value is passed as an array `[from, to]`
+- `!><` — outside a range, the value is passed as an array `[from, to]`
+- `%` — contains a substring, case-insensitive. The `%` character should not be included in the value
+- `!%` — does not contain a substring
 
-The `ID` field supports the prefixes `=`, `!`, `>`, `>=`, `<`, `<=`. The `!=`, `@`, `!@`, `=%`, and `!=%` operators are not supported for this field. If an unsupported operator is specified, the method returns the `ERROR_ARGUMENT` error.
+The method accepts the `*` prefix without an error, but finds only values that fully match the string, case-insensitive. To search by part of a string, use `%`.
 
-The filter `{"FILTER": {">=ID": 6983}}` returns elements with IDs greater than or equal to `6983`. To retrieve a specific element, specify its identifier in the `ELEMENT_ID` parameter.
-
-If no element identifier is provided and no filtering conditions are specified, all elements of the list will be returned
+The method does not support the `!=`, `@`, `!@`, `=%`, and `!=%` prefixes and returns the `ERROR_ARGUMENT` error. To select by a list of values, pass an array without a prefix: `{"ID": [6983, 6999]}`
 ||
 || **ELEMENT_ORDER**
-[`object`](../../data-types.md) | An object for sorting element fields in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
+[`object`](../../data-types.md) | Sorting in the format `{"field": "direction"}`. By default, elements are sorted by `ID` in ascending order.
 
-The sorting direction can take the following values:
+Sorting direction:
 - `asc` — ascending
 - `desc` — descending
-  
-Sorting of multiple properties, as well as properties of the following types, is not supported:
-- `S:Money` — money type
-- `PREVIEW_TEXT`
-- `DETAIL_TEXT`
-- `S:ECrm` — binding to CRM elements
-- `S:map_yandex` — binding to a maps service
-- `S:DiskFile` — File type (Drive)
-- `IBLOCK_SECTION_ID` ||
+- `nulls,asc`, `asc,nulls`, `nulls,desc`, `desc,nulls` — ascending or descending, with empty values first or last
+
+You can sort by `ID`, system list fields, and single properties. Sorting is not supported for multiple properties, the `IBLOCK_SECTION_ID`, `PREVIEW_TEXT`, `DETAIL_TEXT`, `PREVIEW_PICTURE`, and `DETAIL_PICTURE` fields, the `BIZPROC` Workflows and `COMMENTS` Comments service fields, and properties of the `S:Money` Money, `S:ECrm` Link to CRM elements, `S:map_yandex` Binding to a maps service, and `S:DiskFile` File (Drive) types.
+
+The method skips unsupported fields and directions without an error ||
 || **start**
 [`integer`](../../data-types.md) | This parameter is used to manage pagination.
 
@@ -167,7 +149,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_ID":6999,"SELECT":["ID","CODE","NAME","IBLOCK_SECTION_ID","DATE_CREATE","PROPERTY_951","PROPERTY_1003"],"FILTER":{"NAME":"%Test%","<=DATE_CREATE":"2025-12-31",">=DATE_CREATE":"2025-01-01"},"ELEMENT_ORDER":{"NAME":"asc"},"start":0}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"SELECT":["ID","CODE","NAME","IBLOCK_SECTION_ID","DATE_CREATE","PROPERTY_951","PROPERTY_1003"],"FILTER":{"NAME":"%laptop%","<=DATE_CREATE":"2025-12-31",">=DATE_CREATE":"2025-01-01"},"ELEMENT_ORDER":{"NAME":"asc"},"start":0}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.element.get
     ```
 
@@ -177,7 +159,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_ID":6999,"SELECT":["ID","CODE","NAME","IBLOCK_SECTION_ID","DATE_CREATE","PROPERTY_951","PROPERTY_1003"],"FILTER":{"NAME":"%Test%","<=DATE_CREATE":"2025-12-31",">=DATE_CREATE":"2025-01-01"},"ELEMENT_ORDER":{"NAME":"asc"},"start":0,"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"SELECT":["ID","CODE","NAME","IBLOCK_SECTION_ID","DATE_CREATE","PROPERTY_951","PROPERTY_1003"],"FILTER":{"NAME":"%laptop%","<=DATE_CREATE":"2025-12-31",">=DATE_CREATE":"2025-01-01"},"ELEMENT_ORDER":{"NAME":"asc"},"start":0,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.element.get
     ```
 
@@ -195,11 +177,13 @@ The formula for calculating the `start` parameter value:
     type ElementData = {
       ID: string
       NAME: string
-      CODE: string
+      CODE: string | null
       IBLOCK_SECTION_ID: string | null
-      CREATED_BY: string
-      PROPERTY_951: Record<string, string>
-      PROPERTY_1003: Record<string, string>
+      // Comes only if the list has the "Created on" field
+      DATE_CREATE?: string
+      // Properties without values are not returned
+      PROPERTY_951?: Record<string, string>
+      PROPERTY_1003?: Record<string, string>
     }
 
     try {
@@ -213,7 +197,6 @@ The formula for calculating the `start` parameter value:
         params: {
           IBLOCK_TYPE_ID: 'lists',
           IBLOCK_ID: 47,
-          ELEMENT_ID: 6999,
           SELECT: [
             'ID',
             'CODE',
@@ -224,7 +207,7 @@ The formula for calculating the `start` parameter value:
             'PROPERTY_1003',
           ],
           FILTER: {
-            NAME: '%Test%',
+            NAME: '%laptop%',
             '>=DATE_CREATE': '2025-01-01',
             '<=DATE_CREATE': '2025-12-31',
           },
@@ -270,7 +253,6 @@ The formula for calculating the `start` parameter value:
             params: {
               IBLOCK_TYPE_ID: 'lists',
               IBLOCK_ID: 47,
-              ELEMENT_ID: 6999,
               SELECT: [
                 'ID',
                 'CODE',
@@ -281,7 +263,7 @@ The formula for calculating the `start` parameter value:
                 'PROPERTY_1003',
               ],
               FILTER: {
-                NAME: '%Test%',
+                NAME: '%laptop%',
                 '>=DATE_CREATE': '2025-01-01',
                 '<=DATE_CREATE': '2025-12-31',
               },
@@ -313,6 +295,8 @@ The formula for calculating the `start` parameter value:
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
@@ -326,8 +310,8 @@ The formula for calculating the `start` parameter value:
         "PROPERTY_1003",
     ]
 
-    filter = {
-        "NAME": "%Test%",
+    element_filter = {
+        "NAME": "%laptop%",
         "<=DATE_CREATE": "2025-12-31",
         ">=DATE_CREATE": "2025-01-01",
     }
@@ -340,9 +324,8 @@ The formula for calculating the `start` parameter value:
         bitrix_response = client.lists.element.get(
             iblock_type_id='lists',
             iblock_id=47,
-            element_id=6999,
             select=select,
-            filter=filter,
+            filter=element_filter,
             element_order=element_order,
             start=0,
         ).response
@@ -360,6 +343,37 @@ The formula for calculating the `start` parameter value:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
+    `as_list` example: retrieving all pages as one list
+
+    ```python
+    bitrix_response = client.lists.element.get(
+        iblock_type_id='lists',
+        iblock_id=47,
+        select=select,
+        filter=element_filter,
+        element_order=element_order,
+    ).as_list().response
+
+    for element in bitrix_response.result:
+        print(element["ID"], element["NAME"])
+    ```
+
+    `as_list_fast` example: iterating by `ID` without custom sorting
+
+    ```python
+    # Do not pass ELEMENT_ORDER and start: the SDK sets the order and pages
+    bitrix_response = client.lists.element.get(
+        iblock_type_id='lists',
+        iblock_id=47,
+        select=select,
+        filter=element_filter,
+    ).as_list_fast(descending=True).response
+
+    for element in bitrix_response.result:
+        print(element["ID"], element["NAME"])
+    ```
+
 - PHP
 
     ```php
@@ -371,7 +385,6 @@ The formula for calculating the `start` parameter value:
                 [
                     'IBLOCK_TYPE_ID' => 'lists',
                     'IBLOCK_ID' => 47,
-                    'ELEMENT_ID' => 6999,
                     'SELECT' => [
                         'ID',
                         'CODE',
@@ -382,7 +395,7 @@ The formula for calculating the `start` parameter value:
                         'PROPERTY_1003'
                     ],
                     'FILTER' => [
-                        'NAME' => '%Test%',
+                        'NAME' => '%laptop%',
                         '>=DATE_CREATE' => '2025-01-01',
                         '<=DATE_CREATE' => '2025-12-31'
                     ],
@@ -398,7 +411,6 @@ The formula for calculating the `start` parameter value:
             ->getResult();
 
         echo 'Success: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -414,24 +426,24 @@ The formula for calculating the `start` parameter value:
         {
             IBLOCK_TYPE_ID: 'lists',
             IBLOCK_ID: 47,
-            ELEMENT_ID: 6999,
             SELECT: [
                 'ID',
                 'CODE',
                 'NAME',
-                `IBLOCK_SECTION_ID`,
+                'IBLOCK_SECTION_ID',
                 'DATE_CREATE',
                 'PROPERTY_951',
                 'PROPERTY_1003'
             ],
             FILTER: {
-                NAME: '%Test%',
+                NAME: '%laptop%',
                 '>=DATE_CREATE': '2025-01-01',
                 '<=DATE_CREATE': '2025-12-31'
             },
             ELEMENT_ORDER: {
                 NAME: 'asc'
-            }
+            },
+            start: 0
         },
         function(res) {
             if (res.error()) {
@@ -457,7 +469,6 @@ The formula for calculating the `start` parameter value:
         [
             'IBLOCK_TYPE_ID' => 'lists',
             'IBLOCK_ID' => 47,
-            'ELEMENT_ID' => 6999,
             'SELECT' => [
                 'ID',
                 'CODE',
@@ -468,7 +479,7 @@ The formula for calculating the `start` parameter value:
                 'PROPERTY_1003'
             ],
             'FILTER' => [
-                'NAME' => '%Test%',
+                'NAME' => '%laptop%',
                 '>=DATE_CREATE' => '2025-01-01',
                 '<=DATE_CREATE' => '2025-12-31'
             ],
@@ -491,10 +502,9 @@ The formula for calculating the `start` parameter value:
     res, err := client.Core().Call(ctx, "lists.element.get", b24.Params{
     	"IBLOCK_TYPE_ID": "lists",
     	"IBLOCK_ID":      47,
-    	"ELEMENT_ID":     6999,
     	"SELECT":         []string{"ID", "CODE", "NAME", "IBLOCK_SECTION_ID", "DATE_CREATE", "PROPERTY_951", "PROPERTY_1003"},
     	"FILTER": b24.Params{
-    		"NAME":          "%Test%",
+    		"NAME":          "%laptop%",
     		"<=DATE_CREATE": "2025-12-31",
     		">=DATE_CREATE": "2025-01-01",
     	},
@@ -508,10 +518,13 @@ The formula for calculating the `start` parameter value:
     }
 
     var items []struct {
-    	ID        b24.ID `json:"ID"`
-    	Name      string `json:"NAME"`
-    	CreatedBy string `json:"CREATED_BY"`
-    	Code      string `json:"CODE"`
+    	ID              b24.ID            `json:"ID"`
+    	Name            string            `json:"NAME"`
+    	Code            *string           `json:"CODE"`
+    	IblockSectionID *string           `json:"IBLOCK_SECTION_ID"`
+    	DateCreate      string            `json:"DATE_CREATE,omitempty"`
+    	Property951     map[string]string `json:"PROPERTY_951,omitempty"`
+    	Property1003    map[string]string `json:"PROPERTY_1003,omitempty"`
     }
     if err := json.Unmarshal(res.Result, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -531,21 +544,31 @@ HTTP Status: **200**
 {
     "result": [
         {
-        "ID": "6999",
-        "NAME": "Test Element",
-        "IBLOCK_SECTION_ID": null,
-        "CREATED_BY": "1269",
-        "CODE": "test_element",
-        "PROPERTY_951": {
-            "3743": "1269",
-            "3745": "1271"
+            "ID": "6999",
+            "NAME": "Laptop purchase",
+            "IBLOCK_SECTION_ID": null,
+            "CODE": "laptop_purchase",
+            "DATE_CREATE": "11/19/2025 01:59:20 pm",
+            "PROPERTY_1003": {
+                "3747": "12/31/2024 11:59:59 pm"
+            },
+            "PROPERTY_951": {
+                "3743": "15",
+                "3745": "27"
+            }
         },
-        "PROPERTY_1003": {
-            "3747": "12/31/2024 11:59:59 pm"
-        }
+        {
+            "ID": "7011",
+            "NAME": "Laptop purchase for accounting",
+            "IBLOCK_SECTION_ID": "13",
+            "CODE": "laptop_purchase_accounting",
+            "DATE_CREATE": "11/18/2025 10:15:42 am",
+            "PROPERTY_951": {
+                "3761": "15"
+            }
         }
     ],
-    "total": 1,
+    "total": 2,
     "time": {
         "start": 1763656328,
         "finish": 1763656328.442951,
@@ -567,14 +590,16 @@ HTTP Status: **200**
 || **result**
 [`array`](../../data-types.md) | An array of elements. If `ELEMENT_ID` or `ELEMENT_CODE` is passed, the array contains one element [(detailed description)](#element).
 
-An empty array means that there are no elements in the list, the elements do not match the filter, or there is no element with the specified `ELEMENT_ID`. In this case, the method does not return an error ||
+An empty array means that there are no elements in the list, the elements do not match the filter, or there is no element with the specified `ELEMENT_ID` or `ELEMENT_CODE`. For a nonexistent element, an empty array is returned to a user with permission to read the entire list. If the user has permissions only for individual elements, the method returns the `ACCESS_DENIED` error ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next page. Returned if more elements are found than fit on the current page ||
 || **total**
 [`integer`](../../data-types.md) | Total number of elements found. If there are no elements, the field is not returned ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
-#### Element result {#element}
+#### Element of the result Array {#element}
 
 The set of fields depends on `SELECT` and on the fields added to the list. If `SELECT` is not passed, the response contains the `ID`, `IBLOCK_ID`, `NAME`, `IBLOCK_SECTION_ID`, `CREATED_BY`, `BP_PUBLISHED`, and `CODE` fields, the other system fields of the list, and all properties that have values. Field values are returned as strings.
 
@@ -602,14 +627,16 @@ The set of fields depends on `SELECT` and on the fields added to the list. If `S
 - `Y` — published
 - `N` — not published ||
 || **CODE**
-[`string`](../../data-types.md) | Symbolic code of the element. `null` if the code is not set ||
+[`string`](../../data-types.md) | Symbolic code of the element. `null` or an empty string if the code is not set ||
 || **DATE_CREATE**
 [`string`](../../data-types.md) | Element creation date in the Bitrix24 format, for example `12/09/2025 12:49:30 pm`. Returned if the list has the "Create date" field ||
 || **PROPERTY_PropertyId**
 [`object`](../../data-types.md) | Values of the custom property with the `PropertyId` identifier [(detailed description)](#property) ||
 |#
 
-The `ACTIVE_FROM`, `ACTIVE_TO`, `SORT`, `PREVIEW_TEXT`, `DETAIL_TEXT`, `PREVIEW_TEXT_TYPE`, and `DETAIL_TEXT_TYPE` fields are returned if they are added to the list.
+The `TIMESTAMP_X`, `ACTIVE_FROM`, `ACTIVE_TO`, `SORT`, `PREVIEW_TEXT`, `DETAIL_TEXT`, `PREVIEW_PICTURE`, and `DETAIL_PICTURE` fields are returned if they are added to the list.
+
+If a property is specified in `ELEMENT_ORDER`, the service sorting fields `PROPERTY_PropertyId_VALUE` and `PROPERTY_PropertyId_VALUE_ID` are added to each element, and for a Number property also `PROPERTY_PropertyId_VALUE_NUM`. They are returned even if the property is not in `SELECT`.
 
 #### Property Values PROPERTY_PropertyId {#property}
 
@@ -618,16 +645,16 @@ Property values are returned as an object: the key is the identifier of the prop
 ```json
 {
     "PROPERTY_951": {
-        "3743": "1269",
-        "3745": "1271"
+        "3743": "15",
+        "3745": "27"
     }
 }
 ```
 
-In the example, property `951` of the "Bind to employee" type stores two values: employees `1269` and `1271`. The values have the identifiers `3743` and `3745`.
+In the example, property `951` of the "Bind to employee" type stores two values: employees `15` and `27`. The values have the identifiers `3743` and `3745`.
 
 The value format depends on the property type:
-- `S`, `N`, `L`, `E`, `S:employee`, `S:ECrm` — a string with the value or the identifier of the list option, element, employee, or CRM object
+- `S`, `N`, `L`, `E`, `S:employee`, `S:ECrm` — a string with the value or the identifier of the list option, element, employee, or CRM object. A number is returned as a string with a dot, for example `"12.5"`
 - `S:Date`, `S:DateTime` — a string with a date in the Bitrix24 format
 - `F` — a string with the file identifier. The [lists.element.get.file.url](./lists-element-get-file-url.md) method returns a link to the file
 - `S:DiskFile` — an array of identifiers of attached Drive files
@@ -640,8 +667,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter is missing"
+    "error": "ERROR_ARGUMENT",
+    "error_description": "Filter operation not allowed: @"
 }
 ```
 
@@ -651,9 +678,16 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter is missing ||
-|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found ||
-|| `400` | `ACCESS_DENIED` | Access denied | Insufficient permissions to read the collection of elements or the element with the specified `ELEMENT_ID`/`ELEMENT_CODE` ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | The `IBLOCK_TYPE_ID` parameter is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | The list with the specified `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type, or `SOCNET_GROUP_ID` is passed for a list whose type is not `lists_socnet` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to read list elements or the element with the specified `ELEMENT_ID` or `ELEMENT_CODE` ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group from `SOCNET_GROUP_ID` ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view the lists of the group from `SOCNET_GROUP_ID` or of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_ARGUMENT` | Filter operation not allowed: @ | An unsupported prefix is passed in `FILTER`. The error text contains the passed prefix ||
+|| `400` | `ERROR_ARGUMENT` | Filter field not allowed: IBLOCK_SECTION_ID | A field that cannot be used for filtering is passed in `FILTER`. The error text contains the field name ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

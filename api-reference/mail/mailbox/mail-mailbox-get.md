@@ -1,4 +1,4 @@
-# Get mailbox mail.mailbox.get
+# Get a Mailbox mail.mailbox.get
 
 {% note tip "" %}
 
@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`mail`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with access to the mailbox
+> Who can execute the method: the mailbox owner or a user who has been granted access to the mailbox
 
 {% note info "" %}
 
@@ -33,14 +33,16 @@ The `mail.mailbox.get` method retrieves a mailbox by its identifier.
 
 The identifier can be obtained using the [mail.mailbox.list](./mail-mailbox-list.md) method. ||
 || **select**
-[`array`](../../data-types.md) | A list of mailbox fields to be returned.
+[`array`](../../data-types.md) | A list of mailbox fields. The method validates the field names and returns an error for an unknown field, but the response always contains all fields.
 
 Available fields:
 - `id` — mailbox identifier
 - `name` — mailbox name
-- `email` — email address
+- `email` — mailbox address
 - `senderName` — sender name ||
 |#
+
+The method finds only active IMAP mailboxes that the user has access to. For a disabled mailbox, another user's mailbox without shared access, and a non-existent `id`, the method returns the same error `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`.
 
 ## Code Examples
 
@@ -62,7 +64,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":1,"select":["id","name","email","senderName"]}' \
+    -d '{"id":15,"select":["id","name","email","senderName"]}' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/mail.mailbox.get
     ```
 
@@ -72,7 +74,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":1,"select":["id","name","email","senderName"],"auth":"**put_access_token_here**"}' \
+    -d '{"id":15,"select":["id","name","email","senderName"],"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/api/mail.mailbox.get
     ```
 
@@ -100,7 +102,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
       const response = await $b24.actions.v3.call.make<MailboxGetResult>({
         method: 'mail.mailbox.get',
         params: {
-          id: 1,
+          id: 15,
           select: [
             'id',
             'name',
@@ -138,7 +140,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
           const response = await $b24.actions.v3.call.make({
             method: 'mail.mailbox.get',
             params: {
-              id: 1,
+              id: 15,
               select: [
                 'id',
                 'name',
@@ -172,6 +174,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
+    # client = Client(bitrix_token, prefer_version=3)
+    # mail methods are available only with a REST 3.0 client
+
     select = [
         "id",
         "name",
@@ -181,7 +186,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
     try:
         bitrix_response = client.mail.mailbox.get(
-            bitrix_id=1,
+            bitrix_id=15,
             select=select,
         ).response
         result = bitrix_response.result
@@ -198,9 +203,10 @@ The new API call differs by adding the `/api/` segment to the request URL:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     try {
@@ -209,7 +215,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
             ->call(
                 'mail.mailbox.get',
                 [
-                    'id' => 1,
+                    'id' => 15,
                     'select' => [
                         'id',
                         'name',
@@ -233,13 +239,13 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```js
     BX24.callMethod(
         'mail.mailbox.get',
         {
-            id: 1,
+            id: 15,
             select: [
                 'id',
                 'name',
@@ -247,16 +253,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
                 'senderName'
             ]
         },
-        function(result){
-            console.info(result.data());
-            console.log(result);
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
         }
     );
     ```
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -264,7 +272,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     $result = CRest::call(
         'mail.mailbox.get',
         [
-            'id' => 1,
+            'id' => 15,
             'select' => [
                 'id',
                 'name',
@@ -284,7 +292,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "mail.mailbox.get", b24.Params{
-    	"id":     1,
+    	"id":     15,
     	"select": []string{"id", "name", "email", "senderName"},
     }, b24.WithIdempotent())
     if err != nil {
@@ -319,20 +327,20 @@ HTTP status: **200**
 {
     "result": {
         "item": {
-            "id": 1,
-            "name": "Work email",
-            "email": "user@example.com",
-            "senderName": "John Smith"
+            "id": 15,
+            "name": "sales@example.com",
+            "email": "sales@example.com",
+            "senderName": "Sales Department"
         }
     },
     "time": {
-        "start": 1779819427,
-        "finish": 1779819427.356922,
-        "duration": 0.356921911239624,
+        "start": 1796745315,
+        "finish": 1796745315.412871,
+        "duration": 0.4128708839416504,
         "processing": 0,
-        "date_start": "2026-05-26T21:17:07+03:00",
-        "date_finish": "2026-05-26T21:17:07+03:00",
-        "operating_reset_at": 1779820027,
+        "date_start": "2026-12-08T16:55:15+01:00",
+        "date_finish": "2026-12-08T16:55:15+01:00",
+        "operating_reset_at": 1796745915,
         "operating": 0
     }
 }
@@ -346,7 +354,15 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Response data object ||
 || **item**
-[`object`](../../data-types.md) | Mailbox object. The response structure depends on `select` ||
+[`object`](../../data-types.md) | Mailbox object. All fields are returned regardless of `select` ||
+|| **id**
+[`integer`](../../data-types.md) | Mailbox identifier ||
+|| **name**
+[`string`](../../data-types.md) | Mailbox name. By default, it matches the mailbox address ||
+|| **email**
+[`string`](../../data-types.md) | Mailbox address ||
+|| **senderName**
+[`string`](../../data-types.md) | Sender name specified in the mailbox settings. If the name is not specified, an empty string `""` is returned ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
@@ -359,7 +375,7 @@ HTTP status: **400**
 {
     "error": {
         "code": "BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION",
-        "message": "Record with ID = `1` not found"
+        "message": "Entity with ID 999 was not found."
     }
 }
 ```
@@ -373,15 +389,7 @@ Error code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `id` | Mandatory field `id` is not specified | Add `id` to the request body ||
-|#
-
-#### Access Errors
-Error code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
-
-#|
-|| **Field** | **Error description** | **How to fix** ||
-|| `-` | Access denied | Check user permissions and `mail` scope ||
+|| `id` | Required field `id` is missing | Add `id` to the request body ||
 |#
 
 #### Data Not Found Errors
@@ -389,7 +397,30 @@ Error code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `id` | Record with the specified identifier not found | Specify the identifier of an existing object ||
+|| `id` | Entity with ID `999` was not found | The mailbox does not exist, is disabled, or the user has no access to it. The method treats a non-numeric `id` value, such as `abc`, as `0` and returns the same error with ID `0`. Retrieve the identifier with the [mail.mailbox.list](./mail-mailbox-list.md) method ||
+|#
+
+#### Errors in the select Parameter
+Error code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `select` | Unknown field `foo` found in entity `MailboxDto` | Pass only the fields listed in the `select` parameter ||
+|#
+
+Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `select` | Invalid field in `select`: `["id"]` | A `select` element is an array or an object, for example `{"select":[["id"]]}` or `{"select":[{"a":"id"}]}`. Pass a flat array of strings: `["id","email"]` ||
+|#
+
+#### Access Errors
+Error code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `-` | Access denied | Check that the application or webhook has the `mail` scope ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}
@@ -397,5 +428,7 @@ Error code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
 ## Continue Learning
 
 - [{#T}](./mail-mailbox-list.md)
+- [{#T}](./mail-mailbox-senders.md)
 - [{#T}](./mail-mailbox-field-list.md)
+- [{#T}](../message/mail-message-list.md)
 - [{#T}](./index.md)

@@ -1,4 +1,4 @@
-# Create a universal list lists.add
+# Create a Universal List lists.add
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`lists`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a Bitrix24 administrator or a user with permission to manage lists of this type; for group lists, the group owner
 
-The `lists.add` method creates a universal list.
+The `lists.add` method creates a universal list and returns its identifier.
 
 ## Method Parameters
 
@@ -23,36 +23,37 @@ The `lists.add` method creates a universal list.
 || **Name**
 `type` | **Description** ||
 || **IBLOCK_TYPE_ID***
-[`string`](../../data-types.md) | Identifier of the information block type. Possible values: 
-- `lists` — list information block type 
-- `bitrix_processes` — processes information block type 
-- `lists_socnet` — group lists information block type ||
-|| **IBLOCK_CODE*** 
-[`string`](../../data-types.md) | Symbolic code of the information block ||
+[`string`](../../data-types.md) | Identifier of the information block type. Possible values:
+- `lists` — universal lists
+- `bitrix_processes` — processes
+- `lists_socnet` — workgroup and project lists, requires the `SOCNET_GROUP_ID` parameter ||
+|| **IBLOCK_CODE***
+[`string`](../../data-types.md) | Symbolic code of the new list. The code must be unique among all information blocks of any type in Bitrix24; the check is case-insensitive.
+
+You can pass the list by its code in the `IBLOCK_CODE` parameter of other `lists.*` methods ||
 || **SOCNET_GROUP_ID**
-[`integer`](../../data-types.md) | Group identifier. Use this parameter if you want to add the list to a group.
+[`integer`](../../data-types.md) | Identifier of the workgroup or project. Required for the `lists_socnet` type; the Lists tool must be enabled in the group. Do not pass this parameter for the `lists` and `bitrix_processes` types, otherwise the method returns an access error.
 
 The identifier can be obtained using the methods [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md), [sonet_group.get](../../sonet-group/sonet-group-get.md), and [sonet_group.user.groups](../../sonet-group/sonet-group-user-groups.md) ||
 || **FIELDS***
-[`array`](../../data-types.md) | Array of list fields.
-
-[Detailed description](#parametr-fields) ||
+[`object`](../../data-types.md) | Object with list fields. The `NAME` field is required [(detailed description)](#parametr-fields) ||
 || **MESSAGES**
-[`array`](../../data-types.md) | Array of labels for list items and sections. Supported values:
+[`object`](../../data-types.md) | Object with labels for list elements and sections in the `{"key": "label"}` format. The labels are displayed in the list interface. Supported keys:
 
-- `ELEMENTS_NAME` — name of the items
-- `ELEMENT_NAME` — name of the item
-- `ELEMENT_ADD` — add item
-- `ELEMENT_EDIT` — edit item
-- `ELEMENT_DELETE` — delete item
-- `SECTIONS_NAME` — name of the sections
-- `SECTION_NAME` — name of the section
-- `SECTION_ADD` — add section
-- `SECTION_EDIT` — edit section
-- `SECTION_DELETE` — delete section
-||
+- `ELEMENTS_NAME` — plural name of the elements, for example "Contracts"
+- `ELEMENT_NAME` — name of a single element, for example "Contract"
+- `ELEMENT_ADD` — label of the add element button
+- `ELEMENT_EDIT` — label of the edit element action
+- `ELEMENT_DELETE` — label of the delete element action
+- `SECTIONS_NAME` — plural name of the sections
+- `SECTION_NAME` — name of a single section. Currently, the method does not save this key
+- `SECTION_ADD` — label of the add section button
+- `SECTION_EDIT` — label of the edit section action
+- `SECTION_DELETE` — label of the delete section action
+
+The method skips other keys without an error ||
 || **RIGHTS**
-[`array`](../../data-types.md) | Access permission settings for the list. An array in key-value format, where the key is the letter code of the user or department with the identifier, and the value is the letter code of the permission. 
+[`object`](../../data-types.md) | Access permissions for the list in the `{"access code": "permission letter"}` format.
 
 ```js
 RIGHTS: {
@@ -61,15 +62,15 @@ RIGHTS: {
 }
 ```
 
-User categories:
-- `U` — user
-- `*` — all users
-- `D` — all department employees
-- `DR` — all department employees with subdivisions
+Access codes:
+- `U{ID}` — user
+- `G2` — all users
+- `D{ID}` — department employees
+- `DR{ID}` — employees of the department and its subdepartments
 
 You can obtain the user identifier using the method [user.get](../../user/user-get.md), and the department identifier using the method [department.get](../../departments/department-get.md).
 
-Types of permissions:
+Permission letters:
 - `D` — no access
 - `R` — read
 - `E` — add
@@ -79,35 +80,41 @@ Types of permissions:
 - `W` — modify
 - `X` — full access
 
-{% note info "" %}
+Permission values must be strings. The method skips non-string values, such as `{"U1": ["X"]}`, without an error.
 
-Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an error. If no permissions remain after that, or the parameter is not provided, the authorized user who called the method is assigned full access.
-
-{% endnote %}
-||
+By default, if the parameter is not passed or no string permissions remain in it, the user who called the method receives the `X` permission ||
 |#
 
 ### Parameter FIELDS {#parametr-fields}
-
-{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **NAME***
-[`string`](../../data-types.md) | Name of the list ||
+[`string`](../../data-types.md) | Name of the list. An empty string is not allowed ||
 || **DESCRIPTION**
-[`string`](../../data-types.md) | Description of the list ||
+[`string`](../../data-types.md) | Description of the list. The default is an empty string ||
 || **SORT**
-[`integer`](../../data-types.md) | Sorting ||
+[`integer`](../../data-types.md) | Sort index of the list. The default is `500` ||
+|| **ACTIVE**
+[`string`](../../data-types.md) | List activity. Possible values:
+- `Y` — active
+- `N` — inactive, the [lists.get](./lists-get.md) method does not return such a list
+
+The default is `Y` ||
 || **PICTURE**
-[`array`](../../data-types.md) | Picture. An object in the format `{fileData: [value1, value2]}`, where `value1` is the name of the picture file with the extension, and `value2` is the picture in [base64](../../files/how-to-upload-files.md#how-to-encode-a-file-in-base64) format ||
+[`array`](../../data-types.md) | Picture of the list in the `["file name with extension", "content in Base64"]` format, for example `["logo.png", "iVBORw0KGgo..."]`. For details on the format, see [How to Upload Files](../../files/how-to-upload-files.md#array).
+
+The method does not accept an object of the `{"fileData": [...]}` form: the picture is not saved, and no error is returned ||
 || **BIZPROC**
-[`string`](../../data-types.md) | Enabling business process support. Possible values:
+[`string`](../../data-types.md) | Enables business processes for list elements. Possible values:
 - `Y` — yes
-- `N` — no 
-||
+- `N` — no
+
+The default is `N` ||
 |#
+
+The method skips other fields in `FIELDS` without an error. Parameter and key names are accepted in any case.
 
 ## Code Examples
 
@@ -121,7 +128,7 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_CODE":"my_custom_list","FIELDS":{"NAME":"My new list","DESCRIPTION":"List for tracking tasks in the project","SORT":500,"BIZPROC":"Y"},"MESSAGES":{"ELEMENTS_NAME":"Tasks","ELEMENT_NAME":"Task","ELEMENT_ADD":"Add task","ELEMENT_EDIT":"Edit task","ELEMENT_DELETE":"Delete task","SECTIONS_NAME":"Sections","SECTION_NAME":"Section","SECTION_ADD":"Add section","SECTION_EDIT":"Edit section","SECTION_DELETE":"Delete section"},"RIGHTS":{"U1271":"X"}}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_CODE":"contracts","FIELDS":{"NAME":"Contracts","DESCRIPTION":"Register of contracts with counterparties","SORT":300,"BIZPROC":"Y"},"MESSAGES":{"ELEMENTS_NAME":"Contracts","ELEMENT_NAME":"Contract","ELEMENT_ADD":"Add contract","ELEMENT_EDIT":"Edit contract","ELEMENT_DELETE":"Delete contract","SECTIONS_NAME":"Sections","SECTION_ADD":"Add section","SECTION_EDIT":"Edit section","SECTION_DELETE":"Delete section"},"RIGHTS":{"U1271":"X"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.add
     ```
 
@@ -131,7 +138,7 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_CODE":"my_custom_list","FIELDS":{"NAME":"My new list","DESCRIPTION":"List for tracking tasks in the project","SORT":500,"BIZPROC":"Y"},"MESSAGES":{"ELEMENTS_NAME":"Tasks","ELEMENT_NAME":"Task","ELEMENT_ADD":"Add task","ELEMENT_EDIT":"Edit task","ELEMENT_DELETE":"Delete task","SECTIONS_NAME":"Sections","SECTION_NAME":"Section","SECTION_ADD":"Add section","SECTION_EDIT":"Edit section","SECTION_DELETE":"Delete section"},"RIGHTS":{"U1271":"X"},"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_CODE":"contracts","FIELDS":{"NAME":"Contracts","DESCRIPTION":"Register of contracts with counterparties","SORT":300,"BIZPROC":"Y"},"MESSAGES":{"ELEMENTS_NAME":"Contracts","ELEMENT_NAME":"Contract","ELEMENT_ADD":"Add contract","ELEMENT_EDIT":"Edit contract","ELEMENT_DELETE":"Delete contract","SECTIONS_NAME":"Sections","SECTION_ADD":"Add section","SECTION_EDIT":"Edit section","SECTION_DELETE":"Delete section"},"RIGHTS":{"U1271":"X"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.add
     ```
 
@@ -150,21 +157,20 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
         method: 'lists.add',
         params: {
           IBLOCK_TYPE_ID: 'lists',
-          IBLOCK_CODE: 'my_custom_list',
+          IBLOCK_CODE: 'contracts',
           FIELDS: {
-            NAME: 'My new list',
-            DESCRIPTION: 'List for tracking project tasks',
-            SORT: 500,
+            NAME: 'Contracts',
+            DESCRIPTION: 'Register of contracts with counterparties',
+            SORT: 300,
             BIZPROC: 'Y',
           },
           MESSAGES: {
-            ELEMENTS_NAME: 'Tasks',
-            ELEMENT_NAME: 'Task',
-            ELEMENT_ADD: 'Add task',
-            ELEMENT_EDIT: 'Edit task',
-            ELEMENT_DELETE: 'Delete task',
+            ELEMENTS_NAME: 'Contracts',
+            ELEMENT_NAME: 'Contract',
+            ELEMENT_ADD: 'Add contract',
+            ELEMENT_EDIT: 'Edit contract',
+            ELEMENT_DELETE: 'Delete contract',
             SECTIONS_NAME: 'Sections',
-            SECTION_NAME: 'Section',
             SECTION_ADD: 'Add section',
             SECTION_EDIT: 'Edit section',
             SECTION_DELETE: 'Delete section',
@@ -204,21 +210,20 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
             method: 'lists.add',
             params: {
               IBLOCK_TYPE_ID: 'lists',
-              IBLOCK_CODE: 'my_custom_list',
+              IBLOCK_CODE: 'contracts',
               FIELDS: {
-                NAME: 'My new list',
-                DESCRIPTION: 'List for tracking project tasks',
-                SORT: 500,
+                NAME: 'Contracts',
+                DESCRIPTION: 'Register of contracts with counterparties',
+                SORT: 300,
                 BIZPROC: 'Y',
               },
               MESSAGES: {
-                ELEMENTS_NAME: 'Tasks',
-                ELEMENT_NAME: 'Task',
-                ELEMENT_ADD: 'Add task',
-                ELEMENT_EDIT: 'Edit task',
-                ELEMENT_DELETE: 'Delete task',
+                ELEMENTS_NAME: 'Contracts',
+                ELEMENT_NAME: 'Contract',
+                ELEMENT_ADD: 'Add contract',
+                ELEMENT_EDIT: 'Edit contract',
+                ELEMENT_DELETE: 'Delete contract',
                 SECTIONS_NAME: 'Sections',
-                SECTION_NAME: 'Section',
                 SECTION_ADD: 'Add section',
                 SECTION_EDIT: 'Edit section',
                 SECTION_DELETE: 'Delete section',
@@ -254,19 +259,18 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "NAME": "My new list",
-        "DESCRIPTION": "A list for tracking project tasks",
-        "SORT": 500,
+        "NAME": "Contracts",
+        "DESCRIPTION": "Register of contracts with counterparties",
+        "SORT": 300,
         "BIZPROC": "Y",
     }
     messages = {
-        "ELEMENTS_NAME": "Tasks",
-        "ELEMENT_NAME": "Task",
-        "ELEMENT_ADD": "Add a task",
-        "ELEMENT_EDIT": "Edit the task",
-        "ELEMENT_DELETE": "Delete the task",
+        "ELEMENTS_NAME": "Contracts",
+        "ELEMENT_NAME": "Contract",
+        "ELEMENT_ADD": "Add a contract",
+        "ELEMENT_EDIT": "Edit the contract",
+        "ELEMENT_DELETE": "Delete the contract",
         "SECTIONS_NAME": "Sections",
-        "SECTION_NAME": "Section",
         "SECTION_ADD": "Add a section",
         "SECTION_EDIT": "Edit the section",
         "SECTION_DELETE": "Delete the section",
@@ -278,7 +282,7 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
     try:
         bitrix_response = client.lists.add(
             iblock_type_id="lists",
-            iblock_code="my_custom_list",
+            iblock_code="contracts",
             fields=fields,
             messages=messages,
             rights=rights,
@@ -297,6 +301,7 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -307,21 +312,20 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
                 'lists.add',
                 [
                     'IBLOCK_TYPE_ID' => 'lists',
-                    'IBLOCK_CODE' => 'my_custom_list',
+                    'IBLOCK_CODE' => 'contracts',
                     'FIELDS' => [
-                        'NAME' => 'My new list',
-                        'DESCRIPTION' => 'List for tracking tasks in the project',
-                        'SORT' => 500,
+                        'NAME' => 'Contracts',
+                        'DESCRIPTION' => 'Register of contracts with counterparties',
+                        'SORT' => 300,
                         'BIZPROC' => 'Y'
                     ],
                     'MESSAGES' => [
-                        'ELEMENTS_NAME' => 'Tasks',
-                        'ELEMENT_NAME' => 'Task',
-                        'ELEMENT_ADD' => 'Add task',
-                        'ELEMENT_EDIT' => 'Edit task',
-                        'ELEMENT_DELETE' => 'Delete task',
+                        'ELEMENTS_NAME' => 'Contracts',
+                        'ELEMENT_NAME' => 'Contract',
+                        'ELEMENT_ADD' => 'Add contract',
+                        'ELEMENT_EDIT' => 'Edit contract',
+                        'ELEMENT_DELETE' => 'Delete contract',
                         'SECTIONS_NAME' => 'Sections',
-                        'SECTION_NAME' => 'Section',
                         'SECTION_ADD' => 'Add section',
                         'SECTION_EDIT' => 'Edit section',
                         'SECTION_DELETE' => 'Delete section'
@@ -337,7 +341,6 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
             ->getResult();
 
         echo 'Success: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -352,21 +355,20 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
       'lists.add',
       {
          IBLOCK_TYPE_ID: 'lists',
-         IBLOCK_CODE: 'my_custom_list',
+         IBLOCK_CODE: 'contracts',
          FIELDS: {
-           NAME: 'My new list',
-           DESCRIPTION: 'List for tracking tasks in the project',
-           SORT: 500,
+           NAME: 'Contracts',
+           DESCRIPTION: 'Register of contracts with counterparties',
+           SORT: 300,
            BIZPROC: 'Y'
          },
          MESSAGES: {
-           ELEMENTS_NAME: 'Tasks',
-           ELEMENT_NAME: 'Task',
-           ELEMENT_ADD: 'Add task',
-           ELEMENT_EDIT: 'Edit task',
-           ELEMENT_DELETE: 'Delete task',
+           ELEMENTS_NAME: 'Contracts',
+           ELEMENT_NAME: 'Contract',
+           ELEMENT_ADD: 'Add contract',
+           ELEMENT_EDIT: 'Edit contract',
+           ELEMENT_DELETE: 'Delete contract',
            SECTIONS_NAME: 'Sections',
-           SECTION_NAME: 'Section',
            SECTION_ADD: 'Add section',
            SECTION_EDIT: 'Edit section',
            SECTION_DELETE: 'Delete section'
@@ -394,21 +396,20 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
         'lists.add',
         [
             'IBLOCK_TYPE_ID' => 'lists',
-            'IBLOCK_CODE' => 'my_custom_list',
+            'IBLOCK_CODE' => 'contracts',
             'FIELDS' => [
-                'NAME' => 'My new list',
-                'DESCRIPTION' => 'List for tracking tasks in the project',
-                'SORT' => 500,
+                'NAME' => 'Contracts',
+                'DESCRIPTION' => 'Register of contracts with counterparties',
+                'SORT' => 300,
                 'BIZPROC' => 'Y'
             ],
             'MESSAGES' => [
-                'ELEMENTS_NAME' => 'Tasks',
-                'ELEMENT_NAME' => 'Task',
-                'ELEMENT_ADD' => 'Add task',
-                'ELEMENT_EDIT' => 'Edit task',
-                'ELEMENT_DELETE' => 'Delete task',
+                'ELEMENTS_NAME' => 'Contracts',
+                'ELEMENT_NAME' => 'Contract',
+                'ELEMENT_ADD' => 'Add contract',
+                'ELEMENT_EDIT' => 'Edit contract',
+                'ELEMENT_DELETE' => 'Delete contract',
                 'SECTIONS_NAME' => 'Sections',
-                'SECTION_NAME' => 'Section',
                 'SECTION_ADD' => 'Add section',
                 'SECTION_EDIT' => 'Edit section',
                 'SECTION_DELETE' => 'Delete section'
@@ -430,21 +431,20 @@ Non-string permission values, such as `{"U1": ["X"]}`, are skipped without an er
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "lists.add", b24.Params{
     	"IBLOCK_TYPE_ID": "lists",
-    	"IBLOCK_CODE":    "my_custom_list",
+    	"IBLOCK_CODE":    "contracts",
     	"FIELDS": b24.Params{
-    		"NAME":        "My new list",
-    		"DESCRIPTION": "List for tracking tasks in the project",
-    		"SORT":        500,
+    		"NAME":        "Contracts",
+    		"DESCRIPTION": "Register of contracts with counterparties",
+    		"SORT":        300,
     		"BIZPROC":     "Y",
     	},
     	"MESSAGES": b24.Params{
-    		"ELEMENTS_NAME":  "Tasks",
-    		"ELEMENT_NAME":   "Task",
-    		"ELEMENT_ADD":    "Add task",
-    		"ELEMENT_EDIT":   "Edit task",
-    		"ELEMENT_DELETE": "Delete task",
+    		"ELEMENTS_NAME":  "Contracts",
+    		"ELEMENT_NAME":   "Contract",
+    		"ELEMENT_ADD":    "Add contract",
+    		"ELEMENT_EDIT":   "Edit contract",
+    		"ELEMENT_DELETE": "Delete contract",
     		"SECTIONS_NAME":  "Sections",
-    		"SECTION_NAME":   "Section",
     		"SECTION_ADD":    "Add section",
     		"SECTION_EDIT":   "Edit section",
     		"SECTION_DELETE": "Delete section",
@@ -472,16 +472,16 @@ HTTP status: **200**
 
 ```json
 {
-    "result": 109,
+    "result": 253,
     "time": {
-       "start": 1764675143,
-       "finish": 1764675143.174578,
-       "duration": 0.17457795143127441,
-       "processing": 0,
-       "date_start": "2025-12-02T14:32:23+01:00",
-       "date_finish": "2025-12-02T14:32:23+01:00",
-       "operating_reset_at": 1764675743,
-       "operating": 0
+        "start": 1796745415,
+        "finish": 1796745415.094989,
+        "duration": 0.09498906135559082,
+        "processing": 0,
+        "date_start": "2026-12-08T16:56:55+01:00",
+        "date_finish": "2026-12-08T16:56:55+01:00",
+        "operating_reset_at": 1796746015,
+        "operating": 0
     }
 }
 ```
@@ -492,7 +492,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`integer`](../../data-types.md) | Identifier of the created information block ||
+[`integer`](../../data-types.md) | Identifier of the created list. Pass it in the `IBLOCK_ID` parameter of `lists.*` methods ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -503,8 +503,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_IBLOCK_ALREADY_EXISTS",
-    "error_description":"Iblock already exists"
+    "error": "ERROR_IBLOCK_ALREADY_EXISTS",
+    "error_description": "Iblock already exists"
 }
 ```
 
@@ -513,18 +513,29 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter is missing ||
-|| `ERROR_IBLOCK_ALREADY_EXISTS` | Iblock already exists | A list with this `IBLOCK_CODE` already exists ||
-|| `ERROR_ADD_IBLOCK` | — | Error adding the list ||
-|| `ACCESS_DENIED` | Access denied | The method was called by a non-administrator ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | `IBLOCK_CODE` is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "NAME" is missing | The `NAME` field is not passed in `FIELDS`. If both `IBLOCK_CODE` and `NAME` are missing, the method reports only the missing `NAME` ||
+|| `400` | `ERROR_IBLOCK_ALREADY_EXISTS` | Iblock already exists | An information block with this `IBLOCK_CODE` already exists. The check covers all information block types and is case-insensitive ||
+|| `400` | `ERROR_ADD_IBLOCK` | Block name is not specified.<br> | An empty string is passed in `NAME`. The method also returns other information block field validation errors with this code ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | Possible reasons:
+- `IBLOCK_TYPE_ID` is not passed, or the passed type is not registered in the Universal Lists module
+- for the `lists_socnet` type, `SOCNET_GROUP_ID` is not passed, the Lists tool is disabled in the group, or the user is not the group owner
+- `SOCNET_GROUP_ID` is passed for the `lists` or `bitrix_processes` type
+- the user does not have permission to manage lists of this type ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group from `SOCNET_GROUP_ID` ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `0` | Internal error adding list. Try adding again. | A database error occurred while creating the list. Repeat the request ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./lists-update.md)
 - [{#T}](./lists-get.md)
 - [{#T}](./lists-delete.md)
 - [{#T}](./lists-get-iblock-type-id.md)
+- [{#T}](../fields/lists-field-add.md)
+- [{#T}](../sections/lists-section-add.md)
+- [{#T}](../elements/lists-element-add.md)

@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`lists`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "Full access" permission for the required list
+> Who can execute the method: a Bitrix24 administrator, a user with permission to manage lists of this type, or a user with "Full access" permission to the list
 
-The `lists.update` method updates the universal list.
+The `lists.update` method changes the settings and labels of a universal list and adds access permissions to it.
 
 ## Method Parameters
 
@@ -23,54 +23,51 @@ The `lists.update` method updates the universal list.
 || **Name**
 `type` | **Description** ||
 || **IBLOCK_TYPE_ID***
-[`string`](../../data-types.md) | Information block type ID.
+[`string`](../../data-types.md) | Identifier of the information block type the list belongs to.
 
 Standard types:
 - `lists` — universal lists
 - `bitrix_processes` — processes
-- `lists_socnet` — group lists
+- `lists_socnet` — workgroup and project lists
 
-In the on-premise version, you can also specify the ID of any existing custom information block type. `IBLOCK_ID` or `IBLOCK_CODE` must point to an information block of this type. Access to the operation is determined by the user's standard permissions for the information block, section, or element
+The type must match the type of the list. In the on-premise version, you can specify any existing information block type; in that case, access is determined by the user's permissions for the information block.
 
-The identifier can be obtained using the [lists.get.iblock.type.id](./lists-get-iblock-type-id.md) method ||
-|| **IBLOCK_ID***
-[`integer`](../../data-types.md) | Identifier of the information block.
+You can retrieve the list type using the [lists.get.iblock.type.id](./lists-get-iblock-type-id.md) method ||
+|| **IBLOCK_ID**
+[`integer`](../../data-types.md) | Identifier of the list. Required if `IBLOCK_CODE` is not passed.
 
-The identifier can be obtained using the [lists.get](../lists/lists-get.md) method ||
-|| **IBLOCK_CODE*** 
-[`string`](../../data-types.md) | Symbolic code of the information block.
+The identifier can be obtained from the result of the [lists.add](./lists-add.md) method or using the [lists.get](./lists-get.md) method ||
+|| **IBLOCK_CODE**
+[`string`](../../data-types.md) | Symbolic code of the list. Required if `IBLOCK_ID` is not passed. The method cannot change the code.
 
-The code can be obtained using the [lists.get](../lists/lists-get.md) method
+The code can be obtained using the [lists.get](./lists-get.md) method.
 
-{% note info "" %}
-
-At least one of the parameters: `IBLOCK_ID` or `IBLOCK_CODE` must be specified.
-
-{% endnote %} ||
+If both parameters are passed, they must refer to the same list ||
 || **SOCNET_GROUP_ID**
-[`integer`](../../data-types.md) | Group identifier. It is not necessary to specify this for changing list settings. Use this parameter if you want to move the list to another group.
+[`integer`](../../data-types.md) | Identifier of the workgroup or project that a list of the `lists_socnet` type belongs to. A list cannot be moved to another group: if you pass a different group, the method returns an access error.
+
+Do not pass this parameter for the `lists` and `bitrix_processes` types.
 
 The identifier can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md), [sonet_group.get](../../sonet-group/sonet-group-get.md), and [sonet_group.user.groups](../../sonet-group/sonet-group-user-groups.md) methods ||
-|| **FIELDS***
-[`array`](../../data-types.md) | Array of list fields.
-
-[Detailed description](#parametr-fields) ||
+|| **FIELDS**
+[`object`](../../data-types.md) | Object with the list fields to change. Fields that are not passed keep their current values [(detailed description)](#parametr-fields) ||
 || **MESSAGES**
-[`array`](../../data-types.md) | Array of labels for list items and sections. Supported values:
+[`object`](../../data-types.md) | Object with labels for list elements and sections in the `{"key": "label"}` format. Labels that are not passed remain unchanged. Supported keys:
 
-- `ELEMENTS_NAME` — name of the items
-- `ELEMENT_NAME` — name of the item
-- `ELEMENT_ADD` — add item
-- `ELEMENT_EDIT` — edit item
-- `ELEMENT_DELETE` — delete item
-- `SECTIONS_NAME` — name of the sections
-- `SECTION_NAME` — name of the section
-- `SECTION_ADD` — add section
-- `SECTION_EDIT` — edit section
-- `SECTION_DELETE` — delete section
-||
+- `ELEMENTS_NAME` — plural name of the elements, for example "Contracts"
+- `ELEMENT_NAME` — name of a single element, for example "Contract"
+- `ELEMENT_ADD` — label of the add element button
+- `ELEMENT_EDIT` — label of the edit element action
+- `ELEMENT_DELETE` — label of the delete element action
+- `SECTIONS_NAME` — plural name of the sections
+- `SECTION_NAME` — name of a single section. Currently, the method does not save this key
+- `SECTION_ADD` — label of the add section button
+- `SECTION_EDIT` — label of the edit section action
+- `SECTION_DELETE` — label of the delete section action
+
+The method skips other keys without an error ||
 || **RIGHTS**
-[`array`](../../data-types.md) | Access permission settings for the list. An array in key-value format, where the key is the letter code of the user or department with the identifier, and the value is the letter code of the permission. 
+[`object`](../../data-types.md) | Access permissions for the list in the `{"access code": "permission letter"}` format.
 
 ```js
 RIGHTS: {
@@ -79,15 +76,15 @@ RIGHTS: {
 }
 ```
 
-User categories:
-- `U` — user
-- `*` — all users
-- `D` — all department employees
-- `DR` — all department employees with subdivisions
+Access codes:
+- `U{ID}` — user
+- `G2` — all users
+- `D{ID}` — department employees
+- `DR{ID}` — employees of the department and its subdepartments
 
 You can obtain the user identifier using the [user.get](../../user/user-get.md) method, and the department identifier using the [department.get](../../departments/department-get.md) method.
 
-Types of permissions:
+Permission letters:
 - `D` — no access
 - `R` — read
 - `E` — add
@@ -97,35 +94,37 @@ Types of permissions:
 - `W` — modify
 - `X` — full access
 
-{% note info "" %}
+The method adds the passed permissions to the current ones. Permissions that are already assigned cannot be changed or removed. The method skips non-string values, such as `{"U1": ["X"]}`, without an error.
 
-Access permissions can only be assigned to users or departments that do not already have them. Existing permissions cannot be changed.
-
-{% endnote %}
-||
+If the parameter is not passed, the method adds the `X` permission for the user who called the method ||
 |#
 
 ### FIELDS Parameter {#parametr-fields}
 
-{% include [Note on required parameters](../../../_includes/required.md) %}
-
 #|
 || **Name**
 `type` | **Description** ||
-|| **NAME***
-[`string`](../../data-types.md) | Name of the list ||
+|| **NAME**
+[`string`](../../data-types.md) | Name of the list. An empty string is not allowed ||
 || **DESCRIPTION**
 [`string`](../../data-types.md) | Description of the list ||
 || **SORT**
-[`integer`](../../data-types.md) | Sorting ||
+[`integer`](../../data-types.md) | Sort index of the list ||
+|| **ACTIVE**
+[`string`](../../data-types.md) | List activity. Possible values:
+- `Y` — active
+- `N` — inactive, the [lists.get](./lists-get.md) method stops returning the list ||
 || **PICTURE**
-[`array`](../../data-types.md) | Picture. An object in the format `{fileData: [value1, value2]}`, where `value1` is the name of the picture file with the extension, and `value2` is the picture in [base64](../../files/how-to-upload-files.md#how-to-encode-a-file-in-base64) format ||
+[`array`](../../data-types.md) | Picture of the list in the `["file name with extension", "content in Base64"]` format, for example `["logo.png", "iVBORw0KGgo..."]`. For details on the format, see [How to Upload Files](../../files/how-to-upload-files.md#array).
+
+The method does not accept an object of the `{"fileData": [...]}` form: the picture does not change, and no error is returned ||
 || **BIZPROC**
-[`string`](../../data-types.md) | Enabling business process support. Possible values:
+[`string`](../../data-types.md) | Enables business processes for list elements. Possible values:
 - `Y` — yes
-- `N` — no 
-||
+- `N` — no ||
 |#
+
+The method skips other fields in `FIELDS` without an error. Parameter and key names are accepted in any case.
 
 ## Code Examples
 
@@ -139,7 +138,7 @@ Access permissions can only be assigned to users or departments that do not alre
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":109,"FIELDS":{"NAME":"Updated Task List","DESCRIPTION":"Updated description: list for managing daily tasks","SORT":600,"BIZPROC":"N"},"MESSAGES":{"ELEMENTS_NAME":"Items","ELEMENT_NAME":"Item","ELEMENT_ADD":"Create item","ELEMENT_EDIT":"Edit item","ELEMENT_DELETE":"Delete item","SECTIONS_NAME":"Categories","SECTION_NAME":"Category","SECTION_ADD":"Add category","SECTION_EDIT":"Edit category","SECTION_DELETE":"Delete category"},"RIGHTS":{"D15":"W"}}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":253,"FIELDS":{"NAME":"Contracts with counterparties","DESCRIPTION":"Register of contracts with suppliers and customers","SORT":600,"BIZPROC":"N"},"MESSAGES":{"ELEMENTS_NAME":"Contracts","ELEMENT_NAME":"Contract","ELEMENT_ADD":"Create contract","ELEMENT_EDIT":"Edit contract","ELEMENT_DELETE":"Delete contract","SECTIONS_NAME":"Categories","SECTION_ADD":"Add category","SECTION_EDIT":"Edit category","SECTION_DELETE":"Delete category"},"RIGHTS":{"D15":"W"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.update
     ```
 
@@ -149,7 +148,7 @@ Access permissions can only be assigned to users or departments that do not alre
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":109,"FIELDS":{"NAME":"Updated Task List","DESCRIPTION":"Updated description: list for managing daily tasks","SORT":600,"BIZPROC":"N"},"MESSAGES":{"ELEMENTS_NAME":"Items","ELEMENT_NAME":"Item","ELEMENT_ADD":"Create item","ELEMENT_EDIT":"Edit item","ELEMENT_DELETE":"Delete item","SECTIONS_NAME":"Categories","SECTION_NAME":"Category","SECTION_ADD":"Add category","SECTION_EDIT":"Edit category","SECTION_DELETE":"Delete category"},"RIGHTS":{"D15":"W"},"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":253,"FIELDS":{"NAME":"Contracts with counterparties","DESCRIPTION":"Register of contracts with suppliers and customers","SORT":600,"BIZPROC":"N"},"MESSAGES":{"ELEMENTS_NAME":"Contracts","ELEMENT_NAME":"Contract","ELEMENT_ADD":"Create contract","ELEMENT_EDIT":"Edit contract","ELEMENT_DELETE":"Delete contract","SECTIONS_NAME":"Categories","SECTION_ADD":"Add category","SECTION_EDIT":"Edit category","SECTION_DELETE":"Delete category"},"RIGHTS":{"D15":"W"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.update
     ```
 
@@ -168,21 +167,20 @@ Access permissions can only be assigned to users or departments that do not alre
         method: 'lists.update',
         params: {
           IBLOCK_TYPE_ID: 'lists',
-          IBLOCK_ID: 109,
+          IBLOCK_ID: 253,
           FIELDS: {
-            NAME: 'Updated task list',
-            DESCRIPTION: 'Updated description: list for managing daily tasks',
+            NAME: 'Contracts with counterparties',
+            DESCRIPTION: 'Register of contracts with suppliers and customers',
             SORT: 600,
             BIZPROC: 'N',
           },
           MESSAGES: {
-            ELEMENTS_NAME: 'Items',
-            ELEMENT_NAME: 'Item',
-            ELEMENT_ADD: 'Create item',
-            ELEMENT_EDIT: 'Edit item',
-            ELEMENT_DELETE: 'Delete item',
+            ELEMENTS_NAME: 'Contracts',
+            ELEMENT_NAME: 'Contract',
+            ELEMENT_ADD: 'Create contract',
+            ELEMENT_EDIT: 'Edit contract',
+            ELEMENT_DELETE: 'Delete contract',
             SECTIONS_NAME: 'Categories',
-            SECTION_NAME: 'Category',
             SECTION_ADD: 'Add category',
             SECTION_EDIT: 'Edit category',
             SECTION_DELETE: 'Delete category',
@@ -222,21 +220,20 @@ Access permissions can only be assigned to users or departments that do not alre
             method: 'lists.update',
             params: {
               IBLOCK_TYPE_ID: 'lists',
-              IBLOCK_ID: 109,
+              IBLOCK_ID: 253,
               FIELDS: {
-                NAME: 'Updated task list',
-                DESCRIPTION: 'Updated description: list for managing daily tasks',
+                NAME: 'Contracts with counterparties',
+                DESCRIPTION: 'Register of contracts with suppliers and customers',
                 SORT: 600,
                 BIZPROC: 'N',
               },
               MESSAGES: {
-                ELEMENTS_NAME: 'Items',
-                ELEMENT_NAME: 'Item',
-                ELEMENT_ADD: 'Create item',
-                ELEMENT_EDIT: 'Edit item',
-                ELEMENT_DELETE: 'Delete item',
+                ELEMENTS_NAME: 'Contracts',
+                ELEMENT_NAME: 'Contract',
+                ELEMENT_ADD: 'Create contract',
+                ELEMENT_EDIT: 'Edit contract',
+                ELEMENT_DELETE: 'Delete contract',
                 SECTIONS_NAME: 'Categories',
-                SECTION_NAME: 'Category',
                 SECTION_ADD: 'Add category',
                 SECTION_EDIT: 'Edit category',
                 SECTION_DELETE: 'Delete category',
@@ -272,19 +269,18 @@ Access permissions can only be assigned to users or departments that do not alre
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "NAME": "Updated task list",
-        "DESCRIPTION": "Updated description: a list for managing daily tasks",
+        "NAME": "Contracts with counterparties",
+        "DESCRIPTION": "Register of contracts with suppliers and customers",
         "SORT": 600,
         "BIZPROC": "N",
     }
     messages = {
-        "ELEMENTS_NAME": "Items",
-        "ELEMENT_NAME": "Item",
-        "ELEMENT_ADD": "Create an item",
-        "ELEMENT_EDIT": "Edit the item",
-        "ELEMENT_DELETE": "Delete the item",
+        "ELEMENTS_NAME": "Contracts",
+        "ELEMENT_NAME": "Contract",
+        "ELEMENT_ADD": "Create a contract",
+        "ELEMENT_EDIT": "Edit the contract",
+        "ELEMENT_DELETE": "Delete the contract",
         "SECTIONS_NAME": "Categories",
-        "SECTION_NAME": "Category",
         "SECTION_ADD": "Add a category",
         "SECTION_EDIT": "Edit the category",
         "SECTION_DELETE": "Delete the category",
@@ -296,7 +292,7 @@ Access permissions can only be assigned to users or departments that do not alre
     try:
         bitrix_response = client.lists.update(
             iblock_type_id="lists",
-            iblock_id=109,
+            iblock_id=253,
             fields=fields,
             messages=messages,
             rights=rights,
@@ -315,6 +311,7 @@ Access permissions can only be assigned to users or departments that do not alre
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -325,21 +322,20 @@ Access permissions can only be assigned to users or departments that do not alre
                 'lists.update',
                 [
                     'IBLOCK_TYPE_ID' => 'lists',
-                    'IBLOCK_ID' => 109,
+                    'IBLOCK_ID' => 253,
                     'FIELDS' => [
-                        'NAME' => 'Updated Task List',
-                        'DESCRIPTION' => 'Updated description: list for managing daily tasks',
+                        'NAME' => 'Contracts with counterparties',
+                        'DESCRIPTION' => 'Register of contracts with suppliers and customers',
                         'SORT' => 600,
                         'BIZPROC' => 'N'
                     ],
                     'MESSAGES' => [
-                        'ELEMENTS_NAME' => 'Items',
-                        'ELEMENT_NAME' => 'Item',
-                        'ELEMENT_ADD' => 'Create item',
-                        'ELEMENT_EDIT' => 'Edit item',
-                        'ELEMENT_DELETE' => 'Delete item',
+                        'ELEMENTS_NAME' => 'Contracts',
+                        'ELEMENT_NAME' => 'Contract',
+                        'ELEMENT_ADD' => 'Create contract',
+                        'ELEMENT_EDIT' => 'Edit contract',
+                        'ELEMENT_DELETE' => 'Delete contract',
                         'SECTIONS_NAME' => 'Categories',
-                        'SECTION_NAME' => 'Category',
                         'SECTION_ADD' => 'Add category',
                         'SECTION_EDIT' => 'Edit category',
                         'SECTION_DELETE' => 'Delete category'
@@ -355,7 +351,6 @@ Access permissions can only be assigned to users or departments that do not alre
             ->getResult();
 
         echo 'Success: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -370,21 +365,20 @@ Access permissions can only be assigned to users or departments that do not alre
     'lists.update',
     {
        IBLOCK_TYPE_ID: 'lists',
-       IBLOCK_ID: 109,
+       IBLOCK_ID: 253,
        FIELDS: {
-         NAME: 'Updated Task List',
-         DESCRIPTION: 'Updated description: list for managing daily tasks',
+         NAME: 'Contracts with counterparties',
+         DESCRIPTION: 'Register of contracts with suppliers and customers',
          SORT: 600,
          BIZPROC: 'N' 
        },
        MESSAGES: {
-         ELEMENTS_NAME: 'Items',
-         ELEMENT_NAME: 'Item',
-         ELEMENT_ADD: 'Create item',
-         ELEMENT_EDIT: 'Edit item',
-         ELEMENT_DELETE: 'Delete item',
+         ELEMENTS_NAME: 'Contracts',
+         ELEMENT_NAME: 'Contract',
+         ELEMENT_ADD: 'Create contract',
+         ELEMENT_EDIT: 'Edit contract',
+         ELEMENT_DELETE: 'Delete contract',
          SECTIONS_NAME: 'Categories',
-         SECTION_NAME: 'Category',
          SECTION_ADD: 'Add category',
          SECTION_EDIT: 'Edit category',
          SECTION_DELETE: 'Delete category'
@@ -412,21 +406,20 @@ Access permissions can only be assigned to users or departments that do not alre
         'lists.update',
         [
             'IBLOCK_TYPE_ID' => 'lists',
-            'IBLOCK_ID' => 109,
+            'IBLOCK_ID' => 253,
             'FIELDS' => [
-                'NAME' => 'Updated Task List',
-                'DESCRIPTION' => 'Updated description: list for managing daily tasks',
+                'NAME' => 'Contracts with counterparties',
+                'DESCRIPTION' => 'Register of contracts with suppliers and customers',
                 'SORT' => 600,
                 'BIZPROC' => 'N'
             ],
             'MESSAGES' => [
-                'ELEMENTS_NAME' => 'Items',
-                'ELEMENT_NAME' => 'Item',
-                'ELEMENT_ADD' => 'Create item',
-                'ELEMENT_EDIT' => 'Edit item',
-                'ELEMENT_DELETE' => 'Delete item',
+                'ELEMENTS_NAME' => 'Contracts',
+                'ELEMENT_NAME' => 'Contract',
+                'ELEMENT_ADD' => 'Create contract',
+                'ELEMENT_EDIT' => 'Edit contract',
+                'ELEMENT_DELETE' => 'Delete contract',
                 'SECTIONS_NAME' => 'Categories',
-                'SECTION_NAME' => 'Category',
                 'SECTION_ADD' => 'Add category',
                 'SECTION_EDIT' => 'Edit category',
                 'SECTION_DELETE' => 'Delete category'
@@ -448,21 +441,20 @@ Access permissions can only be assigned to users or departments that do not alre
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "lists.update", b24.Params{
     	"IBLOCK_TYPE_ID": "lists",
-    	"IBLOCK_ID":      109,
+    	"IBLOCK_ID":      253,
     	"FIELDS": b24.Params{
-    		"NAME":        "Updated Task List",
-    		"DESCRIPTION": "Updated description: list for managing daily tasks",
+    		"NAME":        "Contracts with counterparties",
+    		"DESCRIPTION": "Register of contracts with suppliers and customers",
     		"SORT":        600,
     		"BIZPROC":     "N",
     	},
     	"MESSAGES": b24.Params{
-    		"ELEMENTS_NAME":  "Items",
-    		"ELEMENT_NAME":   "Item",
-    		"ELEMENT_ADD":    "Create item",
-    		"ELEMENT_EDIT":   "Edit item",
-    		"ELEMENT_DELETE": "Delete item",
+    		"ELEMENTS_NAME":  "Contracts",
+    		"ELEMENT_NAME":   "Contract",
+    		"ELEMENT_ADD":    "Create contract",
+    		"ELEMENT_EDIT":   "Edit contract",
+    		"ELEMENT_DELETE": "Delete contract",
     		"SECTIONS_NAME":  "Categories",
-    		"SECTION_NAME":   "Category",
     		"SECTION_ADD":    "Add category",
     		"SECTION_EDIT":   "Edit category",
     		"SECTION_DELETE": "Delete category",
@@ -492,13 +484,13 @@ HTTP status: **200**
 {
     "result": true,
     "time": {
-        "start": 1764687690,
-        "finish": 1764687690.350469,
-        "duration": 0.35046911239624023,
+        "start": 1796745459,
+        "finish": 1796745459.559218,
+        "duration": 0.5592179298400879,
         "processing": 0,
-        "date_start": "2025-12-02T15:01:30+01:00",
-        "date_finish": "2025-12-02T15:01:30+01:00",
-        "operating_reset_at": 1764688290,
+        "date_start": "2026-12-08T16:57:39+01:00",
+        "date_finish": "2026-12-08T16:57:39+01:00",
+        "operating_reset_at": 1796746059,
         "operating": 0
     }
 }
@@ -510,7 +502,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Returns `true` if the list was successfully updated ||
+[`boolean`](../../data-types.md) | Returns `true` if the list is updated. You can check the new values using the [lists.get](./lists-get.md) method ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -521,8 +513,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_IBLOCK_NOT_FOUND",
-    "error_description":"Iblock not found"
+    "error": "ERROR_IBLOCK_NOT_FOUND",
+    "error_description": "Iblock not found"
 }
 ```
 
@@ -531,18 +523,25 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | List with such `IBLOCK_ID` or `IBLOCK_CODE` not found ||
-|| `ERROR_UPDATE_IBLOCK` | — | Error updating the list ||
-|| `ACCESS_DENIED` | Access denied | Insufficient permissions to update the list ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | `IBLOCK_TYPE_ID` is not passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | A list with this `IBLOCK_ID` or `IBLOCK_CODE` is not found, or `IBLOCK_ID` and `IBLOCK_CODE` refer to different lists ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type, or `SOCNET_GROUP_ID` is passed for a list that is not of the `lists_socnet` type ||
+|| `400` | `ERROR_UPDATE_IBLOCK` | Block name is not specified.<br> | An empty string is passed in `NAME`. The method also returns other information block field validation errors with this code ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to change the list, or `SOCNET_GROUP_ID` contains a group other than the one the list belongs to ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group from `SOCNET_GROUP_ID` ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `0` | Internal error updating the list. Try updating again. | A database error occurred while updating the list. Repeat the request ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./lists-add.md)
 - [{#T}](./lists-get.md)
 - [{#T}](./lists-delete.md)
 - [{#T}](./lists-get-iblock-type-id.md)
+- [{#T}](../fields/lists-field-update.md)

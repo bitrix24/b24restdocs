@@ -1,4 +1,4 @@
-# Mailboxes: methods overview
+# Mailboxes: Methods Overview
 
 {% note tip "" %}
 
@@ -9,14 +9,9 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Mailboxes in Bitrix24 store the user's email connection parameters and a set of available sender addresses.
+A mailbox in Bitrix24 is a user's external email account connected via IMAP. In Bitrix24, users see their own mailboxes and the mailboxes that colleagues have shared with them.
 
-Using the methods in this section, you can:
-
-- retrieve a list of connected mailboxes
-- request mailbox data by its identifier
-- find available sender addresses
-- view a list of mailbox fields and the description of a specific field
+The methods in this section only read data. They return the user's mailboxes and the addresses the user can send emails from. You cannot connect, configure, or disconnect mailboxes via REST.
 
 > Quick links: [all methods](#all-methods)
 >
@@ -28,31 +23,19 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 
 {% endnote %}
 
-## When to use each method
+## Workflow for Working with Mailboxes
 
-Use [mail.mailbox.list](./mail-mailbox-list.md) when you need to retrieve a list of available mailboxes and select a `id` for further requests.
-
-Use [mail.mailbox.get](./mail-mailbox-get.md) when you need to retrieve the parameters of a specific mailbox by its `id`.
-
-Use [mail.mailbox.senders](./mail-mailbox-senders.md) when you need to retrieve a list of sender addresses available to the current user.
-
-Use [mail.mailbox.field.list](./mail-mailbox-field-list.md) and [mail.mailbox.field.get](./mail-mailbox-field-get.md) when you need to:
-- find available mailbox fields
-- retrieve the types and metadata of a specific field
+1. Retrieve the user's mailboxes with [mail.mailbox.list](./mail-mailbox-list.md) and select the `id` of the required mailbox
+2. Find the emails of this mailbox with [mail.message.list](../message/mail-message-list.md) using the `mailboxId` parameter
+3. Before sending an email, retrieve the available addresses with [mail.mailbox.senders](./mail-mailbox-senders.md) and pass `email` to the `from` parameter of [mail.message.send](../message/mail-message-send.md). If the required address is returned in several records, also pass `mailboxId` or `senderId` from the selected record, otherwise the method uses the first matching one
 
 
-## Workflow for working with mailboxes
+## Method Specifics
 
-1. Retrieve a list of mailboxes via [mail.mailbox.list](./mail-mailbox-list.md)
-2. Select the required `id` and retrieve details via [mail.mailbox.get](./mail-mailbox-get.md)
-3. Retrieve sender addresses via [mail.mailbox.senders](./mail-mailbox-senders.md) before sending an email
-4. Clarify the field structure via `*.field.list` and `*.field.get`
-
-
-## Section limitations
-
-- The set of available mailboxes and senders depends on the current user's permissions
-- The methods in this section do not send emails, but prepare data for working with emails
+- Method names are passed in lowercase: `mail.mailbox.field.list`, not `mail.mailbox.fieldList`. Bitrix24 does not find a method name in any other case
+- The methods work only with active mailboxes. A disabled mailbox is not returned in the list and is not found by `id`
+- The methods do not support the standard REST 3.0 parameters `filter` and `order`. Mailboxes are filtered by the `name` and `email` parameters of `mail.mailbox.list`
+- `mail.mailbox.list` and `mail.mailbox.senders` return up to 100 records per page. The total number of records is not returned, so request the next page as long as the method returns as many records as specified in `limit`, but no more than 100
 
 {% note tip "User documentation" %}
 
@@ -65,22 +48,26 @@ Use [mail.mailbox.field.list](./mail-mailbox-field-list.md) and [mail.mailbox.fi
 
 ## Connection with Other Objects
 
-**Emails.** The mailbox identifier is used in [mail.message.*](../message/index.md) methods to search for and process emails in the required mailbox.
+**Emails.** An email belongs to a mailbox. The mailbox identifier is returned in the `mailboxId` field of the [mail.message.list](../message/mail-message-list.md) and [mail.message.get](../message/mail-message-get.md) responses.
+
+**Senders.** The [mail.mailbox.senders](./mail-mailbox-senders.md) list consists of the addresses of the user's mailboxes, the senders the user added without connecting a mailbox, and shared addresses available to all employees.
+
+**Recipients.** Email recipient addresses are selected with the methods of the [Recipients](../recipient/index.md) section.
 
 
 ## Overview of Methods {#all-methods}
 
 > Scope: [`mail`](../../scopes/permissions.md)
 >
-> Who can execute the methods: depends on the method
+> Who can execute the methods: any user. The methods return only the mailboxes and addresses available to the current user
 
 #|
 || **Method** | **Description** ||
-|| [mail.mailbox.list](./mail-mailbox-list.md) | Returns a list of the current user's mailboxes ||
-|| [mail.mailbox.get](./mail-mailbox-get.md) | Returns a mailbox by identifier ||
-|| [mail.mailbox.senders](./mail-mailbox-senders.md) | Returns sender addresses available to the current user ||
-|| [mail.mailbox.field.list](./mail-mailbox-field-list.md) | Returns a list of mailbox fields ||
-|| [mail.mailbox.field.get](./mail-mailbox-field-get.md) | Returns a description of a mailbox field ||
+|| [mail.mailbox.get](./mail-mailbox-get.md) | Returns the name, address, and sender name of a mailbox by `id` ||
+|| [mail.mailbox.list](./mail-mailbox-list.md) | Returns the user's mailboxes, filtered by a fragment of the name or address. This is where you get the mailbox `id` for other methods ||
+|| [mail.mailbox.senders](./mail-mailbox-senders.md) | Returns the addresses the user can send an email from, with `senderId` and `mailboxId` for [mail.message.send](../message/mail-message-send.md) ||
+|| [mail.mailbox.field.list](./mail-mailbox-field-list.md) | Returns the types and attributes of all mailbox fields ||
+|| [mail.mailbox.field.get](./mail-mailbox-field-get.md) | Returns the type and attributes of a single mailbox field by name ||
 |#
 
 
@@ -88,4 +75,5 @@ Use [mail.mailbox.field.list](./mail-mailbox-field-list.md) and [mail.mailbox.fi
 
 - [{#T}](../message/index.md)
 - [{#T}](../recipient/index.md)
+- [{#T}](../../../tutorials/mail/how-to-send-email-from-mailbox.md)
 - [{#T}](../index.md)

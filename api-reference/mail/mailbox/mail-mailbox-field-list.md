@@ -1,4 +1,4 @@
-# Get a list of mailbox fields mail.mailbox.field.list
+# Get a List of Mailbox Fields mail.mailbox.field.list
 
 {% note tip "" %}
 
@@ -42,9 +42,14 @@ Available fields:
 - `filterable` — filter availability flag
 - `sortable` — sorting availability flag
 - `editable` — editability flag
+- `editableGroups` — editability groups
 - `multiple` — multiple value flag
-- `elementType` — item type for composite fields ||
+- `elementType` — item type for composite fields
+
+If the parameter is not passed, the method returns all description fields ||
 |#
+
+The method describes the fields returned by [mail.mailbox.list](./mail-mailbox-list.md) and [mail.mailbox.get](./mail-mailbox-get.md): `id`, `name`, `email`, and `senderName`. All fields are read-only (`editable` is `false`), and you cannot filter or sort by them (`filterable` and `sortable` are `false`). The method does not describe the response fields of [mail.mailbox.senders](./mail-mailbox-senders.md).
 
 ## Code Examples
 
@@ -179,6 +184,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
+    # client = Client(bitrix_token, prefer_version=3)
+    # mail methods are available only with a REST 3.0 client
+
     select = [
         "name",
         "type",
@@ -205,9 +213,10 @@ The new API call differs by adding the `/api/` segment to the request URL:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     try {
@@ -240,7 +249,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -254,16 +263,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
                 'sortable'
             ]
         },
-        function(result) {
-            console.info(result.data());
-            console.log(result);
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
         }
     );
     ```
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -359,13 +370,13 @@ HTTP status: **200**
         ]
     },
     "time": {
-        "start": 1779819427,
-        "finish": 1779819427.356922,
-        "duration": 0.356921911239624,
+        "start": 1796745330,
+        "finish": 1796745330.214519,
+        "duration": 0.21451902389526367,
         "processing": 0,
-        "date_start": "2026-05-26T11:17:07+03:00",
-        "date_finish": "2026-05-26T11:17:07+03:00",
-        "operating_reset_at": 1779820027,
+        "date_start": "2026-12-08T16:55:30+01:00",
+        "date_finish": "2026-12-08T16:55:30+01:00",
+        "operating_reset_at": 1796745930,
         "operating": 0
     }
 }
@@ -379,7 +390,31 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Object with response data ||
 || **items**
-[`array`](../../data-types.md) | Array of objects with field descriptions. The response structure depends on `select` ||
+[`array`](../../data-types.md) | Array of field descriptions. The set of keys in each element depends on `select` ||
+|| **name**
+[`string`](../../data-types.md) | Field name ||
+|| **type**
+[`string`](../../data-types.md) | Data type: `int` for the `id` field, `string` for the other fields ||
+|| **title**
+[`string`](../../data-types.md) | Field title. Matches the field name ||
+|| **description**
+[`string`](../../data-types.md) | Field description. For mailbox fields, `null` is returned ||
+|| **validationRules**
+[`array`](../../data-types.md) | Validation rules. For mailbox fields, an empty array `[]` ||
+|| **requiredGroups**
+[`array`](../../data-types.md) | Required groups. For mailbox fields, `null` is returned ||
+|| **filterable**
+[`boolean`](../../data-types.md) | Whether the field can be used in a filter. For mailbox fields, `false` ||
+|| **sortable**
+[`boolean`](../../data-types.md) | Whether the field can be used for sorting. For mailbox fields, `false` ||
+|| **editable**
+[`boolean`](../../data-types.md) | Whether the field can be modified. For mailbox fields, `false` ||
+|| **editableGroups**
+[`array`](../../data-types.md) | Editability groups. For mailbox fields, `null` is returned ||
+|| **multiple**
+[`boolean`](../../data-types.md) | Whether the field is multiple. For mailbox fields, `false` ||
+|| **elementType**
+[`string`](../../data-types.md) | Element type for composite fields. For mailbox fields, `null` is returned ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -392,7 +427,7 @@ HTTP status: **400**
 {
     "error": {
         "code": "BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION",
-        "message": "Unknown field `unknownField` for entity `DtoFieldDto`"
+        "message": "Unknown field \"foo\" found in entity \"DtoFieldDto\"."
     }
 }
 ```
@@ -401,28 +436,29 @@ HTTP status: **400**
 
 ### Possible Error Codes
 
-#### Access Errors
-Error code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
-
-#|
-|| **Field** | **Error description** | **How to fix** ||
-|| `-` | Access denied | Check user permissions and `mail` scope ||
-|#
-
-#### Errors in the `select` Parameter
+#### Errors in the select Parameter
 
 Error code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `select` | Unknown field `#FIELD#` for entity `DtoFieldDto` | Pass only fields from the list: `name`, `type`, `title`, `description`, `validationRules`, `requiredGroups`, `filterable`, `sortable`, `editable`, `multiple`, `elementType` ||
+|| `select` | Unknown field `foo` found in entity `DtoFieldDto` | Pass only the fields listed in the `select` parameter ||
 |#
 
 Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `select` | Unable to recognize select expression `#SELECT#` | Pass `select` as an array of strings, for example `["name","type"]` ||
+|| `select` | Invalid field in `select`: `["name"]` | A `select` element is an array or an object, for example `{"select":[["name"]]}` or `{"select":[{"a":"name"}]}`. Pass a flat array of strings: `["name","type"]` ||
+|#
+
+#### Access Errors
+
+Error code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `-` | Access denied | Check that the application or webhook has the `mail` scope ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}
@@ -430,4 +466,6 @@ Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
 ## Continue Learning
 
 - [{#T}](./mail-mailbox-field-get.md)
+- [{#T}](./mail-mailbox-get.md)
+- [{#T}](./mail-mailbox-list.md)
 - [{#T}](./index.md)

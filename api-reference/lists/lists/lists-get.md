@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "Read" access permission for lists
 
-The `lists.get` method returns a universal list or an array of lists.
+The `lists.get` method returns a single universal list by identifier or code, or all lists of the specified type page by page.
 
 ## Method Parameters
 
@@ -28,43 +28,43 @@ The `lists.get` method returns a universal list or an array of lists.
 Standard types:
 - `lists` — universal lists
 - `bitrix_processes` — processes
-- `lists_socnet` — group lists
+- `lists_socnet` — workgroup and project lists
 
-In the on-premise version, you can also specify the ID of any existing custom information block type. `IBLOCK_ID` or `IBLOCK_CODE` must point to an information block of this type. Access to the operation is determined by the user's standard permissions for the information block, section, or element
+Without `IBLOCK_ID` and `IBLOCK_CODE`, the method accepts only types registered in the Universal Lists module. In the on-premise version, with `IBLOCK_ID` or `IBLOCK_CODE` you can specify any existing information block type; in that case, access is determined by the user's permissions for the information block.
 
-A custom type is supported only when `IBLOCK_ID` or `IBLOCK_CODE` is provided. Without these parameters, the method returns lists only for types that are supported or registered in the Universal Lists module
+You can retrieve the type of an existing list using the [lists.get.iblock.type.id](./lists-get-iblock-type-id.md) method ||
+|| **IBLOCK_ID**
+[`integer`](../../data-types.md) | Identifier of the list. If passed, the method returns only this list.
 
-The identifier can be obtained using the [lists.get.iblock.type.id](./lists-get-iblock-type-id.md) method ||
-|| **IBLOCK_ID** 
-[`integer`](../../data-types.md) | Identifier of the information block ||
-|| **IBLOCK_CODE** 
-[`string`](../../data-types.md) | Symbolic code of the information block
+The identifier can be obtained from the result of the [lists.add](./lists-add.md) method or from a `lists.get` response without `IBLOCK_ID` ||
+|| **IBLOCK_CODE**
+[`string`](../../data-types.md) | Symbolic code of the list. If passed, the method returns only lists with this code.
 
-{% note info "" %}
-
-When requesting without `IBLOCK_ID` or `IBLOCK_CODE`, all lists of the specified type available to the user will be returned.
-
-{% endnote %} ||
-|| **SOCNET_GROUP_ID** 
-[`integer`](../../data-types.md) | Group identifier. Required for group lists; otherwise, an access error will occur.
+If neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed, the method returns all lists of the specified type available to the user ||
+|| **SOCNET_GROUP_ID**
+[`integer`](../../data-types.md) | Identifier of the workgroup or project. Required for the `lists_socnet` type. Do not pass this parameter for other types, otherwise the method returns an access error.
 
 The identifier can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md), [sonet_group.get](../../sonet-group/sonet-group-get.md), and [sonet_group.user.groups](../../sonet-group/sonet-group-user-groups.md) methods ||
-|| **IBLOCK_ORDER** 
-[`object`](../../data-types.md) | Object for sorting list fields in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
-
-The sorting direction can take the following values:
-- `asc` — ascending
-- `desc` — descending 
+|| **IBLOCK_ORDER**
+[`object`](../../data-types.md) | Sorting of lists in the `{"field": "direction"}` format, for example `{"SORT": "asc", "NAME": "asc"}`.
 
 Allowed fields:
-- `ID` - list identifier
-- `IBLOCK_TYPE` - information block type
-- `NAME` - list name
-- `CODE` - symbolic code of the list
-- `SORT` - sorting
-- `TIMESTAMP_X` - last modification time
+- `ID` — list identifier
+- `IBLOCK_TYPE` — information block type
+- `NAME` — list name
+- `ACTIVE` — activity
+- `CODE` — symbolic code of the list
+- `SORT` — sort index
+- `ELEMENT_CNT` — number of elements
+- `TIMESTAMP_X` — date of the last modification
 
-Default value — `decs` ||
+Sorting direction:
+- `asc` — ascending
+- `desc` — descending
+
+Specify the direction in lowercase. The method skips pairs with any other field or direction without an error.
+
+The default is `{"ID": "desc"}`. If `ID` is not among the passed fields, the method adds descending sorting by `ID` last ||
 || **start** 
 [`integer`](../../data-types.md) | Parameter used for pagination control.
 
@@ -76,6 +76,12 @@ The formula for calculating the `start` parameter value:
 
 `start = (N - 1) * 50`, where `N` is the desired page number ||
 |#
+
+{% note info "" %}
+
+The method returns only active lists with `ACTIVE` = `Y`. A list deactivated using the [lists.update](./lists-update.md) method is not included in the selection, even when requested by `IBLOCK_ID`.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -89,7 +95,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists_socnet","SOCNET_GROUP_ID":33,"IBLOCK_ORDER":{"SORT":"asc","NAME":"asc"},"start":0}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ORDER":{"SORT":"asc","NAME":"asc"},"start":0}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.get
     ```
 
@@ -99,7 +105,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists_socnet","SOCNET_GROUP_ID":33,"IBLOCK_ORDER":{"SORT":"asc","NAME":"asc"},"start":0,"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ORDER":{"SORT":"asc","NAME":"asc"},"start":0,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.get
     ```
 
@@ -136,8 +142,7 @@ The formula for calculating the `start` parameter value:
       const response = await $b24.actions.v2.call.make<ListItem[]>({
         method: 'lists.get',
         params: {
-          IBLOCK_TYPE_ID: 'lists_socnet',
-          SOCNET_GROUP_ID: 33,
+          IBLOCK_TYPE_ID: 'lists',
           IBLOCK_ORDER: {
             SORT: 'asc',
             NAME: 'asc',
@@ -179,8 +184,7 @@ The formula for calculating the `start` parameter value:
           const response = await $b24.actions.v2.call.make({
             method: 'lists.get',
             params: {
-              IBLOCK_TYPE_ID: 'lists_socnet',
-              SOCNET_GROUP_ID: 33,
+              IBLOCK_TYPE_ID: 'lists',
               IBLOCK_ORDER: {
                 SORT: 'asc',
                 NAME: 'asc',
@@ -210,13 +214,14 @@ The formula for calculating the `start` parameter value:
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     try:
         bitrix_response = client.lists.get(
-            iblock_type_id="lists_socnet",
-            socnet_group_id=33,
+            iblock_type_id="lists",
             iblock_order={
                 "SORT": "asc",
                 "NAME": "asc",
@@ -237,6 +242,22 @@ The formula for calculating the `start` parameter value:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
+    `as_list` example: retrieving all pages as a single list
+
+    ```python
+    bitrix_response = client.lists.get(
+        iblock_type_id="lists",
+        iblock_order={
+            "SORT": "asc",
+            "NAME": "asc",
+        },
+    ).as_list().response
+
+    for list_item in bitrix_response.result:
+        print(list_item["ID"], list_item["NAME"])
+    ```
+
 - PHP
 
     ```php
@@ -246,8 +267,7 @@ The formula for calculating the `start` parameter value:
             ->call(
                 'lists.get',
                 [
-                    'IBLOCK_TYPE_ID' => 'lists_socnet',
-                    'SOCNET_GROUP_ID' => 33,
+                    'IBLOCK_TYPE_ID' => 'lists',
                     'IBLOCK_ORDER' => [
                         'SORT' => 'asc',
                         'NAME' => 'asc'
@@ -261,7 +281,6 @@ The formula for calculating the `start` parameter value:
             ->getResult();
 
         echo 'Success: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -275,8 +294,7 @@ The formula for calculating the `start` parameter value:
     BX24.callMethod(
       'lists.get',
       {
-         IBLOCK_TYPE_ID: 'lists_socnet',
-         SOCNET_GROUP_ID: 33,
+         IBLOCK_TYPE_ID: 'lists',
          IBLOCK_ORDER: {
            SORT: 'asc',
            NAME: 'asc'
@@ -304,8 +322,7 @@ The formula for calculating the `start` parameter value:
     $result = CRest::call(
         'lists.get',
         [
-            'IBLOCK_TYPE_ID' => 'lists_socnet',
-            'SOCNET_GROUP_ID' => 33,
+            'IBLOCK_TYPE_ID' => 'lists',
             'IBLOCK_ORDER' => [
                 'SORT' => 'asc',
                 'NAME' => 'asc'
@@ -324,8 +341,7 @@ The formula for calculating the `start` parameter value:
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "lists.get", b24.Params{
-    	"IBLOCK_TYPE_ID":  "lists_socnet",
-    	"SOCNET_GROUP_ID": 33,
+    	"IBLOCK_TYPE_ID": "lists",
     	"IBLOCK_ORDER": b24.Params{
     		"SORT": "asc",
     		"NAME": "asc",
@@ -362,64 +378,64 @@ HTTP Status: **200**
 {
     "result": [
         {
-        "ID": "89",
-        "TIMESTAMP_X": "05/17/2023 04:09:23 pm",
-        "IBLOCK_TYPE_ID": "lists_socnet",
-        "LID": "s1",
-        "CODE": null,
-        "API_CODE": null,
-        "NAME": "Group List",
-        "ACTIVE": "Y",
-        "SORT": "500",
-        "LIST_PAGE_URL": null,
-        "DETAIL_PAGE_URL": null,
-        "SECTION_PAGE_URL": null,
-        "CANONICAL_PAGE_URL": null,
-        "PICTURE": null,
-        "DESCRIPTION": "",
-        "DESCRIPTION_TYPE": "text",
-        "RSS_TTL": "24",
-        "RSS_ACTIVE": "Y",
-        "RSS_FILE_ACTIVE": "N",
-        "RSS_FILE_LIMIT": null,
-        "RSS_FILE_DAYS": null,
-        "RSS_YANDEX_ACTIVE": "N",
-        "XML_ID": null,
-        "TMP_ID": null,
-        "INDEX_ELEMENT": "Y",
-        "INDEX_SECTION": "N",
-        "WORKFLOW": "N",
-        "BIZPROC": "Y",
-        "SECTION_CHOOSER": "L",
-        "LIST_MODE": null,
-        "RIGHTS_MODE": "E",
-        "SECTION_PROPERTY": null,
-        "PROPERTY_INDEX": null,
-        "VERSION": "1",
-        "LAST_CONV_ELEMENT": "0",
-        "SOCNET_GROUP_ID": "33",
-        "EDIT_FILE_BEFORE": null,
-        "EDIT_FILE_AFTER": null,
-        "SECTIONS_NAME": "Sections",
-        "SECTION_NAME": "Section",
-        "ELEMENTS_NAME": "Elements",
-        "ELEMENT_NAME": "Element",
-        "REST_ON": "N",
-        "FULLTEXT_INDEX": "N",
-        "EXTERNAL_ID": null,
-        "LANG_DIR": "/",
-        "SERVER_NAME": null
+            "ID": "253",
+            "TIMESTAMP_X": "12/08/2026 04:56:55 pm",
+            "IBLOCK_TYPE_ID": "lists",
+            "LID": "s1",
+            "CODE": "contracts",
+            "API_CODE": null,
+            "NAME": "Contracts",
+            "ACTIVE": "Y",
+            "SORT": "300",
+            "LIST_PAGE_URL": null,
+            "DETAIL_PAGE_URL": null,
+            "SECTION_PAGE_URL": null,
+            "CANONICAL_PAGE_URL": null,
+            "PICTURE": null,
+            "DESCRIPTION": "Register of contracts with counterparties",
+            "DESCRIPTION_TYPE": "text",
+            "RSS_TTL": "24",
+            "RSS_ACTIVE": "Y",
+            "RSS_FILE_ACTIVE": "N",
+            "RSS_FILE_LIMIT": null,
+            "RSS_FILE_DAYS": null,
+            "RSS_YANDEX_ACTIVE": "N",
+            "XML_ID": null,
+            "TMP_ID": null,
+            "INDEX_ELEMENT": "Y",
+            "INDEX_SECTION": "N",
+            "WORKFLOW": "N",
+            "BIZPROC": "Y",
+            "SECTION_CHOOSER": "L",
+            "LIST_MODE": null,
+            "RIGHTS_MODE": "E",
+            "SECTION_PROPERTY": null,
+            "PROPERTY_INDEX": null,
+            "VERSION": "1",
+            "LAST_CONV_ELEMENT": "0",
+            "SOCNET_GROUP_ID": null,
+            "EDIT_FILE_BEFORE": null,
+            "EDIT_FILE_AFTER": null,
+            "SECTIONS_NAME": "Sections",
+            "SECTION_NAME": "Section",
+            "ELEMENTS_NAME": "Contracts",
+            "ELEMENT_NAME": "Contract",
+            "REST_ON": "N",
+            "FULLTEXT_INDEX": "N",
+            "EXTERNAL_ID": null,
+            "LANG_DIR": "/",
+            "SERVER_NAME": null
         }
     ],
     "total": 1,
     "time": {
-        "start": 1764694297,
-        "finish": 1764694298.018582,
-        "duration": 1.0185821056365967,
-        "processing": 1,
-        "date_start": "2025-12-02T15:51:37+01:00",
-        "date_finish": "2025-12-02T15:51:38+01:00",
-        "operating_reset_at": 1764694897,
+        "start": 1796745423,
+        "finish": 1796745423.143397,
+        "duration": 0.14339709281921387,
+        "processing": 0,
+        "date_start": "2026-12-08T16:57:03+01:00",
+        "date_finish": "2026-12-08T16:57:03+01:00",
+        "operating_reset_at": 1796746023,
         "operating": 0
     }
 }
@@ -431,13 +447,121 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result** 
-[`array`](../../data-types.md) | Data of the list or array of lists.
+[`array`](../../data-types.md) | Array of lists. Each element is an object with list fields [(detailed description)](#result).
 
-An empty array means that no lists were found ||
+When requested by `IBLOCK_ID` or `IBLOCK_CODE`, the array contains the list found. An empty array means that no lists were found, the list is inactive, or the group from `SOCNET_GROUP_ID` has no lists ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for retrieving the next page. Returned if there are more than 50 lists ||
 || **total** 
-[`integer`](../../data-types.md) | Total number of lists ||
+[`integer`](../../data-types.md) | Total number of lists matching the request. If there are no lists, the field is not returned ||
 || **time** 
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Element of the result Array {#result}
+
+The method returns the fields of the information block that stores the list. All values are passed as strings or `null`; numbers are also strings, for example `"253"`. Flags take the values `Y` — yes, `N` — no.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID**
+[`string`](../../data-types.md) | Identifier of the list. Use it in the `IBLOCK_ID` parameter of `lists.*` methods ||
+|| **TIMESTAMP_X**
+[`string`](../../data-types.md) | Date and time of the last change to the list settings in the Bitrix24 date format, for example `12/08/2026 04:56:55 pm` ||
+|| **IBLOCK_TYPE_ID**
+[`string`](../../data-types.md) | Identifier of the information block type: `lists`, `bitrix_processes`, `lists_socnet` ||
+|| **LID**
+[`string`](../../data-types.md) | Identifier of the site the list is linked to, for example `s1` ||
+|| **CODE**
+[`string`](../../data-types.md) | Symbolic code of the list. Use it in the `IBLOCK_CODE` parameter. `null` if the code is not set ||
+|| **API_CODE**
+[`string`](../../data-types.md) | Symbolic code of the information block for the Information Blocks module API. `null` if not set ||
+|| **NAME**
+[`string`](../../data-types.md) | Name of the list ||
+|| **ACTIVE**
+[`string`](../../data-types.md) | List activity. The method returns only active lists, so the value is always `Y` ||
+|| **SORT**
+[`string`](../../data-types.md) | Sort index, `500` by default ||
+|| **LIST_PAGE_URL**
+[`string`](../../data-types.md) | URL template of the list page on the site. Usually `null` for universal lists ||
+|| **DETAIL_PAGE_URL**
+[`string`](../../data-types.md) | URL template of the element detail page. Usually `null` for universal lists ||
+|| **SECTION_PAGE_URL**
+[`string`](../../data-types.md) | URL template of the section page. Usually `null` for universal lists ||
+|| **CANONICAL_PAGE_URL**
+[`string`](../../data-types.md) | Canonical URL template of the element. Usually `null` for universal lists ||
+|| **PICTURE**
+[`string`](../../data-types.md) | Identifier of the list picture file. `null` if no picture is uploaded ||
+|| **DESCRIPTION**
+[`string`](../../data-types.md) | Description of the list ||
+|| **DESCRIPTION_TYPE**
+[`string`](../../data-types.md) | Description format: `text` — text, `html` — HTML ||
+|| **RSS_TTL**
+[`string`](../../data-types.md) | RSS export setting of the information block: channel lifetime in hours. Not used in universal lists ||
+|| **RSS_ACTIVE**
+[`string`](../../data-types.md) | RSS export setting: whether RSS export is allowed. Not used in universal lists ||
+|| **RSS_FILE_ACTIVE**
+[`string`](../../data-types.md) | RSS export setting: whether to export RSS to a file. Not used in universal lists ||
+|| **RSS_FILE_LIMIT**
+[`string`](../../data-types.md) | RSS export setting: number of elements in the file. Not used in universal lists ||
+|| **RSS_FILE_DAYS**
+[`string`](../../data-types.md) | RSS export setting: for how many days to export elements. Not used in universal lists ||
+|| **RSS_YANDEX_ACTIVE**
+[`string`](../../data-types.md) | RSS export setting for a search engine–specific format. Not used in universal lists ||
+|| **XML_ID**
+[`string`](../../data-types.md) | External code of the list. `null` if not set ||
+|| **TMP_ID**
+[`string`](../../data-types.md) | Internal temporary identifier ||
+|| **INDEX_ELEMENT**
+[`string`](../../data-types.md) | Whether to index list elements for search ||
+|| **INDEX_SECTION**
+[`string`](../../data-types.md) | Whether to index list sections for search ||
+|| **WORKFLOW**
+[`string`](../../data-types.md) | Whether the document flow of the Information Blocks module is enabled. The `lists.add` and `lists.update` methods always set `N` ||
+|| **BIZPROC**
+[`string`](../../data-types.md) | Whether business processes are enabled for list elements ||
+|| **SECTION_CHOOSER**
+[`string`](../../data-types.md) | Section selection method in the element form:
+- `L` — list
+- `D` — drop-down lists
+- `P` — search window ||
+|| **LIST_MODE**
+[`string`](../../data-types.md) | Display mode of sections and elements in the admin area: `S` — separately, `C` — together. `null` — according to the module settings ||
+|| **RIGHTS_MODE**
+[`string`](../../data-types.md) | Access permission mode: `E` — extended, `S` — simple. Lists created using `lists.add` use `E` ||
+|| **SECTION_PROPERTY**
+[`string`](../../data-types.md) | Whether property bindings to sections are used. `null` if not configured ||
+|| **PROPERTY_INDEX**
+[`string`](../../data-types.md) | Faceted index status: `N` — disabled, `Y` — enabled, `I` — needs to be rebuilt. `null` if not configured ||
+|| **VERSION**
+[`string`](../../data-types.md) | Field value storage method: `1` — in a shared table, `2` — in a separate table of the list ||
+|| **LAST_CONV_ELEMENT**
+[`string`](../../data-types.md) | Internal field: the last element processed when changing the storage method ||
+|| **SOCNET_GROUP_ID**
+[`string`](../../data-types.md) | Identifier of the workgroup or project for lists of the `lists_socnet` type. `null` for other lists ||
+|| **EDIT_FILE_BEFORE**
+[`string`](../../data-types.md) | Path to the file included before an element is saved in the admin area. `null` if not set ||
+|| **EDIT_FILE_AFTER**
+[`string`](../../data-types.md) | Path to the file of a custom element edit form in the admin area. `null` if not set ||
+|| **SECTIONS_NAME**
+[`string`](../../data-types.md) | Plural label for sections ||
+|| **SECTION_NAME**
+[`string`](../../data-types.md) | Label for a single section ||
+|| **ELEMENTS_NAME**
+[`string`](../../data-types.md) | Plural label for elements ||
+|| **ELEMENT_NAME**
+[`string`](../../data-types.md) | Label for a single element ||
+|| **REST_ON**
+[`string`](../../data-types.md) | Whether access to list elements is open through the REST 3.0 methods [iblock.element.*](../../iblock/index.md) ||
+|| **FULLTEXT_INDEX**
+[`string`](../../data-types.md) | Whether the full-text index is enabled for elements ||
+|| **EXTERNAL_ID**
+[`string`](../../data-types.md) | External code of the list, same as `XML_ID` ||
+|| **LANG_DIR**
+[`string`](../../data-types.md) | Folder of the site the list is linked to, for example `/` ||
+|| **SERVER_NAME**
+[`string`](../../data-types.md) | Domain name of the site the list is linked to. `null` if not set ||
 |#
 
 ## Error Handling
@@ -446,8 +570,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter `X` is missing"
+    "error": "ACCESS_DENIED",
+    "error_description": "Insufficient permission to view and edit the list."
 }
 ```
 
@@ -456,16 +580,25 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter is missing ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to read the list ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | Possible reasons:
+- `IBLOCK_TYPE_ID` is not passed, or the passed type is not registered in the Universal Lists module
+- a list with the passed `IBLOCK_ID` does not exist or belongs to another type
+- for the `lists_socnet` type, `SOCNET_GROUP_ID` is not passed
+- `SOCNET_GROUP_ID` is passed for the `lists` or `bitrix_processes` type
+- the user does not have permission to read the list ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | `IBLOCK_ID` is passed, and the Lists tool is disabled in the group from `SOCNET_GROUP_ID`. Without `IBLOCK_ID`, the method returns the error "Insufficient permission to view and edit the list." in this case ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group from `SOCNET_GROUP_ID` or of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./lists-add.md)
 - [{#T}](./lists-update.md)
 - [{#T}](./lists-delete.md)
 - [{#T}](./lists-get-iblock-type-id.md)
+- [{#T}](../fields/lists-field-get.md)
+- [{#T}](../elements/lists-element-get.md)

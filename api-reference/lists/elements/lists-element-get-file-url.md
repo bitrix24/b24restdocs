@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "Read" access permission for the required list
 
-The method `lists.element.get.file.url` returns the file path.
+The method `lists.element.get.file.url` returns download links for files from an element property of the File or File (Drive) type.
 
 ## Method Parameters
 
@@ -28,14 +28,14 @@ The method `lists.element.get.file.url` returns the file path.
 Standard types:
 - `lists` — universal lists
 - `bitrix_processes` — processes
-- `lists_socnet` — group lists
+- `lists_socnet` — workgroup and project lists, requires the `SOCNET_GROUP_ID` parameter
 
 In the on-premise version, you can also specify the ID of any existing custom information block type. `IBLOCK_ID` or `IBLOCK_CODE` must point to an information block of this type. Access to the operation is determined by the user's standard permissions for the information block, section, or element ||
 || **IBLOCK_ID***
 [`integer`](../../data-types.md) | Identifier of the information block.
 
 The identifier can be obtained using the [lists.get](../lists/lists-get.md) method ||
-|| **IBLOCK_CODE*** 
+|| **IBLOCK_CODE***
 [`string`](../../data-types.md) | Symbolic code of the information block.
 
 The code can be obtained using the [lists.get](../lists/lists-get.md) method
@@ -52,6 +52,8 @@ The identifier can be obtained using the [lists.element.get](./lists-element-get
 || **ELEMENT_CODE***
 [`string`](../../data-types.md) | Symbolic code of the element.
 
+If both `ELEMENT_ID` and `ELEMENT_CODE` are passed, the element must match both values, otherwise the method returns the `ERROR_ELEMENT_NOT_FOUND` error.
+
 The code can be obtained using the [lists.element.get](./lists-element-get.md) method
 
 {% note info "" %}
@@ -60,14 +62,18 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
 
 {% endnote %} ||
 || **FIELD_ID***
-[`integer`](../../data-types.md) | Identifier of the File or File (Drive) property, without the `PROPERTY_` prefix ||
+[`integer`](../../data-types.md) | Numeric identifier of a File or File (Drive) property without the `PROPERTY_` prefix, for example `1005` for the `PROPERTY_1005` property. Property identifiers and types are returned by the [lists.field.get](../fields/lists-field-get.md) method.
+
+The method does not validate this parameter: if it is not passed, passed with the `PROPERTY_` prefix, or points to a property of another type, the method returns an empty array without an error ||
+|| **SOCNET_GROUP_ID**
+[`integer`](../../data-types.md) | Identifier of the workgroup or project. Required for the `lists_socnet` type, and the Lists tool must be enabled in the group. Do not pass the parameter for the `lists` and `bitrix_processes` types, otherwise the method returns an access error. For group lists, the group identifier is also inserted into the file link.
+
+The identifier can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md), [sonet_group.get](../../sonet-group/sonet-group-get.md), and [sonet_group.user.groups](../../sonet-group/sonet-group-user-groups.md) methods ||
 |#
 
 ## Code Examples
 
 {% include [Note about examples](../../../_includes/examples.md) %}
-
-
 
 {% list tabs %}
 
@@ -77,7 +83,7 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":37,"ELEMENT_ID":231,"FIELD_ID":423}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_ID":6999,"FIELD_ID":1005}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.element.get.file.url
     ```
 
@@ -87,7 +93,7 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":37,"ELEMENT_ID":231,"FIELD_ID":423,"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":47,"ELEMENT_ID":6999,"FIELD_ID":1005,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.element.get.file.url
     ```
 
@@ -106,9 +112,9 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
         method: 'lists.element.get.file.url',
         params: {
           IBLOCK_TYPE_ID: 'lists',
-          IBLOCK_ID: 37,
-          ELEMENT_ID: 231,
-          FIELD_ID: 423,
+          IBLOCK_ID: 47,
+          ELEMENT_ID: 6999,
+          FIELD_ID: 1005,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -141,9 +147,9 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
             method: 'lists.element.get.file.url',
             params: {
               IBLOCK_TYPE_ID: 'lists',
-              IBLOCK_ID: 37,
-              ELEMENT_ID: 231,
-              FIELD_ID: 423,
+              IBLOCK_ID: 47,
+              ELEMENT_ID: 6999,
+              FIELD_ID: 1005,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -174,9 +180,9 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
     try:
         bitrix_response = client.lists.element.get.file.url(
             iblock_type_id="lists",
-            iblock_id=37,
-            element_id=231,
-            field_id=423,
+            iblock_id=47,
+            element_id=6999,
+            field_id=1005,
         ).response
         result = bitrix_response.result
         print(result)
@@ -192,6 +198,7 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -202,9 +209,9 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
                 'lists.element.get.file.url',
                 [
                     'IBLOCK_TYPE_ID' => 'lists',
-                    'IBLOCK_ID' => 37,
-                    'ELEMENT_ID' => 231,
-                    'FIELD_ID' => 423
+                    'IBLOCK_ID' => 47,
+                    'ELEMENT_ID' => 6999,
+                    'FIELD_ID' => 1005
                 ]
             );
 
@@ -213,7 +220,6 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
             ->getResult();
 
         echo 'File URL: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -228,9 +234,9 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
         'lists.element.get.file.url',
         {
             IBLOCK_TYPE_ID: 'lists',
-            IBLOCK_ID: 37,
-            ELEMENT_ID: 231,
-            FIELD_ID: 423  // File (Drive)
+            IBLOCK_ID: 47,
+            ELEMENT_ID: 6999,
+            FIELD_ID: 1005 // File property
         },
         function(res) {
             if (res.error()) {
@@ -252,9 +258,9 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
         'lists.element.get.file.url',
         [
             'IBLOCK_TYPE_ID' => 'lists',
-            'IBLOCK_ID' => 37,
-            'ELEMENT_ID' => 231,
-            'FIELD_ID' => 423
+            'IBLOCK_ID' => 47,
+            'ELEMENT_ID' => 6999,
+            'FIELD_ID' => 1005
         ]
     );
 
@@ -269,10 +275,10 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "lists.element.get.file.url", b24.Params{
     	"IBLOCK_TYPE_ID": "lists",
-    	"IBLOCK_ID":      37,
-    	"ELEMENT_ID":     231,
-    	"FIELD_ID":       423,
-    })
+    	"IBLOCK_ID":      47,
+    	"ELEMENT_ID":     6999,
+    	"FIELD_ID":       1005,
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("lists.element.get.file.url: %w", err)
     }
@@ -288,42 +294,51 @@ At least one of the parameters must be specified: `ELEMENT_ID` or `ELEMENT_CODE`
 
 ## Response Handling
 
-### Example Response for File (Drive) Property Type
+### Example Response for File Property Type
+
+Response to the request from the code examples: `FIELD_ID` `1005` is a File property.
 
 HTTP Status: **200**
 
 ```json
 {
-    "result": ["/bitrix/tools/disk/uf.php?attachedId=103&action=download&ncc=1"],
+    "result": [
+        "/company/lists/47/file/0/6999/PROPERTY_1005/32521/?ncc=y&download=y&_esd=dJk8GF49aN0Dc..."
+    ],
     "time": {
-        "start": 1763660762,
-        "finish": 1763660762.617248,
-        "duration": 0.6172480583190918,
+        "start": 1763553912,
+        "finish": 1763553912.124893,
+        "duration": 0.1248929500579834,
         "processing": 0,
-        "date_start": "2025-11-19T16:46:02+02:00",
-        "date_finish": "2025-11-19T16:46:02+02:00",
-        "operating_reset_at": 1763661362,
+        "date_start": "2025-11-19T13:05:12+01:00",
+        "date_finish": "2025-11-19T13:05:12+01:00",
+        "operating_reset_at": 1763554512,
         "operating": 0
     }
 }
 ```
-### Example Response for File Property Type
+
+### Example Response for File (Drive) Property Type
+
+Response for the same element with `FIELD_ID` `1007`, a File (Drive) property.
 
 HTTP Status: **200**
 
 ```json
 {
-    "result": ["/company/lists/37/file/0/6651/PROPERTY_425/32521/?ncc=y&download=y"],
-        "time": {
-            "start": 1764014727,
-            "finish": 1764014727.124893,
-            "duration": 0.1248929500579834,
-            "processing": 0,
-            "date_start": "2025-11-24T17:05:27+02:00",
-            "date_finish": "2025-11-24T17:05:27+02:00",
-            "operating_reset_at": 1764015327,
-            "operating": 0
-        }
+    "result": [
+        "/bitrix/tools/disk/uf.php?attachedId=103&action=download&ncc=1"
+    ],
+    "time": {
+        "start": 1763554000,
+        "finish": 1763554000.617248,
+        "duration": 0.6172480583190918,
+        "processing": 0,
+        "date_start": "2025-11-19T13:06:40+01:00",
+        "date_finish": "2025-11-19T13:06:40+01:00",
+        "operating_reset_at": 1763554600,
+        "operating": 0
+    }
 }
 ```
 
@@ -333,9 +348,15 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../data-types.md) | Array of links for downloading files.
+[`array`](../../data-types.md) | Array of relative links for downloading files, one for each file of the property. To get the full address, prepend the Bitrix24 address to the link, for example `https://example.bitrix24.com`.
 
-An empty array means that there are no files in the specified property ||
+The link format depends on the property type:
+- File — `/company/lists/<IBLOCK_ID>/file/<section>/<ELEMENT_ID>/PROPERTY_<FIELD_ID>/<file ID>/` with the parameters `?ncc=y&download=y&_esd=<signature>`. For group lists and processes, the link starts with the address of the group lists section or the processes section
+- File (Drive) — `/bitrix/tools/disk/uf.php?attachedId=<attachment ID>&action=download&ncc=1`
+
+The links work for an authorized Bitrix24 user with access to the element.
+
+An empty array means that the property has no files or `FIELD_ID` does not point to a File or File (Drive) property ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -346,8 +367,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter is missing"
+    "error": "ERROR_ELEMENT_NOT_FOUND",
+    "error_description": "Element not found"
 }
 ```
 
@@ -356,18 +377,25 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found ||
-|| `ERROR_ELEMENT_NOT_FOUND` | Element not found | Element with such `ID`/`CODE` not found ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to read the element ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | The `IBLOCK_TYPE_ID` parameter is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "ELEMENT_ID" is missing | Neither `ELEMENT_ID` nor `ELEMENT_CODE` is passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | The list with the specified `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type, or `SOCNET_GROUP_ID` is passed for a list whose type is not `lists_socnet` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have access to the list or permission to read the element ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group from `SOCNET_GROUP_ID` ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view the lists of the group from `SOCNET_GROUP_ID` or of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_ELEMENT_PARAM_VALUE` | Value of the "ELEMENT_CODE" is not correct | An array or an object is passed in `ELEMENT_CODE` instead of a string ||
+|| `400` | `ERROR_ELEMENT_NOT_FOUND` | Element not found | The element with the specified `ELEMENT_ID` or `ELEMENT_CODE` is not found ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./lists-element-add.md)
 - [{#T}](./lists-element-update.md)
-- [{#T}](./lists-element-delete.md)
 - [{#T}](./lists-element-get.md)
+- [{#T}](./lists-element-delete.md)

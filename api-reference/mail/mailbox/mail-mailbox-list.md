@@ -1,4 +1,4 @@
-# Get a list of mailboxes mail.mailbox.list
+# Get a List of Mailboxes mail.mailbox.list
 
 {% note tip "" %}
 
@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The `mail.mailbox.list` method retrieves a list of the current user's mailboxes based on specified conditions.
+The `mail.mailbox.list` method retrieves a list of mailboxes that the current user has access to.
 
 ## Method Parameters
 
@@ -29,15 +29,45 @@ The `mail.mailbox.list` method retrieves a list of the current user's mailboxes 
 || **Name**
 `type` | **Description** ||
 || **name**
-[`string`](../../data-types.md) | Mailbox name fragment for filtering ||
+[`string`](../../data-types.md) | A fragment of the mailbox name. The method returns mailboxes whose name contains this string, case-insensitive. A mailbox name usually matches its address.
+
+If the parameter is not passed, the method does not filter mailboxes by name ||
 || **email**
-[`string`](../../data-types.md) | Email fragment for filtering ||
+[`string`](../../data-types.md) | A fragment of the mailbox address, for example the domain `example.com`. The search is case-insensitive.
+
+If both `name` and `email` are passed, the method returns mailboxes that match both conditions ||
+|| **select**
+[`array`](../../data-types.md) | A list of mailbox fields. The method validates the field names and returns an error for an unknown field, but the response always contains all fields.
+
+Available fields:
+- `id` — mailbox identifier
+- `name` — mailbox name
+- `email` — mailbox address
+- `senderName` — sender name ||
 || **pagination**
-[`object`](../../data-types.md) | Pagination parameters:
-- `page` — page number
-- `limit` — number of records per page, default `25`, maximum `100`
-- `offset` — record offset. If `page` and `limit` are provided, the offset is calculated automatically ||
+[`object`](../../data-types.md) | Pagination parameters. The structure is described [below](#pagination) ||
 |#
+
+### Pagination Parameter {#pagination}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **page**
+[`integer`](../../data-types.md) | Page number, starting from `1`. If passed, the method calculates the offset as `(page - 1) * limit` and ignores `offset` ||
+|| **limit**
+[`integer`](../../data-types.md) | Number of mailboxes per page. The method reduces a value greater than `100` to `100`. A value of `0` or less causes an error.
+
+Default: `25` if `pagination` is not passed, and `50` if `pagination` is passed without `limit` ||
+|| **offset**
+[`integer`](../../data-types.md) | How many mailboxes to skip from the beginning of the list. A non-negative number.
+
+Default: `0` ||
+|#
+
+The method returns only active IMAP mailboxes: the user's own mailboxes and the mailboxes shared with the user. The user's own mailboxes come first, then shared ones, each group sorted from newest to oldest.
+
+The method does not support the standard REST 3.0 parameters `filter` and `order` and returns a validation error for them. The total number of mailboxes is not returned: request the next pages as long as the method returns as many records as specified in `limit`, but no more than `100`.
 
 ## Code Examples
 
@@ -59,7 +89,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"name":"work","email":"example.com","pagination":{"page":1,"limit":20,"offset":0}}' \
+    -d '{"name":"sales","email":"example.com","pagination":{"page":1,"limit":20}}' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/mail.mailbox.list
     ```
 
@@ -69,7 +99,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"name":"work","email":"example.com","pagination":{"page":1,"limit":20,"offset":0},"auth":"**put_access_token_here**"}' \
+    -d '{"name":"sales","email":"example.com","pagination":{"page":1,"limit":20},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/api/mail.mailbox.list
     ```
 
@@ -97,12 +127,11 @@ The new API call differs by adding the `/api/` segment to the request URL:
       const response = await $b24.actions.v3.call.make<MailboxListResult>({
         method: 'mail.mailbox.list',
         params: {
-          name: 'work',
+          name: 'sales',
           email: 'example.com',
           pagination: {
             page: 1,
             limit: 20,
-            offset: 0,
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -135,12 +164,11 @@ The new API call differs by adding the `/api/` segment to the request URL:
           const response = await $b24.actions.v3.call.make({
             method: 'mail.mailbox.list',
             params: {
-              name: 'work',
+              name: 'sales',
               email: 'example.com',
               pagination: {
                 page: 1,
                 limit: 20,
-                offset: 0,
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -169,15 +197,17 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
+    # client = Client(bitrix_token, prefer_version=3)
+    # mail methods are available only with a REST 3.0 client
+
     pagination = {
         "page": 1,
         "limit": 20,
-        "offset": 0,
     }
 
     try:
         bitrix_response = client.mail.mailbox.list(
-            name='work',
+            name='sales',
             email='example.com',
             pagination=pagination,
         ).response
@@ -195,9 +225,10 @@ The new API call differs by adding the `/api/` segment to the request URL:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     try {
@@ -206,12 +237,11 @@ The new API call differs by adding the `/api/` segment to the request URL:
             ->call(
                 'mail.mailbox.list',
                 [
-                    'name' => 'work',
+                    'name' => 'sales',
                     'email' => 'example.com',
                     'pagination' => [
                         'page' => 1,
                         'limit' => 20,
-                        'offset' => 0
                     ]
                 ]
             );
@@ -230,30 +260,31 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```js
     BX24.callMethod(
         'mail.mailbox.list',
         {
-            name: 'work',
+            name: 'sales',
             email: 'example.com',
             pagination: {
                 page: 1,
                 limit: 20,
-                offset: 0
             }
         },
-        function(result){
-            console.info(result.data());
-            console.log(result);
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
         }
     );
     ```
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -261,12 +292,11 @@ The new API call differs by adding the `/api/` segment to the request URL:
     $result = CRest::call(
         'mail.mailbox.list',
         [
-            'name' => 'work',
+            'name' => 'sales',
             'email' => 'example.com',
             'pagination' => [
                 'page' => 1,
                 'limit' => 20,
-                'offset' => 0
             ]
         ]
     );
@@ -281,12 +311,11 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "mail.mailbox.list", b24.Params{
-    	"name":  "work",
+    	"name":  "sales",
     	"email": "example.com",
     	"pagination": b24.Params{
-    		"page":   1,
-    		"limit":  20,
-    		"offset": 0,
+    		"page":  1,
+    		"limit": 20,
     	},
     }, b24.WithIdempotent())
     if err != nil {
@@ -324,27 +353,29 @@ HTTP status: **200**
     "result": {
         "items": [
             {
-                "id": 1,
-                "name": "Work email",
-                "email": "user@example.com",
-                "senderName": "John Smith"
+                "id": 15,
+                "name": "sales@example.com",
+                "email": "sales@example.com",
+                "senderName": "Sales Department"
             }
         ]
     },
     "time": {
-        "start": 1779819427,
-        "finish": 1779819427.356922,
-        "duration": 0.356921911239624,
+        "start": 1796745289,
+        "finish": 1796745289.829898,
+        "duration": 0.8298981189727783,
         "processing": 0,
-        "date_start": "2026-05-26T11:17:07+03:00",
-        "date_finish": "2026-05-26T11:17:07+03:00",
-        "operating_reset_at": 1779820027,
+        "date_start": "2026-12-08T16:54:49+01:00",
+        "date_finish": "2026-12-08T16:54:49+01:00",
+        "operating_reset_at": 1796745840,
         "operating": 0
     }
 }
 ```
 
-### Returned Data
+If no mailbox matches the conditions or the user has no mailboxes, the method returns an empty array `"items": []`.
+
+### Returned Data {#returned-data}
 
 #|
 || **Name**
@@ -352,17 +383,15 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Response data object ||
 || **items**
-[`array`](../../data-types.md) | Array of mailbox objects ||
-|| **items[]**
-[`object`](../../data-types.md) | Mailbox object ||
+[`array`](../../data-types.md) | Array of mailboxes. All mailbox fields are returned regardless of `select` ||
 || **id**
-[`integer`](../../data-types.md) | Mailbox identifier ||
+[`integer`](../../data-types.md) | Mailbox identifier. Used in [mail.mailbox.get](./mail-mailbox-get.md) and in the `mailboxId` parameter of the [mail.message.list](../message/mail-message-list.md) and [mail.message.send](../message/mail-message-send.md) methods ||
 || **name**
-[`string`](../../data-types.md) | Mailbox name ||
+[`string`](../../data-types.md) | Mailbox name. By default, it matches the mailbox address ||
 || **email**
-[`string`](../../data-types.md) | Email address ||
+[`string`](../../data-types.md) | Mailbox address ||
 || **senderName**
-[`string`](../../data-types.md) | Sender name ||
+[`string`](../../data-types.md) | Sender name specified in the mailbox settings. If the name is not specified, an empty string `""` is returned ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
@@ -375,7 +404,7 @@ HTTP status: **400**
 {
     "error": {
         "code": "BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION",
-        "message": "Unable to recognize pagination parameter `{\"limit\":\"abc\"}`"
+        "message": "Incorrect \"pagination\" parameter value: {\"limit\":0}."
     }
 }
 ```
@@ -384,22 +413,46 @@ HTTP status: **400**
 
 ### Possible Error Codes
 
-#### Access Errors
-Error code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
-
-#|
-|| **Field** | **Error description** | **How to fix** ||
-|| `-` | Access denied | Check user permissions and scope `mail` ||
-|#
-
 #### Pagination Errors
 Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `limit`
-`offset`
-`page` | Unable to recognize pagination parameter `#PAGE#` | Provide numeric values. `limit` must not be equal to `0` ||
+|| `limit` | Incorrect `pagination` parameter value: `{"limit":0}` | Pass an integer greater than `0`. A string, such as `"abc"`, causes the same error ||
+|| `offset` | Incorrect `pagination` parameter value: `{"offset":-1}` | Pass an integer starting from `0` ||
+|| `page` | Incorrect `pagination` parameter value: `{"page":"x"}` | Pass the page number as a number ||
+|#
+
+#### Request Validation Errors
+Error code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `filter` | DTO `MailboxDto` in field `id` requires attribute `Filterable` to perform this request | The method does not support `filter`. Filter mailboxes with the `name` and `email` parameters ||
+|| `order` | DTO `MailboxDto` in field `id` requires attribute `Sortable` to perform this request | The method does not support `order`. Remove the parameter from the request ||
+|#
+
+#### Errors in the select Parameter
+Error code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `select` | Unknown field `foo` found in entity `MailboxDto` | Pass only the fields listed in the `select` parameter ||
+|#
+
+Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `select` | Invalid field in `select`: `["id"]` | A `select` element is an array or an object, for example `{"select":[["id"]]}` or `{"select":[{"a":"id"}]}`. Pass a flat array of strings: `["id","email"]` ||
+|#
+
+#### Access Errors
+Error code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to fix** ||
+|| `-` | Access denied | Check that the application or webhook has the `mail` scope ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}
@@ -408,4 +461,6 @@ Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 
 - [{#T}](./mail-mailbox-get.md)
 - [{#T}](./mail-mailbox-senders.md)
+- [{#T}](./mail-mailbox-field-list.md)
+- [{#T}](../message/mail-message-list.md)
 - [{#T}](./index.md)
