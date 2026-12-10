@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `im.dialog.read.all` sets the "read" flag for all chats of the current user.
+The method `im.dialog.read.all` marks all chats and notifications of the current user as read and removes the "unread" labels from chats.
 
 ## Method Parameters
 
@@ -235,7 +235,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | `true` if chats are marked as read ||
+[`boolean`](../../data-types.md) | `true` if chats and notifications are marked as read ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -252,6 +252,8 @@ HTTP Status: **401**
 ```
 
 The method has no error codes of its own — only system REST API errors are possible.
+
+{% include notitle [error handling](../../../_includes/error-info.md) %}
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

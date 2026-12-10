@@ -15,6 +15,8 @@ Choose a tool for working with an AI agent:
 
 The method `im.recent.get` retrieves a list of the user's recent chats.
 
+The method returns chats updated in the last 30 days as a single array, without pagination. To refresh a list you have already loaded, pass `LAST_SYNC_DATE`: the method returns only the changes since that date, but no older than 7 days. Chats from the Open Channels queue are included in the result regardless of their update date and `LAST_SYNC_DATE`. To retrieve the list page by page or with filters, for example only unread chats or only channels, use the [im.recent.list](./im-recent-list.md) method.
+
 ## Method Parameters
 
 #|
@@ -31,7 +33,9 @@ Possible values:
 
 Possible values:
 - `Y` — yes
-- `N` — no ||
+- `N` — no
+
+The parameter removes only regular group chats. Collab, task, and Open Channels chats remain in the list ||
 || **SKIP_DIALOG**
 [`string`](../data-types.md) | Skip one-on-one dialogs.
 
@@ -39,13 +43,15 @@ Possible values:
 - `Y` — yes
 - `N` — no ||
 || **LAST_UPDATE**
-[`datetime`](../data-types.md) | Retrieve data from the specified date in [ATOM](https://www.php.net/manual/en/class.datetimeinterface.php#datetimeinterface.constants.atom) (ISO-8601) format ||
+[`datetime`](../data-types.md) | Deprecated synonym of `LAST_SYNC_DATE`. If both parameters are passed, the method uses `LAST_UPDATE` ||
 || **ONLY_OPENLINES**
 [`string`](../data-types.md) | Select only chats from Open Channels.
 
 Possible values:
 - `Y` — yes
-- `N` — no ||
+- `N` — no
+
+If you pass `Y`, the method ignores `SKIP_OPENLINES`, `SKIP_CHAT`, `SKIP_DIALOG`, and `LAST_SYNC_DATE` and does not limit the list to 30 days ||
 || **LAST_SYNC_DATE**
 [`datetime`](../data-types.md) | Date of the previous retrieval in [ATOM](https://www.php.net/manual/en/class.datetimeinterface.php#datetimeinterface.constants.atom) (ISO-8601) format to load changes that occurred in the list since the specified date.
 
@@ -90,7 +96,7 @@ The retrieval returns data no older than 7 days ||
 
     // Shape of each item returned in result[]
     type ImRecentItem = {
-      id: string
+      id: string | number
       chat_id: number
       type: string
       title: string
@@ -108,13 +114,14 @@ The retrieval returns data no older than 7 days ||
       message: {
         id: number
         text: string
-        file: boolean
+        file: boolean | { id: number; type: string; name: string; is_voice_note: boolean; duration: number | null }
         author_id: number
-        attach: boolean
-        sticker: number | null
+        attach: boolean | string
+        sticker: Record<string, unknown> | null
         date: ISODate
         status: string
-        uuid: string | null
+        uuid?: string | null
+        block: boolean
       }
       chat: Record<string, unknown>
       user: { id: number }
@@ -286,7 +293,7 @@ The retrieval returns data no older than 7 days ||
     }
 
     var items []struct {
-    	ID      string `json:"id"`
+    	ID      any    `json:"id"`
     	ChatID  int    `json:"chat_id"`
     	Type    string `json:"type"`
     	Title   string `json:"title"`
@@ -328,7 +335,8 @@ HTTP Status: **200**
                 "sticker": null,
                 "date": "2026-02-26T00:01:26+03:00",
                 "status": "received",
-                "uuid": null
+                "uuid": null,
+                "block": false
             },
             "counter": 0,
             "last_id": 84501,
@@ -412,7 +420,8 @@ HTTP Status: **200**
                 "sticker": null,
                 "date": "2026-02-26T00:01:25+03:00",
                 "status": "received",
-                "uuid": null
+                "uuid": null,
+                "block": false
             },
             "counter": 0,
             "last_id": 84499,
@@ -509,7 +518,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **id**
-[`string`](../data-types.md) | Identifier of the dialog: number for user, `chatXXX` for chat ||
+[`string`\|`integer`](../data-types.md) | Identifier of the dialog. For a private dialog, it is a number — the ID of the other participant; for a chat, it is a `chatXXX` string ||
 || **type**
 [`string`](../data-types.md) | Type of record: `user` for user, `chat` for chat ||
 || **avatar**
@@ -535,9 +544,9 @@ HTTP Status: **200**
 || **date_last_activity**
 [`datetime`](../data-types.md) | Date of the last activity in the dialog in ATOM format ||
 || **user**
-[`object`](../data-types.md) | Object describing the user. Not available for records of type `chat`. [(detailed description)](#user) ||
+[`object`](../data-types.md) | Object describing the user [(detailed description)](#user). For a record of type `user`, it is the other participant; for a record of type `chat`, it is the author of the last message. If the last message is a system message or the chat is in the Open Channels queue, the object contains only `id` = `0` ||
 || **chat**
-[`object`](../data-types.md) | Object describing the chat. Not available for records of type `user`. [(detailed description)](#chat) ||
+[`object`](../data-types.md) | Object describing the chat [(detailed description)](#chat). For a record of type `user`, the object contains only the `text_field_enabled`, `background_id`, and `mute_list` fields ||
 || **options**
 [`array`](../data-types.md) | Additional parameters of the record ||
 |#
@@ -563,19 +572,21 @@ HTTP Status: **200**
 || **text**
 [`string`](../data-types.md) | Text of the message without BB codes and line breaks ||
 || **file**
-[`boolean`](../data-types.md) | Indicator of the presence of files ||
+[`boolean`\|`object`](../data-types.md) | Message file: an object with the `id`, `type`, `name`, `is_voice_note`, and `duration` fields. If there is no file, `false` ||
 || **attach**
-[`boolean`](../data-types.md) | Indicator of the presence of attachments ||
+[`boolean`\|`string`](../data-types.md) | Indicator of the presence of attachments. Sometimes a string describing the attachment is returned instead of `true` ||
 || **author_id**
 [`integer`](../data-types.md) | Identifier of the message author ||
 || **date**
 [`datetime`](../data-types.md) | Date of the message in ATOM format ||
 || **sticker**
-[`integer`](../data-types.md) | Identifier of the sticker. If there is no sticker, the value is `null` ||
+[`object`](../data-types.md) | Sticker data. If there is no sticker, the value is `null` ||
 || **status**
 [`string`](../data-types.md) | Delivery status of the message ||
 || **uuid**
-[`string`](../data-types.md) | External identifier of the message. If not set, the value is `null` ||
+[`string`](../data-types.md) | External identifier of the message. If not set, the value is `null`. For a record without a message, the field is absent from the response ||
+|| **block**
+[`boolean`](../data-types.md) | Internal messenger flag. For a regular message, `false` ||
 |#
 
 #### Object user {#user}
@@ -611,14 +622,18 @@ HTTP Status: **200**
 [`boolean`](../data-types.md) | Indicator of a user from Open Channels ||
 || **external_auth_id**
 [`string`](../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../data-types.md) | Indicator of a regular Bitrix24 account. `false` for special users: chatbots, Open Channels users, and guests ||
+|| **intranet_user**
+[`boolean`](../data-types.md) | Indicator of a user in the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
 [`string`](../data-types.md) | Selected status of the user ||
 || **idle**
-[`datetime`](../data-types.md) | Date when the user stepped away from the computer, in ATOM format. If not set, `false` ||
+[`boolean`](../data-types.md) | Always `false` in this method ||
 || **last_activity_date**
-[`datetime`](../data-types.md) | Date of the user's last action in ATOM format ||
+[`datetime`](../data-types.md) | Date of the user's last action in ATOM format. If the user has never signed in to Bitrix24, `false` ||
 || **mobile_last_date**
-[`datetime`](../data-types.md) | Date of the last action in the mobile application in ATOM format. If not set, `false` ||
+[`boolean`](../data-types.md) | Always `false` in this method ||
 || **absent**
 [`datetime`](../data-types.md) | Date until which the user is on vacation, in ATOM format. If not set, `false` ||
 |#
@@ -630,10 +645,8 @@ HTTP Status: **200**
 `type` | **Description** ||
 || **id**
 [`integer`](../data-types.md) | Identifier of the chat ||
-|| **title**
-[`string`](../data-types.md) | Title of the chat ||
 || **name**
-[`string`](../data-types.md) | Name of the chat (field from the response) ||
+[`string`](../data-types.md) | Name of the chat ||
 || **owner**
 [`integer`](../data-types.md) | Identifier of the chat owner ||
 || **extranet**
@@ -665,9 +678,9 @@ HTTP Status: **200**
 || **message_type**
 [`string`](../data-types.md) | Type of chat messages ||
 || **mute_list**
-[`array`](../data-types.md) | List of users who have disabled notifications ||
+[`object`\|`array`](../data-types.md) | Whether notifications are disabled for the current user: an object like `{"503": true}`, where the key is the user ID. If notifications are enabled, an empty array `[]` ||
 || **manager_list**
-[`array`](../data-types.md) | List of chat manager identifiers ||
+[`array`](../data-types.md) | The current user's ID in an array if the user is the chat owner or a chat manager. Otherwise, an empty array ||
 || **user_counter**
 [`integer`](../data-types.md) | Number of chat participants ||
 || **restrictions**
@@ -677,13 +690,13 @@ HTTP Status: **200**
 || **text_field_enabled**
 [`boolean`](../data-types.md) | Availability of the message input field ||
 || **background_id**
-[`integer`](../data-types.md) | Identifier of the chat background. If not set, the value is `null` ||
+[`string`](../data-types.md) | Identifier of the chat background. If not set, the value is `null` ||
 || **entity_link**
 [`object`](../data-types.md) | Link to the related object [(detailed description)](#chat-entity-link) ||
 || **permissions**
 [`object`](../data-types.md) | Permissions for actions in the chat [(detailed description)](#chat-permissions) ||
 || **public**
-[`string`](../data-types.md) | Indicator of the chat's public status ||
+[`string`\|`object`](../data-types.md) | For a video conference, an object with the `code` and the public `link`. For other chats, an empty string ||
 |#
 
 #### Object restrictions {#chat-restrictions}

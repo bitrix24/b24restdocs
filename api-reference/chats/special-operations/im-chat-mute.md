@@ -33,7 +33,7 @@ You can obtain the identifier using the [im.chat.get](../im-chat-get.md) method 
 - `sgXXX` — group or project chat
 - `XXX` — user identifier for personal chat
 
-Required if `CHAT_ID` is not provided. Pass either `CHAT_ID` or `DIALOG_ID`.
+Required if `CHAT_ID` is not provided. If both parameters are passed, the method takes the chat from `DIALOG_ID` and does not check `CHAT_ID`.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method. The user identifier can be obtained using the [user.get](../../user/user-get.md) and [user.search](../../user/user-search.md) methods ||
 || **MUTE**
@@ -282,7 +282,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Returns `true` if notifications are successfully disabled or enabled ||
+[`boolean`](../../data-types.md) | `true` if notifications are disabled or enabled, even if they were already in that state before the call. Without access to the chat, the method returns the `ACCESS_ERROR` error rather than `false` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -305,8 +305,9 @@ HTTP Status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | Possible reasons:
-- one of the required parameters `CHAT_ID` or `DIALOG_ID` is missing
-- an empty or invalid `CHAT_ID` was provided ||
+- neither `CHAT_ID` nor `DIALOG_ID` was provided
+- an empty or invalid `CHAT_ID` was provided
+- `DIALOG_ID` specifies a nonexistent user or group ||
 || `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | An empty or invalid `DIALOG_ID` was provided ||
 || `403` | `ACCESS_ERROR` | This chat cannot be muted | Possible reasons:
 - the user does not have access to the chat

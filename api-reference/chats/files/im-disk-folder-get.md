@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`im`](../../scopes/permissions.md)
 >
-> Who can execute the method: chat participant
+> Who can execute the method: a user with access to the chat
 
 {% note warning "Deprecated method" %}
 
@@ -19,7 +19,7 @@ The method is kept to support existing integrations. To upload a file to a chat,
 
 {% endnote %}
 
-The method `im.disk.folder.get` retrieves the identifier of the folder where chat files are stored.
+The method `im.disk.folder.get` retrieves the identifier of the folder where chat files are stored. If the folder does not exist yet, the method creates it.
 
 The identifier from the response can be used in Drive methods:
 - [disk.folder.uploadfile](../../disk/folder/disk-folder-upload-file.md) to upload a file to the chat folder
@@ -35,7 +35,12 @@ The identifier from the response can be used in Drive methods:
 || **CHAT_ID***
 [`integer`](../../data-types.md) | Identifier of the chat. Required if `DIALOG_ID` is not provided ||
 || **DIALOG_ID***
-[`string`](../../data-types.md) | Identifier of the dialog in the format `chatXXX`, where `XXX` is the identifier. Required if `CHAT_ID` is not provided ||
+[`string`](../../data-types.md) | Identifier of the dialog in the format:
+- `chatXXX` — chat
+- `sgXXX` — group or project chat
+- `XXX` — user identifier for personal chat
+
+Required if `CHAT_ID` is not provided. If both parameters are passed, the method uses `DIALOG_ID` ||
 |#
 
 ## Code Examples
@@ -300,8 +305,8 @@ HTTP Status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | Possible reasons:
-- one of the required parameters is missing: `CHAT_ID` or `DIALOG_ID`
-- an empty `CHAT_ID` was provided ||
+- neither `CHAT_ID` nor `DIALOG_ID` was provided
+- `CHAT_ID` is empty or not a positive number ||
 || `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | An invalid or empty `DIALOG_ID` was provided ||
 || `403` | `ACCESS_ERROR` | You do not have access to the specified dialog | Insufficient permissions to view the dialog or a non-existent dialog was provided ||
 |#

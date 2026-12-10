@@ -49,7 +49,7 @@ A group chat and a private dialog differ by the `DIALOG_ID` identifier:
 || `sgXXX` | A workgroup or project chat, where `XXX` is the group identifier | `sg17` ||
 |#
 
-Some methods accept not `DIALOG_ID` but a numeric `CHAT_ID` — the same value without the `chat` prefix.
+Some methods accept not `DIALOG_ID` but a numeric `CHAT_ID`. For a group chat, `CHAT_ID` is `DIALOG_ID` without the `chat` prefix: `chat2935` → `2935`. The `CHAT_ID` of a private dialog or a workgroup chat is returned by the [im.dialog.get](./im-dialog-get.md) method in the `id` field.
 
 Chats linked to CRM, tasks, the calendar, and Open Channels are found by the `ENTITY_TYPE` and `ENTITY_ID` pair with the [im.chat.get](./im-chat-get.md) method.
 
@@ -57,11 +57,27 @@ Chats linked to CRM, tasks, the calendar, and Open Channels are found by the `EN
 
 - the `im.*` and `im.v2.*` methods work in the `im` scope. The exception is the `imbot.app.*` methods from the [Deprecated](./outdated/index.md) subsection — they require the `imbot` scope
 - the notification sending methods [im.notify](./notifications/im-notify.md), [im.notify.personal.add](./notifications/im-notify-personal-add.md), and [im.notify.system.add](./notifications/im-notify-system-add.md) cannot be called with session authorization — call them via a webhook or with an application token
-- when calling via a webhook, the `TAG` and `SUB_TAG` tags are passed together with `CLIENT_ID`
+- the `TAG` and `SUB_TAG` notification tags are stored only if the sending method is called by an application. When the method is called via a webhook, the tags are ignored without an error
 - the size of the serialized `ATTACH` attachment is limited to 60,000 characters
-- in the search methods, the search phrase must be at least two characters, and `LIMIT` is 50 at most
 - the chat avatar is passed as a Base64 string, and the maximum image size is 5000×5000 pixels
-- the content of a file uploaded to a chat is passed as a Base64 string, with a maximum size of 100 MB
+- the [im.v2.File.upload](../chat-bots/chat-bots-v2/im.v2/files/file-upload.md) method accepts the file content as a Base64 string, and the maximum file size is 100 MB
+- in [im.search.chat.list](./search/im-search-chat-list.md) and [im.search.user.list](./search/im-search-user-list.md), the search phrase must be at least two characters
+
+## Method Response and Pagination
+
+- the case of field names in the response depends on the method and even on the response level: the chat fields in [im.dialog.get](./im-dialog-get.md) and in the `items` elements of the [im.recent.list](./im-recent-list.md) method are returned in lowercase, for example, `chat_id`, while [im.counters.get](./im-counters-get.md) without `JSON=Y` and [im.disk.file.commit](./files/im-disk-file-commit.md) return them in uppercase, for example, `CHAT_UNREAD`. Take the exact names from the method page
+- [im.search.user.list](./search/im-search-user-list.md) returns an object where the key is the user ID. The other search methods return an array
+- the search methods are paginated by `OFFSET` and `LIMIT`, and `LIMIT` is 50 at most. In the response, `total` is the total number of results found, and `next` is the offset for the next page. On the last page, there is no `next`
+- [im.recent.list](./im-recent-list.md) is paginated by `OFFSET` and `LIMIT`. The selection is complete when the response returns `hasMore` = `false`. For details, see [How to Get All Chats](./im-recent-list.md#pagination)
+- [im.dialog.messages.get](./messages/im-dialog-messages-get.md) is paginated by `LAST_ID` — toward older messages — or by `FIRST_ID` — toward newer ones. For details, see [How to Get the Entire History](./messages/im-dialog-messages-get.md#pagination)
+- [im.notify.get](./notifications/im-notify-get.md) is paginated by `LAST_ID` together with `LAST_TYPE`
+
+## Common Errors
+
+- if the chat identifier is not provided, the method returns HTTP status **400** and the `DIALOG_ID_EMPTY` or `CHAT_ID_EMPTY` error, depending on the name of the parameter the method expects
+- if the chat does not exist or is not available to the user, the methods that work with a chat by `DIALOG_ID` or `CHAT_ID` usually return the `ACCESS_ERROR` error. The HTTP status and the error text depend on the method: the status is **403** or **400**, and the text is, for example, `You do not have access to the specified dialog` or `You don't have access to this chat`
+
+System errors related to authorization, access, and limits are described in the [Error Codes](../../error-codes.md) article. Other codes and their causes are listed on the method pages.
 
 ## How to Get Started
 
@@ -240,7 +256,7 @@ To register an embedding point, use the method [placement.bind](../widgets/place
 || **Method** | **Description** ||
 || [im.recent.pin](./special-operations/im-recent-pin.md) | Pins the chat at the top of the list ||
 || [im.recent.unread](./special-operations/im-recent-unread.md) | Sets or removes the "unread" label on the chat ||
-|| [im.dialog.read.all](./special-operations/im-dialog-read-all.md) | Marks all chats of the user as "read" ||
+|| [im.dialog.read.all](./special-operations/im-dialog-read-all.md) | Marks all the user's chats and notifications as read ||
 || [im.chat.mute](./special-operations/im-chat-mute.md) | Disables notifications from the chat ||
 || [im.recent.hide](./special-operations/im-recent-hide.md) | Removes the chat from the recent list ||
 |#

@@ -252,19 +252,26 @@ HTTP Status: **200**
 || **Name**
 `Type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | Root object with API revisions ||
-|| **result.rest**
-[`integer`](../data-types.md) | REST API IM revision ||
-|| **result.web**
-[`integer`](../data-types.md) | Web API IM revision ||
-|| **result.mobile**
-[`integer`](../data-types.md) | Mobile API IM revision ||
-|| **result.desktop**
-[`integer`](../data-types.md) | Desktop API IM revision ||
-|| **result.im_revision_mobile**
-[`integer`](../data-types.md) | Additional compatibility field, duplicates `result.mobile` ||
+[`object`](../data-types.md) | Object with API revisions [(detailed description)](#result-object) ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result-object}
+
+#|
+|| **Name**
+`Type` | **Description** ||
+|| **rest**
+[`integer`](../data-types.md) | REST API IM revision ||
+|| **web**
+[`integer`](../data-types.md) | Web API IM revision ||
+|| **mobile**
+[`integer`](../data-types.md) | Mobile API IM revision ||
+|| **desktop**
+[`integer`](../data-types.md) | Desktop API IM revision ||
+|| **im_revision_mobile**
+[`integer`](../data-types.md) | Additional compatibility field, duplicates `mobile` ||
 |#
 
 ## Error Handling
@@ -280,14 +287,12 @@ HTTP Status: **401**
 
 The method has no error codes of its own — only system REST API errors are possible.
 
-There are no specific business errors for this method.
-
 {% include notitle [Error Handling](../../_includes/error-info.md) %}
 
 {% include [System Errors](../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [im.counters.get](./im-counters-get.md)
-- [im.recent.get](./im-recent-get.md)
-- [im.dialog.get](./im-dialog-get.md)
+- [{#T}](./im-counters-get.md)
+- [{#T}](./im-recent-get.md)
+- [{#T}](./im-dialog-get.md)

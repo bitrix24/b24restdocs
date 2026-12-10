@@ -11,15 +11,15 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`im`](../../scopes/permissions.md)
 >
-> Who can execute the method: chat participant
+> Who can execute the method: a user with access to the file, for example, a participant of the chat the file was sent to
 
 {% note info "" %}
 
-The method belongs to the `im.disk.*` group of the previous generation of the messenger API. It has no replacement in `im.v2` yet — use this method.
+The method belongs to the [im.disk.*](./index.md#all-methods) group of the previous generation of the messenger API. It has no replacement in `im.v2` yet — use this method.
 
 {% endnote %}
 
-The method `im.disk.file.save` saves a file from the chat to the user's personal Drive.
+The method `im.disk.file.save` saves a copy of a file from the chat to the user's personal Drive. The copy has a new identifier; the original file in the chat does not change.
 
 The file is saved in the *Saved Files* folder. If the folder does not exist, the system will create it automatically.
 
@@ -31,7 +31,7 @@ The file is saved in the *Saved Files* folder. If the folder does not exist, the
 || **Name**
 `type` | **Description** ||
 || **FILE_ID***
-[`integer`](../../data-types.md) | File identifier ||
+[`integer`](../../data-types.md) | Identifier of the file on Drive from a chat message. It is returned by the [im.dialog.messages.get](../messages/im-dialog-messages-get.md) method in the `result.files[].id` field ||
 |#
 
 ## Code Examples
@@ -300,7 +300,7 @@ HTTP Status: **200**
 || **id**
 [`integer`](../../data-types.md) | Folder identifier ||
 || **name**
-[`string`](../../data-types.md) | Folder name — *Saved Files* ||
+[`string`](../../data-types.md) | Folder name in the Bitrix24 language, for example, *Saved Files* ||
 |#
 
 #### File Object {#file}
@@ -333,7 +333,7 @@ HTTP Status: **400**
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `FILE_ID_EMPTY` | File ID can't be empty | The required parameter `FILE_ID` is missing or empty ||
 || `400` | `FILE_SAVE_ERROR` | File ID can't be saved | Possible reasons:
-- The user does not have access to the chat from which the file needs to be saved
+- The user does not have access to the file
 - The specified file was not found
 - Drive is disabled
 - Failed to save the file in the *Saved Files* folder, for example, due to lack of space

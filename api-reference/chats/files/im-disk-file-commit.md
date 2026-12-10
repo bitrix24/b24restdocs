@@ -25,9 +25,9 @@ To add a file, specify:
 - one of the chat identifier parameters — `CHAT_ID` or `DIALOG_ID`
 - one of the file identifier parameters — `FILE_ID` or `UPLOAD_ID`
 
-If multiple parameters are passed simultaneously, the method processes only the first one.
+If you pass both parameters of a pair, the method uses `DIALOG_ID` rather than `CHAT_ID`, and `FILE_ID` rather than `UPLOAD_ID`.
 
-You can obtain the identifier of the new file after uploading it using the method [disk.folder.upload.file](../../disk/folder/disk-folder-upload-file.md). To get the identifier of an existing file, use:
+You can obtain the identifier of the new file after uploading it using the method [disk.folder.uploadfile](../../disk/folder/disk-folder-upload-file.md). To get the identifier of an existing file, use:
 - [disk.storage.getchildren](../../disk/storage/disk-storage-get-children.md) — if the file is located in the root of the storage
 - [disk.folder.getchildren](../../disk/folder/disk-folder-get-children.md) — if the file is located in a folder
 
@@ -52,13 +52,17 @@ Required if `DIALOG_ID` is not provided ||
 
 Required if `CHAT_ID` is not provided ||
 || **FILE_ID***
-[`integer`](../../data-types.md) | Identifier of the file on Drive. An array can be passed.
+[`integer`](../../data-types.md)
+[`array`](../../data-types.md) | Identifier of a file stored on Drive outside the chat folder, for example, on the user's personal Drive. You can pass an array of identifiers.
+
+The method copies the file to the chat folder and sends the copy with a new identifier.
 
 Required if `UPLOAD_ID` is not provided ||
 || **UPLOAD_ID***
-[`integer`](../../data-types.md) | Identifier of the file on Drive. An array can be passed.
+[`integer`](../../data-types.md)
+[`array`](../../data-types.md) | Identifier of a file already uploaded to the chat folder, for example, with the [disk.folder.uploadfile](../../disk/folder/disk-folder-upload-file.md) method. The chat folder is returned by [im.disk.folder.get](./im-disk-folder-get.md). You can pass an array of identifiers.
 
-Supports an additional parameter `AS_FILE`, which allows sending the image without compression, as a file.
+The method sends the file without copying it — the identifier does not change. The file must be uploaded by the current user.
 
 Required if `FILE_ID` is not provided ||
 || **MESSAGE**
@@ -69,10 +73,10 @@ Required if `FILE_ID` is not provided ||
 [`string`](../../data-types.md) | Parameter for Open Channels chat
 
 Possible values:
-- `Y` — send notification to the client
-- `N` — do not send notification to the client ||
+- `Y` — do not send the message with the file to the client
+- `N` — send the message to the client ||
 || **AS_FILE**
-[`string`](../../data-types.md) | Send as a file. Only for `UPLOAD_ID`.
+[`string`](../../data-types.md) | Send an image as a file, without compression. Only for `UPLOAD_ID`.
 
 Possible values:
 - `Y` — yes
@@ -91,7 +95,7 @@ Possible values:
     curl -X POST \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
-      -d '{"CHAT_ID":1489,"FILE_ID":[5249,5250],"MESSAGE":"Project documents"}' \
+      -d '{"CHAT_ID":1489,"UPLOAD_ID":5249,"MESSAGE":"Project documents"}' \
       https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/im.disk.file.commit
     ```
 
@@ -101,7 +105,7 @@ Possible values:
     curl -X POST \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
-      -d '{"CHAT_ID":1489,"FILE_ID":[5249,5250],"MESSAGE":"Project documents","auth":"**put_access_token_here**"}' \
+      -d '{"CHAT_ID":1489,"UPLOAD_ID":5249,"MESSAGE":"Project documents","auth":"**put_access_token_here**"}' \
       https://**put_your_bitrix24_address**/rest/im.disk.file.commit
     ```
 
@@ -130,6 +134,7 @@ Possible values:
       isTranscribable: boolean
       isVideoNote: boolean
       isVoiceNote: boolean
+      duration: number | null
     }
 
     type FileModelItem = {
@@ -141,14 +146,14 @@ Possible values:
       links: {
         download: string
         showInGrid: string
-        preview: string
+        preview?: string
       }
     }
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type ImDiskFileCommitResult = {
       FILES: Record<string, FileUploadItem>
-      DISK_ID: string[]
+      DISK_ID: Array<string | number>
       FILE_MODELS: Record<string, FileModelItem>
       MESSAGE_ID: number
     }
@@ -158,7 +163,7 @@ Possible values:
         method: 'im.disk.file.commit',
         params: {
           CHAT_ID: 1489,
-          FILE_ID: [5249, 5250],
+          UPLOAD_ID: 5249,
           MESSAGE: 'Project documents',
         },
         requestId: Text.getUuidRfc4122()
@@ -192,7 +197,7 @@ Possible values:
             method: 'im.disk.file.commit',
             params: {
               CHAT_ID: 1489,
-              FILE_ID: [5249, 5250],
+              UPLOAD_ID: 5249,
               MESSAGE: 'Project documents',
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -224,10 +229,7 @@ Possible values:
     try:
         bitrix_response = client.im.disk.file.commit(
             chat_id=1489,
-            file_id=[
-                5249,
-                5250,
-            ],
+            upload_id=5249,
             message="Project documents",
         ).response
         result = bitrix_response.result
@@ -255,7 +257,7 @@ Possible values:
                 'im.disk.file.commit',
                 [
                     'CHAT_ID' => 1489,
-                    'FILE_ID' => [5249, 5250],
+                    'UPLOAD_ID' => 5249,
                     'MESSAGE' => 'Project documents',
                 ]
             );
@@ -278,7 +280,7 @@ Possible values:
         'im.disk.file.commit',
         {
             CHAT_ID: 1489,
-            FILE_ID: [5249, 5250],
+            UPLOAD_ID: 5249,
             MESSAGE: 'Project documents',
         },
         function(result)
@@ -304,7 +306,7 @@ Possible values:
         'im.disk.file.commit',
         [
             'CHAT_ID' => 1489,
-            'FILE_ID' => [5249, 5250],
+            'UPLOAD_ID' => 5249,
             'MESSAGE' => 'Project documents',
         ]
     );
@@ -320,7 +322,7 @@ Possible values:
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "im.disk.file.commit", b24.Params{
     	"CHAT_ID": 1489,
-    	"FILE_ID": []int{5249, 5250},
+    	"UPLOAD_ID": 5249,
     	"MESSAGE": "Project documents",
     })
     if err != nil {
@@ -383,7 +385,8 @@ HTTP Status: **200**
                 },
                 "isTranscribable": false,
                 "isVideoNote": false,
-                "isVoiceNote": false
+                "isVoiceNote": false,
+                "duration": null
             }
         },
         "DISK_ID": [
@@ -452,7 +455,7 @@ HTTP Status: **200**
 || **FILES**
 [`object`](../../data-types.md) | Data of added files [(detailed description)](#files-item) ||
 || **DISK_ID**
-[`array`](../../data-types.md) | Array of file identifiers on Drive ||
+[`array`](../../data-types.md) | Identifiers of the sent files on Drive. For `FILE_ID`, these are the identifiers of the copies in the chat folder ||
 || **FILE_MODELS**
 [`object`](../../data-types.md) | Models of added files on Drive [(detailed description)](#file-models-item) ||
 || **MESSAGE_ID**
@@ -465,7 +468,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **upload{id}**
-[`object`](../../data-types.md) | File object, where `id` — identifier of the upload file [(detailed description)](#files-upload-item) ||
+[`object`](../../data-types.md) | File object. The key is `upload{id}` if the file is passed in `UPLOAD_ID`, or `disk{id}` if it is passed in `FILE_ID`. The `id` in the key is the passed identifier [(detailed description)](#files-upload-item) ||
 |#
 
 #### Object FILES.upload\{id\} {#files-upload-item}
@@ -488,7 +491,8 @@ HTTP Status: **200**
 || **size**
 [`integer`](../../data-types.md) | Size of the file in bytes ||
 || **image**
-[`object`](../../data-types.md) | Image parameters [(detailed description)](#files-upload-image) ||
+[`object`](../../data-types.md)
+[`boolean`](../../data-types.md) | Image or video preview dimensions [(detailed description)](#files-upload-image). If there are no dimensions, for example, for a document, `false` ||
 || **status**
 [`string`](../../data-types.md) | Status of file processing ||
 || **progress**
@@ -504,7 +508,8 @@ HTTP Status: **200**
 || **urlDownload**
 [`string`](../../data-types.md) | Link to download the file ||
 || **viewerAttrs**
-[`object`](../../data-types.md) | File viewer parameters [(detailed description)](#files-upload-viewer-attrs) ||
+[`object`](../../data-types.md)
+[`null`](../../data-types.md) | File viewer parameters [(detailed description)](#files-upload-viewer-attrs). If the parameters could not be retrieved, `null` ||
 || **mediaUrl**
 [`object`](../../data-types.md) | Links to media file [(detailed description)](#files-upload-media-url) ||
 || **isTranscribable**
@@ -513,6 +518,8 @@ HTTP Status: **200**
 [`boolean`](../../data-types.md) | Is the file a video note ||
 || **isVoiceNote**
 [`boolean`](../../data-types.md) | Is the file a voice note ||
+|| **duration**
+[`integer`](../../data-types.md) | Audio or video duration. For other files, `null` ||
 |#
 
 #### Object image {#files-upload-image}
@@ -575,7 +582,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **upload{id}**
-[`object`](../../data-types.md) | File model object, where `id` — identifier of the upload file [(detailed description)](#file-models-upload-item) ||
+[`object`](../../data-types.md) | File model object. The key is built the same way as in `FILES`: `upload{id}` or `disk{id}` [(detailed description)](#file-models-upload-item) ||
 |#
 
 #### Object FILE_MODELS.upload\{id\} {#file-models-upload-item}
@@ -592,7 +599,7 @@ HTTP Status: **200**
 || **updateTime**
 [`object`](../../data-types.md) | Date of file update ||
 || **deleteTime**
-[`string`](../../data-types.md) | Date of file deletion, can be `null` ||
+[`null`](../../data-types.md) | Date of file deletion. For a file that has just been sent, `null` ||
 || **code**
 [`string`](../../data-types.md) | File type code ||
 || **xmlId**
@@ -637,7 +644,7 @@ HTTP Status: **200**
 || **showInGrid**
 [`string`](../../data-types.md) | Link to show the file in the grid ||
 || **preview**
-[`string`](../../data-types.md) | Link to preview the file ||
+[`string`](../../data-types.md) | Link to preview the file. Present only for files with a preview, for example, images ||
 |#
 
 ## Error Handling
@@ -661,16 +668,16 @@ HTTP Status: **400**
 - one of the required parameters `CHAT_ID` or `DIALOG_ID` is not provided
 - empty `CHAT_ID` is passed ||
 || `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | Empty or invalid `DIALOG_ID` is passed ||
-|| `400` | `FILES_ERROR` | List of files is not specified | One of the required parameters `FILE_ID` or `UPLOAD_ID` is not provided ||
-|| `400` | `SAVE_ERROR` | Error during saving file to chat | Possible reasons:
-- `FILE_ID` or `UPLOAD_ID` is passed empty
-- non-existent file identifiers are passed ||
+|| `400` | `FILES_ERROR` | List of files in not specified | Neither `FILE_ID` nor `UPLOAD_ID` is provided, or an empty array is passed ||
+|| `400` | `SAVE_ERROR` | Error during saving file to chat | Failed to save the file to the chat, for example, because the file from `UPLOAD_ID` was uploaded by another user ||
 || `400` | `DISK_QUOTA_EXCEEDED` | Disk quota exceeded | There is not enough space on Drive to copy the files from `FILE_ID` to the chat folder. The response also includes the `infoHelperCode` field ||
 || `400` | `INVALID_FILE_FORMAT` | — | The file format is not supported in a BitrixGPT chat ||
 || `400` | `FILE_TOO_LARGE` | — | The file size limit in a BitrixGPT chat is exceeded: 5 MiB for a regular file or 25 MiB for a voice file ||
 || `400` | `TOO_MANY_FILES` | — | More than 10 files were added to a message in a BitrixGPT chat ||
 || `400` | `FILE_METADATA_UNAVAILABLE` | — | Failed to retrieve file data for the check in a BitrixGPT chat ||
-|| `403` | `ACCESS_ERROR` | You do not have access to the specified dialog | Insufficient rights to view the dialog or a non-existent dialog is passed ||
+|| `400` | `ACCESS_ERROR` | You don't have access to this chat | The user is not a member of the chat or the chat does not exist ||
+|| `403` | `FILE_ACCESS_ERROR` | You don't have access to the specified file | The user has no access to the file from `FILE_ID` or `UPLOAD_ID`, or there is no file with this identifier ||
+|| `403` | `ACCESS_ERROR` | Action unavailable | Sending messages to the general chat is prohibited by the Bitrix24 settings ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

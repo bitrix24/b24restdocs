@@ -276,7 +276,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Returns `true` if the conversation is successfully pinned or unpinned ||
+[`boolean`](../../data-types.md) | `true` if the conversation is pinned or unpinned.
+
+`false` if the operation was not performed, for example, if the user already has 45 pinned chats ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -298,8 +300,9 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can’t be empty | The `DIALOG_ID` parameter is not provided, is empty, or is in an incorrect format ||
-|| `400` | `ACCESS_ERROR` | You don’t have permission to pin this chat | The user does not have access to the chat ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | The `DIALOG_ID` parameter is not provided, is empty, or is in an incorrect format ||
+|| `400` | `ACCESS_ERROR` | You don't have access to this chat | The private chat or the group or project chat with the specified `DIALOG_ID` is not found or is not available to the user ||
+|| `400` | `ACCESS_ERROR` | You don’t have permission to pin this chat | The chat is not found or the user cannot pin it, for example, because the user is not a member of the chat ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

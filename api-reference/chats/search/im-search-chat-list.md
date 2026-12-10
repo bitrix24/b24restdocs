@@ -25,20 +25,18 @@ Results are sorted in descending order of identifiers.
 || **Name**
 `Type` | **Description** ||
 || **FIND**
-[`string`](../../data-types.md) | Search phrase for querying indexed chat data. The minimum number of characters for a search is `2` ||
+[`string`](../../data-types.md) | Phrase to search by chat name and participant names. The minimum number of characters for a search is `2`.
+
+Required if `FIND_LINES` is not provided ||
 || **FIND_LINES**
-[`string`](../../data-types.md) | Search phrase for finding chats among Open Channels. The minimum number of characters for a search is `2` ||
+[`string`](../../data-types.md) | Search phrase for finding chats among Open Channels. The minimum number of characters for a search is `2`.
+
+Required if `FIND` is not provided. To search Open Channels, do not pass `FIND` at all: if it is present in the request, even empty, the method searches only by it and ignores `FIND_LINES`. An empty `FIND` returns the `FIND_SHORT` error ||
 || **OFFSET**
 [`integer`](../../data-types.md) | Offset for the chat sample. Default is `0` ||
 || **LIMIT**
 [`integer`](../../data-types.md) | Number of items in the sample. Default is `10`. Maximum value is `50` ||
 |#
-
-{% note info "" %}
-
-At least one parameter must be provided: `FIND` or `FIND_LINES`. If both are provided, `FIND` takes priority and the search among Open Channels is not performed.
-
-{% endnote %}
 
 ## Code Examples
 
@@ -102,8 +100,8 @@ At least one parameter must be provided: `FIND` or `FIND_LINES`. If both are pro
         leave_owner: boolean
         send: boolean
         user_list: boolean
-        path: string
-        path_title: string
+        path?: string
+        path_title?: string
       }
       last_message_id: number
       last_id: number
@@ -138,11 +136,8 @@ At least one parameter must be provided: `FIND` or `FIND_LINES`. If both are pro
     }
 
     try {
-      // im.search.chat.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // im.search.chat.list returns one page (max 50 records). For the next page call it
+      // again with OFFSET increased by LIMIT while OFFSET is less than total.
       const response = await $b24.actions.v2.call.make<ChatItem[]>({
         method: 'im.search.chat.list',
         params: {
@@ -177,11 +172,8 @@ At least one parameter must be provided: `FIND` or `FIND_LINES`. If both are pro
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // im.search.chat.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // im.search.chat.list returns one page (max 50 records). For the next page call it
+          // again with OFFSET increased by LIMIT while OFFSET is less than total.
           const response = await $b24.actions.v2.call.make({
             method: 'im.search.chat.list',
             params: {
@@ -217,8 +209,7 @@ At least one parameter must be provided: `FIND` or `FIND_LINES`. If both are pro
 
     try:
         bitrix_response = client.im.search.chat.list(
-            find="exactly",
-            find_lines="department",
+            find="Project",
             offset=0,
             limit=10,
         ).response
@@ -386,7 +377,7 @@ HTTP Status: **200**
             "is_new": false
         }
     ],
-    "total": 2,
+    "total": 1,
     "time": {
         "start": 1772645157,
         "finish": 1772645157.558317,
@@ -475,8 +466,7 @@ The structure of the object is described in detail [below](#restrictions-object)
 || **entity_data_3**
 [`string`](../../data-types.md) | Additional data of the chat object — field 3 ||
 || **mute_list**
-[`array`](../../data-types.md)
-[`object`](../../data-types.md) | List of users with notifications turned off ||
+[`array`](../../data-types.md) | An array with the current user's ID if the user has turned off notifications in the chat. Otherwise, an empty array ||
 || **date_create**
 [`string`](../../data-types.md) | Creation date of the chat in ISO 8601 format (RFC3339) ||
 || **message_type**
@@ -498,7 +488,7 @@ The structure of the object is described in detail [below](#entity-link-object) 
 [`integer`](../../data-types.md)
 [`null`](../../data-types.md) | Identifier of the chat background ||
 || **permissions**
-[`object`](../../data-types.md) | Permissions of the current user.
+[`object`](../../data-types.md) | Chat permission settings: for each action, the minimum participant role, for example, `member`, `manager`, or `owner`.
 
 The structure of the object is described in detail [below](#permissions-object) ||
 || **is_new**
@@ -594,8 +584,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `FIND_SHORT` | Too short a search phrase | No search parameter was provided or the phrase is less than two characters ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `FIND_SHORT` | Too short a search phrase. | Neither `FIND` nor `FIND_LINES` was provided, or the search phrase is shorter than two characters ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

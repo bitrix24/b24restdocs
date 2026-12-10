@@ -17,7 +17,14 @@ The method `im.counters.get` retrieves the counters for unread messages and noti
 
 ## Method Parameters
 
-No parameters.
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ONLY_COUNTER**
+[`string`](../data-types.md) | Return only the total counters. If you pass any value other than `0` or an empty string, `result` contains the contents of the `TYPE` object: `result.ALL` instead of `result.TYPE.ALL` ||
+|| **JSON**
+[`string`](../data-types.md) | If you pass `Y`, the response field names are returned in camelCase: `type`, `chatMuted`, `chatUnread` ||
+|#
 
 ## Code Examples
 
@@ -65,11 +72,11 @@ No parameters.
         DIALOG: number
         MESSENGER: number
       }
-      CHAT: Record<string, number>
-      CHAT_MUTED: Record<string, number>
+      CHAT: Record<string, number> | []
+      CHAT_MUTED: Record<string, number> | []
       CHAT_UNREAD: number[]
-      LINES: Record<string, number>
-      DIALOG: Record<string, number>
+      LINES: Record<string, number> | []
+      DIALOG: Record<string, number> | []
       DIALOG_UNREAD: number[]
     }
 
@@ -234,19 +241,21 @@ HTTP Status: **200**
 {
     "result": {
         "TYPE": {
-            "ALL": 5,
+            "ALL": 6,
             "NOTIFY": 4,
-            "CHAT": 0,
+            "CHAT": 1,
             "LINES": 0,
             "DIALOG": 1,
-            "MESSENGER": 1
+            "MESSENGER": 2
         },
         "CHAT": [],
         "CHAT_MUTED": {
             "1317": 1,
             "1319": 1
         },
-        "CHAT_UNREAD": [],
+        "CHAT_UNREAD": [
+            1321
+        ],
         "LINES": [],
         "DIALOG": {
             "547": 1
@@ -276,17 +285,19 @@ HTTP Status: **200**
 || **TYPE**
 [`object`](../data-types.md) | Total counters by type [(detailed description)](#type) ||
 || **CHAT**
-[`array`](../data-types.md) | Counters for chats. Key — chat ID, value — number of unread messages ||
+[`object`](../data-types.md) | Counters for chats. Key — chat ID, value — number of unread messages. If no chat has unread messages, an empty array `[]` is returned instead of an object ||
 || **CHAT_MUTED**
-[`object`](../data-types.md) | Counters for chats with notifications disabled. Key — chat ID, value — number of unread messages ||
+[`object`](../data-types.md) | Counters for chats and one-on-one dialogs with notifications disabled. Key — chat ID, value — number of unread messages. If none of them has unread messages, an empty array `[]` is returned instead of an object.
+
+Unread messages from these chats are not included in the `TYPE` total counters ||
 || **CHAT_UNREAD**
-[`array`](../data-types.md) | Counters for chats marked as "Unread" ||
+[`array`](../data-types.md) | IDs of chats with the "unread" label. The label is set by the [im.recent.unread](./special-operations/im-recent-unread.md) method ||
 || **LINES**
-[`array`](../data-types.md) | Counters for open line chats ||
+[`object`](../data-types.md) | Counters for open line chats. Key — chat ID, value — number of unread messages. If no chat has unread messages, an empty array `[]` is returned instead of an object ||
 || **DIALOG**
-[`object`](../data-types.md) | Counters for one-on-one dialogs. Key — user ID, value — number of unread messages ||
+[`object`](../data-types.md) | Counters for one-on-one dialogs. Key — user ID, value — number of unread messages. If no dialog has unread messages, an empty array `[]` is returned instead of an object ||
 || **DIALOG_UNREAD**
-[`array`](../data-types.md) | Counters for one-on-one dialogs marked as "Unread" ||
+[`array`](../data-types.md) | IDs of users whose dialogs have the "unread" label ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -299,9 +310,9 @@ HTTP Status: **200**
 || **ALL**
 [`integer`](../data-types.md) | Total number of unread messages and notifications ||
 || **CHAT**
-[`integer`](../data-types.md) | Total number of unread messages in chats ||
+[`integer`](../data-types.md) | Total number of unread messages in chats. If a chat has the "unread" label but all its messages are read, it adds `1` to the counter ||
 || **DIALOG**
-[`integer`](../data-types.md) | Total number of unread messages in dialogs ||
+[`integer`](../data-types.md) | Total number of unread messages in dialogs. If a dialog has the "unread" label but all its messages are read, it adds `1` to the counter ||
 || **LINES**
 [`integer`](../data-types.md) | Total number of unread messages in open lines ||
 || **NOTIFY**

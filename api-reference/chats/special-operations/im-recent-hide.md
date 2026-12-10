@@ -27,9 +27,10 @@ You can retrieve the list of recent chats using the [im.recent.get](../im-recent
 || **DIALOG_ID***
 [`string`](../../data-types.md) | Identifier of the chat in the format:
 
-- `chatXXX` — chat
-- `sgXXX` — group or project chat
+- `chatXXX` — chat, including a group or project chat
 - `XXX` — identifier of the personal chat user
+
+The method accepts the `sgXXX` format and returns `true`, but does not hide the chat. For a group or project chat, pass `chatXXX`.
 
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method. The user identifier can be retrieved using the [user.get](../../user/user-get.md) and [user.search](../../user/user-search.md) methods ||
 |#
@@ -264,7 +265,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Returns `true` if the dialog was successfully removed from the list of recent chats ||
+[`boolean`](../../data-types.md) | Always `true`, even if the chat is not found, is already hidden, or the user is not a member of it.
+
+The method also unpins the chat and marks its messages as read. When a new message appears in the chat, the chat returns to the list, but unpinned ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#

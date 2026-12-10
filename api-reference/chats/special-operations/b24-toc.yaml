@@ -5,7 +5,7 @@ items:
     href: index.md
   - name: Pin Chat to the Top of the List
     href: im-recent-pin.md
-  - name: Mark Chat as Read or Unread
+  - name: Set or Remove the "Unread" Label on a Chat
     href: im-recent-unread.md
   - name: Mark All Chats as Read
     href: im-dialog-read-all.md

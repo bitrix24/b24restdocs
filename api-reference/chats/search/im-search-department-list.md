@@ -82,26 +82,28 @@ Default value — `N` ||
       name: string
       first_name: string
       last_name: string
-      work_position: string
+      work_position: string | null
       color: string
       avatar: string
       avatar_hr: string
-      gender: string
+      gender: 'M' | 'F'
       birthday: string
       extranet: boolean
       network: boolean
       bot: boolean
       connector: boolean
       external_auth_id: string
+      internal_account: boolean
+      intranet_user: boolean
       status: string
-      idle: ISODate | false
-      last_activity_date: ISODate
+      idle: boolean
+      last_activity_date: ISODate | false
       mobile_last_date: ISODate | false
       desktop_last_date: ISODate | false
       absent: ISODate | false
       departments: number[]
-      phones: { work_phone?: string; inner_phone?: string } | false
-      bot_data: object | null
+      phones: { work_phone?: string; personal_mobile?: string; personal_phone?: string; inner_phone?: string } | false
+      bot_data: Record<string, unknown> | null
       type: string
       website: string
       email: string
@@ -117,11 +119,8 @@ Default value — `N` ||
     }
 
     try {
-      // im.search.department.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // im.search.department.list returns one page (max 50 records). For the next page call it
+      // again with OFFSET increased by LIMIT while OFFSET is less than total.
       const response = await $b24.actions.v2.call.make<DepartmentItem[]>({
         method: 'im.search.department.list',
         params: {
@@ -157,11 +156,8 @@ Default value — `N` ||
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // im.search.department.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // im.search.department.list returns one page (max 50 records). For the next page call it
+          // again with OFFSET increased by LIMIT while OFFSET is less than total.
           const response = await $b24.actions.v2.call.make({
             method: 'im.search.department.list',
             params: {
@@ -198,7 +194,7 @@ Default value — `N` ||
 
     try:
         bitrix_response = client.im.search.department.list(
-            find="department",
+            find="Department",
             user_data=True,
             offset=0,
             limit=10,
@@ -333,6 +329,8 @@ HTTP Status: **200**
                 "bot": false,
                 "connector": false,
                 "external_auth_id": "socservices",
+                "internal_account": true,
+                "intranet_user": true,
                 "status": "online",
                 "idle": false,
                 "last_activity_date": "2026-03-04T22:08:29+01:00",
@@ -351,7 +349,7 @@ HTTP Status: **200**
             }
         }
     ],
-    "total": 2,
+    "total": 1,
     "time": {
         "start": 1772651443,
         "finish": 1772651443.378436,
@@ -377,7 +375,7 @@ The structure of the department object is described in detail [below](#departmen
 || **total**
 [`integer`](../../data-types.md) | Total number of found departments ||
 || **next**
-[`integer`](../../data-types.md) | Offset for the next page. This field is returned if there is a next page ||
+[`integer`](../../data-types.md) | The field is returned if there is a next page. In this method, `next` is calculated without `OFFSET` and is correct only on the first page. Calculate the next page offset yourself: `OFFSET` + `LIMIT` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -394,11 +392,11 @@ The structure of the department object is described in detail [below](#departmen
 || **full_name**
 [`string`](../../data-types.md) | Full name of the department ||
 || **manager_user_id**
-[`integer`](../../data-types.md) | Identifier of the department manager ||
+[`integer`](../../data-types.md) | Identifier of the department manager. If there is no manager, `0` ||
 || **manager_user_data**
-[`object`](../../data-types.md) | Data of the department manager. The object is returned only when `USER_DATA = 'Y'`.
+[`object`](../../data-types.md) | Data of the department manager [(detailed description)](#manager_user_data). Returned only when `USER_DATA = 'Y'`.
 
-The structure of the manager object is described in detail [below](#manager_user_data) ||
+If the department has no manager, `manager_user_id` is `0`, and `manager_user_data` contains the current user's data — check `manager_user_id` ||
 |#
 
 #### Manager User Data Object {#manager_user_data}
@@ -417,7 +415,7 @@ The structure of the manager object is described in detail [below](#manager_user
 || **last_name**
 [`string`](../../data-types.md) | User's last name ||
 || **work_position**
-[`string`](../../data-types.md) | User's position ||
+[`string`](../../data-types.md) | User's position, or `null` if the position is not specified ||
 || **color**
 [`string`](../../data-types.md) | User's color in hex format ||
 || **avatar**
@@ -425,7 +423,9 @@ The structure of the manager object is described in detail [below](#manager_user
 || **avatar_hr**
 [`string`](../../data-types.md) | Link to high-resolution avatar ||
 || **gender**
-[`string`](../../data-types.md) | User's gender ||
+[`string`](../../data-types.md) | User's gender. Possible values:
+- `F` — female
+- `M` — male or not specified ||
 || **birthday**
 [`string`](../../data-types.md) | Birthday in `DD-MM` format or an empty string ||
 || **extranet**
@@ -438,12 +438,16 @@ The structure of the manager object is described in detail [below](#manager_user
 [`boolean`](../../data-types.md) | Open Channels user status ||
 || **external_auth_id**
 [`string`](../../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../../data-types.md) | Indicator of a regular Bitrix24 account. `false` for special users: chatbots, Open Channels users, and guests ||
+|| **intranet_user**
+[`boolean`](../../data-types.md) | Indicator of a user in the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
-[`string`](../../data-types.md) | User's status ||
+[`string`](../../data-types.md) | Always `online`. The actual status of the current user is returned by the [im.user.status.get](../users/im-user-status-get.md) method ||
 || **idle**
-[`datetime`](../../data-types.md) | User's idle date or `false` ||
+[`boolean`](../../data-types.md) | Always `false` ||
 || **last_activity_date**
-[`datetime`](../../data-types.md) | User's last activity date ||
+[`datetime`](../../data-types.md) | User's last activity date, or `false` if the user has never signed in to Bitrix24. For chatbots, `false` ||
 || **mobile_last_date**
 [`datetime`](../../data-types.md) | User's last activity date in the mobile app or `false` ||
 || **desktop_last_date**
@@ -453,11 +457,16 @@ The structure of the manager object is described in detail [below](#manager_user
 || **departments**
 [`array`](../../data-types.md) | Array of department identifiers ||
 || **phones**
-[`object`](../../data-types.md) | User's phones or `false` [(detailed description)](#phones) ||
+[`object`](../../data-types.md) | User's phone numbers [(detailed description)](#phones). The object includes only populated phone number fields. If none are populated, `false` is returned ||
 || **bot_data**
-[`object`](../../data-types.md) | Bot data or `null` ||
+[`object`](../../data-types.md) | Chatbot data: code, type, and settings. For a user who is not a chatbot, `null` ||
 || **type**
-[`string`](../../data-types.md) | User type ||
+[`string`](../../data-types.md) | User type. Possible values:
+- `user` — employee or Open Channels user
+- `bot` — chatbot
+- `extranet` — extranet user
+- `collaber` — collab participant
+- `guest` — guest ||
 || **website**
 [`string`](../../data-types.md) | User's website ||
 || **email**
@@ -473,6 +482,8 @@ The structure of the manager object is described in detail [below](#manager_user
 [`string`](../../data-types.md) | Work phone ||
 || **personal_mobile**
 [`string`](../../data-types.md) | Mobile phone ||
+|| **personal_phone**
+[`string`](../../data-types.md) | Personal phone ||
 || **inner_phone**
 [`string`](../../data-types.md) | Internal phone ||
 |#
@@ -493,8 +504,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `FIND_SHORT` | Too short a search phrase | The `FIND` parameter is not provided ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `FIND_SHORT` | Too short a search phrase. | The `FIND` parameter is not provided ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

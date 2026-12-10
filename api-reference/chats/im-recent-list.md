@@ -39,7 +39,9 @@ Possible values:
 - `Y` — yes
 - `N` — no ||
   || **LAST_MESSAGE_DATE**
-  [`datetime`](../data-types.md) | Date of the last item from the previous selection in [ATOM](https://www.php.net/manual/en/class.datetimeinterface.php#datetimeinterface.constants.atom) (ISO-8601) format ||
+  [`datetime`](../data-types.md) | Date of the last item from the previous selection in [ATOM](https://www.php.net/manual/en/class.datetimeinterface.php#datetimeinterface.constants.atom) (ISO-8601) format. The method returns dialogs with `date_last_activity` up to and including this date.
+
+With this parameter, the method ignores `OFFSET` ||
   || **UNREAD_ONLY**
   [`string`](../data-types.md) | Return only dialogs with unread messages.
 
@@ -53,7 +55,7 @@ Possible values:
 - `Y` — yes
 - `N` — no ||
   || **GET_ORIGINAL_TEXT**
-  [`string`](../data-types.md) | Return the original text of the message without transformations.
+  [`string`](../data-types.md) | Return the text of the last message with BB codes. The method substitutes user names into the `[USER=…]` mention tags. If `PARSE_TEXT` = `Y` is passed, the parameter is ignored.
 
 Possible values:
 - `Y` — yes
@@ -96,15 +98,17 @@ Possible values:
   [`integer`](../data-types.md) | Number of items per page. Default: `50`. Maximum value: `200` ||
   |#
 
-## Pagination Recommendations
+### How to Get All Chats {#pagination}
 
-- To move to the next page, increase `OFFSET` by the value of `LIMIT` (`0`, `50`, `100`), not by the number of items in the response.
+1. Request the first page with `OFFSET` = `0`
+2. For the next page, add the `LIMIT` value to `OFFSET`, not the number of items in the response: with `LIMIT` = `50`, `OFFSET` is `0`, `50`, `100`
+3. Repeat step 2 until the response returns `hasMore` = `false`
 
-- The same dialogs may repeat between pages because the selection is initially built on internal records and then collapsed into unique dialogs. As a result, page boundaries may overlap.
+These steps work without `LAST_MESSAGE_DATE`. With this parameter, the method ignores `OFFSET` and returns the same page for any offset.
 
-- If open channel chats are not needed, pass `SKIP_OPENLINES = Y` — this reduces the likelihood of overlaps between pages.
+The same dialog may appear on two adjacent pages. The method first selects internal records and then collapses them into dialogs, so page boundaries may overlap. Discard duplicates by the `id` field. If you do not need open channel chats, pass `SKIP_OPENLINES` = `Y` — there will be fewer duplicates.
 
-- If the list is small, request it in a single call with an increased `LIMIT`, with a maximum value of `200`.
+If there are only a few dialogs, request `LIMIT` = `200`: if the response returns `hasMore` = `false`, you do not need a second call.
 
 ## Code Examples
 
@@ -159,7 +163,7 @@ Possible values:
       hasMorePages: boolean
       hasMore: boolean
       copilot: object | null
-      messagesAutoDeleteConfigs: object[]
+      messagesAutoDeleteConfigs: Array<{ delay: number; chatId: number }>
     }
 
     try {
@@ -436,7 +440,8 @@ HTTP Status: **200**
 					"sticker": null,
 					"date": "2026-02-25T12:07:10+01:00",
 					"status": "received",
-					"uuid": "0c3c5ad6-a1b8-4d4d-9234-f137ef862a77"
+					"uuid": "0c3c5ad6-a1b8-4d4d-9234-f137ef862a77",
+					"block": false
 				},
 				"counter": 1,
 				"last_id": 82363,
@@ -462,6 +467,8 @@ HTTP Status: **200**
 					"bot": false,
 					"connector": false,
 					"external_auth_id": "socservices",
+					"internal_account": true,
+					"intranet_user": true,
 					"status": "online",
 					"idle": false,
 					"last_activity_date": "2026-02-25T17:42:27+01:00",
@@ -503,7 +510,8 @@ HTTP Status: **200**
 					"sticker": null,
 					"date": "2026-02-25T12:07:05+01:00",
 					"status": "received",
-					"uuid": "f4721d3d-68c6-473e-a899-3b96b0ee18db"
+					"uuid": "f4721d3d-68c6-473e-a899-3b96b0ee18db",
+					"block": false
 				},
 				"counter": 1,
 				"last_id": 82447,
@@ -581,6 +589,8 @@ HTTP Status: **200**
 					"bot": false,
 					"connector": false,
 					"external_auth_id": "socservices",
+					"internal_account": true,
+					"intranet_user": true,
 					"status": "online",
 					"idle": false,
 					"last_activity_date": "2026-02-25T17:42:27+01:00",
@@ -679,6 +689,8 @@ HTTP Status: **200**
 `type` | **Description** ||
 || **result**
 [`object`](../data-types.md) | Root object of the result [(detailed description)](#result-item) ||
+|| **next**
+[`integer`](../data-types.md) | `OFFSET` plus the number of items in `items`. Returned only if `hasMore` = `true`. Do not pass this value to `OFFSET` of the next request: `items` may contain fewer items than `LIMIT`. Request the next page using the steps in [How to Get All Chats](#pagination) ||
 || **total**
 [`integer`](../data-types.md) | Total number of items. In the current implementation, usually `-1` ||
 || **time**
@@ -699,7 +711,7 @@ HTTP Status: **200**
 || **copilot**
 [`object`](../data-types.md) | Additional data for BitrixGPT elements [(detailed description)](#copilot) ||
 || **messagesAutoDeleteConfigs**
-[`array`](../data-types.md) | Auto-deletion settings for messages by chats ||
+[`array`](../data-types.md) | Message auto-deletion settings for the chats on the page [(detailed description)](#messages-auto-delete-configs). The array includes only chats with auto-deletion enabled. If there are none, an empty array ||
 |#
 
 #### Object items {#items-item}
@@ -708,7 +720,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **id**
-[`string`](../data-types.md) | Identifier of the dialog: number for user, `chatXXX` for chat ||
+[`string`\|`integer`](../data-types.md) | Identifier of the dialog. For a private dialog, it is a number — the ID of the other participant; for a chat, it is a `chatXXX` string ||
 || **chat_id**
 [`integer`](../data-types.md) | Identifier of the chat ||
 || **type**
@@ -764,19 +776,21 @@ HTTP Status: **200**
 || **text**
 [`string`](../data-types.md) | Text of the message ||
 || **file**
-[`boolean`](../data-types.md) | Indicator of the presence of files ||
+[`boolean`\|`object`](../data-types.md) | Message file: an object with the `id`, `type`, `name`, `is_voice_note`, and `duration` fields. If there is no file, `false` ||
 || **author_id**
 [`integer`](../data-types.md) | Identifier of the message author ||
 || **attach**
-[`boolean`](../data-types.md) | Indicator of the presence of attachments ||
+[`boolean`\|`string`](../data-types.md) | Indicator of the presence of attachments. Sometimes a string describing the attachment is returned instead of `true` ||
 || **date**
 [`datetime`](../data-types.md) | Date of the message in ATOM format ||
 || **status**
 [`string`](../data-types.md) | Status of message delivery ||
 || **sticker**
-[`integer`](../data-types.md) | Identifier of the sticker. If there is no sticker, the value is `null` ||
+[`object`](../data-types.md) | Sticker data. If there is no sticker, the value is `null` ||
 || **uuid**
 [`string`](../data-types.md) | External identifier of the message. If not set, the value is `null` ||
+|| **block**
+[`boolean`](../data-types.md) | Internal messenger flag. For a regular message, `false` ||
 |#
 
 #### Object user {#items-item-user}
@@ -816,16 +830,20 @@ HTTP Status: **200**
 [`boolean`](../data-types.md) | Indicator of an open line user ||
 || **external_auth_id**
 [`string`](../data-types.md) | External authorization code ||
+|| **internal_account**
+[`boolean`](../data-types.md) | Indicator of a regular Bitrix24 account. `false` for special users: chatbots, open channel users, and guests ||
+|| **intranet_user**
+[`boolean`](../data-types.md) | Indicator of a user in the company structure. `true` if the user belongs to a department. A chatbot added to a department also gets `true` ||
 || **status**
 [`string`](../data-types.md) | User's status ||
 || **idle**
-[`datetime`](../data-types.md) | Date when the user stepped away from the computer. If not set, `false` ||
+[`boolean`](../data-types.md) | Always `false` in this method ||
 || **last_activity_date**
-[`datetime`](../data-types.md) | Date of the user's last activity ||
+[`datetime`](../data-types.md) | Date of the user's last activity. If the user has never signed in to Bitrix24, `false` ||
 || **mobile_last_date**
-[`datetime`](../data-types.md) | Date of the last activity in the mobile application. If not set, `false` ||
+[`boolean`](../data-types.md) | Always `false` in this method ||
 || **desktop_last_date**
-[`datetime`](../data-types.md) | Date of the last activity in the desktop application. If not set, `false` ||
+[`boolean`](../data-types.md) | Always `false` in this method ||
 || **absent**
 [`datetime`](../data-types.md) | Date of the user's vacation. If not set, `false` ||
 || **departments**
@@ -878,9 +896,9 @@ HTTP Status: **200**
 || **entity_data_3**
 [`string`](../data-types.md) | External data 3 for the chat ||
 || **mute_list**
-[`array`](../data-types.md) | List of users with notifications disabled ||
+[`object`\|`array`](../data-types.md) | Whether notifications are disabled for the current user: an object like `{"503": true}`, where the key is the user ID. If notifications are enabled, an empty array `[]` ||
 || **manager_list**
-[`array`](../data-types.md) | List of chat manager identifiers ||
+[`array`](../data-types.md) | The current user's ID in an array if the user is the chat owner or a chat manager. Otherwise, an empty array ||
 || **date_create**
 [`datetime`](../data-types.md) | Date of chat creation in ATOM format ||
 || **message_type**
@@ -894,13 +912,13 @@ HTTP Status: **200**
 || **text_field_enabled**
 [`boolean`](../data-types.md) | Availability of the message input field ||
 || **background_id**
-[`integer`](../data-types.md) | Identifier of the chat background. If not set, the value is `null` ||
+[`string`](../data-types.md) | Identifier of the chat background. If not set, the value is `null` ||
 || **entity_link**
 [`object`](../data-types.md) | Link to the related object [(detailed description)](#items-item-chat-entity-link) ||
 || **permissions**
 [`object`](../data-types.md) | Permissions for actions in the chat [(detailed description)](#items-item-chat-permissions) ||
 || **public**
-[`string`](../data-types.md) | Indicator of the chat's public status ||
+[`string`\|`object`](../data-types.md) | For a video conference, an object with the `code` and the public `link`. For other chats, an empty string ||
 |#
 
 #### Object lines {#items-item-lines}
@@ -909,11 +927,11 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **id**
-[`integer`](../data-types.md) | Identifier of the open line ||
+[`integer`](../data-types.md) | Identifier of the open line session ||
 || **status**
-[`integer`](../data-types.md) | Status of the open line ||
+[`integer`](../data-types.md) | Status of the open line session ||
 || **date_create**
-[`datetime`](../data-types.md) | Date of open line creation in ATOM format ||
+[`datetime`](../data-types.md) | Date of open line session creation in ATOM format ||
 |#
 
 #### Object restrictions {#items-item-chat-restrictions}
@@ -979,13 +997,60 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **chats**
-[`object`](../data-types.md) | Data for BitrixGPT chats. Can be `null` ||
+[`array`](../data-types.md) | Data for BitrixGPT chats. Can be `null` ||
 || **messages**
-[`object`](../data-types.md) | Data for BitrixGPT messages. Can be `null` ||
+[`array`](../data-types.md) | Data for BitrixGPT messages. Can be `null` ||
 || **roles**
-[`object`](../data-types.md) | Description of available BitrixGPT roles ||
+[`object`](../data-types.md) | BitrixGPT roles. Key — role code, value — role object [(detailed description)](#copilot-roles) ||
 || **recommendedRoles**
-[`array`](../data-types.md) | List of recommended BitrixGPT roles ||
+[`array`](../data-types.md) | Codes of recommended BitrixGPT roles ||
+|#
+
+#### Object roles {#copilot-roles}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **code**
+[`string`](../data-types.md) | Role code, for example `copilot_assistant` ||
+|| **name**
+[`string`](../data-types.md) | Role name ||
+|| **desc**
+[`string`](../data-types.md) | Role description ||
+|| **avatar**
+[`object`](../data-types.md) | Links to the role avatar in three sizes: `small`, `medium`, `large` ||
+|| **default**
+[`boolean`](../data-types.md) | Indicator of the default role ||
+|| **prompts**
+[`array`](../data-types.md) | Predefined prompts for the role [(detailed description)](#copilot-prompts) ||
+|#
+
+#### Object prompts {#copilot-prompts}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **code**
+[`string`](../data-types.md) | Prompt code ||
+|| **promptType**
+[`string`](../data-types.md) | Prompt type, for example `default` ||
+|| **title**
+[`string`](../data-types.md) | Prompt title ||
+|| **text**
+[`string`](../data-types.md) | Prompt text ||
+|| **isNew**
+[`boolean`](../data-types.md) | Indicator of a new prompt ||
+|#
+
+#### Object messagesAutoDeleteConfigs {#messages-auto-delete-configs}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **chatId**
+[`integer`](../data-types.md) | Chat identifier ||
+|| **delay**
+[`integer`](../data-types.md) | Number of hours after which sent messages are deleted ||
 |#
 
 ## Error Handling

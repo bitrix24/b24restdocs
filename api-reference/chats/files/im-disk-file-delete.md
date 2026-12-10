@@ -11,17 +11,17 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`im`](../../scopes/permissions.md)
 >
-> Who can execute the method: a chat participant who sent the file
+> Who can execute the method: a chat participant. The file is deleted only if the method is called by the file author or a Bitrix24 administrator
 
 {% note info "" %}
 
-The method belongs to the `im.disk.*` group of the previous generation of the messenger API. It has no replacement in `im.v2` yet — use this method.
+The method belongs to the [im.disk.*](./index.md#all-methods) group of the previous generation of the messenger API. It has no replacement in `im.v2` yet — use this method.
 
 {% endnote %}
 
-The method `im.disk.file.delete` removes a file from the chat folder. Only the user—who is a participant in the chat and sent the file—can delete it. Other chat participants cannot delete the file.
+The method `im.disk.file.delete` removes a file from the chat folder. Only a Bitrix24 administrator can delete another user's file. If a regular chat participant does this, the method returns `true`, but the file remains in the chat.
 
-After deletion, the text *Message deleted* is displayed in the chat instead of the file.
+The file disappears from the message. If the message contained nothing but the file, the message is deleted. A message with text or other files remains in the chat.
 
 ## Method Parameters
 
@@ -33,7 +33,7 @@ After deletion, the text *Message deleted* is displayed in the chat instead of t
 || **CHAT_ID***
 [`integer`](../../data-types.md) | Identifier of the chat ||
 || **FILE_ID***
-[`integer`](../../data-types.md) | Identifier of the file ||
+[`integer`](../../data-types.md) | Identifier of the file on Drive. It is returned by the [im.dialog.messages.get](../messages/im-dialog-messages-get.md) method in the `result.files[].id` field ||
 |#
 
 ## Code Examples
@@ -87,7 +87,7 @@ After deletion, the text *Message deleted* is displayed in the chat instead of t
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('File deleted:', result)
+        console.info('File delete result:', result)
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -122,7 +122,7 @@ After deletion, the text *Message deleted* is displayed in the chat instead of t
           }
 
           const result = response.getData().result
-          console.info('File deleted:', result)
+          console.info('File delete result:', result)
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -277,7 +277,7 @@ HTTP Status: **200**
 
 The method returns `false`:
 - if the user does not have access to the chat,
-- if an incorrect `CHAT_ID` or `FILE_ID` is specified ||
+- if there is no file with this `FILE_ID` in the `CHAT_ID` chat folder ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#

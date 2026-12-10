@@ -1,4 +1,4 @@
-# Set or Remove the "Read" Flag for the Chat im.recent.unread
+# Set or Remove the "Unread" Label on a Chat im.recent.unread
 
 {% note tip "" %}
 
@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `im.recent.unread` sets or removes the "read" flag for the chat.
+The method `im.recent.unread` sets or removes the "unread" label on a chat — in the interface, this is "Mark to read later".
 
 ## Method Parameters
 
@@ -28,14 +28,15 @@ The method `im.recent.unread` sets or removes the "read" flag for the chat.
 - `chatXXX` — chat
 - `sgXXX` — group or project chat
 - `XXX` — identifier of the personal chat user
-  
+
 The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) method. The user identifier can be retrieved using the [user.get](../../user/user-get.md) and [user.search](../../user/user-search.md) methods ||
 || **ACTION**
-[`string`](../../data-types.md) | Action for the "read" flag:
-- `Y` — set the flag
-- `N` — remove the flag and mark the dialog as read
+[`string`](../../data-types.md) | Action with the "unread" label:
 
-Default: `Y` ||
+- `Y` — set the label
+- `N` — remove the label. The method does not mark the chat messages as read
+
+Default — `Y` ||
 |#
 
 ## Code Examples
@@ -275,9 +276,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | `true` if the flag was successfully set or removed.
+[`boolean`](../../data-types.md) | `true` if the label is set or removed.
 
-Returns `false` if the chat with the specified `DIALOG_ID` was not found ||
+`false` if the chat is not in the user's recent chats list: the chat is not found, is hidden by the [im.recent.hide](./im-recent-hide.md) method, or the user is not a member of it ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -298,8 +299,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `DIALOG_ID_EMPTY` | Dialog ID can't be empty | Not provided or provided in an incorrect format `DIALOG_ID` ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `DIALOG_ID_EMPTY` | Dialog ID can't be empty | The `DIALOG_ID` parameter is not provided, is empty, or is in an incorrect format ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

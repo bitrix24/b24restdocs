@@ -25,7 +25,7 @@ The method `im.search.user.list` allows you to search for users by first name, l
 || **FIND***
 [`string`](../../data-types.md) | Search phrase. The minimum number of characters for the search is `2` ||
 || **BUSINESS**
-[`string`](../../data-types.md) | Search only among business users.
+[`string`](../../data-types.md) | Search only among business users. The filter applies only if the plan limits the number of business users; otherwise, the method searches among all users.
 
 Allowed values:
 - `Y` — yes
@@ -74,42 +74,44 @@ Default value is `N` ||
 
     declare const $b24: B24Frame
 
-    // Shape of each user returned in result[]
+    // Shape of each user in result. result is an object keyed by user ID,
+    // or an empty array when nothing is found
     type UserResult = {
       id: number
       name: string
       first_name: string
       last_name: string
-      work_position: string
+      work_position: string | null
       color: string
       avatar: string | null
-      gender: string
+      gender: 'M' | 'F'
       birthday: string | false
       extranet: boolean
       network: boolean
       bot: boolean
       connector: boolean
       external_auth_id: string
-      status: string
+      status: string | null
       idle: ISODate | false
       last_activity_date: ISODate | false
       mobile_last_date: ISODate | false
       departments: number[]
       absent: ISODate | false
-      phones: {
-        work_phone: string
-        personal_mobile: string
-        inner_phone: string
-      } | false
+      phones?: {
+        work_phone?: string
+        personal_mobile?: string
+        personal_phone?: string
+        inner_phone?: string
+      }
     }
 
+    type SearchUserResult = Record<string, UserResult> | []
+
     try {
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      const response = await $b24.actions.v2.call.make<UserResult[]>({
+      const response = await $b24.actions.v2.call.make<SearchUserResult>({
         method: 'im.search.user.list',
         params: {
-          FIND: 'Ivan',
+          FIND: 'John',
           BUSINESS: 'N',
           OFFSET: 0,
           LIMIT: 10,
@@ -121,8 +123,9 @@ Default value is `N` ||
       if (!response.isSuccess) {
         console.error(response.getErrorMessages().join('; '))
       } else {
-        const result = response.getData()!.result
-        console.info('Found users:', result.length, result[0]?.name)
+        // result is an object keyed by user ID, not an array
+        const users = Object.values(response.getData()!.result)
+        console.info('Found users:', users.length, users[0]?.name)
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -141,12 +144,10 @@ Default value is `N` ||
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
           const response = await $b24.actions.v2.call.make({
             method: 'im.search.user.list',
             params: {
-              FIND: 'Ivan',
+              FIND: 'John',
               BUSINESS: 'N',
               OFFSET: 0,
               LIMIT: 10,
@@ -160,8 +161,9 @@ Default value is `N` ||
             return
           }
 
-          const result = response.getData().result
-          console.info('Found users:', result.length, result[0]?.name)
+          // result is an object keyed by user ID, not an array
+          const users = Object.values(response.getData().result)
+          console.info('Found users:', users.length, users[0]?.name)
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -320,7 +322,7 @@ HTTP Status: **200**
             }
         }
     },
-    "total": 2,
+    "total": 1,
     "time": {
         "start": 1772628089,
         "finish": 1772628089.061656,
@@ -365,7 +367,7 @@ The structure of the user object is described in detail [below](#user-object) ||
 || **last_name**
 [`string`](../../data-types.md) | User's last name ||
 || **work_position**
-[`string`](../../data-types.md) | User's job title ||
+[`string`](../../data-types.md) | User's job title, or `null` if the job title is not specified ||
 || **color**
 [`string`](../../data-types.md) | User's color in HEX format ||
 || **avatar**
@@ -385,27 +387,26 @@ The structure of the user object is described in detail [below](#user-object) ||
 || **connector**
 [`boolean`](../../data-types.md) | Indicator of open channels connector user ||
 || **external_auth_id**
-[`string`](../../data-types.md) | External authorization identifier ||
+[`string`](../../data-types.md) | External authorization identifier. If it is not set, `default` ||
 || **status**
-[`string`](../../data-types.md) | Current status of the user ||
+[`string`](../../data-types.md)
+[`null`](../../data-types.md) | Saved status of the user, for example, `online` or `dnd`. If the user has never changed the status, `null` is returned. Other chat methods always return `online` in this field ||
 || **idle**
 [`string`](../../data-types.md) 
 [`boolean`](../../data-types.md) | Time of transition to "Away" status in ISO 8601 (RFC3339) format or `false` ||
 || **last_activity_date**
 [`string`](../../data-types.md) 
-[`boolean`](../../data-types.md) | Time of last activity in ISO 8601 (RFC3339) format or `false` ||
+[`boolean`](../../data-types.md) | Time of the last activity in the mobile app in ISO 8601 (RFC3339) format or `false`. In this method, the values of `last_activity_date` and `mobile_last_date` are swapped: the overall last activity time is returned in `mobile_last_date` ||
 || **mobile_last_date**
 [`string`](../../data-types.md) 
-[`boolean`](../../data-types.md) | Time of last mobile activity in ISO 8601 (RFC3339) format or `false` ||
+[`boolean`](../../data-types.md) | Time of the user's last activity in Bitrix24 in ISO 8601 (RFC3339) format or `false`. The [im.user.get](../users/im-user-get.md) method returns the same value in `last_activity_date` ||
 || **departments**
 [`array`](../../data-types.md) | Array of department identifiers ||
 || **absent**
 [`string`](../../data-types.md) 
 [`boolean`](../../data-types.md) | Date of absence end in ISO 8601 (RFC3339) format or `false` ||
 || **phones**
-[`object`](../../data-types.md) | User's phones or `false`.
-
-The structure of the object is described in detail [below](#phones) ||
+[`object`](../../data-types.md) | User's phone numbers [(detailed description)](#phones). The object includes only populated phone number fields. If none are populated, the `phones` field is absent from the response ||
 |#
 
 #### Phones Object {#phones}
@@ -417,6 +418,8 @@ The structure of the object is described in detail [below](#phones) ||
 [`string`](../../data-types.md) | Work phone ||
 || **personal_mobile**
 [`string`](../../data-types.md) | Mobile phone ||
+|| **personal_phone**
+[`string`](../../data-types.md) | Personal phone ||
 || **inner_phone**
 [`string`](../../data-types.md) | Internal phone ||
 |#
@@ -437,8 +440,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `FIND_SHORT` | Too short a search phrase | The search phrase is not provided or is too short for the internal search filter ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `FIND_SHORT` | Too short a search phrase. | The `FIND` parameter is not provided or the phrase is shorter than two characters ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

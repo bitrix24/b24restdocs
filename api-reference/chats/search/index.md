@@ -24,20 +24,20 @@ The `im.search.*` method group finds group chats, departments, and employees by 
 || An employee | [im.search.user.list](./im-search-user-list.md) | By the beginning of words in the first name, last name, position, and department ||
 || A message inside a chat | [im.dialog.messages.search](../messages/im-dialog-messages-search.md) | By the message text within one chat. A method of the [Messages](../messages/index.md) subsection ||
 || A notification in the history | [im.notify.history.search](../notifications/im-notify-history-search.md) | By the text, type, date, and tag of the notification. A method of the [Notifications](../notifications/index.md) subsection ||
-|| A chat in the recent list | [im.recent.list](../im-recent-list.md) | Without a search phrase: the method returns the whole list of recent chats ||
+|| A chat in the recent list | [im.recent.list](../im-recent-list.md) | Without a search phrase: the method returns recent chats page by page ||
 |#
 
 ## Limits and Response Format
 
-The rules below apply to the three search methods — `im.search.chat.list`, `im.search.department.list`, and `im.search.user.list`. The search history methods `im.search.last.*` have neither a search phrase nor pagination.
+The rules below apply to the three search methods — [im.search.chat.list](./im-search-chat-list.md), [im.search.department.list](./im-search-department-list.md), and [im.search.user.list](./im-search-user-list.md). The search history methods `im.search.last.*` have neither a search phrase nor pagination.
 
 - the search runs against the beginning of words, not an arbitrary substring: "Proj" finds "Project Chat", while "roject" does not
 - [im.search.chat.list](./im-search-chat-list.md) and [im.search.user.list](./im-search-user-list.md) require at least two characters: for a shorter phrase they return the `FIND_SHORT` error
-- [im.search.department.list](./im-search-department-list.md) behaves differently: it returns the `FIND_SHORT` error only if the `FIND` parameter is not provided at all. An empty or very short phrase switches the filter off, and the method returns the whole list of departments — check the phrase length on your side
+- [im.search.department.list](./im-search-department-list.md) behaves differently: it returns the `FIND_SHORT` error only if the `FIND` parameter is not provided at all. An empty or one-character phrase switches the filter off, and the method returns departments without filtering — page by page, by `OFFSET` and `LIMIT`. Check the phrase length on your side
 - when both `FIND` and `FIND_LINES` are provided, [im.search.chat.list](./im-search-chat-list.md) gives priority to `FIND` and does not search Open Channels
 - the selection is paginated: the offset is set by `OFFSET`, and the page size by `LIMIT`. The response contains `total`, and `next` if there is a next page
 - the response fields are returned in `snake_case`
-- the response shapes differ: [im.search.chat.list](./im-search-chat-list.md) and [im.search.department.list](./im-search-department-list.md) return `result` as an array, while [im.search.user.list](./im-search-user-list.md) returns an object where the key of each element equals the user identifier. For all three, an empty selection comes back as an empty array
+- `result` comes in different shapes. [im.search.chat.list](./im-search-chat-list.md) and [im.search.department.list](./im-search-department-list.md) return an array: `"result": [{"id": 107, "name": "Sales Department", …}]`. [im.search.user.list](./im-search-user-list.md) returns an object whose keys are user IDs: `"result": {"103": {"id": 103, "name": "Anna Schmidt", …}}`. If nothing is found, all three methods return an empty array `"result": []`
 
 ## Relationship with Other Objects
 
@@ -65,7 +65,7 @@ The methods are recommended for new development.
 
 ### Deprecated Methods
 
-The `im.search.last.*` methods store the history of a user's search queries. They are deprecated: designed for the previous version of the chat and kept only to support existing integrations. In the current M1 chat version, the methods work, but the results are not displayed in the interface — more about the current version in the article [Bitrix24 Chat: new messenger](https://helpdesk.bitrix24.com/open/19246004/). There is no replacement for them.
+The `im.search.last.*` methods store a user's search history — the dialogs the user found, not the search phrases. They are deprecated: designed for the previous version of the chat and kept only to support existing integrations. In the current M1 chat version, the methods work, but the results are not displayed in the interface — more about the current version in the article [Bitrix24 Chat: new messenger](https://helpdesk.bitrix24.com/open/19246004/). There is no replacement for them.
 
 #|
 || **Method** | **Description** ||
