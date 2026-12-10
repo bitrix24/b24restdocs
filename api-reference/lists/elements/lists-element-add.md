@@ -90,7 +90,7 @@ The value format depends on the property type:
 - `N` Number — a number or a string with a number, a comma is allowed as the decimal separator
 - `L` List — the identifier of the value option
 - `S:Date` Date, `S:DateTime` Date/Time — a date in ISO 8601 format, for example `2024-12-31T23:59:59+01:00`, or `2024-12-31 23:59:59`
-- `S:Money` Money — a string `amount|currency`, for example `1500.50|EUR`
+- `S:Money` Money — a string ```amount|currency```, for example ```1500.50|EUR```
 - `S:map_yandex` Binding to a maps service — a string `latitude,longitude`, for example `52.520008,13.404954`
 - `S:employee` Link to employee — the user identifier
 - `E` Link to elements — the identifier of an element from another list
