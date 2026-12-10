@@ -21,7 +21,7 @@ The development of this method has been halted. Please use [Smart scripts](../..
 
 This method creates a new comment in the timeline of the item with the identifier `itemId` for the process with the identifier `typeId`.
 
-View access to the element is enough to add a text comment. To attach files in `files`, the user needs permission to edit the element: they are listed in the "Users allowed to edit stage items" setting of the current stage, or they are the element author allowed to start the workflow. Without the required permission, the method returns the error "You do not have permission to add comments to this item".
+View access to the element is enough to add a comment, including one with files. Without it, the method returns the error "You do not have permission to add comments to this item".
 
 #|
 || **Name**
@@ -42,7 +42,10 @@ View access to the element is enough to add a text comment. To attach files in `
 || **description** 
 [`string`](../../../data-types.md) | Description of the entry. HTML and BB-code formatting can be used ||
 || **files** 
-[`array`](../../../data-types.md) | Array of attached files. Each element is an array containing the name and content encoded in base64 ||
+[`array`](../../../data-types.md) | Array of attached files. Each element is one of the following:
+
+- an array with the file name and content encoded in base64, for example, `["document.pdf", "...base64..."]`. The file is uploaded to the user's Drive
+- an object `{"id": 12107}`, where `id` is the identifier of a Drive file the user can read ||
 |#
 
 ## Code Examples

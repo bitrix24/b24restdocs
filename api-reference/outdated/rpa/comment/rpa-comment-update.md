@@ -19,11 +19,9 @@ The development of this method has been halted. Please use [Smart scripts](../..
 
 {% endnote %}
 
-This method updates the timeline entry with the identifier `id`. It only updates the `title` and `description` fields.
+This method updates the comment with the identifier `id`: the `description` text and the set of `files`.
 
-The method allows changes only to comments that were added by the same user. A Bitrix24 administrator can edit any comment.
-
-To change the set of comment files, the user needs permission to edit the element: they are listed in the "Users allowed to edit stage items" setting of the current stage, or they are the element author allowed to start the workflow. Without this permission, `files` can contain only the IDs of files already attached, as an array of numbers. Adding a new file in such a request is not allowed: the method returns the error "You do not have permission to edit this comment".
+The method allows changes only to comments that were added by the same user. A Bitrix24 administrator can edit any comment. For another user's comment, the method returns the error "You do not have permission to edit this comment". Permission to edit the element is not required to work with files.
 
 ## Method Parameters
 
@@ -42,14 +40,22 @@ To change the set of comment files, the user needs permission to edit the elemen
 || **Name**
 `type` | **Description** ||
 || **description** 
-[`integer`](../../../data-types.md) | Description of the entry. HTML and BB-code formatting can be used ||
+[`string`](../../../data-types.md) | Description of the entry. HTML and BB-code formatting can be used ||
 || **files** 
-[`integer`](../../../data-types.md) | An array of attached files. Each element is an array containing the name and content encoded in base64.
+[`array`](../../../data-types.md) | The complete set of comment files. Each element is one of the following:
 
-To add a new file, you must provide a list where the key `id` corresponds to the identifier of the file attached to this comment.
+- a number: the identifier of a file already attached to this comment, for example, `671`. The identifiers are returned in `comment.data.files` in the response
+- an array with the file name and content encoded in base64, for example, `["document.pdf", "...base64..."]`. The file is uploaded to the user's Drive
+- an object `{"id": 12107}`, where `id` is the identifier of a Drive file the user can read
 
-For uploading new files, you also need to provide an array with the name and content of the file in base64. ||
+Files missing from the array are detached from the comment. If `files` is omitted or empty, the comment is left without files ||
 |#
+
+{% note warning "" %}
+
+To keep a file that is already attached, pass its identifier as a number. The method treats the object `{"id": 671}` as a Drive file identifier: it attaches a different file if the user can read it, and detaches the original file.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -64,16 +70,13 @@ For uploading new files, you also need to provide an array with the name and con
     try
     {
     	const response = await $b24.callMethod(
-    		'rpa.comment.add',
+    		'rpa.comment.update',
     		{
-    			"typeId": 24,
-    			"itemId": 10,
+    			"id": 25,
     			"fields": {
     				"description": "Mention of user with id 1",
     				"files": [
-    					{
-    						"id": 15 // identifier of the old file
-    					},
+    					15, // identifier of an already attached file
     					[
     						"another_document.pdf", "...base64_decoded_content..."
     					]
@@ -103,16 +106,13 @@ For uploading new files, you also need to provide an array with the name and con
         $response = $b24Service
             ->core
             ->call(
-                'rpa.comment.add',
+                'rpa.comment.update',
                 [
-                    'typeId' => 24,
-                    'itemId' => 10,
+                    'id' => 25,
                     'fields' => [
                         'description' => 'Mention of user with id 1',
                         'files'      => [
-                            [
-                                'id' => 15 // identifier of the old file
-                            ],
+                            15, // identifier of an already attached file
                             [
                                 'another_document.pdf', '...base64_decoded_content...'
                             ]
@@ -135,7 +135,7 @@ For uploading new files, you also need to provide an array with the name and con
     
     } catch (Throwable $e) {
         error_log($e->getMessage());
-        echo 'Error adding comment: ' . $e->getMessage();
+        echo 'Error updating comment: ' . $e->getMessage();
     }
     ```
 
@@ -143,16 +143,13 @@ For uploading new files, you also need to provide an array with the name and con
 
     ```js
     BX24.callMethod(
-        'rpa.comment.add',
+        'rpa.comment.update',
         {
-            "typeId": 24,
-            "itemId": 10,
+            "id": 25,
             "fields": {
                 "description": "Mention of user with id 1",
                 "files": [
-                    {
-                        "id": 15 // identifier of the old file
-                    },
+                    15, // identifier of an already attached file
                     [
                         "another_document.pdf", "...base64_decoded_content..."
                     ]
