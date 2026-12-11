@@ -489,9 +489,11 @@ The following requisite fields work in `filter`:
 
 - text requisite fields, for example, `requisite.inn`, `requisite.kpp`, `requisite.companyTitle`, `requisite.firstName`, `requisite.lastName`, `requisite.emailAddress`, `requisite.phoneNumber` — the `=`, `!=`, `in`, and `like` operators
 - `requisite.vatPayer` — the `=` and `in` operators with the value `true` or `false`
-- `requisite.countryId` — only the `=` operator
+- `requisite.countryId` — only the `=` operator and an integer, for example, `1`. The string `"1"` causes an error
 - the address fields `requisite.addresses.address1`, `requisite.addresses.city`, `requisite.addresses.region`, `requisite.addresses.province`, `requisite.addresses.postalCode`, `requisite.addresses.country` — the `=`, `!=`, `in`, and `like` operators
 - `requisite.addresses.typeId` — only the `=` operator
+
+One request can contain no more than 8 conditions on requisites and addresses. If the limit is exceeded, the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error with the message 'Invalid filter "Too many requisite filter conditions".'
 
 A contact is included in the result if at least one of its requisites or addresses matches the condition. Filtering by the `requisite.id`, `requisite.name`, `requisite.presetId`, `requisite.addresses.address2`, and `requisite.addresses.countryCode` fields is not supported: the method returns the error 'Unknown field'. Sorting by requisites is not supported.
 

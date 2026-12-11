@@ -28,7 +28,7 @@ AI-assisted repeat sales create deals with clients who are ready to buy again. A
 
 ## Relationship with Other Objects
 
-**Deals.** The IDs of the segments that created a deal are stored in the deal field `repeatSaleSegmentId`. The field is read-only and available in the `crm.deal.list` and `crm.deal.aggregate` methods. For details, see the [deal fields](../items/fields-deal.md) page.
+**Deals.** The IDs of the segments that created a deal are stored in the deal field `repeatSaleSegmentId`. The field is read-only and available in the `crm.deal.list` method, and in `crm.deal.aggregate` only in the filter. For details, see the [deal fields](../items/fields-deal.md) page.
 
 ## Limitations
 

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: administrator
 
-The method `sale.status.delete` deletes an order or delivery status.
+The method `sale.status.delete` deletes an order or delivery status. Deleting an order status also deletes the automation rules configured for it. If workflows are still running for them, these rules are kept.
 
 ## Method Parameters
 

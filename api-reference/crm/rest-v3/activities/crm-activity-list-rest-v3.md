@@ -11,7 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a Bitrix24 administrator
+> Who can execute the method:
+> - a Bitrix24 administrator — receives all activities
+> - a user with access to CRM — receives activities whose primary item they can view and activities they are responsible for
 
 {% note info "" %}
 
@@ -19,9 +21,9 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The `crm.activity.list` method returns activities of the entire Bitrix24 with filtering, sorting, and pagination. The method is intended for export and synchronization, so it does not check permissions for individual activities and is available only to a Bitrix24 administrator. A CRM administrator without Bitrix24 administrator permissions receives an access error.
+The `crm.activity.list` method returns activities of the entire Bitrix24 with filtering, sorting, and pagination. The list includes only the activities the user can see: those whose primary item — the `ownerTypeId` and `ownerId` fields — the user can view, or those the user is responsible for. A Bitrix24 administrator receives all activities. A user without access to CRM receives an empty list.
 
-The list also includes activities that [crm.activity.get](./crm-activity-get-rest-v3.md) does not return, such as document and call list activities. Activities of a single item for any user with permission for the item are returned by the [crm.&lt;type&gt;.activity.list](./crm-entity-activity-list-rest-v3.md) method.
+The list also includes activities that [crm.activity.get](./crm-activity-get-rest-v3.md) does not return, such as document and call list activities. Visibility is checked by the primary item of the activity. The [crm.activity.get](./crm-activity-get-rest-v3.md) method returns an activity through any other binding the user can view as well. Activities of a single item are returned by the [crm.&lt;type&gt;.activity.list](./crm-entity-activity-list-rest-v3.md) method.
 
 ## Method Parameters
 
@@ -541,15 +543,6 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 #|
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | Incorrect `pagination` parameter value: `#PAGINATION#` | Pass `limit` greater than zero and `offset` not less than zero ||
-|#
-
-#### Access Denied
-
-Error Code: `CRM_ACTIVITY_LIST_ADMIN_ONLY`, HTTP status: **403**
-
-#|
-|| **Field** | **Error description** | **How to Fix** ||
-|| `-` | Access denied: administrator privileges are required | Call the method on behalf of a Bitrix24 administrator. Activities of a single item without administrator permissions are returned by [crm.&lt;type&gt;.activity.list](./crm-entity-activity-list-rest-v3.md) ||
 |#
 
 #### Unknown Field Error

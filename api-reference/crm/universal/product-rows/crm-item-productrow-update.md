@@ -492,6 +492,8 @@ HTTP status: **400**
 || `INVALID_ARG_VALUE` | All the fields passed in `fields` are unknown or not available for update.
 The method returns the same error if the product with the provided `productId` is not found in the catalog ||
 || `100` | Required parameters not provided ||
+|| `0` | `Insufficient permission to edit product price.` — the user has no Inventory permission to edit the product price, and the passed price differs from the catalog price or from the current price of the item ||
+|| `0` | `Insufficient permission to edit product discount.` — the user has no Inventory permission to set a discount, and the passed discount differs from the current one ||
 || `0` | Other errors (e.g., fatal errors) ||
 |#
 

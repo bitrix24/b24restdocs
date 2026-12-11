@@ -121,7 +121,7 @@ For these tasks, keep the calls of the previous version at the `/rest/` address.
 || Work with custom fields of requisites | [crm.requisite.userfield.*](./requisites/user-fields/index.md) ||
 || Create and update requisite templates | [crm.requisite.preset.*](./requisites/presets/index.md) ||
 || Select my company requisites in an estimate or an SPA | [crm.requisite.link.*](./requisites/links/index.md) ||
-|| Retrieve all activity fields, including settings and provider data, or retrieve a list of activities without administrator permissions | [crm.activity.get](./timeline/activities/activity-base/crm-activity-get.md), [crm.activity.list](./timeline/activities/activity-base/crm-activity-list.md) ||
+|| Retrieve all activity fields, including settings and provider data, for a single activity or a list | [crm.activity.get](./timeline/activities/activity-base/crm-activity-get.md), [crm.activity.list](./timeline/activities/activity-base/crm-activity-list.md) ||
 || Create an activity other than an email or SMS, or update an activity | [Timeline and Activities](./timeline/index.md) ||
 || Update or delete a timeline comment, or attach files to a comment | [crm.timeline.comment.*](./timeline/comments/index.md) ||
 || Reset a card view to the default settings | `crm.deal.details.configuration.reset`, `crm.lead.details.configuration.reset`, `crm.contact.details.configuration.reset`, `crm.company.details.configuration.reset`, `crm.item.details.configuration.reset` ||

@@ -34,6 +34,7 @@ CRM form data types describe the identifiers and object structures in the parame
 || [`crm_form.updatedTime`](#crm_form) | Form version — the date and time of the last change in ISO 8601 format, for example `2026-10-21T17:44:00+02:00`. Can be retrieved with [crm.form.get](./crm-form-get.md). Required in [crm.form.update](./crm-form-update.md) and [crm.form.embedding.update](./placement/crm-form-embedding-update.md) ||
 || [`crm_form_configuration.entitySchemes.id`](#entity-schemes) | Integer identifier of a CRM scheme, for example `1` — lead. Passed in `crm.entityScheme`. Can be retrieved with [crm.form.configuration.get](./setup/crm-form-configuration-get.md) ||
 || [`crm_form_configuration.dealCategories.id`](#crm_form_configuration) | Integer identifier of a deal pipeline, `0` — the general pipeline. Passed in `crm.dealCategoryId` ||
+|| [`crm_form_configuration.lead.categories.id`](#crm_form_configuration) | Integer identifier of a lead pipeline. Passed in `crm.leadCategoryId` ||
 || [`crm_form_configuration.smartProcesses.categories.id`](#smart-processes) | Integer identifier of an SPA pipeline. Passed in `crm.smartProcessCategoryId` ||
 || [`crm_form_configuration.fieldTypes.id`](#field-types) | String code of a form field type, for example `string` or `phone`. Passed in `fields[].type` ||
 || [`crm_form_configuration.languages.id`](#crm_form_configuration) | String code of the form language, for example `en`. Passed in `languageId` ||
@@ -178,6 +179,8 @@ Possible values from the `duplicateModes` key of [crm.form.configuration.get](./
 - `REPLACE` — replace data | Yes ||
 || **dealCategoryId**
 [`integer`](../../data-types.md) | Deal pipeline. `0` — the general pipeline, `null` — no pipeline specified. [crm.form.configuration.get](./setup/crm-form-configuration-get.md) returns the pipeline identifiers in the `dealCategories` key | Yes ||
+|| **leadCategoryId**
+[`integer`](../../data-types.md) | Lead pipeline, if lead pipelines are enabled in CRM. `null` — no pipeline specified. Passed only for a scheme that creates a lead. [crm.form.configuration.get](./setup/crm-form-configuration-get.md) returns the pipeline identifiers in the `lead.categories` key | Yes ||
 || **dealDuplicateControlEnabled**
 [`boolean`](../../data-types.md) | Duplicate control for deals.
 
@@ -414,9 +417,11 @@ The scheme identifier is passed in the `crm.entityScheme` field when creating an
 
 The `id` value is passed in the `crm.duplicateMode` field. On a test Bitrix24, `MERGE` — merge and `REPLACE` — replace are returned ||
 || **lead**
-[`object`](../../data-types.md) | Object with the `enabled` field of the `boolean` type:
-- `true` — leads are enabled in CRM
-- `false` — CRM works in simple mode without leads ||
+[`object`](../../data-types.md) | Lead settings:
+- `enabled` [`boolean`](../../data-types.md) — `true` if leads are enabled in CRM, `false` if CRM works in simple mode without leads
+- `categories` [`object[]`](../../data-types.md) — lead pipelines: elements with the `id`, `name`, and `stages` fields. `stages` contains the pipeline stages with the `id` and `name` fields. The list includes the pipelines the user can work in. If lead pipelines are not enabled in CRM — `null`
+
+The `categories[].id` value is passed in the `crm.leadCategoryId` field ||
 || **dealCategories**
 [`object[]`](../../data-types.md) | Deal pipelines: elements with the `id` and `name` fields.
 

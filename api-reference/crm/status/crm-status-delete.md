@@ -21,6 +21,8 @@ The development of this method has been halted. For directories, please use the 
 
 The method `crm.status.delete` removes a status element by its identifier.
 
+Deleting a stage also deletes the automation rules configured for it. If workflows are still running for these automation rules, the rules are kept.
+
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}

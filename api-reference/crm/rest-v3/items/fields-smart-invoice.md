@@ -271,7 +271,7 @@ Read-only. Requested in `select`. Can be filtered by object fields using dot not
 || **nearestActivity**
 [```object | null```](#nearest-activity) | Nearest incomplete activity of the invoice. An object of type [nearest activity](#nearest-activity). If there are no activities, `null`.
 
-Read-only. The field is available only in the [crm.smartinvoice.list](./crm-entity-list-rest-v3.md) method: the `get` method returns the error 'Unknown field "nearestActivity"'. Requested in `select` as a whole or by fields using dot notation, for example, `nearestActivity.deadlineTime`. Can be sorted: `{"nearestActivity": "ASC"}`. Cannot be filtered ||
+Read-only. The field is available only in the [crm.smartinvoice.list](./crm-entity-list-rest-v3.md) method: the `get` method returns the error 'Unknown field "nearestActivity"'. Requested in `select` as a whole or by fields using dot notation, for example, `nearestActivity.deadlineTime`. Can be sorted: `{"nearestActivity": "ASC"}` if counters are enabled for the type and the plan limit on the activity field is not exceeded. Cannot be filtered ||
 || **entityTypeId**
 [`integer`](../../../data-types.md) | Object type ID. For an invoice, `31`.
 

@@ -31,7 +31,7 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 
 ## Usage Order When Creating a Form
 
-1. Retrieve the builder configuration using the [crm.form.configuration.get](./crm-form-configuration-get.md) method. Check `permissions.canEdit` and the `limits.activeForms` limit, choose a scheme from `entitySchemes` and, if needed, a pipeline from `dealCategories` or `smartProcesses[].categories`
+1. Retrieve the builder configuration using the [crm.form.configuration.get](./crm-form-configuration-get.md) method. Check `permissions.canEdit` and the `limits.activeForms` limit, choose a scheme from `entitySchemes` and, if needed, a pipeline from `dealCategories`, `lead.categories`, or `smartProcesses[].categories`
 2. If the form is created from a ready-made template, choose a scenario using the [crm.form.scenario.list](./crm-form-scenario-list.md) method. To group scenarios, use [crm.form.scenariocategory.list](./crm-form-scenariocategory-list.md)
 3. Retrieve the fields of the scheme objects using the [crm.form.entityfield.list](./crm-form-entityfield-list.md) method. Pass the codes from `entitySchemes[].entityNames` of the selected scheme to the filter
 4. Build the form configuration and validate it using the [crm.form.validate](../crm-form-validate.md) method, then create the form using the [crm.form.add](../crm-form-add.md) method
@@ -43,6 +43,7 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 || `entitySchemes[].id` from [crm.form.configuration.get](./crm-form-configuration-get.md) | `crm.entityScheme` ||
 || `duplicateModes[].id` | `crm.duplicateMode` ||
 || `dealCategories[].id` | `crm.dealCategoryId` ||
+|| `lead.categories[].id` | `crm.leadCategoryId` ||
 || `smartProcesses[].categories[].id` | `crm.smartProcessCategoryId` ||
 || `languages[].id` | `languageId` ||
 || `fieldTypes[].id` | `fields[].type` ||

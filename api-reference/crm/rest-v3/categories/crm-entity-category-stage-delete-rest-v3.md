@@ -23,6 +23,8 @@ The `crm.<type>.category.stage.delete` method deletes a stage from a pipeline. T
 
 Only a stage that has no items can be deleted. If the stage has items, move them to another stage: specify it in the `stageId` field with the [crm.&lt;type&gt;.update](../items/crm-entity-update-rest-v3.md) method. Or delete the items with the [crm.&lt;type&gt;.delete](../items/crm-entity-delete-rest-v3.md) method.
 
+The automation rules configured for the stage are deleted along with it. If workflows are still running for these automation rules, the rules are kept.
+
 ## Method Name for the Object Type
 
 #|

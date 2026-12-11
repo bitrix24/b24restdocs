@@ -50,7 +50,7 @@ REST cannot add fields with choice options — lists, checkboxes, radio buttons 
 || **crm***
 [`object`](../../data-types.md) | CRM settings. The `entityScheme` field is required — the CRM scheme, that is, which objects a form submission creates. Scheme identifiers are returned by the [crm.form.configuration.get](./setup/crm-form-configuration-get.md) method in the `entitySchemes` key.
 
-The optional fields of the section — `duplicateMode`, `dealCategoryId`, `smartProcessCategoryId`, `dealDuplicateControlEnabled`, `smartProcessDuplicateControlEnabled` — are described in the [crm section structure](./data-types.md#crm) ||
+The optional fields of the section — `duplicateMode`, `dealCategoryId`, `leadCategoryId`, `smartProcessCategoryId`, `dealDuplicateControlEnabled`, `smartProcessDuplicateControlEnabled` — are described in the [crm section structure](./data-types.md#crm) ||
 || **active**
 [`boolean`](../../data-types.md) | Form activity.
 
@@ -584,6 +584,8 @@ HTTP status: **400**
 || `name` | Name of the CRM form is longer than 50 characters | Shorten the name to 50 characters ||
 || `crm.entityScheme` | CRM scheme of the form is required | Pass the CRM scheme ||
 || `crm.entityScheme` | CRM scheme of the form can not be used | Take the scheme identifier from the [crm.form.configuration.get](./setup/crm-form-configuration-get.md) response ||
+|| `crm.leadCategoryId` | Funnel of leads belongs to a CRM scheme creating a lead, and this one does not | Pass a lead pipeline only with a scheme that creates a lead ||
+|| `crm.leadCategoryId` | This funnel of leads can not be used in the form | Take the pipeline from the `lead.categories` key of the [crm.form.configuration.get](./setup/crm-form-configuration-get.md) response ||
 || `fields[N].type` | A field of type `list` can not be created through this contract: the variants it offers are not part of it | Do not add fields of the `list`, `checkbox`, `radio`, `product`, `booking` types via REST ||
 || `fields[N].name` | Form field `LEAD_NAME` is specified more than once | Specify each field code only once ||
 || `fields[N].name` | CRM field `#NAME#` is not part of the scheme of the form | Use the fields of the selected scheme's objects from the [crm.form.entityfield.list](./setup/crm-form-entityfield-list.md) response ||

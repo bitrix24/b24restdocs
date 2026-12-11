@@ -508,7 +508,8 @@ The values in `oldValue` and `newValue` are text, as on the "History" tab, not i
 
 ### What the History Includes
 
-- The response includes only records about field changes. The method does not return records about creating, deleting, and linking an item or events added manually. Stage transitions with stage and pipeline codes are returned by the [crm.&lt;type&gt;.stagehistory.list](./crm-entity-stage-history-list-rest-v3.md) method
+- The response includes records about field changes and about deleted timeline comments. The method does not return records about creating, deleting, and linking an item or events added manually. Stage transitions with stage and pipeline codes are returned by the [crm.&lt;type&gt;.stagehistory.list](./crm-entity-stage-history-list-rest-v3.md) method
+- A deleted comment comes as a record with `fieldName` = `null`, `title` = `Comment deleted`, and the comment number and text in `oldValue`: `Comment ID 79025: comment text`. `newValue` is an empty string
 - The change source — an automation rule, a REST app, an import, or AI — is shown on the "History" tab but is not included in the method response
 - The history of a deleted item is not available. An item restored from the Recycle Bin with the [crm.recyclebin.restore](../recyclebin/crm-recyclebin-restore-rest-v3.md) method gets a new ID. Records made before the deletion are not returned for the new ID
 - Records of items the user cannot view are not included in the response. If a field is hidden from the user by field access settings, records about its changes are not returned either

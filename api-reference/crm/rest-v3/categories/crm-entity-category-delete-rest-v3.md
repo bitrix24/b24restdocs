@@ -23,6 +23,8 @@ The `crm.<type>.category.delete` method deletes a pipeline together with its sta
 
 Only an empty pipeline can be deleted. First move the items to another pipeline with the [crm.&lt;type&gt;.update](../items/crm-entity-update-rest-v3.md) method or delete them with the [crm.&lt;type&gt;.delete](../items/crm-entity-delete-rest-v3.md) method. Contacts and companies have no `categoryId` field in REST 3.0, so their items can only be deleted.
 
+The automation rules configured for the pipeline stages are deleted along with them. If workflows are still running for these automation rules, the rules are kept.
+
 ## Method Name for the Object Type
 
 #|

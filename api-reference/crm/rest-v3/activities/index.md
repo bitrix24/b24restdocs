@@ -28,7 +28,7 @@ Methods for reading and changing an activity come in two variants: in the contex
 #|
 || **Variant** | **Example** | **When to Use** ||
 || In the context of an object type | `crm.deal.activity.get`, `crm.smartprocess1038.activity.list` | Working with the activities of a single CRM item. The method finds only activities bound to an item of this type. The list of item activities is returned by [crm.&lt;type&gt;.activity.list](./crm-entity-activity-list-rest-v3.md) ||
-|| Without an object type | `crm.activity.get`, `crm.activity.list` | The activity is known by ID, and what it is bound to does not matter. [crm.activity.list](./crm-activity-list-rest-v3.md) returns activities of the entire Bitrix24 and is available only to an administrator ||
+|| Without an object type | `crm.activity.get`, `crm.activity.list` | The activity is known by ID, and what it is bound to does not matter. [crm.activity.list](./crm-activity-list-rest-v3.md) returns activities of the entire Bitrix24 that the user can see ||
 |#
 
 The object type is set by the `<type>` segment of the method name:
@@ -182,7 +182,7 @@ The descriptions of fields with the `filterable` and `sortable` attributes are r
 #|
 || **Method** | **Description** ||
 || [crm.activity.get](./crm-activity-get-rest-v3.md) | Returns an activity by ID ||
-|| [crm.activity.list](./crm-activity-list-rest-v3.md) | Returns activities of the entire Bitrix24, for administrators only ||
+|| [crm.activity.list](./crm-activity-list-rest-v3.md) | Returns activities of the entire Bitrix24 within the user's permissions ||
 || [crm.activity.delete](./crm-activity-delete-rest-v3.md) | Deletes an activity ||
 || [crm.activity.complete](./crm-activity-complete-rest-v3.md) | Completes an activity ||
 || [crm.activity.uncomplete](./crm-activity-uncomplete-rest-v3.md) | Reopens an activity ||

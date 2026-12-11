@@ -15,6 +15,8 @@ Choose a tool for working with an AI agent:
 
 The `crm.timeline.comment.delete` method deletes a comment from the timeline of a CRM item. If the comment is bound to multiple items, the method removes only the binding to the specified item.
 
+After deletion, a `Comment deleted` record with the comment number and text appears in the item history. It is returned by the [crm.&lt;type&gt;.history.list](../../rest-v3/history/crm-entity-history-list-rest-v3.md) method.
+
 ## Method Parameters
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}

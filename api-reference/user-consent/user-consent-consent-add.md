@@ -11,7 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`userconsent`](../scopes/permissions.md)
 >
-> Who can execute the method: any user
+> Who can execute the method:
+> - any user — a consent without `USER_ID` or on their own behalf
+> - a user with permission to edit all users, for example, a Bitrix24 administrator — a consent of another user
 
 The method `userconsent.consent.add` saves the user's consent.
 
@@ -29,7 +31,7 @@ The identifier can be obtained using the method [userconsent.agreement.list](./u
 || **IP***
 [`string`](../data-types.md) | User's IP address ||
 || **USER_ID**
-[`integer`](../data-types.md) | User identifier.
+[`integer`](../data-types.md) | Identifier of the user who gave the consent. Only a user with permission to edit all users can record a consent of another user; otherwise, the method returns the `ACCESS_DENIED` error.
 
 The identifier can be obtained using the methods [user.get](../user/user-get.md) and [user.search](../user/user-search.md) ||
 || **URL**
@@ -326,6 +328,7 @@ HTTP Status: **400**
 || `400` | `ERROR_ARGUMENT` | Parameter `Agreement ID` required | Parameter `AGREEMENT_ID` not provided ||
 || `400` | `ERROR_ARGUMENT` | Agreement with id `999` not found | Agreement with the specified `ID` not found ||
 || `400` | `ERROR_ARGUMENT` | — | Invalid IP address format ||
+|| `403` | `ACCESS_DENIED` | Access denied! | `USER_ID` contains another user, and the current user has no permission to edit all users ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

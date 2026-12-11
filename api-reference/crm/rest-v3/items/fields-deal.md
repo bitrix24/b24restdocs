@@ -183,7 +183,7 @@ Read-only. The field is available only in the [crm.deal.list](./crm-entity-list-
 || **repeatSaleSegmentId**
 [`integer[]`](../../../data-types.md) | IDs of the repeat sales scripts that created the deal. If the deal was not created by a repeat sale, an empty array. The list of scripts is returned by the [crm.repeatsale.segment.list](../repeat-sale-segments/crm-repeat-sale-segment-list-rest-v3.md) method.
 
-Read-only. The field is available only in the [crm.deal.list](./crm-entity-list-rest-v3.md) and [crm.deal.aggregate](./crm-entity-aggregate-rest-v3.md) methods and is not included in the response without `select`. The `get` method returns the error 'Unknown field "repeatSaleSegmentId"'. Can be filtered with the `=` and `in` operators, for example, `["repeatSaleSegmentId", "in", [5, 9]]`, and sorted. If the user has no permission for repeat sales scripts, selecting, filtering, and sorting by the field fail with an error ||
+Read-only. The field is available only in the [crm.deal.list](./crm-entity-list-rest-v3.md) and [crm.deal.aggregate](./crm-entity-aggregate-rest-v3.md) methods and is not included in the response without `select`. In `crm.deal.aggregate`, the field works only in `filter`. The `get` method returns the error 'Unknown field "repeatSaleSegmentId"'. Can be filtered with the `=` and `in` operators, for example, `["repeatSaleSegmentId", "in", [5, 9]]`, and sorted in `crm.deal.list`. If the user has no permission for repeat sales scripts, selecting, filtering, and sorting by the field fail with an error ||
 || **entityTypeId**
 [`integer`](../../../data-types.md) | Object type ID. For a deal, `2`.
 

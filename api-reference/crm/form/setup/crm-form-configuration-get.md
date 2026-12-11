@@ -87,7 +87,10 @@ The new API call differs by adding the `/api/` segment to the request URL:
           dynamic: boolean
         }>
         duplicateModes: NamedCode[]
-        lead: { enabled: boolean }
+        lead: {
+          enabled: boolean
+          categories: Array<{ id: number, name: string, stages: NamedCode[] }> | null
+        }
         dealCategories: NamedId[]
         smartProcesses: Array<{
           entityTypeId: number
@@ -350,7 +353,8 @@ The example is shortened: only a few elements are left in the arrays.
                 }
             ],
             "lead": {
-                "enabled": true
+                "enabled": true,
+                "categories": null
             },
             "dealCategories": [
                 {
@@ -479,9 +483,11 @@ The scheme identifier is passed in the `crm.entityScheme` field when creating an
 
 The `id` value is passed in the `crm.duplicateMode` field. On a test Bitrix24 account, `MERGE` — merge and `REPLACE` — replace are returned ||
 || **lead**
-[`object`](../../../data-types.md) | Object with the `enabled` field of type `boolean`:
-- `true` — leads are enabled in CRM
-- `false` — CRM operates in simple mode without leads ||
+[`object`](../../../data-types.md) | Lead settings:
+- `enabled` [`boolean`](../../../data-types.md) — `true` if leads are enabled in CRM, `false` if CRM operates in simple mode without leads
+- `categories` [`object[]`](../../../data-types.md) — lead pipelines: elements with the `id`, `name`, and `stages` fields. `stages` contains the pipeline stages with the `id` and `name` fields. The list includes the pipelines the user can work in. If lead pipelines are not enabled in CRM — `null`
+
+The `categories[].id` value is passed in the `crm.leadCategoryId` field ||
 || **dealCategories**
 [`object[]`](../../../data-types.md) | Deal pipelines: elements with the `id` and `name` fields.
 

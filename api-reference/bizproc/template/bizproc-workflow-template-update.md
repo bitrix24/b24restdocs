@@ -281,6 +281,7 @@ HTTP Status: **400**
 || `ERROR_TEMPLATE_VALIDATION_FAILURE` | Empty template name! | Empty template name specified ||
 || `ERROR_TEMPLATE_VALIDATION_FAILURE` | Incorrect field AUTO_EXECUTE! | Invalid auto-execution code specified ||
 || `ERROR_TEMPLATE_VALIDATION_FAILURE` | Incorrect field TEMPLATE_DATA! | Invalid template data specified ||
+|| `ERROR_ARGUMENT` | Incorrect workflow template | The file in `TEMPLATE_DATA` is not an exported workflow template or is corrupted. Export the template again ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

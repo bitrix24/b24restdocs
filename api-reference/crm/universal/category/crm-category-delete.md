@@ -19,7 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-The method `crm.category.delete` deletes a pipeline with the identifier `id`.
+The method `crm.category.delete` deletes a pipeline with the identifier `id`. The automation rules configured for the pipeline stages are deleted along with them. If workflows are still running for these automation rules, the rules are kept.
 
 {% note warning "Deletion restrictions" %}
 
