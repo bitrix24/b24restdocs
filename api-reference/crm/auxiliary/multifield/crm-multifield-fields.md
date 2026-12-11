@@ -328,7 +328,7 @@ HTTP status: **200**
 || `PHONE` — phone | `WORK` — work, `MOBILE` — mobile, `FAX` — fax, `HOME` — home, `PAGER` — pager, `MAILING` — SMS marketing, `OTHER` — other ||
 || `EMAIL` — e-mail | `WORK` — work, `HOME` — home, `MAILING` — for newsletters, `OTHER` — other ||
 || `WEB` — website | `WORK` — corporate, `HOME` — personal, `FACEBOOK`, `VK`, `LIVEJOURNAL`, `TWITTER`, `OTHER` — other ||
-|| `IM` — messenger | `FACEBOOK`, `TELEGRAM`, `VK`, `VIBER`, `INSTAGRAM`, `BITRIX24` — Bitrix24 Network, `OPENLINE` — Live Chat, `IMOL` — Open Channel, `OTHER` — other ||
+|| `IM` — messenger | `FACEBOOK`, `TELEGRAM`, `VK`, `VIBER`, `INSTAGRAM`, `BITRIX24` — Bitrix24 Network, `OPENLINE` — Live Chat, `IMOL` — Open Channel, `WHATSAPP_BSUID` — WhatsApp client ID (BSUID), stored for contacts, companies, and leads, `OTHER` — other ||
 || `LINK` — service link | `USER` — ID of the user linked to the object through an Open Channel chat. The field is populated automatically ||
 |#
 

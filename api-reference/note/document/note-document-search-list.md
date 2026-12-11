@@ -34,14 +34,36 @@ The response contains documents from Knowledge bases to which the user has acces
 #|
 || **Name**
 `type` | **Description** ||
+|| **filter***
+[`array`](../../data-types.md) | Search conditions: an array of `["field", "value"]` pairs, for example `[["query", "borscht recipe"], ["collectionId", 123]]`. [Filter field description](#filter) ||
+|| **pagination**
+[`object`](../../data-types.md) | Pagination object. [Object structure description](#pagination) ||
+|| **select**
+[`array`](../../data-types.md) | List of fields of the found document to return in the response, for example `["documentId", "title"]`. Field names match the fields from the [Returned Data](#returned-data) section.
+
+By default, all fields are returned ||
+|| **query**
+[`string`](../../data-types.md) | Deprecated parameter. A search query previously passed as a separate parameter. The method still accepts it so that existing integrations keep working, but the parameter will be removed. Pass the search string in `filter`, field `query`.
+
+If both parameters are passed, the value from `filter` is used ||
+|#
+
+### Parameter Filter {#filter}
+
+#|
+|| **Field** | **Description** ||
 || **query***
 [`string`](../../data-types.md) | Search query.
 
 Minimum length: `3` characters
 
 Maximum length: `200` characters ||
-|| **pagination**
-[`object`](../../data-types.md) | Pagination object. [Object structure description](#pagination) ||
+|| **collectionId**
+[`integer`](../../data-types.md) | Identifier of the knowledge base to search in. If the user does not have access to the knowledge base, the method returns an empty list.
+
+You can get the identifier using the [note.collection.list](../collection/note-collection-list.md) method.
+
+By default, the search covers all available knowledge bases ||
 |#
 
 ### Parameter Pagination {#pagination}
@@ -55,11 +77,17 @@ Maximum length: `200` characters ||
 Allowed values: from `1` to `200`
 
 Default: `50` ||
+|| **offset**
+[`integer`](../../data-types.md) | Number of the most relevant matches to skip from the beginning of the results. A negative value is treated as `0`.
+
+Maximum value: `10000`
+
+Default: `0` ||
 |#
 
 {% note info "" %}
 
-The method returns only the first page of results: the `hasMore` field in the response indicates whether there are additional matches, but there is no cursor for the next page. To retrieve more matches, refine `query` or increase `limit`.
+Results are sorted by relevance. To retrieve the next page, pass the same `limit` and increase `offset` by `limit`. The `hasMore` field in the response indicates whether there are matches beyond the current page. If the match you need is deeper than `10000`, refine the search query.
 
 {% endnote %}
 
@@ -83,7 +111,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"query":"borscht recipe","pagination":{"limit":50}}' \
+    -d '{"filter":[["query","borscht recipe"]],"pagination":{"limit":50}}' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/note.document.search.list
     ```
 
@@ -93,7 +121,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"query":"borscht recipe","pagination":{"limit":50},"auth":"**put_access_token_here**"}' \
+    -d '{"filter":[["query","borscht recipe"]],"pagination":{"limit":50},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/api/note.document.search.list
     ```
 
@@ -121,7 +149,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
       const response = await $b24.actions.v3.call.make<DocumentSearchListResult>({
         method: 'note.document.search.list',
         params: {
-          query: 'borscht recipe',
+          filter: [['query', 'borscht recipe']],
           pagination: {
             limit: 50,
           },
@@ -152,7 +180,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
           const response = await $b24.actions.v3.call.make({
             method: 'note.document.search.list',
             params: {
-              query: 'borscht recipe',
+              filter: [['query', 'borscht recipe']],
               pagination: {
                 limit: 50,
               },
@@ -187,7 +215,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
     try:
         bitrix_response = client.note.document.search.list(
-            query='goulash recipe',
+            filter=[["query", "borscht recipe"]],
             pagination=pagination,
         ).response
         result = bitrix_response.result
@@ -215,7 +243,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
             ->call(
                 'note.document.search.list',
                 [
-                    'query' => 'borscht recipe',
+                    'filter' => [['query', 'borscht recipe']],
                     'pagination' => [
                         'limit' => 50,
                     ],
@@ -242,7 +270,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     BX24.callMethod(
         'note.document.search.list',
         {
-            query: 'borscht recipe',
+            filter: [['query', 'borscht recipe']],
             pagination: {
                 limit: 50
             }
@@ -264,7 +292,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     $result = CRest::call(
         'note.document.search.list',
         [
-            'query' => 'borscht recipe',
+            'filter' => [['query', 'borscht recipe']],
             'pagination' => [
                 'limit' => 50
             ]
@@ -281,7 +309,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "note.document.search.list", b24.Params{
-    	"query": "borscht recipe",
+    	"filter": []any{[]any{"query", "borscht recipe"}},
     	"pagination": b24.Params{
     		"limit": 50,
     	},
@@ -326,7 +354,7 @@ HTTP status: **200**
                 "collectionId": 123,
                 "title": "Traditional recipe",
                 "score": 0.853,
-                "snippet": "...classic <b>borscht</b> recipe...",
+                "snippet": "...classic <mark>borscht</mark> <mark>recipe</mark>...",
                 "sharedAccess": false
             },
             {
@@ -334,7 +362,7 @@ HTTP status: **200**
                 "collectionId": null,
                 "title": "Publicly available recipe",
                 "score": 0.791,
-                "snippet": "...quick <b>recipe</b>...",
+                "snippet": "...quick <mark>recipe</mark>...",
                 "sharedAccess": true
             }
         ],
@@ -353,7 +381,7 @@ HTTP status: **200**
 }
 ```
 
-### Returned Data
+### Returned Data {#returned-data}
 
 #|
 || **Name**
@@ -373,7 +401,7 @@ HTTP status: **200**
 || **result.items[].score**
 [`double`](../../data-types.md) | Relative relevance of the match ||
 || **result.items[].snippet**
-[`string`](../../data-types.md) | HTML fragment with highlighted matches (tags <b>…</b>) ||
+[`string`](../../data-types.md) | HTML fragment with highlighted matches: matching words are wrapped in the `<mark>` tag ||
 || **result.items[].sharedAccess**
 [`boolean`](../../data-types.md) | Flag for direct access to the document without access to the entire knowledge base.
 
@@ -395,7 +423,7 @@ HTTP status: **400**
 {
     "error": {
         "code": "NOTE_SEARCH_QUERY_TOO_SHORT",
-        "message": "Search query is too short"
+        "message": "Your search text is too short (minimum length is 3 characters)."
     }
 }
 ```
@@ -410,23 +438,42 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to Fix** ||
-|| `query` | Required field "query" is missing | Add `query` to the request body ||
-|| `query`
-`pagination` | Field `#FIELD#` requires data type `#TYPE#` for such a request | Ensure the provided value is of the correct type ||
+|| `filter` | The search string is required: pass filter.query. | Pass the search query in `filter`, for example `[["query", "borscht recipe"]]` ||
+|| `query` | This request requires data type "string" in field "query" | Pass the search query as a string ||
+|| `pagination` | The offset of the search may not exceed 10000: narrow the question instead of walking deeper. | Pass a `pagination.offset` value no greater than `10000` or refine the search query ||
 |#
 
 Error Code: `NOTE_SEARCH_QUERY_TOO_SHORT`
 
 #|
 || **Field** | **Error description** | **How to Fix** ||
-|| `query` | Search query is too short | Provide a string at least `3` characters long ||
+|| `query` | Your search text is too short (minimum length is 3 characters) | Provide a string at least `3` characters long ||
 |#
 
 Error Code: `NOTE_SEARCH_QUERY_TOO_LONG`
 
 #|
 || **Field** | **Error description** | **How to Fix** ||
-|| `query` | Search query is too long | Shorten the string to `200` characters ||
+|| `query` | Your search text is too long (maximum length is 200 characters) | Shorten the string to `200` characters ||
+|#
+
+#### Filter Format Error
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `filter` | Invalid filter "Unknown filter condition" | Pass `filter` as an array of pairs, for example `[["query", "borscht recipe"]]` ||
+|#
+
+#### Unknown Field Error
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `select`
+`filter` | Unknown field "foo" found in entity "SearchResultItemDto" | In `select`, specify only fields from the [Returned Data](#returned-data) section; in `filter`, only the `query` and `collectionId` fields ||
 |#
 
 #### Access Errors

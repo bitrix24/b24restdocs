@@ -81,7 +81,7 @@ If `PRODUCT_ID = 0`, the row is created as "custom" ||
 || **DISCOUNT_SUM**
 [`double`](../../data-types.md) | Absolute discount value ||
 || **TAX_RATE**
-[`double`](../../data-types.md) | Tax rate in percentage ||
+[`double`](../../data-types.md) | Tax rate in percentage. The value must match a VAT rate from the catalog; the [catalog.vat.list](../../catalog/vat/catalog-vat-list.md) method returns the list of rates. You can pass `0`, `null`, or an empty value: `0` means a zero rate, `null` and an empty value mean no tax ||
 || **TAX_INCLUDED**
 [`char`](../../data-types.md) | Is tax included in the price:
 - `Y` — yes
@@ -482,6 +482,7 @@ HTTP Status: **400**
 || Empty value | `The parameter rows must be array.` | The parameter `rows` is not an array ||
 || Empty value | `Access denied.` | The user does not have permission to edit the estimate ||
 || Empty value | `Not found.` | The estimate with the provided `id` was not found ||
+|| `ERROR_CORE` | `The value of "Tax" is incorrect<br>` | `TAX_RATE` contains a rate that is not among the catalog VAT rates ||
 || Empty value | Catalog rights check error message | Error checking rights for catalog products and/or catalog restrictions for the provided rows ||
 |#
 

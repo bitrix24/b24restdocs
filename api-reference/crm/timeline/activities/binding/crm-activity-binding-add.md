@@ -316,7 +316,7 @@ HTTP status: **400**
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `100` | Could not find value for parameter {entityId} | The required parameter `activityId`, `entityTypeId`, or `entityId` was not passed. The description contains the parameter name ||
 || `400` | `100` | Invalid value {abc} to match with parameter {activityId}. Should be value of type int. | The parameter value is not an integer. The description contains the parameter name ||
-|| `400` | `NOT_FOUND` | Item was not found | The activity with the `activityId` identifier was not found. In cloud Bitrix24, the error also occurs for a non-existent CRM item ||
+|| `400` | `NOT_FOUND` | Item was not found | The activity with the `activityId` identifier was not found. The error also occurs for a non-existent CRM item ||
 || `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to edit the CRM item or cannot read any of the items the activity is already bound to ||
 || `400` | `ACTIVITY_IS_ALREADY_BOUND` | Activity is already linked to this entity | The activity is already bound to this CRM item ||
 |#

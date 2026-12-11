@@ -98,7 +98,7 @@ Default - `0.0`
 Default - `0.0`
 ||
 || **TAX_RATE**
-[`double`](../../data-types.md) | Tax rate in percentage ||
+[`double`](../../data-types.md) | Tax rate in percentage. The value must match a VAT rate from the catalog; the [catalog.vat.list](../../catalog/vat/catalog-vat-list.md) method returns the list of rates. You can pass `0`, `null`, or an empty value: `0` means a zero rate, `null` and an empty value mean no tax ||
 || **TAX_INCLUDED**
 [`char`](../../data-types.md) | Indicator of whether tax is included in the price
 Possible values:
@@ -142,7 +142,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":5,"rows":[{"PRODUCT_ID":456,"PRICE":1000,"QUANTITY":10,"DISCOUNT_TYPE_ID":1,"DISCOUNT_SUM":100,"TAX_RATE":13,"MEASURE_CODE":796,"MEASURE_NAME":"pcs","SORT":10},{"PRODUCT_NAME":"Product #2","PRICE":500,"QUANTITY":5,"DISCOUNT_TYPE_ID":2,"DISCOUNT_RATE":10,"TAX_RATE":10,"MEASURE_CODE":166,"MEASURE_NAME":"kg","SORT":20}]}' \
+    -d '{"id":5,"rows":[{"PRODUCT_ID":456,"PRICE":1000,"QUANTITY":10,"DISCOUNT_TYPE_ID":1,"DISCOUNT_SUM":100,"TAX_RATE":22,"MEASURE_CODE":796,"MEASURE_NAME":"pcs","SORT":10},{"PRODUCT_NAME":"Product #2","PRICE":500,"QUANTITY":5,"DISCOUNT_TYPE_ID":2,"DISCOUNT_RATE":10,"TAX_RATE":22,"MEASURE_CODE":166,"MEASURE_NAME":"kg","SORT":20}]}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.deal.productrows.set
     ```
 
@@ -152,7 +152,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":5,"rows":[{"PRODUCT_ID":456,"PRICE":1000,"QUANTITY":10,"DISCOUNT_TYPE_ID":1,"DISCOUNT_SUM":100,"TAX_RATE":13,"MEASURE_CODE":796,"MEASURE_NAME":"pcs","SORT":10},{"PRODUCT_NAME":"Product #2","PRICE":500,"QUANTITY":5,"DISCOUNT_TYPE_ID":2,"DISCOUNT_RATE":10,"TAX_RATE":10,"MEASURE_CODE":166,"MEASURE_NAME":"kg","SORT":20}],"auth":"**put_access_token_here**"}' \
+    -d '{"id":5,"rows":[{"PRODUCT_ID":456,"PRICE":1000,"QUANTITY":10,"DISCOUNT_TYPE_ID":1,"DISCOUNT_SUM":100,"TAX_RATE":22,"MEASURE_CODE":796,"MEASURE_NAME":"pcs","SORT":10},{"PRODUCT_NAME":"Product #2","PRICE":500,"QUANTITY":5,"DISCOUNT_TYPE_ID":2,"DISCOUNT_RATE":10,"TAX_RATE":22,"MEASURE_CODE":166,"MEASURE_NAME":"kg","SORT":20}],"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.deal.productrows.set
     ```
 
@@ -178,7 +178,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
               QUANTITY: 10,
               DISCOUNT_TYPE_ID: 1,
               DISCOUNT_SUM: 100,
-              TAX_RATE: 13,
+              TAX_RATE: 22,
               MEASURE_CODE: 796,
               MEASURE_NAME: 'pcs',
               SORT: 10,
@@ -189,7 +189,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
               QUANTITY: 5,
               DISCOUNT_TYPE_ID: 2,
               DISCOUNT_RATE: 10,
-              TAX_RATE: 10,
+              TAX_RATE: 22,
               MEASURE_CODE: 166,
               MEASURE_NAME: 'kg',
               SORT: 20,
@@ -234,7 +234,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                   QUANTITY: 10,
                   DISCOUNT_TYPE_ID: 1,
                   DISCOUNT_SUM: 100,
-                  TAX_RATE: 13,
+                  TAX_RATE: 22,
                   MEASURE_CODE: 796,
                   MEASURE_NAME: 'pcs',
                   SORT: 10,
@@ -245,7 +245,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                   QUANTITY: 5,
                   DISCOUNT_TYPE_ID: 2,
                   DISCOUNT_RATE: 10,
-                  TAX_RATE: 10,
+                  TAX_RATE: 22,
                   MEASURE_CODE: 166,
                   MEASURE_NAME: 'kg',
                   SORT: 20,
@@ -283,7 +283,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
         bitrix_response = client.crm.deal.productrows.set(
             bitrix_id=123,
             rows=[
-                {"PRODUCT_ID": 1001, "PRICE": 1200, "QUANTITY": 2, "CURRENCY_ID": "USD", "TAX_RATE": 20},
+                {"PRODUCT_ID": 1001, "PRICE": 1200, "QUANTITY": 2, "CURRENCY_ID": "USD", "TAX_RATE": 22},
                 {"PRODUCT_NAME": "Implementation Service", "PRICE": 5000, "QUANTITY": 1, "CURRENCY_ID": "USD", "TAX_RATE": 0},
             ],
         ).response
@@ -319,7 +319,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                             'QUANTITY'        => 10,
                             'DISCOUNT_TYPE_ID' => 1,
                             'DISCOUNT_SUM'    => 100,
-                            'TAX_RATE'        => 13,
+                            'TAX_RATE'        => 22,
                             'MEASURE_CODE'    => 796,
                             'MEASURE_NAME'    => "pcs",
                             'SORT'            => 10,
@@ -330,7 +330,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                             'QUANTITY'        => 5,
                             'DISCOUNT_TYPE_ID' => 2,
                             'DISCOUNT_RATE'   => 10,
-                            'TAX_RATE'        => 10,
+                            'TAX_RATE'        => 22,
                             'MEASURE_CODE'    => 166,
                             'MEASURE_NAME'    => "kg",
                             'SORT'            => 20,
@@ -370,7 +370,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                     QUANTITY: 10,
                     DISCOUNT_TYPE_ID: 1,
                     DISCOUNT_SUM: 100,
-                    TAX_RATE: 13,
+                    TAX_RATE: 22,
                     MEASURE_CODE: 796,
                     MEASURE_NAME: "pcs",
                     SORT: 10,
@@ -381,7 +381,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                     QUANTITY: 5,
                     DISCOUNT_TYPE_ID: 2,
                     DISCOUNT_RATE: 10,
-                    TAX_RATE: 10,
+                    TAX_RATE: 22,
                     MEASURE_CODE: 166,
                     MEASURE_NAME: "kg",
                     SORT: 20,
@@ -413,7 +413,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                     'QUANTITY' => 10,
                     'DISCOUNT_TYPE_ID' => 1,
                     'DISCOUNT_SUM' => 100,
-                    'TAX_RATE' => 13,
+                    'TAX_RATE' => 22,
                     'MEASURE_CODE' => 796,
                     'MEASURE_NAME' => "pcs",
                     'SORT' => 10,
@@ -424,7 +424,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
                     'QUANTITY' => 5,
                     'DISCOUNT_TYPE_ID' => 2,
                     'DISCOUNT_RATE' => 10,
-                    'TAX_RATE' => 10,
+                    'TAX_RATE' => 22,
                     'MEASURE_CODE' => 166,
                     'MEASURE_NAME' => "kg",
                     'SORT' => 20,
@@ -451,7 +451,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
     			"QUANTITY":         10,
     			"DISCOUNT_TYPE_ID": 1,
     			"DISCOUNT_SUM":     100,
-    			"TAX_RATE":         13,
+    			"TAX_RATE":         22,
     			"MEASURE_CODE":     796,
     			"MEASURE_NAME":     "pcs",
     			"SORT":             10,
@@ -462,7 +462,7 @@ If there is no warehouse with this ID, the method returns an error and does not 
     			"QUANTITY":         5,
     			"DISCOUNT_TYPE_ID": 2,
     			"DISCOUNT_RATE":    10,
-    			"TAX_RATE":         10,
+    			"TAX_RATE":         22,
     			"MEASURE_CODE":     166,
     			"MEASURE_NAME":     "kg",
     			"SORT":             20,
@@ -535,6 +535,7 @@ HTTP Status: **400**
 || Discount Rate (`DISCOUNT_RATE`) is required if Percentage Discount Type (`DISCOUNT_TYPE_ID`) is defined | `DISCOUNT_TYPE_ID = 2` was passed without `DISCOUNT_RATE` ||
 || Discount Sum (`DISCOUNT_SUM`) is required if Percentage Discount Type (`DISCOUNT_TYPE_ID`) is defined and Discount Rate (`DISCOUNT_RATE`) is 100% | `DISCOUNT_RATE = 100` and `DISCOUNT_TYPE_ID = 2` were passed without `DISCOUNT_SUM` ||
 || Discount Sum (`DISCOUNT_SUM`) is required if Monetary Discount Type (`DISCOUNT_TYPE_ID`) is defined | `DISCOUNT_TYPE_ID = 1` was passed without `DISCOUNT_SUM` ||
+|| The value of "Tax" is incorrect | `TAX_RATE` contains a rate that is not among the catalog VAT rates ||
 || Could not reserve Test product: the warehouse no longer exists. Select another warehouse | `STORE_ID` contains the ID of a warehouse that does not exist. The error text lists the product names. If there are several products, the text reads "Could not reserve … : the warehouse does not exist. Please select a different warehouse" ||
 |#
 

@@ -478,6 +478,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 #|
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | Access denied | The user does not have access to the Knowledge Base module or the permissions to create documents in the specified knowledge base. ||
+|| `collectionId` | Access denied | The knowledge base is archived. Restore it from the archive using the [note.collection.unarchive](../collection/note-collection-unarchive.md) method ||
 |#
 
 #### Object Not Found Error
@@ -486,7 +487,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to Fix** ||
-|| `collectionId` | Knowledge base not found. | Please check that the knowledge base exists and is accessible to the user. ||
+|| `collectionId` | Entity with ID 42 was not found | The knowledge base does not exist, is not accessible to the user, or is in the Recycle Bin ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

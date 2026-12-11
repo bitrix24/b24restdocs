@@ -70,7 +70,7 @@ Possible values:
 || **discountSum**
 [`double`](../../../data-types.md) | The absolute value of the discount (if using the absolute discount type) ||
 || **taxRate**
-[`double`](../../../data-types.md) | Tax rate in percentage. ||
+[`double`](../../../data-types.md) | Tax rate in percentage. The value must match a VAT rate from the catalog; the [catalog.vat.list](../../../catalog/vat/catalog-vat-list.md) method returns the list of rates. You can pass `0`, `null`, or an empty value: `0` means a zero rate, `null` and an empty value mean no tax ||
 || **taxIncluded**
 [`string`](../../../data-types.md) | Indicator of whether tax is included in the price.
 Possible values:
@@ -98,7 +98,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":17648,"fields":{"productId":9621,"price":90000,"quantity":3,"discountTypeId":2,"discountRate":10,"taxRate":10,"taxIncluded":"Y","measureCode":796,"sort":20}}' \
+    -d '{"id":17648,"fields":{"productId":9621,"price":90000,"quantity":3,"discountTypeId":2,"discountRate":10,"taxRate":22,"taxIncluded":"Y","measureCode":796,"sort":20}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.item.productrow.update
     ```
 
@@ -108,7 +108,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":17648,"fields":{"productId":9621,"price":90000,"quantity":3,"discountTypeId":2,"discountRate":10,"taxRate":10,"taxIncluded":"Y","measureCode":796,"sort":20},"auth":"**put_access_token_here**"}' \
+    -d '{"id":17648,"fields":{"productId":9621,"price":90000,"quantity":3,"discountTypeId":2,"discountRate":10,"taxRate":22,"taxIncluded":"Y","measureCode":796,"sort":20},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.item.productrow.update
     ```
 
@@ -162,7 +162,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
             quantity: 3,
             discountTypeId: 2,
             discountRate: 10,
-            taxRate: 10,
+            taxRate: 22,
             taxIncluded: 'Y',
             measureCode: 796,
             sort: 20,
@@ -205,7 +205,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
                 quantity: 3,
                 discountTypeId: 2,
                 discountRate: 10,
-                taxRate: 10,
+                taxRate: 22,
                 taxIncluded: 'Y',
                 measureCode: 796,
                 sort: 20,
@@ -247,7 +247,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
                 "quantity": 3,
                 "discountTypeId": 2,
                 "discountRate": 10,
-                "taxRate": 10,
+                "taxRate": 22,
                 "taxIncluded": "Y",
                 "measureCode": 796,
                 "sort": 20,
@@ -284,7 +284,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
                         'quantity'       => 3,
                         'discountTypeId' => 2,
                         'discountRate'   => 10,
-                        'taxRate'        => 10,
+                        'taxRate'        => 22,
                         'taxIncluded'    => 'Y',
                         'measureCode'    => 796,
                         'sort'           => 20,
@@ -316,7 +316,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
                 quantity: 3,
                 discountTypeId: 2,
                 discountRate: 10,
-                taxRate: 10,
+                taxRate: 22,
                 taxIncluded: 'Y',
                 measureCode: 796,
                 sort: 20,
@@ -347,7 +347,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
                 'quantity' => 3,
                 'discountTypeId' => 2,
                 'discountRate' => 10,
-                'taxRate' => 10,
+                'taxRate' => 22,
                 'taxIncluded' => 'Y',
                 'measureCode' => 796,
                 'sort' => 20,
@@ -372,7 +372,7 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
     		"quantity":       3,
     		"discountTypeId": 2,
     		"discountRate":   10,
-    		"taxRate":        10,
+    		"taxRate":        22,
     		"taxIncluded":    "Y",
     		"measureCode":    796,
     		"sort":           20,
@@ -419,16 +419,16 @@ HTTP status: **200**
          "productName":"iphone 14",
          "price":90000,
          "priceAccount":90000,
-         "priceExclusive":81818.18181818,
-         "priceNetto":90909.09090909,
+         "priceExclusive":73770.49180328,
+         "priceNetto":81967.21311475,
          "priceBrutto":100000,
          "quantity":3,
          "discountTypeId":2,
          "discountRate":10,
-         "discountSum":9090.90909091,
-         "taxRate":10,
+         "discountSum":8196.72131148,
+         "taxRate":22,
          "taxIncluded":"Y",
-         "taxName":"VAT 10",
+         "taxName":"VAT 22%",
          "customized":"Y",
          "measureCode":796,
          "measureName":"pcs",
@@ -491,6 +491,7 @@ HTTP status: **400**
 || `NOT_FOUND` | Product row not found ||
 || `INVALID_ARG_VALUE` | All the fields passed in `fields` are unknown or not available for update.
 The method returns the same error if the product with the provided `productId` is not found in the catalog ||
+|| `CRM_PRODUCTROW_TAX_RATE_INVALID` | `The value of "Tax" is incorrect` — `taxRate` contains a rate that is not among the catalog VAT rates ||
 || `100` | Required parameters not provided ||
 || `0` | `Insufficient permission to edit product price.` — the user has no Inventory permission to edit the product price, and the passed price differs from the catalog price or from the current price of the item ||
 || `0` | `Insufficient permission to edit product discount.` — the user has no Inventory permission to set a discount, and the passed discount differs from the current one ||

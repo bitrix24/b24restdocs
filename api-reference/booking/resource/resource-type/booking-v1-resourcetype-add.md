@@ -32,7 +32,9 @@ The method `booking.v1.resourceType.add` adds a new resource type.
 || **Name**
 `type` | **Description** ||
 || **name***
-[`string`](../../../data-types.md) | Resource type name. Must differ from the names of other resource types ||
+[`string`](../../../data-types.md) | Resource type name, up to 255 characters. Leading and trailing spaces are removed.
+
+The name must differ from the names of other resource types. Names are compared case-insensitively, ignoring leading and trailing spaces ||
 || **code***
 [`string`](../../../data-types.md) | Symbolic code of the resource type. Must be unique among the types of the `booking` module.
 
@@ -558,6 +560,8 @@ HTTP Status: **400**
 || `422` | `Invalid value of the {field} field` | An invalid value of an enumerated field, for example `templateTypeConfirmation` ||
 || `1010` | `Resource type with code "X" already exists` | A resource type with this `code` already exists ||
 || `1053` | `Resource type name is already taken` | A resource type with this `name` already exists ||
+|| `1054` | `Resource type name is empty` | An empty string or only spaces were passed in `name` ||
+|| `1055` | `Resource type name is too long` | The `name` value is longer than 255 characters ||
 || `0` | `Booking tool is disabled. Please contact your administrator.` | The Booking tool is disabled in the Bitrix24 settings ||
 |#
 

@@ -87,7 +87,7 @@ Default: `2` ||
 || **discountSum**
 [`double`](../../../data-types.md) | Discount amount per unit. Use if `discountTypeId` equals `1`. With a percentage discount, the amount is calculated automatically ||
 || **taxRate**
-[`double`](../../../data-types.md) | Tax rate in percent, for example, `20`. Without a value, the product item has no tax.
+[`double`](../../../data-types.md) | Tax rate in percent, for example, `20`. The value must match a VAT rate from the catalog; the [catalog.vat.list](../../../catalog/vat/catalog-vat-list-rest-v3.md) method returns the list of rates. You can pass `0` for a zero rate or `null` for a product item without tax. Without a value, the product item has no tax.
 
 Default: `null` ||
 || **taxIncluded**
@@ -477,6 +477,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `fields` | Required field `fields` is missing | Pass the `fields` object ||
 || `-` | No product row fields specified | Pass at least one field other than `ownerId` in `fields`, for example, `productId` or `productName` ||
 || `price` | This request requires data type `float` in field `price` | Pass a value of the type specified in the field description ||
+|| `taxRate` | The value of "Tax" is incorrect | Pass a VAT rate from the catalog; the [catalog.vat.list](../../../catalog/vat/catalog-vat-list-rest-v3.md) method returns the list of rates. Or pass `0` or `null` ||
 |#
 
 #### Object Validation Errors

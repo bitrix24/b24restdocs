@@ -418,6 +418,17 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`
 || `name` | Knowledge base name must not exceed 255 characters. | Shorten the value of `fields.name`. ||
 |#
 
+#### Knowledge Base in Recycle Bin Error
+
+Error Code: `NOTE_COLLECTION_IN_RECYCLE_BIN`
+
+HTTP status: **409**
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `id` | This knowledge base is in the Recycle Bin. Restore it to make changes | Restore the knowledge base using the [note.collection.restore](./note-collection-restore.md) method ||
+|#
+
 #### Access Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
@@ -425,6 +436,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 #|
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | Access denied | The user does not have access to the Knowledge Base module or the permissions to modify the knowledge base. ||
+|| `id` | Access denied | The knowledge base is archived. Restore it from the archive using the [note.collection.unarchive](./note-collection-unarchive.md) method ||
 |#
 
 #### Object Not Found Error

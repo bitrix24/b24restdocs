@@ -564,7 +564,7 @@ The `ufAccountantSign`, `ufDirectorSign`, `ufLogo`, and `ufStamp` fields are pre
 || **imol**
 [`string`](../../data-types.md#standart-types) | Response only | Open Channel identifier from the `fm` multifield ||
 || **industry**
-[`crm_status`](../data-types.md#data-types) | Read and write | String identifier of the industry ||
+[`crm_status`](../data-types.md#data-types) | Read and write | String identifier of the industry. If the field is not passed when creating an item or the value is not in the dictionary, the field is saved empty ||
 || **isMyCompany**
 [`boolean`](../../data-types.md#standart-types) | Set on creation only | Whether the company is "my" company ||
 || **leadId**

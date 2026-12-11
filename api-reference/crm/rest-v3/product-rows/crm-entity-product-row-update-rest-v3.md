@@ -409,6 +409,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `fields` | No product row fields specified | Pass at least one field in `fields` ||
 || `ownerId` | The product row field `ownerId` is read-only | Remove `ownerId` from `fields`. To move a product item to another item, delete it and add it again ||
 || `price` | This request requires data type `float` in field `price` | Pass a value of the type specified in the field description ||
+|| `taxRate` | The value of "Tax" is incorrect | Pass a VAT rate from the catalog; the [catalog.vat.list](../../../catalog/vat/catalog-vat-list-rest-v3.md) method returns the list of rates. Or pass `0` or `null` ||
 |#
 
 #### Object Validation Errors

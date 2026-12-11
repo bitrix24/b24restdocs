@@ -1,0 +1,15 @@
+title: CRM Settings
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Get a List of CRM Settings
+    href: crm-settings-list-rest-v3.md
+  - name: Get a CRM Setting by ID
+    href: crm-settings-get-rest-v3.md
+  - name: Update a CRM Setting
+    href: crm-settings-set-rest-v3.md
+  - name: Get a List of CRM Setting Fields
+    href: crm-settings-field-list-rest-v3.md
+  - name: Get a CRM Setting Field Description
+    href: crm-settings-field-get-rest-v3.md

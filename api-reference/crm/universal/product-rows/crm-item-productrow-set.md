@@ -43,7 +43,9 @@ The set is saved as a whole: if at least one row fails validation, the method re
 || **ownerType***
 [`string`](../../../data-types.md) | Short symbolic code of the [CRM object type](../../data-types.md#object_type): `L` — lead, `D` — deal, `Q` — estimate, `SI` — invoice (new), `T` followed by the hexadecimal type identifier — SPA ||
 || **productRows***
-[`object[]`](../../../data-types.md) | Array of objects containing information about the product rows to be saved in the object [(detailed description)](#productRows) ||
+[`object[]`](../../../data-types.md) | Array of objects containing information about the product rows to be saved in the object [(detailed description)](#productRows).
+
+Each row is saved separately: identical rows are not merged into one ||
 |#
 
 
@@ -56,7 +58,7 @@ In every row, pass either `productId` (identifier of a product from the catalog)
 `type` | **Description** ||
 || **id**
 [`crm_item_product_row.id`](../../data-types.md#crm_item_product_row) | Identifier of an existing product row. It can be retrieved with the [crm.item.productrow.list](./crm-item-productrow-list.md) method.
-Pass `id` to save the row under the same identifier. Without `id`, the row is created anew.
+Pass `id` to save the row under the same identifier. A row without `id` that matches the current one in all fields also keeps its identifier. Other rows without `id` are created anew.
 If `id` of a non-existent row or of a row of another CRM object is passed, the method creates a new row and returns no error ||
 || **productId**
 [`catalog_product.id`](../../../catalog/data-types.md#catalog_product) | Identifier of the product from the catalog.
@@ -80,7 +82,7 @@ Default is `2` ||
 || **discountSum**
 [`double`](../../../data-types.md) | The absolute value of the discount (if using the absolute discount type) ||
 || **taxRate**
-[`double`](../../../data-types.md) | Tax rate in percentage. The value `0` means a zero rate, `null` means no tax ||
+[`double`](../../../data-types.md) | Tax rate in percentage. The value must match a VAT rate from the catalog; the [catalog.vat.list](../../../catalog/vat/catalog-vat-list.md) method returns the list of rates. You can pass `0`, `null`, or an empty value: `0` means a zero rate, `null` and an empty value mean no tax ||
 || **taxIncluded**
 [`string`](../../../data-types.md) | Indicator of whether the tax is included in the price. Possible values:
 - `Y` — tax included
@@ -558,6 +560,7 @@ HTTP status: **400**
 || `ACCESS_DENIED` | The user has no permission to modify the CRM object ||
 || `OWNER_NOT_FOUND` | The provided CRM object was not found ||
 || `INVALID_ARG_VALUE` | The product with the provided `productId` was not found in the catalog ||
+|| `CRM_PRODUCTROW_TAX_RATE_INVALID` | `The value of "Tax" is incorrect` — `taxRate` contains a rate that is not among the catalog VAT rates ||
 || `100` | Required parameters not provided ||
 || `0` | `Insufficient permission to edit product price.` — the user has no Inventory permission to edit the product price, and the passed price differs from the catalog price or from the current price of the item ||
 || `0` | `Insufficient permission to edit product discount.` — the user has no Inventory permission to set a discount, and the passed discount differs from the current one ||

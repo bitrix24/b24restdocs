@@ -2,6 +2,10 @@
 
 ## 2026
 
+### December 11, 2026
+
+- Added CRM methods in REST 3.0: [CRM settings](./api-reference/crm/rest-v3/settings/index.md) `crm.settings.*` — a list of settings with current values and the value schema [crm.settings.list](./api-reference/crm/rest-v3/settings/crm-settings-list-rest-v3.md), a setting by ID [crm.settings.get](./api-reference/crm/rest-v3/settings/crm-settings-get-rest-v3.md), and updating a setting [crm.settings.set](./api-reference/crm/rest-v3/settings/crm-settings-set-rest-v3.md), including the `field.list` and `field.get` methods for retrieving the field schema
+
 ### December 9, 2026
 
 - Added CRM methods in REST 3.0: an invoice or estimate from a deal [crm.deal.convert](./api-reference/crm/rest-v3/items/crm-deal-convert-rest-v3.md), creating, updating, and deleting digital workspaces [crm.automatedsolution.add](./api-reference/crm/automated-solution/crm-automated-solution-add-rest-v3.md), [crm.automatedsolution.update](./api-reference/crm/automated-solution/crm-automated-solution-update-rest-v3.md), and [crm.automatedsolution.delete](./api-reference/crm/automated-solution/crm-automated-solution-delete-rest-v3.md), [email templates](./api-reference/crm/rest-v3/email-templates/index.md) `crm.emailtemplate.*`, and [repeat sales segments](./api-reference/crm/rest-v3/repeat-sale-segments/index.md) `crm.repeatsale.segment.*`, including the `field.list` and `field.get` methods for retrieving the field schema

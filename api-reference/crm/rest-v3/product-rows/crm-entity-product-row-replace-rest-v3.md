@@ -64,6 +64,8 @@ A product item of the set takes the same fields as the [fields parameter of the 
 
 The `id` field cannot be passed in a product item: the method does not update existing product items by ID but compares the new set with the current one. A product item that matches the current one in all fields keeps its ID. A changed product item is written anew and gets a new `id`. The current IDs are returned in the response.
 
+Each product item of the set is saved separately: identical product items are not merged into one. If you pass two identical product items, the item will have two product items with different `id` values.
+
 To change one product item and keep its ID, use the [crm.&lt;type&gt;.productrow.update](./crm-entity-product-row-update-rest-v3.md) method.
 
 ## Code Examples
@@ -486,6 +488,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `items.0` | Product row 0 has no editable fields | Pass at least one field in the product item ||
 || `items.0.ownerId` | The product row field `ownerId` is read-only | Remove `ownerId` from the product items of the set: the item is set by the `ownerId` parameter of the method ||
 || `price` | This request requires data type `float` in field `price` | Pass a value of the type specified in the field description. This error does not include the product item index, so find the product item by the field name ||
+|| `taxRate` | The value of "Tax" is incorrect | Pass a VAT rate from the catalog; the [catalog.vat.list](../../../catalog/vat/catalog-vat-list-rest-v3.md) method returns the list of rates. Or pass `0` or `null`. This error does not include the product item index, so find the product item by the field name ||
 |#
 
 #### Object Validation Errors

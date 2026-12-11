@@ -67,7 +67,9 @@ Default — the first available company type ||
 || **INDUSTRY**
 [`crm_status`](../data-types.md) | Industry.
 
-The list of available values can be obtained using the method [crm.status.list](../status/crm-status-list.md) with the filter `{ ENTITY_ID: "INDUSTRY" }` ||
+The list of available values can be obtained using the method [crm.status.list](../status/crm-status-list.md) with the filter `{ ENTITY_ID: "INDUSTRY" }`.
+
+If the field is not passed or the value is not in the dictionary, the company is created with an empty industry ||
 || **EMPLOYEES**
 [`crm_status`](../data-types.md) | Number of employees.
 

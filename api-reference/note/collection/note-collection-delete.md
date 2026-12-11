@@ -271,7 +271,7 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Object with the result of the knowledge base deletion ||
 || **result.result**
-[`boolean`](../../data-types.md) | Value of `true` if the knowledge base was successfully deleted ||
+[`boolean`](../../data-types.md) | Value of `true` if the knowledge base was moved to the Recycle Bin. A repeated call for a knowledge base that is already in the Recycle Bin also returns `true` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#

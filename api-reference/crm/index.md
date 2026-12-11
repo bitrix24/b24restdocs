@@ -21,7 +21,7 @@ Choose a tool for working with an AI agent:
 
 #|
 || **If you need to** | **Open the section** ||
-|| Start a new integration: work with CRM and SPA items, SPA types, their fields, pipelines and stages, products, requisites, addresses, activities, change history, the recycle bin, and card views | [REST 3.0 Methods](#method-groups) ||
+|| Start a new integration: work with CRM and SPA items, SPA types, their fields, pipelines and stages, products, requisites, addresses, activities, change history, the recycle bin, card views, and CRM settings | [REST 3.0 Methods](#method-groups) ||
 || Collect requests from a website and create CRM objects from them | [CRM Forms](./form/index.md) ||
 || Work with the timeline, documents, automation, and other sections that are not available in REST 3.0 | [Sections Available Only in the Previous Version](#no-rest-v3) ||
 || Support an existing integration built on methods at the `/rest/` address | [Previous API Version](./previous-api.md) ||
@@ -121,7 +121,7 @@ Not every group of REST 3.0 methods is available for every type. For example, on
 || [Stage history](./rest-v3/history/index.md) | + | + | — | — | — | + | — | — | — | + ||
 |#
 
-[SPA types](./rest-v3/smart-process-types/index.md), [directories](./rest-v3/dictionaries/index.md), the [CRM recycle bin](./rest-v3/recyclebin/index.md), [lead mode](./rest-v3/lead-mode/index.md), [digital workplaces](./automated-solution/index.md), [email templates](./rest-v3/email-templates/index.md), and [repeat sales segments](./rest-v3/repeat-sale-segments/index.md) are not tied to an object type: `crm.smartprocess.*`, `crm.dictionary.<directory>.*`, `crm.recyclebin.*`, `crm.lead.isenabled`, `crm.lead.enable`, `crm.lead.disable`, `crm.automatedsolution.*`, `crm.emailtemplate.*`, `crm.repeatsale.segment.*`.
+[SPA types](./rest-v3/smart-process-types/index.md), [directories](./rest-v3/dictionaries/index.md), the [CRM recycle bin](./rest-v3/recyclebin/index.md), [lead mode](./rest-v3/lead-mode/index.md), [digital workplaces](./automated-solution/index.md), [email templates](./rest-v3/email-templates/index.md), [repeat sales segments](./rest-v3/repeat-sale-segments/index.md), and [CRM settings](./rest-v3/settings/index.md) are not tied to an object type: `crm.smartprocess.*`, `crm.dictionary.<directory>.*`, `crm.recyclebin.*`, `crm.lead.isenabled`, `crm.lead.enable`, `crm.lead.disable`, `crm.automatedsolution.*`, `crm.emailtemplate.*`, `crm.repeatsale.segment.*`, `crm.settings.*`.
 
 The exact list of methods available in your Bitrix24 is returned by the [OpenAPI documentation](../rest-v3.md#openapi).
 
@@ -200,6 +200,7 @@ CRM entities are linked to Bitrix24 users, tasks, the product catalog, telephony
 || [Lead Mode](./rest-v3/lead-mode/index.md) | Check, enable, and disable leads in CRM ||
 || [Email Templates](./rest-v3/email-templates/index.md) | Retrieve the CRM email templates available to the user for an object type ||
 || [Repeat Sales Segments](./rest-v3/repeat-sale-segments/index.md) | Retrieve the AI-assisted repeat sales segments used to create deals ||
+|| [CRM Settings](./rest-v3/settings/index.md) | Retrieve and update general CRM settings: the default section view, access to new items, the recycle bin, duplicate control, CoPilot features, and more ||
 || [Digital Workplaces](./automated-solution/index.md) | Create, update, delete, and retrieve digital workplaces and their SPAs ||
 || [CRM Forms](./form/index.md) | Create, configure, enable, and delete CRM forms, and retrieve the code for embedding a form on a website ||
 |#

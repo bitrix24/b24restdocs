@@ -328,7 +328,7 @@ HTTP status: **400**
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `100` | Could not find value for parameter {targetEntityId} | The required parameter `activityId`, `sourceEntityTypeId`, `sourceEntityId`, `targetEntityTypeId`, or `targetEntityId` was not passed. The description contains the parameter name ||
 || `400` | `100` | Invalid value {abc} to match with parameter {activityId}. Should be value of type int. | The parameter value is not an integer. The description contains the parameter name ||
-|| `400` | `NOT_FOUND` | Item was not found | The activity with the `activityId` identifier was not found. In cloud Bitrix24, the error also occurs for a non-existent CRM item ||
+|| `400` | `NOT_FOUND` | Item was not found | The activity with the `activityId` identifier was not found. The error also occurs for a non-existent CRM item ||
 || `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to edit the source or target CRM item ||
 || `400` | `SOURCE_AND_TARGET_ENTITY_TYPES_ARE_NOT_EQUAL_ERROR` | Source and target entity types are not equal | The `sourceEntityTypeId` and `targetEntityTypeId` values differ ||
 || `400` | `SOURCE_AND_TARGET_ENTITY_ID_ARE_EQUAL_ERROR` | Source and target entity ID cannot be equal | The `sourceEntityId` and `targetEntityId` values are the same ||

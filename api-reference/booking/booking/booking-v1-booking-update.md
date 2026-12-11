@@ -428,7 +428,8 @@ Example response if the booking overlaps another booking of a resource that has 
 #|
 || **Code** | **Description** | **Value** ||
 || `1019` | `Booking not found` | Entry with such `id` not found ||
-|| `1018` | `Empty resource collection` | Resources unavailable for the specified time period, empty resource array or such resources do not exist ||
+|| `1019` | `Some resources were not found: 999999` | Resources with these IDs do not exist. The text lists the IDs of the resources that were not found ||
+|| `0` | `Empty resource collection` | An empty `resourceIds` array was passed ||
 || `0` | `Required fields:` | Required parameter not passed within `fields` ||
 || `100` | `Could not find value for parameter ` | Required parameter not passed ||
 || `422` | `Invalid date period` | Incorrect time period ||

@@ -36,7 +36,9 @@ The method processes no more than 20 distinct non-empty string values. Empty and
 - `CONTACT` — contact
 - `COMPANY` — company
 
-If not specified — the search is performed across all three types ||
+If not specified — the search is performed across all three types. An unrecognized value, such as `FOO`, works the same as an unspecified parameter.
+
+For other CRM object types, such as `QUOTE`, `SMART_INVOICE`, or `DYNAMIC_1038`, the method returns an empty array `[]` without an error. For `DEAL`, the method returns an error ||
 |#
 
 ### Method Operation Features

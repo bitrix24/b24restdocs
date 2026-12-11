@@ -66,7 +66,7 @@ The `booking.*` methods can return REST system errors and Online Booking logic e
 
 - authorization and access errors occur if the token is invalid, the application or webhook does not have the `booking` scope, or the user does not have access to the application
 - the `Booking tool is disabled. Please contact your administrator.` error means that an administrator has disabled Online Booking
-- code `1018` with the `Empty resource collection` error can occur when creating or modifying a booking if resources are not found or are unavailable at the specified time
+- code `1018` when creating a booking means that an empty array of resources was passed or resources with these IDs do not exist. When updating a booking, these cases return the `Empty resource collection` error and code `1019`
 - code `1026` means that the time of the new or modified booking overlaps existing bookings and the resource rules do not allow such an overlap
 
 System authorization, access, and limit errors are described in [Error Codes](../../error-codes.md). Other codes and causes are provided on the corresponding method pages.

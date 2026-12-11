@@ -37,9 +37,9 @@ Pass at least one field. If `fields` is empty, the method returns the `422` erro
 || **Name**
 `type` | **Description** ||
 || **name**
-[`string`](../../../data-types.md) | Resource type name.
+[`string`](../../../data-types.md) | Resource type name, up to 255 characters. Leading and trailing spaces are removed.
 
-The name must not match the name of another resource type. Otherwise the method returns the `1053` error ||
+The name must not match the name of another resource type. Otherwise the method returns the `1053` error. Names are compared case-insensitively, ignoring leading and trailing spaces ||
 || **code**
 [`string`](../../../data-types.md) | Symbolic code of the resource type.
 
@@ -526,6 +526,8 @@ HTTP Status: **400**
 || `422` | Invalid value of the fields field | An empty `fields` object was passed ||
 || `1011` | Resource type with code "X" already exists | This `code` is already taken by another resource type ||
 || `1053` | Resource type name is already taken | This `name` is already taken by another resource type ||
+|| `1054` | Resource type name is empty | An empty string or only spaces were passed in `name` ||
+|| `1055` | Resource type name is too long | The `name` value is longer than 255 characters ||
 || `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool is disabled in the Bitrix24 settings ||
 |#
 

@@ -309,6 +309,17 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `id` | This request requires data type "#TYPE#" in field "id" | Ensure the provided value is of the correct type ||
 |#
 
+#### Knowledge Base in Recycle Bin Error
+
+Error Code: `NOTE_COLLECTION_IN_RECYCLE_BIN`
+
+HTTP status: **409**
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `id` | This knowledge base is in the Recycle Bin. Restore it to make changes | Restore the knowledge base using the [note.collection.restore](./note-collection-restore.md) method ||
+|#
+
 #### Access Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`

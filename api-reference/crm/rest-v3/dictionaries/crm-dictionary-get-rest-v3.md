@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with permission to view leads, deals, or other CRM objects
+> Who can execute the method: a user with permission to view leads, deals, or other CRM objects; for the activity provider dictionary, any user
 
 {% note info "" %}
 

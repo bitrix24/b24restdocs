@@ -143,7 +143,7 @@ In REST 3.0, phone numbers, email, websites, and messengers are separate fields 
 - `PHONE` — `WORK`, `MOBILE`, `FAX`, `HOME`, `PAGER`, `MAILING`, `OTHER`
 - `EMAIL` — `WORK`, `HOME`, `MAILING`, `OTHER`
 - `WEB` — `WORK`, `HOME`, `FACEBOOK`, `VK`, `LIVEJOURNAL`, `TWITTER`, `OTHER`
-- `IM` — `TELEGRAM`, `VK`, `FACEBOOK`, `INSTAGRAM`, `VIBER`, `BITRIX24`, `OPENLINE`, `IMOL`, `OTHER`. The deprecated `SKYPE`, `ICQ`, `MSN`, and `JABBER` are available only if they are already used in Bitrix24
+- `IM` — `TELEGRAM`, `VK`, `FACEBOOK`, `INSTAGRAM`, `VIBER`, `BITRIX24`, `OPENLINE`, `IMOL`, `WHATSAPP_BSUID`, `OTHER`. `WHATSAPP_BSUID` — WhatsApp client ID (BSUID), stored for contacts, companies, and leads. The deprecated `SKYPE`, `ICQ`, `MSN`, and `JABBER` are available only if they are already used in Bitrix24
 - `LINK` — `USER`
 ||
 |#

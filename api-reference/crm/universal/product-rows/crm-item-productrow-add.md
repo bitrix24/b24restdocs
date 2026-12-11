@@ -66,7 +66,7 @@ Default is `2` ||
 || **discountSum**
 [`double`](../../../data-types.md) | The absolute value of the discount (if using the absolute discount type) ||
 || **taxRate**
-[`double`](../../../data-types.md) | Tax rate in percentage. The value `0` means a zero rate, `null` means no tax ||
+[`double`](../../../data-types.md) | Tax rate in percentage. The value must match a VAT rate from the catalog; the [catalog.vat.list](../../../catalog/vat/catalog-vat-list.md) method returns the list of rates. You can pass `0`, `null`, or an empty value: `0` means a zero rate, `null` and an empty value mean no tax ||
 || **taxIncluded**
 [`string`](../../../data-types.md) | Indicator of whether the tax is included in the price. Possible values:
 - `Y` — tax included
@@ -492,6 +492,7 @@ HTTP status: **400**
 || `ACCESS_DENIED` | The user has no permission to modify the CRM object the row is added to ||
 || `OWNER_NOT_FOUND` | The provided CRM object was not found ||
 || `INVALID_ARG_VALUE` | The product with the provided `productId` was not found in the catalog ||
+|| `CRM_PRODUCTROW_TAX_RATE_INVALID` | `The value of "Tax" is incorrect` — `taxRate` contains a rate that is not among the catalog VAT rates ||
 || `100` | Required parameters not provided ||
 || `0` | `Insufficient permission to edit product price.` — the user has no Inventory permission to edit the product price, and the passed price differs from the catalog price or from the current price of the item ||
 || `0` | `Insufficient permission to edit product discount.` — the user has no Inventory permission to set a discount, and the passed discount differs from the current one ||
