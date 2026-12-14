@@ -15,7 +15,7 @@ A chat in Bitrix24 helps you:
 - discuss tasks in a group
 - work with notifications, files, and messages within a single messenger interface
 
-Chats are managed by the `im.*` methods. Individual scenarios — participants, messages, notifications, search, files, and special operations — are placed in subsections.
+Chats are managed by the `im.*` methods. Individual scenarios — participants, messages, notifications, search, files, stickers, and special operations — are placed in subsections.
 
 > Quick navigation: [all methods](#all-methods)
 >
@@ -31,6 +31,7 @@ Chats are managed by the `im.*` methods. Individual scenarios — participants, 
 || Format a message, build an attachment, a keyboard, or a context menu | [Formatting](./messages/formatting.md), [Attachments](./messages/attachments.md), [Keyboards](./messages/keyboards.md), [Context Menu](./messages/menu.md) ||
 || Send notifications and manage their read status | [Notifications](./notifications/index.md) ||
 || Upload and download chat files | [Files](./files/index.md) ||
+|| Create your own sticker packs and add stickers to them | [Stickers](./stickers/index.md) ||
 || Search chats, employees, and departments | [Search](./search/index.md) ||
 || Retrieve user data and manage the status | [Users](./users/index.md) ||
 || Retrieve the composition of company departments | [Departments](./departments/index.md) ||
@@ -277,6 +278,17 @@ To register an embedding point, use the method [placement.bind](../widgets/place
 || **Method** | **Description** ||
 || [im.disk.file.commit](./files/im-disk-file-commit.md) | Adds a file to the chat. Replaced by the [im.v2.File.upload](../chat-bots/chat-bots-v2/im.v2/files/file-upload.md) method ||
 || [im.disk.folder.get](./files/im-disk-folder-get.md) | Retrieves the folder for storing chat files. The folder is no longer needed to upload a file ||
+|#
+
+### Stickers
+
+#|
+|| **Method** | **Description** ||
+|| [im.v2.Sticker.upload](./stickers/im-v2-sticker-upload.md) | Uploads a sticker file and returns its token ||
+|| [im.v2.Sticker.Pack.add](./stickers/im-v2-sticker-pack-add.md) | Creates a custom sticker pack from uploaded files ||
+|| [im.v2.Sticker.add](./stickers/im-v2-sticker-add.md) | Adds stickers to a custom pack ||
+|| [im.v2.Sticker.Pack.get](./stickers/im-v2-sticker-pack-get.md) | Returns a sticker pack with all its stickers ||
+|| [im.v2.Sticker.Pack.delete](./stickers/im-v2-sticker-pack-delete.md) | Deletes a custom sticker pack ||
 |#
 
 ### Previous Generation of Chat Applications

@@ -2,6 +2,10 @@
 
 ## 2026
 
+### December 14, 2026
+
+- Added chat methods: [stickers](./api-reference/chats/stickers/index.md) `im.v2.Sticker.*` — uploading a sticker file [im.v2.Sticker.upload](./api-reference/chats/stickers/im-v2-sticker-upload.md), creating a pack [im.v2.Sticker.Pack.add](./api-reference/chats/stickers/im-v2-sticker-pack-add.md), adding stickers to a pack [im.v2.Sticker.add](./api-reference/chats/stickers/im-v2-sticker-add.md), retrieving a pack [im.v2.Sticker.Pack.get](./api-reference/chats/stickers/im-v2-sticker-pack-get.md), and deleting a pack [im.v2.Sticker.Pack.delete](./api-reference/chats/stickers/im-v2-sticker-pack-delete.md)
+
 ### December 11, 2026
 
 - Added CRM methods in REST 3.0: [CRM settings](./api-reference/crm/rest-v3/settings/index.md) `crm.settings.*` — a list of settings with current values and the value schema [crm.settings.list](./api-reference/crm/rest-v3/settings/crm-settings-list-rest-v3.md), a setting by ID [crm.settings.get](./api-reference/crm/rest-v3/settings/crm-settings-get-rest-v3.md), and updating a setting [crm.settings.set](./api-reference/crm/rest-v3/settings/crm-settings-set-rest-v3.md), including the `field.list` and `field.get` methods for retrieving the field schema
