@@ -261,6 +261,7 @@ HTTP status: **200**
         "GLOBAL_CONTENT_VERSION": "1",
         "CREATE_TIME": "2025-12-23T10:30:01+01:00",
         "CREATED_BY": "1269",
+        "IS_PASSWORD_PROTECTED": false,
         "DOWNLOAD_URL": "https://test.bitrix24.com/rest/download.json?auth=a1b2c3d4e5f6a7b8c9d0...&token=disk%7Ca1b2c3..."
     },
     "time": {
@@ -306,6 +307,8 @@ HTTP status: **200**
 [`string`](../../data-types.md) | Creation time of the version ||
 || **CREATED_BY**
 [`integer`](../../data-types.md) | Identifier of the user who created the version ||
+|| **IS_PASSWORD_PROTECTED**
+[`boolean`](../../data-types.md) | Indicates whether the file version is password-protected. Bitrix24 checks only Word, Excel, and PowerPoint documents in DOCX, XLSX, PPTX, and similar formats. For other files and for documents that have not been checked yet, it is `false` ||
 || **DOWNLOAD_URL**
 [`string`](../../data-types.md) | Link to download the version ||
 |#

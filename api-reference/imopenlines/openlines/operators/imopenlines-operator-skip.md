@@ -280,6 +280,7 @@ HTTP Status: **400**
 || `400` | `CHAT_ID` | Chat ID is invalid. | `CHAT_ID` is not provided, the value is less than `1`, or the chat is not found ||
 || `400` | `CHAT_TYPE` | This chat is not Open Channel | The specified chat does not belong to open lines ||
 || `400` | `ACCESS_DENIED` | You do not have permission to access this chat. | The user is not a member of the chat and does not have the "Join conversation" permission for this line ||
+|| `400` | `SKIP_ACCESS_DENIED` | Insufficient permissions to skip this conversation | The user is not handling this dialog. A line queue operator can skip a dialog only while no one has replied to it ||
 || `400` | `ACCESS_DENIED_KICK` | Insufficient permission to kick chat members. | The chat has no active dialog, and the user could not be removed from the chat ||
 || `400` | `USER_ID` | User ID is invalid. | The user on behalf of whom the method is executed is not defined ||
 |#

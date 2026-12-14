@@ -48,6 +48,12 @@ With this parameter, the method ignores `OFFSET` ||
 Possible values:
 - `Y` — yes
 - `N` — no ||
+  || **MENTION_ONLY**
+  [`string`](../data-types.md) | Return only dialogs in which the current user was mentioned.
+
+Possible values:
+- `Y` — yes
+- `N` — no ||
   || **PARSE_TEXT**
   [`string`](../data-types.md) | Parse the text of the last message.
 

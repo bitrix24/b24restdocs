@@ -304,7 +304,14 @@ HTTP Status: **400**
 || `400` | `USER_ID_EMPTY` | User ID can't be empty | `USER_ID` or a numeric `TRANSFER_ID` is not a number or is less than `1` ||
 || `400` | `QUEUE_ID_EMPTY` | QUEUE ID can't be empty | `QUEUE_ID` or the line number in a `TRANSFER_ID` of the form `queue<line ID>` is not a number or is less than `1` ||
 || `400` | `TRANSFER_ID_EMPTY` | Queue ID or User ID can't be empty | `TRANSFER_ID`, `USER_ID`, and `QUEUE_ID` not provided ||
-|| `400` | `OPERATOR_WRONG` | You can not redirect to this operator | The chat is not found or is not an open line chat, the user does not have access to the dialog, the chat has no active dialog, the employee is inactive, or the line is not found ||
+|| `400` | `OPERATOR_WRONG` | You can not redirect to this operator | The dialog cannot be transferred if:
+- the chat is not found or is not an open line chat
+- the user does not have access to the dialog
+- the chat has no active dialog
+- the recipient is not an active employee, for example, a bot or an extranet user
+- the line is not found, is inactive, or is not available to the user
+
+Returning a dialog to the queue of its current line is always possible ||
 || `400` | `SELF_TRANSFER_FAIL` | You can not redirect the dialog to yourself, use imopenlines.operator.answer to take it | `USER_ID` or `TRANSFER_ID` contains the identifier of the user calling the method ||
 |#
 

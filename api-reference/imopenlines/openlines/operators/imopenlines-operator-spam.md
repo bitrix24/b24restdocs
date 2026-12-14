@@ -282,6 +282,7 @@ HTTP Status: **400**
 || `400` | `CHAT_ID` | Chat ID is invalid. | `CHAT_ID` is not provided, the value is less than `1`, or the chat is not found ||
 || `400` | `CHAT_TYPE` | This chat is not Open Channel | The specified chat does not belong to open lines ||
 || `400` | `ACCESS_DENIED` | You do not have permission to access this chat. | The user is not a member of the chat and does not have the "Join conversation" permission for this line ||
+|| `400` | `SPAM_ACCESS_DENIED` | Insufficient permissions to mark this conversation as spam | The user is not handling this dialog. A line queue operator can mark a dialog as spam only while no one has replied to it ||
 || `400` | `USER_ID` | User ID is invalid. | User not defined for whom the method is executed ||
 |#
 

@@ -500,6 +500,15 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
 || `-` | Unknown field `status` for entity `TaskDto` | Specify existing fields in `select` for fetching fields of related objects ||
 |#
 
+#### Time Tracking Errors
+
+Error Code: `ELAPSED_TIMES_LIMIT_EXCEEDED`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | The elapsed-time history exceeds 50 records. Use task.elapseditem.getlist to read it with pagination | Remove `elapsedTimes` from `select` and retrieve the records with the [task.elapseditem.getlist](./elapsed-item/task-elapsed-item-get-list.md) method ||
+|#
+
 {% include [system errors](../../_includes/system-errors.md) %}
 
 ## Continue Learning

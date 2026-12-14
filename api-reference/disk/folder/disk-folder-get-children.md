@@ -423,7 +423,8 @@ HTTP status: **200**
             "UPDATED_BY": "1269",
             "DELETED_BY": "0",
             "DOWNLOAD_URL": "https://test.bitrix24.com/rest/download.json?auth=a1b2c3d4e5f6a7b8c9d0...&token=disk%7Ca1b2c3...",
-            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1269/disk/file/Folder/Image.png"
+            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1269/disk/file/Folder/Image.png",
+            "IS_PASSWORD_PROTECTED": false
         },
         {
             "ID": "8936",
@@ -509,6 +510,8 @@ An empty array means that the user does not have permission to view the files an
 [`string`](../../data-types.md) | Link to download the file. The field is returned only for a file when `TYPE = file` ||
 || **DETAIL_URL**
 [`string`](../../data-types.md) \| `null` | Link to open the file or folder in the interface. For objects from app storages and storages of other modules, such as chats or CRM, it is `null` ||
+|| **IS_PASSWORD_PROTECTED**
+[`boolean`](../../data-types.md) | Indicates whether the file is password-protected. Bitrix24 checks only Word, Excel, and PowerPoint documents in DOCX, XLSX, PPTX, and similar formats. For other files and for documents that have not been checked yet, it is `false`. The field is returned only for a file, when `TYPE = file` ||
 || **total**
 [`integer`](../../data-types.md) | Total number of files and folders ||
 || **time**

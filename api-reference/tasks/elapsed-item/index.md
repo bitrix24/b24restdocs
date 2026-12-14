@@ -45,7 +45,7 @@ A time entry stores the task and author identifiers, work duration, a comment, a
 || Creation date | `CREATED_DATE` | `createdAtTs` ||
 |#
 
-In REST 3.0, you can retrieve time tracking data together with the task using [tasks.task.get](../tasks-task-get-rest-v3.md). Pass the required nested `elapsedTime` fields in the `select` parameter, for example, `elapsedTime.minutes`, `elapsedTime.text`, `elapsedTime.createdAtTs`, and `elapsedTime.userId`. The complete set of fields is provided in the [time tracking object](../fields-rest-v3.md#elapsed-time) description.
+In REST 3.0, you can retrieve time tracking records together with the task using [tasks.task.get](../tasks-task-get-rest-v3.md) and [tasks.task.list](../tasks-task-list-rest-v3.md). Pass the required nested `elapsedTimes` fields in the `select` parameter, for example, `elapsedTimes.minutes`, `elapsedTimes.text`, `elapsedTimes.createdAtTs`, and `elapsedTimes.userId`. The methods return up to 50 records per task. If there are more records, the `ELAPSED_TIMES_LIMIT_EXCEEDED` error is returned. The complete set of fields is provided in the [time tracking object](../fields-rest-v3.md#elapsed-time) description.
 
 ## How to Get Started
 

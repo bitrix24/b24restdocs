@@ -38,7 +38,7 @@ Access to the data depends on permissions:
 
 Field names for `select` match the keys of the task object from the [Task object](./fields-rest-v3.md#taskdto) block.
 
-The method returns the nested objects `creator`, `responsible`, `accomplices`, `auditors`, `changedBy`, `statusChangedBy`, `group`, `stage`, `flow`, `tags`, `userFields`, and `crmItems`. You can request individual fields of an object, for example, `["group.id", "group.name"]`. The method does not return the `parent`, `chat`, `email`, `elapsedTime`, `source`, and `forkedByTemplate` objects; request them in [tasks.task.get](./tasks-task-get-rest-v3.md).
+The method returns the nested objects `creator`, `responsible`, `accomplices`, `auditors`, `changedBy`, `statusChangedBy`, `group`, `stage`, `flow`, `tags`, `userFields`, `crmItems`, and `elapsedTimes`. You can request individual fields of an object, for example, `["group.id", "group.name"]`. The method does not return the `parent`, `chat`, `email`, `source`, and `forkedByTemplate` objects; request them in [tasks.task.get](./tasks-task-get-rest-v3.md).
 
 When related objects are requested, the method takes the user's access into account:
 - a group the user has no access to is returned with only the `id`, `name`, `image`, and `type` fields, and `isVisible` is `null`
@@ -522,6 +522,15 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 #|
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | Access denied | Check user permissions and scope `tasks` ||
+|#
+
+#### Time Tracking Errors
+
+Error Code: `ELAPSED_TIMES_LIMIT_EXCEEDED`
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `-` | The elapsed-time history exceeds 50 records. Use task.elapseditem.getlist to read it with pagination | The method returns the error if at least one task in the selection has more than 50 records. Remove `elapsedTimes` from `select` and retrieve the records with the [task.elapseditem.getlist](./elapsed-item/task-elapsed-item-get-list.md) method ||
 |#
 
 #### Filtering Errors

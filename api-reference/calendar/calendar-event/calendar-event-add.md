@@ -131,7 +131,13 @@ Default is `Y` ||
 || **attendees**
 [`array`](../../data-types.md) | List of identifiers of event participants.
 
-If you do not pass this parameter for a meeting with participants, the attendee will be the user on whose behalf the method is executed ||
+If you do not pass this parameter for a meeting with participants, the attendee will be the user on whose behalf the method is executed.
+
+If a collab guest calls the method, only collab members are added to the event. The method does not add other users from `attendees` and does not return an error ||
+|| **host**
+[`integer`](../../data-types.md) | Identifier of the user to assign as the meeting organizer. The parameter works only together with `is_meeting = Y`.
+
+The event creator in the `CREATED_BY` field is always the user on whose behalf the method is executed. If you do not pass `host`, this user also becomes the organizer ||
 || **meeting**
 [`object`](../../data-types.md) | Object with meeting parameters [(detailed description)](#meeting) ||
 || **crm_fields**
@@ -144,9 +150,7 @@ If you do not pass this parameter for a meeting with participants, the attendee 
 
 ### Event Organizer
 
-The event organizer is the user on whose behalf the `calendar.event.add` method is executed.
-
-The parameter table does not include a special `host` parameter because the `calendar.event.add` method does not use it to assign the organizer. The `host` parameter is used in the [calendar.event.update](./calendar-event-update.md) method so that a user who is not the organizer can update a meeting by specifying the current organizer.
+By default, the event organizer is the user on whose behalf the `calendar.event.add` method is executed. To assign another user as the meeting organizer, pass their identifier in the `host` parameter.
 
 You can retrieve the current organizer identifier in the response of the [calendar.event.getbyid](./calendar-event-get-by-id.md) and [calendar.event.get](./calendar-event-get.md) methods in the `MEETING_HOST` field.
 
@@ -1189,6 +1193,7 @@ Meeting room occupancy errors are returned with HTTP status **200**:
 || `400` | Empty value | The mandatory parameter "to" is not specified for the method "calendar.event.add" | The required parameter `to` or `to_ts` is not passed ||
 || `400` | Empty value | Invalid parameter value for "name" | Incorrect data format in the `name` field ||
 || `400` | Empty value | Invalid parameter value for "description" | Incorrect data format in the `description` field ||
+|| `400` | Empty value | Invalid parameter value for "host" | `host` is passed without `is_meeting = Y`, or it specifies a user who does not exist, is inactive, or is not an employee ||
 || `400` | Empty value | Access denied | Creation of events in the specified calendar is prohibited ||
 || `400` | Empty value | You have specified an invalid calendar section ID or the current user does not have access to it | An identifier of an inaccessible or non-existent calendar is passed ||
 || `400` | Empty value | Event to CRM association list must be an array | Incorrect data format in the `crm_fields` field ||

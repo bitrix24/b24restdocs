@@ -299,7 +299,8 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `ACCESS_DENIED` | You do not have permission to access this chat. | `USER_CODE` is not passed, a chat with this `USER_CODE` is not found, or the current user does not have access to the chat ||
+|| `400` | `USER_CODE_ERROR` | User code is not specified | `USER_CODE` is omitted, is empty, or is passed as a value other than a string, such as an array ||
+|| `400` | `ACCESS_DENIED` | You do not have permission to access this chat. | A chat with this `USER_CODE` is not found, or the current user does not have access to the chat ||
 || `400` | Empty value | Empty value | The method was called by an extranet user ||
 |#
 

@@ -229,8 +229,10 @@ On read, `P` is returned as `positive`, `N` as `negative`, and `null` as `none` 
 [`integer`](../data-types.md) | Identifier of the email from which the task was created. The field is returned by [tasks.task.list](./tasks-task-list-rest-v3.md); in the [tasks.task.get](./tasks-task-get-rest-v3.md) response, request the `email` object instead ||
 || **email**
 [`object`](#email) | Email from which the task was created. An object of type [email](#email). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
-|| **elapsedTime**
-[`object`](#elapsed-time) | Time tracking. An object of type [time tracking](#elapsed-time). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) ||
+|| **elapsedTimes**
+[`array<object>`](#elapsed-time) | Time tracking records, newest first. An array of objects of type [time tracking](#elapsed-time). Use for data requests in the `select` parameter of [tasks.task.get](./tasks-task-get-rest-v3.md) and [tasks.task.list](./tasks-task-list-rest-v3.md), for example `["elapsedTimes.minutes", "elapsedTimes.text"]`.
+
+The field contains up to 50 records per task. If there are more records, the method returns the `ELAPSED_TIMES_LIMIT_EXCEEDED` error. Retrieve the full history page by page with [task.elapseditem.getlist](./elapsed-item/task-elapsed-item-get-list.md) ||
 || **requireResult**
 [`boolean`](../data-types.md) | Require a result: the task cannot be completed without a result record ||
 || **matchesSubTasksTime**

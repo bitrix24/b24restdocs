@@ -98,7 +98,7 @@ You can retrieve a user identifier using the [user.get](../user/user-get.md) met
 
 In REST 3.0, relations are passed in the new field model: `parentId`, `groupId`, `crmItemIds`, `emailId`, `flowId`, and `chatId`. In the new model, user relations are also available separately through the fields `creatorId`, `responsibleId`, `accomplices`, `auditors`, `changedById`, `statusChangedById`, and `closedById`.
 
-The [tasks.task.get](./tasks-task-get-rest-v3.md) method can get related object data through `select`, for example `"select": ["parent.title", "responsible.name", "group.name", "chat.id"]`. Time tracking data is also available in the new model through `elapsedTime`.
+The [tasks.task.get](./tasks-task-get-rest-v3.md) method can retrieve related object data through `select`, for example `"select": ["parent.title", "responsible.name", "group.name", "chat.id"]`. Time tracking records are also available in the new model through `elapsedTimes`.
 
 {% note tip "User documentation" %}
 
@@ -204,7 +204,7 @@ To work with messages, also use messenger methods:
 ## Overview of Methods and Events {#all-methods}
 
 > Scope:
-> - [`task`](../scopes/permissions.md) — for methods of the previous API version
+> - [`task`](../scopes/permissions.md) — for methods of the previous API version and REST 3.0
 > - [`tasks`](../scopes/permissions.md) — for REST 3.0 methods
 >
 > Who can execute the method: depends on the method

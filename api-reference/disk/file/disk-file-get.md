@@ -284,7 +284,8 @@ HTTP Status: **200**
         "UPDATED_BY": "1269",
         "DELETED_BY": "0",
         "DOWNLOAD_URL": "https://test.bitrix24.com/rest/download.json?...",
-        "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1269/disk/file/Folder/Folder/Test.docx"
+        "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1269/disk/file/Folder/Folder/Test.docx",
+        "IS_PASSWORD_PROTECTED": false
     },
     "time": {
         "start": 1771259148,
@@ -347,6 +348,8 @@ HTTP Status: **200**
 [`string`](../../data-types.md) \| `null` | Link to open the file in the interface.
 
 It is `null` if the file is stored in an app storage or in a storage of another module, such as a chat or CRM, or if the file is available to the user only through an attachment ||
+|| **IS_PASSWORD_PROTECTED**
+[`boolean`](../../data-types.md) | Indicates whether the file is password-protected. Bitrix24 checks only Word, Excel, and PowerPoint documents in DOCX, XLSX, PPTX, and similar formats. For other files and for documents that have not been checked yet, it is `false` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#

@@ -333,6 +333,7 @@ HTTP Status: **400**, **403**
 || `400` | `BOT_ID_ERROR` | Bot not found | No registered chat bot found in the application or for the provided `CLIENT_ID` ||
 || `400` | `OPERATOR_WRONG` | You can not redirect to this operator | The dialogue could not be transferred: the chat is not found, the chat has no active dialogue, the employee is inactive, or the open line is not found ||
 || `403` | `ACCESS_DENIED` | Access denied! Client ID not specified. | The method was called via a webhook without the `CLIENT_ID` parameter ||
+|| `403` | `ACCESS_DENIED` | Access denied! Bot of the application is not a member of the chat. | The application's bot is not in the chat, the chat is not found or does not belong to an open line, the chat has no open dialog, or the dialog is not handled by the application's bot ||
 || `403` | `WRONG_AUTH_TYPE` | Access for this method not allowed by session authorization. | The method was called with user session authorization. Call the method via a webhook or with the application's OAuth token ||
 |#
 

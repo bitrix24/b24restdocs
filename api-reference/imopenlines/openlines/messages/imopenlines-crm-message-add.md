@@ -332,6 +332,7 @@ HTTP status: **400**, **403**
 || `400` | `ERROR_ARGUMENT` | Argument 'CHAT_ID' is null or empty | The required parameter `CHAT_ID` is not provided ||
 || `400` | `ERROR_ARGUMENT` | The value of an argument 'CHAT_ID' has an invalid type | The `CHAT_ID` parameter is provided in an invalid format ||
 || `400` | `ERROR_ARGUMENT` | Argument 'MESSAGE' is null or empty | The required parameter `MESSAGE` is not provided ||
+|| `400` | `ERROR_ARGUMENT` | The value of an argument 'MESSAGE' has an invalid type | The `MESSAGE` parameter is passed as a value other than a string, such as an array ||
 || `400` | `MESSAGE_ADD_ERROR` | Message isn't added | The message was not sent, for example, the author `USER_ID` cannot write to this chat ||
 || `403` | `ACCESS_DENIED` | Access denied! You dont have access to this action | The current user does not have read permission for the CRM object, or an unknown type is passed in `CRM_ENTITY_TYPE` ||
 || `403` | `ACCESS_DENIED` | Access denied! User dont have access to this entity | The user `USER_ID` does not have read permission for the CRM object ||

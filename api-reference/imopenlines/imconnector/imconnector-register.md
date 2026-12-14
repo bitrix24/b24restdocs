@@ -15,7 +15,7 @@ Choose a tool for working with an AI agent:
 
 The method `imconnector.register` registers a custom connector for Open Channels.
 
-If the method is called again with the same `ID`, the method updates the current connector.
+If the method is called again with the same `ID`, the method updates the current connector. You cannot register a connector of another application or a built-in Bitrix24 connector, such as `telegrambot` or `livechat`: the method returns the `CONNECTOR_ANOTHER_APPLICATION` error.
 
 {% note info "" %}
 
@@ -70,22 +70,30 @@ In group mode, the incoming message CRM tracker is not launched. Because of this
 || **Name**
 `type` | **Description** ||
 || **DATA_IMAGE***
-[`string`](../../data-types.md) | SVG icon in Data URI format: a string with the prefix `data:image/svg+xml,`, followed by the SVG content, usually URL-encoded ||
+[`string`](../../data-types.md) | Icon in Data URI format: a string of the form `data:image/<type>,<data>`, where the type is `png`, `jpeg`, `gif`, `svg+xml`, or `webp`. The string size is up to 512 KB ||
 || **COLOR**
-[`string`](../../data-types.md) | Background color of the icon. Example: `#69acc0` ||
+[`string`](../../data-types.md) | Background color of the icon: a hexadecimal code, a color name in English, `rgb()`, or `rgba()`. Example: `#69acc0` ||
 || **SIZE**
-[`string`](../../data-types.md) | Background size. Example: `90%` ||
+[`string`](../../data-types.md) | Background size: `cover`, `contain`, `auto`, or a length, for example `90%` or `24px`. For `auto` or length values, you can pass two values separated by a space ||
 || **POSITION**
-[`string`](../../data-types.md) | Background position. Example: `center` ||
+[`string`](../../data-types.md) | Background position: `left`, `right`, `center`, `top`, `bottom`, or a length, as one value or two values separated by a space. Example: `center` ||
 |#
 
+Pass the image data in `DATA_IMAGE` in one of the following ways:
+- in base64: add `;base64` before the comma
+- URL-encoded, for example the SVG content. Latin letters, digits, and the characters `% ! $ & * , - . / : = ? @ _ ~` are allowed without encoding. Encode all other characters: a space as `%20`, parentheses as `%28` and `%29`
+
+The values of `COLOR`, `SIZE`, and `POSITION` are up to 64 characters long. If a field value does not match the format, the method returns the `ICON_INVALID` error and names the field in the error description.
+
 ### Parameter ICON_DISABLED {#icon-disabled}
+
+The value format is the same as in [ICON](#icon).
 
 #|
 || **Name**
 `type` | **Description** ||
 || **DATA_IMAGE**
-[`string`](../../data-types.md) | SVG icon for the inactive state in Data URI format: a string with the prefix `data:image/svg+xml,`, followed by the SVG content, usually URL-encoded ||
+[`string`](../../data-types.md) | Icon for the inactive state in Data URI format ||
 || **COLOR**
 [`string`](../../data-types.md) | Background color of the inactive icon ||
 || **SIZE**
@@ -494,7 +502,9 @@ The method can return two error formats:
 || `200` | `APPLICATION_REGISTRATION_ERROR_POINT` | Application registration error. Using a dot in the connector identifier is not allowed | The `ID` contains the `.` character ||
 || `200` | `CONNECTOR_ID_REQUIRED` | Connector ID is not specified | Empty or non-string `ID` ||
 || `200` | `NAME_REQUIRED` | Connector name is not specified | Empty or non-string `NAME` ||
+|| `200` | `CONNECTOR_ANOTHER_APPLICATION` | A connector with this ID is registered by another application | `ID` is taken by a connector of another application or by a built-in connector: `telegrambot`, `livechat`, `viber`, `whatsappbytwilio`, and others ||
 || `200` | `ICON_REQUIRED` | Connector icon is not specified | `ICON.DATA_IMAGE` is not provided or not a string ||
+|| `200` | `ICON_INVALID` | The field "ICON.COLOR" has an incorrect value… | The value of the `DATA_IMAGE`, `COLOR`, `SIZE`, or `POSITION` field in `ICON` or `ICON_DISABLED` does not match the format. The description names the field and lists the format requirements ||
 || `200` | `NO_APPLICATION_ID` | Failed to get application ID | No application found in the request context ||
 || `200` | `NO_PLACEMENT_HANDLER` | Failed to get embedding handler URL | Empty or non-string `PLACEMENT_HANDLER` ||
 || `200` | `APPLICATION_REGISTRATION_ERROR` | Application registration error | Failed to complete registration: connector data and embedding parameters were not saved ||

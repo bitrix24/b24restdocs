@@ -304,6 +304,7 @@ HTTP Status: **400**, **403**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `CHAT_ID_EMPTY` | Chat ID can't be empty | `CHAT_ID` not provided or value `<= 0` provided ||
+|| `403` | `ACCESS_DENIED` | Access denied! Bot of the application is not a member of the chat. | The application's bot is not in the chat, the chat is not found or does not belong to an open line, the chat has no open dialog, or the dialog is not handled by the application's bot ||
 || `403` | `WRONG_AUTH_TYPE` | Access for this method not allowed by session authorization. | The method was called with user session authorization. Call the method via a webhook or with the application's OAuth token ||
 |#
 

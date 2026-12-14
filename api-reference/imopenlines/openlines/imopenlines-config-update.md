@@ -36,9 +36,10 @@ When passing `PARAMS`, keep in mind:
 
 - `LINE_NAME` cannot be an empty string
 - `QUEUE` replaces the entire queue. The method does not accept an empty array, elements without `ENTITY_TYPE` and `ENTITY_ID`, or a department without employees
-- pass `WORKTIME_FROM` and `WORKTIME_TO` together, as hours with a dot, for example `9` and `18.30`. If the time is in the `09:00` format, the method replaces it with the interval from `9` to `18.30`
 
 If any of these conditions is not met, the method does not save the changes and returns `false`.
+
+Pass the business hours `WORKTIME_FROM` and `WORKTIME_TO` with a dot separating hours and minutes, for example `9` and `18.30`, or in the `HH:MM` format. The method saves `10:00` as `10` and `19:30` as `19.30`. You can specify either the start time or the end time: the other value is retained from the current open channel settings. If a value is invalid, for example `abc` or `25:99`, the method does not save the changes and returns the `IMOL_ERROR_UPDATE_NO_VALID_WORKTIME` error.
 
 ## Code Examples
 
@@ -529,6 +530,7 @@ HTTP Status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `CONFIG_ID_EMPTY` | Config ID can't be empty | The `CONFIG_ID` parameter is not provided or is incorrect ||
+|| `400` | `IMOL_ERROR_UPDATE_NO_VALID_WORKTIME` | Changes were not saved. The start or end of the Open Channel's business hours is invalid | An invalid time is passed in `WORKTIME_FROM` or `WORKTIME_TO` ||
 || `403` | `CONFIG_WRONG_USER_PERMISSION` | Permission denied | Insufficient rights to modify the channel ||
 |#
 

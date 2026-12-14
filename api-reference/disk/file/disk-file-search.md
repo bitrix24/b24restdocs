@@ -380,7 +380,8 @@ HTTP status: **200**
             "UPDATED_BY": "1",
             "DELETED_BY": "0",
             "DOWNLOAD_URL": "https://test.bitrix24.com/rest/download.json?...",
-            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Uploaded files/Imported files/Klaus Weber - Software Testing.pdf"
+            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Uploaded files/Imported files/Klaus Weber - Software Testing.pdf",
+            "IS_PASSWORD_PROTECTED": false
         }
     ],
     "time": {
@@ -429,7 +430,7 @@ If nothing is found, the method returns an empty array:
 
 #### Object in the result Array {#result}
 
-The set of fields depends on the type of the object. The `GLOBAL_CONTENT_VERSION`, `FILE_ID`, `SIZE`, and `DOWNLOAD_URL` fields come only for files, and the `REAL_OBJECT_ID` field comes only for folders.
+The set of fields depends on the type of the object. The `GLOBAL_CONTENT_VERSION`, `FILE_ID`, `SIZE`, `DOWNLOAD_URL`, and `IS_PASSWORD_PROTECTED` fields come only for files, and the `REAL_OBJECT_ID` field comes only for folders.
 
 #|
 || **Name**
@@ -472,6 +473,8 @@ The set of fields depends on the type of the object. The `GLOBAL_CONTENT_VERSION
 [`string`](../../data-types.md) | Link to download the file. It comes only for files ||
 || **DETAIL_URL**
 [`string`](../../data-types.md) \| `null` | Link to open the object in the interface. For objects from storages that do not belong to Drive, it comes as `null` ||
+|| **IS_PASSWORD_PROTECTED**
+[`boolean`](../../data-types.md) | Indicates whether the file is password-protected. Bitrix24 checks only Word, Excel, and PowerPoint documents in DOCX, XLSX, PPTX, and similar formats. For other files and for documents that have not been checked yet, it is `false`. Returned only for files ||
 |#
 
 The objects are sorted by the date of the last change, from newest to oldest.
@@ -503,7 +506,8 @@ The response of the first page, with `result` in the example shortened to 2 obje
             "UPDATED_BY": "1",
             "DELETED_BY": "0",
             "DOWNLOAD_URL": "https://test.bitrix24.com/rest/download.json?...",
-            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Reports/report-51.txt"
+            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Reports/report-51.txt",
+            "IS_PASSWORD_PROTECTED": false
         },
         {
             "ID": "9737",
@@ -523,7 +527,8 @@ The response of the first page, with `result` in the example shortened to 2 obje
             "UPDATED_BY": "1",
             "DELETED_BY": "0",
             "DOWNLOAD_URL": "https://test.bitrix24.com/rest/download.json?...",
-            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Reports/report-50.txt"
+            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Reports/report-50.txt",
+            "IS_PASSWORD_PROTECTED": false
         }
     ],
     "next": 50,
@@ -573,7 +578,8 @@ On the last page, the response has no `next` field:
             "UPDATED_BY": "1",
             "DELETED_BY": "0",
             "DOWNLOAD_URL": "https://test.bitrix24.com/rest/download.json?...",
-            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Reports/report-01.txt"
+            "DETAIL_URL": "https://test.bitrix24.com/company/personal/user/1/disk/file/Reports/report-01.txt",
+            "IS_PASSWORD_PROTECTED": false
         }
     ],
     "time": {

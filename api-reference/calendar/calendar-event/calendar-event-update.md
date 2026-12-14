@@ -115,7 +115,9 @@ For a meeting with participants, pass the list of participants in `attendees` ||
 || **location**
 [`string`](../../data-types.md) | Location. You can pass an arbitrary string, for example `Office, 3rd floor`.
 
-To book a meeting room, pass a string in the form `calendar_<meeting room ID>`, for example `calendar_1`. The method checks whether the meeting room is free at the specified time ||
+To book a meeting room, pass a string in the form `calendar_<meeting room ID>`, for example `calendar_1`. The method checks whether the meeting room is free at the specified time.
+
+If you do not pass the parameter, the location and the meeting room booking are retained. To clear the location and cancel the booking, pass `null` ||
 || **doCheckOccupancy**
 [`string`](../../data-types.md) | Whether to check the occupancy of the meeting room from `location`. Possible values:
 - `Y` — check. If the meeting room is occupied, the method returns the `CALENDAR_LOCATION_OCCUPANCY_CONFLICT` error
@@ -127,7 +129,9 @@ Default is `Y` ||
 || **attendees**
 [`array`](../../data-types.md) | List of participant identifiers for the event.
 
-If you pass `is_meeting = Y` and do not pass `attendees`, the attendee list will be cleared. If you do not pass `is_meeting`, the current attendee list will be retained ||
+If you pass `is_meeting = Y` and do not pass `attendees`, the attendee list will be cleared. If you do not pass `is_meeting`, the current attendee list will be retained.
+
+If a collab guest calls the method, only collab members remain in the event. The method does not add other users from `attendees` and does not return an error ||
 || **host**
 [`integer`](../../data-types.md) | Meeting organizer identifier.
 
