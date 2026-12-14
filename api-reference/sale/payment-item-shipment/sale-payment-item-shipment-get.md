@@ -1,4 +1,4 @@
-# Get Payment Binding by Id sale.paymentItemShipment.get
+# Get Payment Binding to Shipment by ID sale.paymentitemshipment.get
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.paymentItemShipment.get` retrieves the payment binding to the shipment by `ID`.
+The method `sale.paymentitemshipment.get` returns a payment binding to a shipment by its identifier.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ The method `sale.paymentItemShipment.get` retrieves the payment binding to the s
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_payment_item_shipment.id`](../data-types.md) | Identifier of the payment binding to the shipment ||
+[`sale_payment_item_shipment.id`](../data-types.md#sale_payment_item_shipment) | Identifier of the payment binding to the shipment. You can retrieve the identifier using the [sale.paymentitemshipment.list](./sale-payment-item-shipment-list.md) method ||
 |#
 
 ## Code Examples
@@ -69,7 +69,7 @@ The method `sale.paymentItemShipment.get` retrieves the payment binding to the s
         id: number
         paymentId: number
         shipmentId: number
-        xmlId: string
+        xmlId: string | null
       }
     }
 
@@ -168,15 +168,15 @@ The method `sale.paymentItemShipment.get` retrieves the payment binding to the s
                     'id' => 1183,
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
         // Your logic for processing data
         processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error getting payment item shipment: ' . $e->getMessage();
@@ -187,9 +187,9 @@ The method `sale.paymentItemShipment.get` retrieves the payment binding to the s
 
     ```js
     BX24.callMethod(
-        "sale.paymentitemshipment.get",
+        'sale.paymentitemshipment.get',
         {
-            "id": 1183
+            id: 1183
         },
         function(result) {
             if (result.error()) {
@@ -258,20 +258,22 @@ HTTP status: **200**
 {
     "result": {
         "paymentItemShipment": {
-            "dateInsert": "2024-04-15T10:53:42+02:00",
+            "dateInsert": "2026-12-10T09:28:20+01:00",
             "id": 1183,
             "paymentId": 1025,
-            "shipmentId": 2471,
-            "xmlId": "myXmlId"
+            "shipmentId": 2472,
+            "xmlId": "bx_6b1a62a4c0417"
         }
     },
     "time": {
-        "start": 1713171284.974848,
-        "finish": 1713171285.256904,
-        "duration": 0.2820558547973633,
-        "processing": 0.035675048828125,
-        "date_start": "2024-04-15T11:54:44+02:00",
-        "date_finish": "2024-04-15T11:54:45+02:00"
+        "start": 1796891305.537116,
+        "finish": 1796891305.812904,
+        "duration": 0.2757880687713623,
+        "processing": 0,
+        "date_start": "2026-12-10T09:28:25+01:00",
+        "date_finish": "2026-12-10T09:28:25+01:00",
+        "operating_reset_at": 1796891905,
+        "operating": 0
     }
 }
 ```
@@ -284,9 +286,11 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **paymentItemShipment**
-[`sale_payment_item_shipment`](../data-types.md) | Information about the payment binding to the shipment ||
+[`sale_payment_item_shipment`](../data-types.md#sale_payment_item_shipment) | Object with the data of the payment binding to the shipment:
+- the [sale.payment.get](../payment/sale-payment-get.md) method returns the data of the `paymentId` payment
+- the [sale.shipment.get](../shipment/sale-shipment-get.md) method returns the data of the `shipmentId` shipment ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -295,8 +299,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 201240400001,
-    "error_description": "payment item does not exist"
+    "error": "201240400001",
+    "error_description": "payment item is not exists"
 }
 ```
 
@@ -305,16 +309,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201240400001` | Payment binding to the shipment not found ||
-|| `200040300010` | Insufficient permissions to read payment binding data ||
-|| `100` | Parameter `id` not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201240400001` | payment item is not exists | The binding with the passed `id` was not found. The error is also returned for a non-numeric `id` and for the identifier of a basket item binding to a payment ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter was not passed ||
+|| `400` | `200040300010` | Access Denied | No read access to the Online Store ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./sale-payment-item-shipment-add.md)

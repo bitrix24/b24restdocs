@@ -7,11 +7,11 @@ items:
     href: sale-payment-item-shipment-add.md
   - name: Update Payment Link to Shipment
     href: sale-payment-item-shipment-update.md
-  - name: Get Link by Id
+  - name: Get Payment Link to Shipment by ID
     href: sale-payment-item-shipment-get.md
-  - name: Get List of Links
+  - name: Get List of Payment Links to Shipments
     href: sale-payment-item-shipment-list.md
-  - name: Delete Link
+  - name: Delete Payment Link to Shipment
     href: sale-payment-item-shipment-delete.md
-  - name: Get Link Fields
+  - name: Get Payment Link to Shipment Fields
     href: sale-payment-item-shipment-get-fields.md

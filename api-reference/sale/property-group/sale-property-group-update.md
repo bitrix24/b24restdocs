@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.propertygroup.update` updates the fields of a property group.
+The method `sale.propertygroup.update` changes the name and display order of a property group.
 
 ## Method Parameters
 
@@ -23,24 +23,33 @@ The method `sale.propertygroup.update` updates the fields of a property group.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_order_property_group.id`](../data-types.md) | Identifier of the property group ||
+[`sale_order_property_group.id`](../data-types.md#sale_order_property_group) | Identifier of the property group. You can retrieve it using the [sale.propertygroup.list](./sale-property-group-list.md) method ||
 || **fields***
-[`object`](../../data-types.md) | Field values for updating the property group ||
+[`object`](../../data-types.md) | Property group fields [(detailed description)](#fields).
+
+Pass the `personTypeId` and `name` fields in every call, even if you change only `sort`. If the `sort` field is not passed, it retains its current value ||
 |#
 
-## fields Parameter
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
-|| **Parameter** / **Type** | **Description** ||
+|| **Name**
+`type` | **Description** ||
 || **personTypeId***
-[`sale_person_type.id`](../data-types.md) | Identifier of the payer type. Since the property is marked with the `isImmutable` indicator, it cannot be changed. The value of the property must be provided ||
+[`sale_person_type.id`](../data-types.md#sale_person_type) | Identifier of the payer type. The field is required, but its value is neither checked nor saved: the payer type of a group cannot be changed, and even `0` or a nonexistent identifier is accepted without an error. Pass the current value from [sale.propertygroup.get](./sale-property-group-get.md) ||
 || **name***
-[`string`](../../data-types.md) | Name of the property group ||
+[`string`](../../data-types.md) | Group name. Pass the current name if you do not change it. An empty string is not accepted, while a string of spaces only is saved without an error ||
 || **sort**
-[`integer`](../../data-types.md) | Sorting ||
+[`integer`](../../data-types.md) | Display order of the group among the payer type's groups. The value `0` and a non-numeric value are saved as `0`, and method responses return `null` ||
 |#
+
+{% note tip "" %}
+
+Pass field names in camelCase. To get the same group for another payer type, create a new group using the [sale.propertygroup.add](./sale-property-group-add.md) method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -50,21 +59,21 @@ The method `sale.propertygroup.update` updates the fields of a property group.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":10,"fields":{"personTypeId":3,"name":"Updated Property Group","sort":100}}' \
+    -d '{"id":10,"fields":{"personTypeId":5,"name":"Updated Property Group","sort":100}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.propertygroup.update
     ```
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":10,"fields":{"personTypeId":3,"name":"Updated Property Group","sort":100},"auth":"**put_access_token_here**"}' \
+    -d '{"id":10,"fields":{"personTypeId":5,"name":"Updated Property Group","sort":100},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.propertygroup.update
     ```
 
@@ -84,7 +93,7 @@ The method `sale.propertygroup.update` updates the fields of a property group.
         id: number
         name: string
         personTypeId: number
-        sort: number
+        sort: number | null
       }
     }
 
@@ -94,8 +103,8 @@ The method `sale.propertygroup.update` updates the fields of a property group.
         params: {
           id: 10,
           fields: {
-            personTypeId: 3,
-            name: 'Updated property group',
+            personTypeId: 5,
+            name: 'Updated Property Group',
             sort: 100,
           },
         },
@@ -131,8 +140,8 @@ The method `sale.propertygroup.update` updates the fields of a property group.
             params: {
               id: 10,
               fields: {
-                personTypeId: 3,
-                name: 'Updated property group',
+                personTypeId: 5,
+                name: 'Updated Property Group',
                 sort: 100,
               },
             },
@@ -163,7 +172,7 @@ The method `sale.propertygroup.update` updates the fields of a property group.
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "personTypeId": 3,
+        "personTypeId": 5,
         "name": "Updated property group",
         "sort": 100,
     }
@@ -199,7 +208,7 @@ The method `sale.propertygroup.update` updates the fields of a property group.
                 [
                     'id' => 10,
                     'fields' => [
-                        'personTypeId' => 3,
+                        'personTypeId' => 5,
                         'name' => 'Updated Property Group',
                         'sort' => 100,
                     ],
@@ -227,7 +236,7 @@ The method `sale.propertygroup.update` updates the fields of a property group.
         "sale.propertygroup.update", {
             "id": 10,
             "fields": {
-                "personTypeId": 3,
+                "personTypeId": 5,
                 "name": "Updated Property Group",
                 "sort": 100,
             }
@@ -252,7 +261,7 @@ The method `sale.propertygroup.update` updates the fields of a property group.
         [
             'id' => 10,
             'fields' => [
-                'personTypeId' => 3,
+                'personTypeId' => 5,
                 'name' => 'Updated Property Group',
                 'sort' => 100,
             ]
@@ -271,7 +280,7 @@ The method `sale.propertygroup.update` updates the fields of a property group.
     res, err := client.Core().Call(ctx, "sale.propertygroup.update", b24.Params{
     	"id": 10,
     	"fields": b24.Params{
-    		"personTypeId": 3,
+    		"personTypeId": 5,
     		"name":         "Updated Property Group",
     		"sort":         100,
     	},
@@ -290,7 +299,7 @@ The method `sale.propertygroup.update` updates the fields of a property group.
     	ID           b24.ID `json:"id"`
     	Name         string `json:"name"`
     	PersonTypeID b24.ID `json:"personTypeId"`
-    	Sort         int    `json:"sort"`
+    	Sort         *int   `json:"sort"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -310,17 +319,19 @@ HTTP Status: **200**
         "propertyGroup": {
             "id": 10,
             "name": "Updated Property Group",
-            "personTypeId": 3,
+            "personTypeId": 5,
             "sort": 100
         }
     },
     "time": {
-        "start": 1711451989.729911,
-        "finish": 1711451989.907491,
-        "duration": 0.1775798797607422,
-        "processing": 0.008534908294677734,
-        "date_start": "2024-03-26T14:19:49+02:00",
-        "date_finish": "2024-03-26T14:19:49+02:00"
+        "start": 1796891303,
+        "finish": 1796891303.525992,
+        "duration": 0.5259919166564941,
+        "processing": 0,
+        "date_start": "2026-12-10T09:28:23+01:00",
+        "date_finish": "2026-12-10T09:28:23+01:00",
+        "operating_reset_at": 1796891880,
+        "operating": 0
     }
 }
 ```
@@ -333,9 +344,9 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **propertyGroup**
-[`sale_order_property_group`](../data-types.md) | Object with information about the updated property group ||
+[`sale_order_property_group`](../data-types.md#sale_order_property_group) | Object with the data of the property group after the update ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -344,8 +355,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "Required fields: name"
+    "error": "0",
+    "error_description": "Required fields: personTypeId"
 }
 ```
 
@@ -354,14 +365,13 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200940400001` | The property group to be updated was not found ||
-|| `200040300020` | Insufficient permissions to update the property group ||
-|| `200950000008` | An empty value was provided for one of the required fields ||
-|| `100` | The `id` parameter is not specified ||
-|| `100` | The `fields` parameter is not specified or is empty ||
-|| `0` | Required fields of the `fields` structure were not provided ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Required fields: `field list` | `fields` does not contain `personTypeId` or `name`. Both fields are required in every call. Fields are checked before `id`, so this error is returned for a nonexistent `id` with incomplete `fields` ||
+|| `400` | `200950000008` | The property group name is not specified | `name` is an empty string ||
+|| `400` | `200940400001` | property group is not exists | The property group with the passed `id` is not found, or `id` is a non-numeric value ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

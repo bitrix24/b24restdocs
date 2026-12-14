@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: user with permission to modify Online Store data
 
-The method `sale.shipment.delete` deletes a shipment.
+The method `sale.shipment.delete` deletes a shipment together with its item list.
 
 ## Method Parameters
 
@@ -23,8 +23,16 @@ The method `sale.shipment.delete` deletes a shipment.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_order_shipment.id`](../data-types.md) | Identifier of the shipment ||
+[`sale_order_shipment.id`](../data-types.md#sale_order_shipment) | Identifier of the shipment. You can get shipment identifiers using the method [sale.shipment.list](./sale-shipment-list.md) ||
 |#
+
+{% note tip "" %}
+
+A shipment with `deducted` = `Y` cannot be deleted. First clear the flag with the method [sale.shipment.update](./sale-shipment-update.md) by passing `deducted` = `N`.
+
+Products of a deleted shipment remain in the order unallocated, in the system shipment. You can add them to another shipment with the method [sale.shipmentitem.add](../shipment-item/sale-shipment-item-add.md). Payment links to the deleted shipment are not deleted — check and delete them with the [sale.paymentitemshipment.*](../payment-item-shipment/index.md) methods.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -34,7 +42,7 @@ The method `sale.shipment.delete` deletes a shipment.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -44,7 +52,7 @@ The method `sale.shipment.delete` deletes a shipment.
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -163,8 +171,6 @@ The method `sale.shipment.delete` deletes a shipment.
             ->getResult();
     
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
     
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -238,8 +244,8 @@ HTTP status: **200**
       "finish":1712840165.403435,
       "duration":1.2299230098724365,
       "processing":1.053415060043335,
-      "date_start":"2024-04-11T15:56:04+03:00",
-      "date_finish":"2024-04-11T15:56:05+03:00"
+      "date_start":"2024-04-11T13:56:04+01:00",
+      "date_finish":"2024-04-11T13:56:05+01:00"
    }
 }
 ```
@@ -250,9 +256,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the shipment deletion ||
+[`boolean`](../../data-types.md) | Deletion result: `true` — the shipment is deleted ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -261,8 +267,8 @@ HTTP status: **400**
 
 ```json
 {
-   "error":"SALE_SHIPMENT_EXIST_SHIPPED",
-   "error_description":"The shipment has already been shipped. Please cancel the shipment"
+    "error": "SALE_SHIPMENT_EXIST_SHIPPED",
+    "error_description": "Partial shipment was already shipped. Cancel shipment"
 }
 ```
 
@@ -271,21 +277,20 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201140400001` | The shipment to be deleted was not found ||
-|| `200040300020` | Insufficient permissions to delete the shipment ||
-|| `SALE_SHIPMENT_EXIST_SHIPPED` | Attempt to delete a shipped shipment ||
-|| `100` | The parameter `id` is not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `201140400001` | shipment is not exists | The shipment with the specified `id` is not found or is a system shipment ||
+|| `400` | `SALE_SHIPMENT_EXIST_SHIPPED` | Partial shipment was already shipped. Cancel shipment | The shipment has `deducted` = `Y` ||
+|| `400` | `200040300020` | Access Denied | No permission to modify Online Store data ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./sale-shipment-add.md)
+- [{#T}](./sale-shipment-update.md)
 - [{#T}](./sale-shipment-get.md)
 - [{#T}](./sale-shipment-list.md)
-- [{#T}](./sale-shipment-update.md)
 - [{#T}](./sale-shipment-get-fields.md)

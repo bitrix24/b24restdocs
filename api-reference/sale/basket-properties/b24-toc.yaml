@@ -1,17 +1,17 @@
 title: Basket Properties
 href: index.md
-items: 
+items:
   - name: Overview of Methods
-    href: index.md 
-  - name: Add Basket Property
+    href: index.md
+  - name: Add Basket Item Property
     href: sale-basket-properties-add.md
-  - name: Update Basket Property
+  - name: Update Basket Item Property
     href: sale-basket-properties-update.md
-  - name: Get Basket Property Value
+  - name: Get Basket Item Property
     href: sale-basket-properties-get.md
-  - name: Get List of Basket Properties
+  - name: Get List of Basket Item Properties
     href: sale-basket-properties-list.md
-  - name: Delete Basket Property
+  - name: Delete Basket Item Property
     href: sale-basket-properties-delete.md
-  - name: Get Fields of Basket Property Items
+  - name: Get Basket Item Property Fields
     href: sale-basket-properties-get-fields.md

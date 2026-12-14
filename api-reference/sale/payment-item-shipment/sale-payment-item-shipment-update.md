@@ -1,4 +1,4 @@
-# Change Payment Binding to Shipment sale.paymentItemShipment.update
+# Change Payment Binding to Shipment sale.paymentitemshipment.update
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.paymentItemShipment.update` changes the binding of payment to shipment.
+The method `sale.paymentitemshipment.update` changes the external identifier of a payment binding to a shipment.
 
 ## Method Parameters
 
@@ -23,27 +23,25 @@ The method `sale.paymentItemShipment.update` changes the binding of payment to s
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_payment_item_shipment.id`](../data-types.md) | Identifier of the payment binding to the shipment ||
+[`sale_payment_item_shipment.id`](../data-types.md#sale_payment_item_shipment) | Identifier of the payment binding to the shipment. You can retrieve the identifier using the [sale.paymentitemshipment.list](./sale-payment-item-shipment-list.md) method ||
 || **fields***
-[`object`](../../data-types.md) | Field values (detailed description provided [below](#parameter-fields)) for creating the payment binding to the shipment in the form of a structure:
-
-```js
-fields: {
-    xmlId: 'value'
-}
-```
-
-||
+[`object`](../../data-types.md) | Field values for updating the binding [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **xmlId**
-[`string`](../../data-types.md) | External identifier of the record ||
+[`string`](../../data-types.md) | New external identifier of the binding. An empty string clears the value: `xmlId` becomes `null` in the response ||
 |#
+
+{% note info "" %}
+
+You cannot change the payment or the shipment in an existing binding: the passed `paymentId` and `shipmentId` are silently ignored, and the method returns the binding unchanged. To rebind a payment, delete the binding using [sale.paymentitemshipment.delete](./sale-payment-item-shipment-delete.md) and create a new one using [sale.paymentitemshipment.add](./sale-payment-item-shipment-add.md).
+
+{% endnote %}
 
 ## Code Examples
 
@@ -57,7 +55,7 @@ fields: {
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":1181,"fields":{"xmlId":"myNewXmlId"}}' \
+    -d '{"id":1181,"fields":{"xmlId":"erp-shipment-2471-v2"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paymentitemshipment.update
     ```
 
@@ -67,7 +65,7 @@ fields: {
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":1181,"fields":{"xmlId":"myNewXmlId"},"auth":"**put_access_token_here**"}' \
+    -d '{"id":1181,"fields":{"xmlId":"erp-shipment-2471-v2"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paymentitemshipment.update
     ```
 
@@ -88,7 +86,7 @@ fields: {
         id: number
         paymentId: number
         shipmentId: number
-        xmlId: string
+        xmlId: string | null
       }
     }
 
@@ -98,7 +96,7 @@ fields: {
         params: {
           id: 1181,
           fields: {
-            xmlId: 'myNewXmlId',
+            xmlId: 'erp-shipment-2471-v2',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -133,7 +131,7 @@ fields: {
             params: {
               id: 1181,
               fields: {
-                xmlId: 'myNewXmlId',
+                xmlId: 'erp-shipment-2471-v2',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -163,7 +161,7 @@ fields: {
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "xmlId": "myNewXmlId",
+        "xmlId": "erp-shipment-2471-v2",
     }
 
     try:
@@ -197,19 +195,19 @@ fields: {
                 [
                     'id' => 1181,
                     'fields' => [
-                        'xmlId' => 'myNewXmlId',
+                        'xmlId' => 'erp-shipment-2471-v2',
                     ],
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
         // Your logic for processing data
         processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error updating payment item shipment: ' . $e->getMessage();
@@ -223,7 +221,7 @@ fields: {
         'sale.paymentitemshipment.update', {
             id: 1181,
             fields: {
-                xmlId: 'myNewXmlId',
+                xmlId: 'erp-shipment-2471-v2',
             }
         },
         function(result) {
@@ -246,7 +244,7 @@ fields: {
         [
             'id' => 1181,
             'fields' => [
-                'xmlId' => 'myNewXmlId',
+                'xmlId' => 'erp-shipment-2471-v2',
             ]
         ]
     );
@@ -263,7 +261,7 @@ fields: {
     res, err := client.Core().Call(ctx, "sale.paymentitemshipment.update", b24.Params{
     	"id": 1181,
     	"fields": b24.Params{
-    		"xmlId": "myNewXmlId",
+    		"xmlId": "erp-shipment-2471-v2",
     	},
     })
     if err != nil {
@@ -299,20 +297,22 @@ HTTP status: **200**
 {
     "result": {
         "paymentItemShipment": {
-            "dateInsert": "2024-04-15T09:22:26+02:00",
+            "dateInsert": "2026-12-10T09:27:56+01:00",
             "id": 1181,
             "paymentId": 1025,
             "shipmentId": 2471,
-            "xmlId": "myNewXmlId"
+            "xmlId": "erp-shipment-2471-v2"
         }
     },
     "time": {
-        "start": 1713167192.849789,
-        "finish": 1713167193.547071,
-        "duration": 0.697282075881958,
-        "processing": 0.4292449951171875,
-        "date_start": "2024-04-15T10:46:32+02:00",
-        "date_finish": "2024-04-15T10:46:33+02:00"
+        "start": 1796891311.205317,
+        "finish": 1796891311.702843,
+        "duration": 0.4975259304046631,
+        "processing": 0,
+        "date_start": "2026-12-10T09:28:31+01:00",
+        "date_finish": "2026-12-10T09:28:31+01:00",
+        "operating_reset_at": 1796891911,
+        "operating": 0.2617049217224121
     }
 }
 ```
@@ -325,9 +325,9 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **paymentItemShipment**
-[`sale_payment_item_shipment`](../data-types.md) | Object with information about the updated payment binding to the shipment ||
+[`sale_payment_item_shipment`](../data-types.md#sale_payment_item_shipment) | Object with the data of the payment binding to the shipment after the update ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -336,8 +336,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 201240400001,
-    "error_description": "payment item does not exist"
+    "error": "201240400001",
+    "error_description": "payment item is not exists"
 }
 ```
 
@@ -346,13 +346,12 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201240400001` | The updated payment binding to the shipment was not found ||
-|| `200040300020` | Insufficient rights to update the payment binding to the shipment ||
-|| `100` | The parameter `id` is not specified ||
-|| `100` | The parameter `fields` is not specified or is empty ||
-|| `0` | Required fields of the `fields` structure are not provided ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201240400001` | payment item is not exists | The binding with the passed `id` was not found. The error is also returned for a non-numeric `id` and for the identifier of a basket item binding to a payment ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter was not passed ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter was not passed ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {fields}. Should be value of type array. | A value other than an object was passed in `fields`. The text includes the passed value ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

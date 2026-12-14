@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.shipmentpropertyvalue.modify` updates the shipment property values.
+The method `sale.shipmentpropertyvalue.modify` updates the property values of one shipment and returns all property values of this shipment.
 
 ## Method Parameters
 
@@ -23,45 +23,77 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | The root element that carries the request parameters ||
+[`object`](../../data-types.md) | The root element of the request. Contains a single key `shipment` [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
-
-{% include [Note on required parameters](../../../_includes/required.md) %}
+### Parameter fields {#fields}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **shipment***
-[`object`](../../data-types.md) | The object containing the shipment ID and shipment property values (detailed description provided [below](#shipment)) ||
+[`object`](../../data-types.md) | The shipment and its property values [(detailed description)](#shipment) ||
 |#
 
 ### Parameter shipment {#shipment}
-
-{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_order_shipment.id`](../data-types.md#sale_order_shipment) | Shipment ID ||
-|| **propertyValues***
-[`object[]`](../../data-types.md) | An array of objects containing the shipment property ID and property value (detailed description provided [below](#propertyvalues)) ||
+[`sale_order_shipment.id`](../data-types.md#sale_order_shipment) | Shipment ID, an integer.
+
+You can retrieve the ID using the [sale.shipment.list](../shipment/sale-shipment-list.md) method with a filter by `orderId` ||
+|| **propertyValues**
+[`object[]`](../../data-types.md) | An array of property values [(detailed description)](#propertyvalues).
+
+If the array is not passed or is empty, the method changes nothing and returns the current property values of the shipment ||
 |#
 
 ### Parameter propertyValues {#propertyvalues}
-
-{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **shipmentPropsId***
-[`sale_shipment_property.id`](../data-types.md#sale_shipment_property) | Shipment property ID ||
+[`sale_shipment_property.id`](../data-types.md#sale_shipment_property) | Shipment property ID, an integer.
+
+You can retrieve the ID using the [sale.shipmentproperty.list](../shipment-property/sale-shipment-property-list.md) method or from the `shipmentPropsId` field in the [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) response.
+
+If the shipment does not have this property, the item is silently skipped ||
 || **value***
-[`string`](../../data-types.md) | Property value ||
+[`string`](../../data-types.md) or [`array`](../../data-types.md) | The new property value. The format depends on the property type [(detailed description)](#value).
+
+An empty string `""` clears the value: the response returns `null` ||
 |#
+
+### Value Format {#value}
+
+The property type is returned by the [sale.shipmentproperty.get](../shipment-property/sale-shipment-property-get.md) and [sale.shipmentproperty.list](../shipment-property/sale-shipment-property-list.md) methods in the `type` field, and whether the property is multiple, in the `multiple` field.
+
+#|
+|| **Property type** | **What to pass in value** ||
+|| `STRING` | A string, for example `"Call an hour before delivery"` ||
+|| `NUMBER` | A number as a string, for example `"12.5"` ||
+|| `Y/N` | `"Y"` for yes, `"N"` for no ||
+|| `ENUM` | The variant code, the `value` field of the variant from [sale.propertyvariant.list](../property-variant/sale-property-variant-list.md), for example `"LIFT"` ||
+|| `DATE` | A date as a string, for example `"2026-12-15"` ||
+|| `LOCATION` | A location code from the Bitrix24 location directory ||
+|| `ADDRESS` | An address as a single string, for example `"Tiergartenstraße 17, 10785 Berlin, Germany"`. Do not pass an object in `value`: the value is cleared to `null` ||
+|| `FILE` | You cannot upload a file using this method: the `{"fileData": [...]}` object is not saved, and the value remains `null`. Work with the property file in the Bitrix24 interface ||
+|| Multiple property, `multiple: "Y"` | An array of values, for example `["Entrance 2", "Intercom code 15"]` ||
+|#
+
+The method does not check whether the value matches the type: the string `"abc"` is saved both to a `NUMBER` and to a `DATE` property, and a nonexistent code is saved to `ENUM` and `LOCATION`. Validate values before the call.
+
+{% note tip "" %}
+
+- values of properties not passed in `propertyValues` do not change
+- the method ignores the `name` and `code` keys in `propertyValues` items: the name and the symbolic code are taken from the shipment property
+- if a property value was deleted using [sale.shipmentpropertyvalue.delete](./sale-shipment-propertyvalue-delete.md), `modify` creates it again with a new `id`
+- the method saves the order the shipment belongs to
+
+{% endnote %}
 
 ## Code Examples
 
@@ -75,7 +107,7 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"shipment":{"id":4120,"propertyValues":[{"shipmentPropsId":105,"value":"Comments value"},{"shipmentPropsId":106,"value":"Description value"}]}}}' \
+    -d '{"fields":{"shipment":{"id":4120,"propertyValues":[{"shipmentPropsId":105,"value":"Call an hour before delivery"},{"shipmentPropsId":106,"value":"5"}]}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.shipmentpropertyvalue.modify
     ```
 
@@ -85,7 +117,7 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"shipment":{"id":4120,"propertyValues":[{"shipmentPropsId":105,"value":"Comments value"},{"shipmentPropsId":106,"value":"Description value"}]}},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"shipment":{"id":4120,"propertyValues":[{"shipmentPropsId":105,"value":"Call an hour before delivery"},{"shipmentPropsId":106,"value":"5"}]}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.shipmentpropertyvalue.modify
     ```
 
@@ -102,10 +134,10 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type ModifyResult = {
       propertyValues: {
-        code: string | null
+        code?: string | null
         id: number
         name: string
-        value: string
+        value: string | string[] | Record<string, unknown> | null
       }[]
     }
 
@@ -119,11 +151,11 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
               propertyValues: [
                 {
                   shipmentPropsId: 105,
-                  value: 'Comments value',
+                  value: 'Call an hour before delivery',
                 },
                 {
                   shipmentPropsId: 106,
-                  value: 'Description value',
+                  value: '5',
                 },
               ],
             },
@@ -165,11 +197,11 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
                   propertyValues: [
                     {
                       shipmentPropsId: 105,
-                      value: 'Comments value',
+                      value: 'Call an hour before delivery',
                     },
                     {
                       shipmentPropsId: 106,
-                      value: 'Description value',
+                      value: '5',
                     },
                   ],
                 },
@@ -207,11 +239,11 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
             "propertyValues": [
                 {
                     "shipmentPropsId": 105,
-                    "value": "Comments value",
+                    "value": "Call an hour before delivery",
                 },
                 {
                     "shipmentPropsId": 106,
-                    "value": "Description value",
+                    "value": "5",
                 },
             ],
         },
@@ -251,24 +283,24 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
                             'propertyValues' => [
                                 [
                                     'shipmentPropsId' => 105,
-                                    'value'           => 'Comments value'
+                                    'value'           => 'Call an hour before delivery'
                                 ],
                                 [
                                     'shipmentPropsId' => 106,
-                                    'value'           => 'Description value'
+                                    'value'           => '5'
                                 ],
                             ],
                         ],
                     ],
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error modifying shipment property value: ' . $e->getMessage();
@@ -285,11 +317,11 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
                     id: 4120,
                     propertyValues: [{
                             shipmentPropsId: 105,
-                            value: 'Comments value'
+                            value: 'Call an hour before delivery'
                         },
                         {
                             shipmentPropsId: 106,
-                            value: 'Description value'
+                            value: '5'
                         },
                     ],
                 },
@@ -319,11 +351,11 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
                     'propertyValues' => [
                         [
                             'shipmentPropsId' => 105,
-                            'value' => 'Comments value'
+                            'value' => 'Call an hour before delivery'
                         ],
                         [
                             'shipmentPropsId' => 106,
-                            'value' => 'Description value'
+                            'value' => '5'
                         ],
                     ],
                 ],
@@ -347,11 +379,11 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
     			"propertyValues": []b24.Params{
     				{
     					"shipmentPropsId": 105,
-    					"value":           "Comments value",
+    					"value":           "Call an hour before delivery",
     				},
     				{
     					"shipmentPropsId": 106,
-    					"value":           "Description value",
+    					"value":           "5",
     				},
     			},
     		},
@@ -370,7 +402,7 @@ The method `sale.shipmentpropertyvalue.modify` updates the shipment property val
     var items []struct {
     	ID    b24.ID `json:"id"`
     	Name  string `json:"name"`
-    	Value string `json:"value"`
+    	Value json.RawMessage `json:"value"` // string, array, or object, depending on the property type
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -391,26 +423,28 @@ HTTP status: **200**
     "result": {
         "propertyValues": [
             {
-                "code": null,
+                "code": "COURIER_COMMENT",
                 "id": 38164,
-                "name": "Comments",
-                "value": "Comments value"
+                "name": "Courier comment",
+                "value": "Call an hour before delivery"
             },
             {
                 "code": null,
                 "id": 38165,
-                "name": "Description",
-                "value": "Description value"
+                "name": "Floor",
+                "value": "5"
             }
         ]
     },
     "time": {
-        "start": 1718022201.149589,
-        "finish": 1718022201.726496,
-        "duration": 0.5769069194793701,
-        "processing": 0.38397693634033203,
-        "date_start": "2024-06-10T15:23:21+02:00",
-        "date_finish": "2024-06-10T15:23:21+02:00"
+        "start": 1796891376,
+        "finish": 1796891376.701013,
+        "duration": 0.7010130882263184,
+        "processing": 0,
+        "date_start": "2026-12-10T09:29:36+01:00",
+        "date_finish": "2026-12-10T09:29:36+01:00",
+        "operating_reset_at": 1796891940,
+        "operating": 0.1289510726928711
     }
 }
 ```
@@ -423,9 +457,15 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | The root element of the response ||
 || **propertyValues**
-[`sale_shipment_property_value[]`](../data-types.md#sale_shipment_property_value) | An array of objects containing information about shipment property values ||
+[`sale_shipment_property_value[]`](../data-types.md#sale_shipment_property_value) | All property values of the shipment after saving, including those not passed. Specifics of the method response:
+- the `code`, `id`, `name`, and `value` keys are returned
+- a value that the method has just recreated has no `code` key
+- for an `ADDRESS` property, the address string passed in the request is returned in `fieldcollection`
+- the property ID `shipmentPropsId` is not returned. To match values with properties, call [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) with a filter by `shipmentId`
+
+All fields are described in the [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) type ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -434,8 +474,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 100,
-    "error_description": "Could not find value for parameter {fields}"
+    "error": "201040400007",
+    "error_description": "Shipment has not been found"
 }
 ```
 
@@ -444,19 +484,22 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300020` | Insufficient permissions to modify property values ||
-|| `100` | Required parameters are missing ||
-|| `201040400006` | Invalid shipment ID ||
-|| `201040400007` | Shipment not found ||
-|| `201040400008` | Error saving order ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter was not passed ||
+|| `400` | `100` | Invalid value {4120} to match with parameter {fields}. Should be value of type array. | A value other than an object was passed in `fields`, for example `"4120"` instead of `{"shipment": {"id": 4120}}` ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store module ||
+|| `400` | `201040400006` | Shipment identifier is not specified | `shipment` or `shipment.id` was not passed, or `0` or a non-numeric value was passed in `id` ||
+|| `400` | `201040400007` | Shipment has not been found | The shipment with this `id` was not found ||
+|| `400` | `201040400008` | Order save error | Failed to save the order the shipment belongs to ||
+|| `400` | `0` | Required fields: [propertyValues][0] - value. | `value` was not passed in a `propertyValues` item. The text includes the item number and the missing field ||
+|| `400` | `0` | Required fields: [propertyValues][0] - shipmentPropsId. | `shipmentPropsId` was not passed in a `propertyValues` item ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./sale-shipment-property-value-get.md)
 - [{#T}](./sale-shipment-property-value-list.md)
 - [{#T}](./sale-shipment-propertyvalue-delete.md)

@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
 The method `sale.propertygroup.delete` deletes a property group.
 
@@ -23,8 +23,23 @@ The method `sale.propertygroup.delete` deletes a property group.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_order_property_group.id`](../data-types.md) | Identifier of the property group ||
+[`sale_order_property_group.id`](../data-types.md#sale_order_property_group) | Identifier of the property group. You can retrieve it using the [sale.propertygroup.list](./sale-property-group-list.md) method ||
 |#
+
+{% note warning "" %}
+
+The method deletes a group even if it contains properties, and does not ask for confirmation. For each property of the group:
+
+- the property remains but loses its group: `propsGroupId` returns `0`
+- the property value options are deleted, see [sale.propertyvariant.*](../property-variant/index.md)
+- the property relations are deleted, see [sale.propertyRelation.*](../property-relation/index.md)
+- the property values in existing orders are unlinked from the property
+
+The method also deletes all customer profiles that have no saved values.
+
+Before deleting, check the group's properties using the [sale.property.list](../property/sale-property-list.md) method with a filter by `propsGroupId`. You cannot reassign a property to another group with the [sale.property.update](../property/sale-property-update.md) method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -34,7 +49,7 @@ The method `sale.propertygroup.delete` deletes a property group.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -44,7 +59,7 @@ The method `sale.propertygroup.delete` deletes a property group.
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -232,14 +247,16 @@ HTTP status: **200**
 
 ```json
 {
-    "result":true,
-    "time":{
-        "start":1711454254.569172,
-        "finish":1711454254.795907,
-        "duration":0.22673511505126953,
-        "processing":0.03125,
-        "date_start":"2024-03-26T14:57:34+02:00",
-        "date_finish":"2024-03-26T14:57:34+02:00"
+    "result": true,
+    "time": {
+        "start": 1796891368,
+        "finish": 1796891368.633057,
+        "duration": 0.6330571174621582,
+        "processing": 0,
+        "date_start": "2026-12-10T09:29:28+01:00",
+        "date_finish": "2026-12-10T09:29:28+01:00",
+        "operating_reset_at": 1796891940,
+        "operating": 0
     }
 }
 ```
@@ -250,9 +267,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the property group deletion ||
+[`boolean`](../../data-types.md) | `true` if the group is deleted ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -260,9 +277,9 @@ HTTP status: **200**
 HTTP status: **400**
 
 ```json
-{ 
-    "error":200940400001,
-    "error_description":"property group does not exist"
+{
+    "error": "200940400001",
+    "error_description": "property group is not exists"
 }
 ```
 
@@ -271,11 +288,10 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200940400001` | The property group to be deleted was not found ||
-|| `200040300020` | Insufficient permissions to delete the property group ||
-|| `100` | The parameter `id` is not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200940400001` | property group is not exists | The property group with the passed `id` is not found, has already been deleted, or `id` is a non-numeric value ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -288,3 +304,4 @@ HTTP status: **400**
 - [{#T}](./sale-property-group-get.md)
 - [{#T}](./sale-property-group-list.md)
 - [{#T}](./sale-property-group-get-fields.md)
+- [{#T}](../property/sale-property-list.md)

@@ -22,10 +22,10 @@ Time tracking methods help an app manage an employee's workday and retrieve thei
 3. To retrieve schedule settings, use the [Work Schedule](./schedule/index.md) method
 4. To configure time control and retrieve reports on identified absences, use the [Time Control](./timecontrol/index.md) methods
 5. To check office network IP addresses, use the [Office Networks](./networkrange/index.md) methods
-6. To retrieve work time records and workday comments in REST 3.0, use the [Work Time Records](./record/index.md) methods
+6. To retrieve work time records, use the [Work Time Records](./record/index.md) methods: [timeman.worktimerecord.list](./record/timeman-worktimerecord-list.md) and [timeman.worktimerecord.get](./record/timeman-worktimerecord-get.md) of the previous version or [timeman.record.list](./record/timeman-record-list.md) v 3.0. Workday comments are returned by the REST 3.0 methods
 7. To read submitted work reports and their comments in REST 3.0, use the [Work Reports](./fullreport/index.md) methods
 
-If the time tracking tool is disabled in Bitrix24, the workday, schedule, time control, and office network methods, as well as the REST 3.0 methods for [work time records](./record/index.md) and [work reports](./fullreport/index.md), return the `TIMEMAN_TOOL_DISABLED` error.
+If the time tracking tool is disabled in Bitrix24, the workday, schedule, time control, and office network methods, as well as the [work time records](./record/index.md) methods and the REST 3.0 [work reports](./fullreport/index.md) methods, return the `TIMEMAN_TOOL_DISABLED` error.
 
 ## Workday
 
@@ -75,7 +75,9 @@ Office network methods are related to time control: reports on identified absenc
 
 ## Work Time Records
 
-In [REST 3.0](../rest-v3.md), [timeman.record.*](./record/index.md) methods are available. They return employee work time records, workday comments, and the description of record fields. The methods are called at `/rest/api/`.
+Work time records are returned by methods of two API versions. The previous-version methods [timeman.worktimerecord.list](./record/timeman-worktimerecord-list.md) and [timeman.worktimerecord.get](./record/timeman-worktimerecord-get.md) are called at `/rest/`. They return records of all accessible employees with all fields and can filter by any record field.
+
+In [REST 3.0](../rest-v3.md), [timeman.record.*](./record/index.md) methods are available. They return work time records of a single employee, workday comments, and the description of record fields. The methods are called at `/rest/api/`.
 
 Work time records show when an employee started and ended the workday, how long breaks took, and how many hours were worked in the selected period. This data helps analyze workload, track unclosed or unconfirmed days, and compare actually worked time.
 
@@ -106,7 +108,7 @@ Permissions depend on whose data the method retrieves or changes:
 - any user — their own workday, their own working time settings, and the reasons for their own absences
 - a user with the "View all work schedules" permission — the work schedule. Employees have this permission by default
 - a user with the "Anybody's Clock-in And Clock-out" or "Edit All Records" permission — the workday and settings of another employee. A department head who has neither permission cannot manage a subordinate's workday
-- a user with the "Subordination Controlled Read" permission — their own work time records, and for a department head, also the records of their subordinates
+- a user with the "Subordination Controlled Read" permission — their own work time records, and for a department head, also the records of their subordinates. Without record read permission, the previous-version `timeman.worktimerecord.*` methods do not return an error but an empty array `[]`
 - a user with the "Read All Records" permission — work time records of any employee
 - work reports and their comments, as well as workday comments, are available with the same record read permissions: one's own and subordinates' with the "Subordination Controlled Read" permission, any employee's with the "Read All Records" permission or for an administrator. The REST 3.0 methods for records, reports, and comments are available only to company employees; an extranet user receives the `allowed_only_intranet_user` error
 - a department head — time control reports on their subordinates
@@ -161,6 +163,14 @@ How to authorize requests is described in [Authorization in REST](../../settings
 || [timeman.networkrange.get](./networkrange/timeman-networkrange-get.md) | Retrieves the ranges of network addresses included in the office network ||
 || [timeman.networkrange.set](./networkrange/timeman-networkrange-set.md) | Sets the ranges of network addresses included in the office network ||
 || [timeman.networkrange.check](./networkrange/timeman-networkrange-check.md) | Checks if an IP address is within the ranges of network addresses in the office network ||
+|#
+
+### Work Time Records
+
+#|
+|| **Method** | **Description** ||
+|| [timeman.worktimerecord.get](./record/timeman-worktimerecord-get.md) | Retrieves a work time record by ID ||
+|| [timeman.worktimerecord.list](./record/timeman-worktimerecord-list.md) | Retrieves a list of employee work time records ||
 |#
 
 ### Work Time Records in REST 3.0

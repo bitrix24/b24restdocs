@@ -5,6 +5,7 @@
 ### December 14, 2026
 
 - Added chat methods: [stickers](./api-reference/chats/stickers/index.md) `im.v2.Sticker.*` — uploading a sticker file [im.v2.Sticker.upload](./api-reference/chats/stickers/im-v2-sticker-upload.md), creating a pack [im.v2.Sticker.Pack.add](./api-reference/chats/stickers/im-v2-sticker-pack-add.md), adding stickers to a pack [im.v2.Sticker.add](./api-reference/chats/stickers/im-v2-sticker-add.md), retrieving a pack [im.v2.Sticker.Pack.get](./api-reference/chats/stickers/im-v2-sticker-pack-get.md), and deleting a pack [im.v2.Sticker.Pack.delete](./api-reference/chats/stickers/im-v2-sticker-pack-delete.md)
+- Added previous-version methods for [work time records](./api-reference/timeman/record/index.md): a list of records with filtering and sorting by any field [timeman.worktimerecord.list](./api-reference/timeman/record/timeman-worktimerecord-list.md) and a record by ID [timeman.worktimerecord.get](./api-reference/timeman/record/timeman-worktimerecord-get.md)
 
 ### December 11, 2026
 

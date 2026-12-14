@@ -1,4 +1,4 @@
-# Get Fields of Basket Properties sale.basketproperties.getFields
+# Get Basket Item Property Fields sale.basketproperties.getFields
 
 {% note tip "" %}
 
@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `sale.basketproperties.getFields` retrieves the description of the basket item (position) property fields. Each field is described as a settings structure (`rest_field_description`).
+The method `sale.basketproperties.getFields` retrieves the description of basket item property fields: type, whether the field is required, and whether it can be modified.
 
 No parameters.
 
@@ -25,7 +25,7 @@ No parameters.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -35,7 +35,7 @@ No parameters.
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -141,6 +141,7 @@ No parameters.
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -157,8 +158,6 @@ No parameters.
             ->getResult();
     
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
     
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -274,12 +273,13 @@ HTTP status: **200**
         }
     },
     "time": {
-        "start": 1714036549.130012,
-        "finish": 1714036550.38785,
-        "duration": 1.2578380107879639,
-        "processing": 0.042649030685424805,
-        "date_start": "2024-04-25T11:15:49+02:00",
-        "date_finish": "2024-04-25T11:15:50+02:00",
+        "start": 1796891217,
+        "finish": 1796891217.971281,
+        "duration": 0.9712810516357422,
+        "processing": 0,
+        "date_start": "2026-12-10T09:26:57+01:00",
+        "date_finish": "2026-12-10T09:26:57+01:00",
+        "operating_reset_at": 1796891760,
         "operating": 0
     }
 }
@@ -291,27 +291,42 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **basketProperties**
-[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`. Where `field` is the identifier of the object [`sale_basket_item_property`](../data-types.md#sale_basket_item_property), and `value` is an object of type [rest_field_description](../data-types.md#rest_field_description) ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `basketProperties` key — the description of basket item property fields [(detailed description)](#result) ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **basketProperties**
+[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the name of a basket item property field [sale_basket_item_property](../data-types.md#sale_basket_item_property), and `value` is the field description in the [rest_field_description](../data-types.md#rest_field_description) format.
+
+You cannot change `basketId` with the [sale.basketproperties.update](./sale-basket-properties-update.md) method: the passed value is ignored ||
+|#
+
+#### Field Description {#field-description}
+
+Each value in `basketProperties` is a [rest_field_description](../data-types.md#rest_field_description) object with the following keys:
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **type**
+[`string`](../../data-types.md) | Field data type. For basket item property fields, the value is `integer` or `string` ||
+|| **isRequired**
+[`boolean`](../../data-types.md) | `true` if the field must be passed to [sale.basketproperties.add](./sale-basket-properties-add.md). Fields with `isRequired: true` and `isImmutable: false` are also required in [sale.basketproperties.update](./sale-basket-properties-update.md) ||
+|| **isReadOnly**
+[`boolean`](../../data-types.md) | `true` if the value is generated automatically and is not passed to `add` and `update` ||
+|| **isImmutable**
+[`boolean`](../../data-types.md) | `true` if the value is set on creation and does not change on update ||
 |#
 
 ## Error Handling
 
-HTTP status: **401**
-
-```json
-{
-    "error": "insufficient_scope",
-    "error_description": "The request requires higher privileges than provided by the access token"
-}
-```
-
 {% include notitle [error handling](../../../_includes/error-info.md) %}
-
-The method has no errors of its own. Only general REST errors are possible, for example, `insufficient_scope` if the application or webhook does not have the `sale` scope.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

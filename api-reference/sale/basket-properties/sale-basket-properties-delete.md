@@ -1,4 +1,4 @@
-# Delete Basket Property sale.basketproperties.delete
+# Delete a Basket Item Property sale.basketproperties.delete
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.basketproperties.delete` removes a property for an item (position) in the basket of an order.
+The method `sale.basketproperties.delete` deletes a basket item property in an order.
 
 ## Method Parameters
 
@@ -23,9 +23,7 @@ The method `sale.basketproperties.delete` removes a property for an item (positi
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_basket_item_property.id`](../data-types.md) | Identifier of the basket item (position) property.
-
-You can obtain it using the method [`sale.basketproperties.list`](sale-basket-properties-list.md) ||
+[`sale_basket_item_property.id`](../data-types.md#sale_basket_item_property) | Identifier of the basket item property. It is returned by the [sale.basketproperties.add](./sale-basket-properties-add.md) method, and you can find a property using the [sale.basketproperties.list](./sale-basket-properties-list.md) method ||
 |#
 
 ## Code Examples
@@ -36,7 +34,7 @@ You can obtain it using the method [`sale.basketproperties.list`](sale-basket-pr
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -46,7 +44,7 @@ You can obtain it using the method [`sale.basketproperties.list`](sale-basket-pr
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -146,6 +144,7 @@ You can obtain it using the method [`sale.basketproperties.list`](sale-basket-pr
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -164,8 +163,6 @@ You can obtain it using the method [`sale.basketproperties.list`](sale-basket-pr
             ->getResult();
     
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
     
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -240,13 +237,14 @@ HTTP status: **200**
 {
     "result": true,
     "time": {
-        "start": 1715855099.692296,
-        "finish": 1715855106.851055,
-        "duration": 7.158758878707886,
-        "processing": 6.254581928253174,
-        "date_start": "2024-05-16T12:24:59+02:00",
-        "date_finish": "2024-05-16T12:25:06+02:00",
-        "operating": 0
+        "start": 1796891710,
+        "finish": 1796891710.8388,
+        "duration": 0.8387999534606934,
+        "processing": 0,
+        "date_start": "2026-12-10T09:35:10+01:00",
+        "date_finish": "2026-12-10T09:35:10+01:00",
+        "operating_reset_at": 1796892300,
+        "operating": 0.13854002952575684
     }
 }
 ```
@@ -257,9 +255,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the delete operation ||
+[`boolean`](../../data-types.md) | `true` — the property is deleted. Deletion saves the entire order: if the order is not saved, the method returns an error and the property remains with the item. On error, the method returns `error` and `error_description` instead of `result` ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -278,11 +276,11 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200240400003` | `basket property is not exists` — there is no property with this `id` ||
-|| `100` | `Bitrix\Sale\BasketPropertyItem constructor must be is public` — the `id` parameter is not passed ||
-|| `200040300020` | `Access Denied` — insufficient permissions to delete ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200240400003` | basket property is not exists | There is no property with this `id`, it has already been deleted, or `id` is not a number ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store ||
+|| `400` | Order error code, for example `SALE_EVENT_ON_BEFORE_ORDER_SAVED_ERROR` | Order save error text | Bitrix24 failed to save the order that contains the item: for example, an event handler canceled the save. Described based on the method source code ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

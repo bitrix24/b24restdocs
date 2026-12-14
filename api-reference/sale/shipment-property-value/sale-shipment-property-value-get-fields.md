@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.shipmentpropertyvalue.getFields` retrieves the available fields of shipment property values.
+The method `sale.shipmentpropertyvalue.getFields` returns the description of the shipment property value fields: the type and the required, read-only, and immutable flags.
 
 No parameters.
 
@@ -152,15 +152,13 @@ No parameters.
                 'sale.shipmentpropertyvalue.getFields',
                 []
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error getting shipment property fields: ' . $e->getMessage();
@@ -270,12 +268,14 @@ HTTP status: **200**
         }
     },
     "time": {
-        "start": 1718024003.807242,
-        "finish": 1718024003.98344,
-        "duration": 0.17619800567626953,
-        "processing": 0.005009889602661133,
-        "date_start": "2024-06-10T15:53:23+02:00",
-        "date_finish": "2024-06-10T15:53:23+02:00"
+        "start": 1796891334,
+        "finish": 1796891334.274947,
+        "duration": 0.274946928024292,
+        "processing": 0,
+        "date_start": "2026-12-10T09:28:54+01:00",
+        "date_finish": "2026-12-10T09:28:54+01:00",
+        "operating_reset_at": 1796891880,
+        "operating": 0
     }
 }
 ```
@@ -286,11 +286,37 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **propertyValue**
-[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the identifier of the object [sale_shipment_property_value](../data-types.md#sale_shipment_property_value), and `value` is an object of type [rest_field_description](../../data-types.md) ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `propertyValue` key with the description of the shipment property value fields [(detailed description)](#result) ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **propertyValue**
+[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the name of a [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) shipment property value field, and `value` is the field description in the [rest_field_description](../data-types.md#rest_field_description) format [(detailed description)](#field-description).
+
+For `value`, the method always specifies the `string` type, but a multiple property returns an array of strings, and an `ADDRESS` property returns an address object ||
+|#
+
+#### Field Description {#field-description}
+
+Each value in `propertyValue` is a [rest_field_description](../data-types.md#rest_field_description) object with the following keys:
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **type**
+[`string`](../../data-types.md) | Field type: `integer` or `string` ||
+|| **isRequired**
+[`boolean`](../../data-types.md) | `true` if the field is required. For `shipmentPropsId` and `value`, this means they must be passed in each `propertyValues` item of the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) method ||
+|| **isReadOnly**
+[`boolean`](../../data-types.md) | `true` if the field value is set by the system and cannot be passed ||
+|| **isImmutable**
+[`boolean`](../../data-types.md) | `true` if the field value does not change after the property value is created ||
 |#
 
 ## Error Handling
@@ -299,8 +325,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error": "200040300010",
+    "error_description": "Access Denied"
 }
 ```
 
@@ -309,15 +335,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300020` | Insufficient permissions to read available fields of property values ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200040300010` | Access Denied | No read permission in the Online Store module ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./sale-shipment-property-value-modify.md)
 - [{#T}](./sale-shipment-property-value-get.md)
 - [{#T}](./sale-shipment-property-value-list.md)

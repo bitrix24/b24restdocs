@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.shipmentpropertyvalue.get` retrieves the values of the shipment property.
+The method `sale.shipmentpropertyvalue.get` returns a shipment property value by its identifier.
 
 ## Method Parameters
 
@@ -23,7 +23,11 @@ The method `sale.shipmentpropertyvalue.get` retrieves the values of the shipment
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_shipment_property_value.id`](../data-types.md#sale_shipment_property_value) | Identifier of the shipment property value ||
+[`sale_shipment_property_value.id`](../data-types.md#sale_shipment_property_value) | Identifier of the shipment property value, an integer.
+
+You can retrieve the identifiers using the [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) method with a filter by `shipmentId` or from the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) method response.
+
+The method does not accept the identifier of an order property value and returns the error `201040400001` ||
 |#
 
 ## Code Examples
@@ -69,7 +73,7 @@ The method `sale.shipmentpropertyvalue.get` retrieves the values of the shipment
         id: number
         name: string
         shipmentPropsId: number
-        value: string | null
+        value: string | string[] | Record<string, unknown> | null
       }
     }
 
@@ -168,15 +172,13 @@ The method `sale.shipmentpropertyvalue.get` retrieves the values of the shipment
                     'id' => 38164,
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error getting shipment property value: ' . $e->getMessage();
@@ -238,7 +240,7 @@ The method `sale.shipmentpropertyvalue.get` retrieves the values of the shipment
     	ID              b24.ID `json:"id"`
     	Name            string `json:"name"`
     	ShipmentPropsID b24.ID `json:"shipmentPropsId"`
-    	Value           string `json:"value"`
+    	Value           json.RawMessage `json:"value"` // string, array, or object, depending on the property type
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -256,20 +258,22 @@ HTTP status: **200**
 {
     "result": {
         "propertyValue": {
-            "code": null,
+            "code": "COURIER_COMMENT",
             "id": 38164,
-            "name": "Comments",
+            "name": "Courier comment",
             "shipmentPropsId": 105,
-            "value": "Comments value"
+            "value": "Call an hour before delivery"
         }
     },
     "time": {
-        "start": 1718023082.525679,
-        "finish": 1718023082.798483,
-        "duration": 0.27280378341674805,
-        "processing": 0.055876970291137695,
-        "date_start": "2024-06-10T15:38:02+02:00",
-        "date_finish": "2024-06-10T15:38:02+02:00"
+        "start": 1796892557,
+        "finish": 1796892557.845233,
+        "duration": 0.8452329635620117,
+        "processing": 0,
+        "date_start": "2026-12-10T09:49:17+01:00",
+        "date_finish": "2026-12-10T09:49:17+01:00",
+        "operating_reset_at": 1796893140,
+        "operating": 0
     }
 }
 ```
@@ -282,9 +286,13 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **propertyValue**
-[`sale_shipment_property_value.id`](../data-types.md#sale_shipment_property_value) | Information about the shipment property value ||
+[`sale_shipment_property_value`](../data-types.md#sale_shipment_property_value) | Object with the shipment property value data. Specifics of the method response:
+- the `code`, `id`, `name`, `shipmentPropsId`, and `value` keys are returned
+- the method does not return the shipment ID `shipmentId` and the external property code `shipmentPropsXmlId`. To retrieve them, call [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) with the filter `{"id": 38164}`
+
+All fields are described in the [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) type ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -293,7 +301,7 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 201040400001,
+    "error": "201040400001",
     "error_description": "Property value has not been found"
 }
 ```
@@ -303,17 +311,20 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201040400001` | Property value not found ||
-|| `200040300010` | Insufficient permissions to read property value ||
-|| `100` | Parameter `id` not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter was not passed ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {id}. Should be value of type int. | A value other than an integer was passed in `id` ||
+|| `400` | `200040300010` | Access Denied | No read permission in the Online Store module ||
+|| `400` | `201040400001` | Property value has not been found | The shipment property value with this `id` was not found. The error is also returned for an `id` equal to `0` and for the identifier of an order property value ||
+|| `400` | `20104040002` | Shipment has not been found | The shipment the value belongs to was not found. The code consists of 11 digits: this is exactly how the method returns it ||
+|| `400` | `201040400003` | Property value has not been found | The value exists in the database but is not among the properties of the loaded shipment ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./sale-shipment-property-value-modify.md)
 - [{#T}](./sale-shipment-property-value-list.md)
 - [{#T}](./sale-shipment-propertyvalue-delete.md)

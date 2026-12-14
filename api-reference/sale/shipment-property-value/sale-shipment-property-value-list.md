@@ -11,26 +11,39 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.shipmentpropertyvalue.list` retrieves a list of shipment property values.
+The method `sale.shipmentpropertyvalue.list` returns a list of shipment property values with filtering, sorting, and pagination.
 
 ## Method Parameters
+
+{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **select**
-[`array`](../../data-types.md) | An array of fields to select (see fields of the [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) object).
+[`array`](../../data-types.md) | An array of fields to return. Available fields:
+- `id` — shipment property value identifier
+- `shipmentId` — shipment identifier
+- `shipmentPropsId` — shipment property identifier
+- `shipmentPropsXmlId` — external code of the shipment property
+- `name` — property name
+- `code` — symbolic code of the property
+- `value` — property value
 
-If the array is not provided or an empty array is passed, all available property value fields will be selected.
-||
+Unknown fields are silently skipped. If the parameter is not provided or an empty array is passed, all fields are returned ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering selected property values in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
+[`object`](../../data-types.md) | An object for filtering property values in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
 
-Possible values for `field` correspond to the fields of the [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) object.
+Available fields: `id`, `shipmentId`, `shipmentPropsId`, `name`, `code`, `value`. Unknown fields are silently skipped, and the method returns values without this condition. A filter by `shipmentPropsXmlId` returns the error `100`.
+
+To retrieve the property values of a shipment, pass `{"@shipmentId": [4120]}`. You can specify several shipments in the array.
 
 An additional prefix can be assigned to the key to specify the filter behavior. Possible prefix values:
+- `@` — IN, the value is in the list. Pass the value as an array, for example `{"@shipmentId": [4120, 4121]}`
+- `!@` — NOT IN, the value is not in the list. Pass the value as an array
+- `><` — BETWEEN, the value is in the range. Pass the value as an array of two elements, for example `{"><id": [38100, 38200]}`
 - `>=` — greater than or equal to
 - `>` — greater than
 - `<=` — less than or equal to
@@ -41,7 +54,7 @@ An additional prefix can be assigned to the key to specify the filter behavior. 
     - `"%mol"` — searches for values ending with "mol"
     - `"%mol%"` — searches for values where "mol" can be at any position
 - `%=` — LIKE (similar to `=%`)
-- `!%` — NOT LIKE, substring search. The `%` symbol in the filter value does not need to be passed. The search goes from both sides.
+- `!%` — NOT LIKE, substring search. The `%` symbol in the filter value does not need to be passed. The search looks for a substring at any position in the string
 - `!=%` — NOT LIKE, substring search. The `%` symbol needs to be passed in the value. Examples:
     - `"mol%"` — searches for values not starting with "mol"
     - `"%mol"` — searches for values not ending with "mol"
@@ -52,26 +65,34 @@ An additional prefix can be assigned to the key to specify the filter behavior. 
 - `!` — not equal
 ||
 || **order**
-[`object`](../../data-types.md) | An object for sorting selected property values in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
+[`object`](../../data-types.md) | An object for sorting property values in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
 
-Possible values for `field` correspond to the fields of the [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) object.
+The available fields are the same as in `select`. By default, values are sorted by `id` in ascending order.
 
 Possible values for `order`:
 - `asc` — in ascending order
 - `desc` — in descending order
-||
+
+Any other direction value returns the error `100` ||
 || **start**
 [`integer`](../../data-types.md) | This parameter is used to manage pagination.
 
 The page size of results is always static: 50 records.
 
-To select the second page of results, pass the value `50`. To select the third page of results — the value `100`, and so on.
+To select the second page of results, pass the value `50`. To select the third page of results, pass the value `100`, and so on. A value that is not a multiple of 50 is rounded down to the start of the page: `start` from `0` to `49` returns the first page.
 
 The formula for calculating the `start` parameter value:
 
-`start = (N-1) * 50`, where `N` is the desired page number
-||
+`start = (N-1) * 50`, where `N` is the desired page number ||
 |#
+
+{% note tip "" %}
+
+The `total` field counts not only shipment property values but also order property values that match the filter. Therefore, `total` can be greater than the number of values the method returns. For example, a request without a filter can return 16 values and a `total` of `3153`, and the filter `{"shipmentId": 1151}` can return an empty `propertyValues` and a `total` of `14`: these are the property values of the order with the same ID.
+
+To go through all pages, request the next page as long as the response contains 50 records. A filter by `shipmentPropsId`, for example, gives the exact number of values. In the Python SDK, use `as_list_fast`: it does not rely on `total`. The `as_list` mode builds requests up to `total` and, when the value is inflated, sends extra requests with an empty result.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -85,7 +106,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["code","id","name","shipmentId","shipmentPropsId","shipmentPropsXmlId","value"],"filter":{"@shipmentId":[4120]},"order":{"shipmentId":"desc"}}' \
+    -d '{"select":["code","id","name","shipmentId","shipmentPropsId","shipmentPropsXmlId","value"],"filter":{"@shipmentId":[4120]},"order":{"id":"asc"},"start":0}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.shipmentpropertyvalue.list
     ```
 
@@ -95,7 +116,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["code","id","name","shipmentId","shipmentPropsId","shipmentPropsXmlId","value"],"filter":{"@shipmentId":[4120]},"order":{"shipmentId":"desc"},"auth":"**put_access_token_here**"}' \
+    -d '{"select":["code","id","name","shipmentId","shipmentPropsId","shipmentPropsXmlId","value"],"filter":{"@shipmentId":[4120]},"order":{"id":"asc"},"start":0,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.shipmentpropertyvalue.list
     ```
 
@@ -118,7 +139,7 @@ The formula for calculating the `start` parameter value:
         shipmentId: number
         shipmentPropsId: number
         shipmentPropsXmlId: string
-        value: string
+        value: string | string[] | Record<string, unknown> | null
       }[]
     }
 
@@ -144,7 +165,7 @@ The formula for calculating the `start` parameter value:
             '@shipmentId': [4120],
           },
           order: {
-            shipmentId: 'desc',
+            id: 'asc',
           },
           start: 0,
         },
@@ -196,7 +217,7 @@ The formula for calculating the `start` parameter value:
                 '@shipmentId': [4120],
               },
               order: {
-                shipmentId: 'desc',
+                id: 'asc',
               },
               start: 0,
             },
@@ -223,6 +244,8 @@ The formula for calculating the `start` parameter value:
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
@@ -243,12 +266,91 @@ The formula for calculating the `start` parameter value:
                 ],
             },
             order={
-                "shipmentId": "desc",
+                "id": "asc",
             },
-            start='1718023945.124614',
+            start=0,
         ).response
         result = bitrix_response.result
         print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.shipmentpropertyvalue.list(
+            select=[
+                "code",
+                "id",
+                "name",
+                "shipmentId",
+                "shipmentPropsId",
+                "shipmentPropsXmlId",
+                "value",
+            ],
+            filter={
+                "@shipmentId": [
+                    4120,
+                ],
+            },
+            order={
+                "id": "asc",
+            },
+        ).as_list().response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list_fast`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.shipmentpropertyvalue.list(
+            select=[
+                "code",
+                "id",
+                "name",
+                "shipmentId",
+                "shipmentPropsId",
+                "shipmentPropsXmlId",
+                "value",
+            ],
+            filter={
+                "@shipmentId": [
+                    4120,
+                ],
+            },
+        ).as_list_fast(descending=True).response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
@@ -284,17 +386,18 @@ The formula for calculating the `start` parameter value:
                         '@shipmentId' => [4120],
                     ],
                     'order' => [
-                        'shipmentId' => 'desc',
+                        'id' => 'asc',
                     ],
+                    'start' => 0,
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error fetching shipment property values: ' . $e->getMessage();
@@ -319,8 +422,9 @@ The formula for calculating the `start` parameter value:
                 "@shipmentId": [4120],
             },
             "order": {
-                "shipmentId": "desc",
+                "id": "asc",
             },
+            "start": 0,
         },
         function(result) {
             if (result.error()) {
@@ -353,8 +457,9 @@ The formula for calculating the `start` parameter value:
                 "@shipmentId" => [4120],
             ],
             'order' => [
-                "shipmentId" => "desc",
-            ]
+                "id" => "asc",
+            ],
+            'start' => 0,
         ]
     );
 
@@ -373,8 +478,9 @@ The formula for calculating the `start` parameter value:
     		"@shipmentId": []int{4120},
     	},
     	"order": b24.Params{
-    		"shipmentId": "desc",
+    		"id": "asc",
     	},
+    	"start": 0,
     }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("sale.shipmentpropertyvalue.list: %w", err)
@@ -392,7 +498,8 @@ The formula for calculating the `start` parameter value:
     	ShipmentID         b24.ID `json:"shipmentId"`
     	ShipmentPropsID    b24.ID `json:"shipmentPropsId"`
     	ShipmentPropsXmlID string `json:"shipmentPropsXmlId"`
-    	Value              string `json:"value"`
+    	// value: string, array, or object, depending on the property type
+    	Value              json.RawMessage `json:"value"`
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -413,33 +520,35 @@ HTTP status: **200**
     "result": {
         "propertyValues": [
             {
-                "code": null,
+                "code": "COURIER_COMMENT",
                 "id": 38164,
-                "name": "Comments",
+                "name": "Courier comment",
                 "shipmentId": 4120,
                 "shipmentPropsId": 105,
                 "shipmentPropsXmlId": "bx_6661d1b6690d5",
-                "value": "Comments value"
+                "value": "Call an hour before delivery"
             },
             {
                 "code": null,
-                "id": 38166,
-                "name": "Description",
+                "id": 38165,
+                "name": "Floor",
                 "shipmentId": 4120,
                 "shipmentPropsId": 106,
                 "shipmentPropsXmlId": "bx_6666cc212db52",
-                "value": "Description value"
+                "value": "5"
             }
         ]
     },
     "total": 2,
     "time": {
-        "start": 1718023945.124614,
-        "finish": 1718023945.312019,
-        "duration": 0.18740510940551758,
-        "processing": 0.016345977783203125,
-        "date_start": "2024-06-10T15:52:25+02:00",
-        "date_finish": "2024-06-10T15:52:25+02:00"
+        "start": 1796891378,
+        "finish": 1796891378.387753,
+        "duration": 0.3877530097961426,
+        "processing": 0,
+        "date_start": "2026-12-10T09:29:38+01:00",
+        "date_finish": "2026-12-10T09:29:38+01:00",
+        "operating_reset_at": 1796891940,
+        "operating": 0
     }
 }
 ```
@@ -452,11 +561,15 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **propertyValues**
-[`sale_shipment_property_value[]`](../data-types.md#sale_shipment_property_value) | An array of objects with information about the selected shipment property values ||
+[`sale_shipment_property_value[]`](../data-types.md#sale_shipment_property_value) | An array of objects with the data of shipment property values. Each item contains the fields from `select`.
+
+All fields are described in the [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) type ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next request. Returned if `total` is greater than the number of records already retrieved. Because of an inflated `total`, it can also be returned on the last page ||
 || **total**
-[`integer`](../../data-types.md) | Total number of records found ||
+[`integer`](../../data-types.md) | The number of records found. Can be greater than the actual number of shipment property values. See the note after the parameters table for details ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -465,8 +578,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error": "100",
+    "error_description": "Invalid order \"WRONG\""
 }
 ```
 
@@ -475,15 +588,20 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient permissions to read property values ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Invalid value {id} to match with parameter {select}. Should be value of type array. | `select` was passed as a string, not an array ||
+|| `400` | `100` | Invalid value {id} to match with parameter {filter}. Should be value of type array. | `filter` was passed as a string, not an object ||
+|| `400` | `100` | Invalid value {id} to match with parameter {order}. Should be value of type array. | `order` was passed as a string, not an object ||
+|| `400` | `100` | Invalid order "WRONG" | The sort direction passed in `order` is other than `asc` and `desc` ||
+|| `400` | `100` | Unknown field definition `ORDER_PROPS` (ORDER_PROPS.XML_ID) for \Bitrix\Sale\Internals\OrderPropsValue Entity. | The `shipmentPropsXmlId` field was passed in `filter` ||
+|| `400` | `200040300010` | Access Denied | No read permission in the Online Store module ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./sale-shipment-property-value-modify.md)
 - [{#T}](./sale-shipment-property-value-get.md)
 - [{#T}](./sale-shipment-propertyvalue-delete.md)

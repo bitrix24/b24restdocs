@@ -1,4 +1,4 @@
-# Add Payment Binding to Shipment sale.paymentItemShipment.add
+# Add Payment Binding to Shipment sale.paymentitemshipment.add
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.paymentItemShipment.add` adds a payment binding to a shipment.
+The method `sale.paymentitemshipment.add` adds a payment binding to a shipment.
 
 ## Method Parameters
 
@@ -23,33 +23,27 @@ The method `sale.paymentItemShipment.add` adds a payment binding to a shipment.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | Field values (detailed description provided [below](#parameter-fields)) for creating a payment binding to a shipment in the form of a structure:
-
-```js
-fields: {
-    shipmentId: value,
-    paymentId: value,
-    xmlId: 'value'
-}
-```
-
-||
+[`object`](../../data-types.md) | Field values for creating a payment binding to a shipment [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
-
-{% include [Note on required parameters](../../../_includes/required.md) %}
+### Parameter fields {#fields}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **shipmentId***
-[`sale_order_shipment.id`](../data-types.md) | Shipment identifier ||
+[`sale_order_shipment.id`](../data-types.md#sale_order_shipment) | Shipment identifier. You can retrieve the identifier using the [sale.shipment.list](../shipment/sale-shipment-list.md) method ||
 || **paymentId***
-[`sale_order_payment.id`](../data-types.md) | Payment identifier ||
+[`sale_order_payment.id`](../data-types.md#sale_order_payment) | Identifier of a payment from the same order as the shipment. You can retrieve the identifier using the [sale.payment.list](../payment/sale-payment-list.md) method ||
 || **xmlId**
-[`string`](../../data-types.md) | External identifier of the record ||
+[`string`](../../data-types.md) | External identifier of the binding, for example, the record code in an external accounting system. If not passed, it is generated automatically in the format `bx_6b1a62a4c0417` ||
 |#
+
+{% note info "" %}
+
+If a new payment has no bindings of its own, the [sale.payment.add](../payment/sale-payment-add.md) method automatically binds it to all existing non-system shipments of the order. Check the bindings using [sale.paymentitemshipment.list](./sale-payment-item-shipment-list.md): binding the same pair again returns the error `201250000001`. A shipment added after the payment must be bound using this method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -63,7 +57,7 @@ fields: {
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"shipmentId":2471,"paymentId":1025,"xmlId":"myXmlId"}}' \
+    -d '{"fields":{"shipmentId":2471,"paymentId":1025,"xmlId":"erp-shipment-2471"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paymentitemshipment.add
     ```
 
@@ -73,7 +67,7 @@ fields: {
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"shipmentId":2471,"paymentId":1025,"xmlId":"myXmlId"},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"shipmentId":2471,"paymentId":1025,"xmlId":"erp-shipment-2471"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paymentitemshipment.add
     ```
 
@@ -94,7 +88,7 @@ fields: {
         id: number
         paymentId: number
         shipmentId: number
-        xmlId: string
+        xmlId: string | null
       }
     }
 
@@ -105,7 +99,7 @@ fields: {
           fields: {
             shipmentId: 2471,
             paymentId: 1025,
-            xmlId: 'myXmlId',
+            xmlId: 'erp-shipment-2471',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -141,7 +135,7 @@ fields: {
               fields: {
                 shipmentId: 2471,
                 paymentId: 1025,
-                xmlId: 'myXmlId',
+                xmlId: 'erp-shipment-2471',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -173,7 +167,7 @@ fields: {
     fields = {
         "shipmentId": 2471,
         "paymentId": 1025,
-        "xmlId": "myXmlId",
+        "xmlId": "erp-shipment-2471",
     }
 
     try:
@@ -207,19 +201,19 @@ fields: {
                     'fields' => [
                         'shipmentId' => 2471,
                         'paymentId' => 1025,
-                        'xmlId'     => 'myXmlId',
+                        'xmlId'     => 'erp-shipment-2471',
                     ],
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
         // Your logic for processing data
         processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error adding payment item shipment: ' . $e->getMessage();
@@ -234,7 +228,7 @@ fields: {
             fields: {
                 shipmentId: 2471,
                 paymentId: 1025,
-                xmlId: 'myXmlId',
+                xmlId: 'erp-shipment-2471',
             }
         },
         function(result) {
@@ -258,7 +252,7 @@ fields: {
             'fields' => [
                 'shipmentId' => 2471,
                 'paymentId' => 1025,
-                'xmlId' => 'myXmlId',
+                'xmlId' => 'erp-shipment-2471',
             ]
         ]
     );
@@ -276,7 +270,7 @@ fields: {
     	"fields": b24.Params{
     		"shipmentId": 2471,
     		"paymentId":  1025,
-    		"xmlId":      "myXmlId",
+    		"xmlId":      "erp-shipment-2471",
     	},
     })
     if err != nil {
@@ -312,20 +306,22 @@ HTTP status: **200**
 {
     "result": {
         "paymentItemShipment": {
-            "dateInsert": "2024-04-15T09:22:26+02:00",
+            "dateInsert": "2026-12-10T09:27:56+01:00",
             "id": 1181,
             "paymentId": 1025,
             "shipmentId": 2471,
-            "xmlId": "myXmlId"
+            "xmlId": "erp-shipment-2471"
         }
     },
     "time": {
-        "start": 1713165816.941795,
-        "finish": 1713165817.220281,
-        "duration": 0.2784857749938965,
-        "processing": 0.045699119567871094,
-        "date_start": "2024-04-15T10:23:36+02:00",
-        "date_finish": "2024-04-15T10:23:37+02:00"
+        "start": 1796891276.418251,
+        "finish": 1796891276.987504,
+        "duration": 0.5692529678344727,
+        "processing": 0,
+        "date_start": "2026-12-10T09:27:56+01:00",
+        "date_finish": "2026-12-10T09:27:56+01:00",
+        "operating_reset_at": 1796891876,
+        "operating": 0.3105630874633789
     }
 }
 ```
@@ -338,9 +334,9 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **paymentItemShipment**
-[`sale_payment_item_shipment`](../data-types.md) | Object with information about the added payment binding to the shipment ||
+[`sale_payment_item_shipment`](../data-types.md#sale_payment_item_shipment) | Object with the data of the created payment binding to the shipment. Pass the `id` identifier to the [sale.paymentitemshipment.get](./sale-payment-item-shipment-get.md), [sale.paymentitemshipment.update](./sale-payment-item-shipment-update.md), and [sale.paymentitemshipment.delete](./sale-payment-item-shipment-delete.md) methods ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -349,8 +345,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 201240400003,
-    "error_description": "shipment not exists"
+    "error": "201250000001",
+    "error_description": "Duplicate entry for key [shipmentId, paymentId]"
 }
 ```
 
@@ -359,22 +355,19 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201250000001` | An element with the specified field values `shipmentId` and `paymentId` already exists.
- 
-If it is necessary to change the previously specified external identifier of the binding, use the method [sale.paymentitemshipment.update](./sale-payment-item-shipment-update.md)
-||
-|| `201240400002` | Payment not found. Incorrect value of the passed parameter `paymentId` ||
-|| `201240400003` | Shipment not found. Incorrect value of the passed parameter `shipmentId` ||
-|| `200040300020` | Insufficient rights to add payment binding to the shipment ||
-|| `100` | Parameter `fields` is not specified or is empty ||
-|| `0` | Required fields are not provided ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201250000001` | Duplicate entry for key [shipmentId, paymentId] | The payment is already bound to this shipment. To change the `xmlId` of an existing binding, use the [sale.paymentitemshipment.update](./sale-payment-item-shipment-update.md) method ||
+|| `400` | `201240400002` | payment not exists | The payment was not found, belongs to a different order than the shipment, or a non-numeric value was passed in `paymentId` ||
+|| `400` | `201240400003` | shipment not exists | The shipment was not found, or a non-numeric value was passed in `shipmentId` ||
+|| `400` | `0` | Required fields: paymentId, shipmentId | Required fields were not passed. The text lists the missing fields, for example `Required fields: paymentId` ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter was not passed ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {fields}. Should be value of type array. | A value other than an object was passed in `fields`. The text includes the passed value ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./sale-payment-item-shipment-update.md)

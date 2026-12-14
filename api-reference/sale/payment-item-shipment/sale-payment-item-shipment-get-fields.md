@@ -1,4 +1,4 @@
-# Get Fields for sale.paymentItemShipment.getFields
+# Get Payment Binding to Shipment Fields sale.paymentitemshipment.getfields
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.paymentItemShipment.getFields` retrieves the available fields of the payment item shipment binding table.
+The method `sale.paymentitemshipment.getfields` returns the description of the payment binding to shipment fields: type, whether a field is required, and whether it can be modified.
 
 No parameters.
 
@@ -152,15 +152,15 @@ No parameters.
                 'sale.paymentitemshipment.getfields',
                 []
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
         // Your required data processing logic
         processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error getting payment item shipment fields: ' . $e->getMessage();
@@ -171,7 +171,7 @@ No parameters.
 
     ```js
     BX24.callMethod(
-        "sale.paymentitemshipment.getfields",
+        'sale.paymentitemshipment.getfields',
         {},
         function(result) {
             if (result.error()) {
@@ -259,12 +259,14 @@ HTTP status: **200**
         }
     },
     "time": {
-        "start": 1713171556.275477,
-        "finish": 1713171556.555498,
-        "duration": 0.28002095222473145,
-        "processing": 0.008104085922241211,
-        "date_start": "2024-04-15T11:59:16+02:00",
-        "date_finish": "2024-04-15T11:59:16+02:00"
+        "start": 1796891358.204117,
+        "finish": 1796891358.431565,
+        "duration": 0.2274479866027832,
+        "processing": 0,
+        "date_start": "2026-12-10T09:29:18+01:00",
+        "date_finish": "2026-12-10T09:29:18+01:00",
+        "operating_reset_at": 1796891958,
+        "operating": 0
     }
 }
 ```
@@ -275,11 +277,37 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **paymentItemShipment**
-[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`. Where `field` is the identifier of the [sale_payment_item_shipment](../data-types.md) object, and `value` is an object of type [rest_field_description](../data-types.md#rest_field_description) ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `paymentItemShipment` key with the description of the binding fields [(detailed description)](#result) ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **paymentItemShipment**
+[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the name of a [sale_payment_item_shipment](../data-types.md#sale_payment_item_shipment) binding field, and `value` is the field description in the [rest_field_description](../data-types.md#rest_field_description) format.
+
+You cannot change the payment or the shipment in an existing binding using [sale.paymentitemshipment.update](./sale-payment-item-shipment-update.md): the passed `paymentId` and `shipmentId` are ignored ||
+|#
+
+#### Field Description {#field-description}
+
+Each value in `paymentItemShipment` is a [rest_field_description](../data-types.md#rest_field_description) object with the following keys:
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **type**
+[`string`](../../data-types.md) | Field type: `integer`, `string`, or `datetime` ||
+|| **isRequired**
+[`boolean`](../../data-types.md) | `true` if the field is required when creating a binding ||
+|| **isReadOnly**
+[`boolean`](../../data-types.md) | `true` if the field value is set by the system and cannot be passed ||
+|| **isImmutable**
+[`boolean`](../../data-types.md) | `true` if the value can be passed only when creating a binding. The [sale.paymentitemshipment.update](./sale-payment-item-shipment-update.md) method silently ignores such fields ||
 |#
 
 ## Error Handling
@@ -288,8 +316,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error": "200040300010",
+    "error_description": "Access Denied"
 }
 ```
 
@@ -298,9 +326,8 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient permissions to read available payment item shipment binding fields ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200040300010` | Access Denied | No read access to the Online Store ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

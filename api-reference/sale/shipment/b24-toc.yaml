@@ -1,13 +1,13 @@
 title: Shipments
 href: index.md
-items: 
+items:
   - name: Overview of Methods
     href: index.md
   - name: Add Shipment
     href: sale-shipment-add.md
   - name: Update Shipment
     href: sale-shipment-update.md
-  - name: Get Shipment Field Values
+  - name: Get Shipment by ID
     href: sale-shipment-get.md
   - name: Get Shipment List
     href: sale-shipment-list.md

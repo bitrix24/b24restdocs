@@ -1,4 +1,4 @@
-# Get a list of bindings sale.paymentItemShipment.list
+# Get a List of Payment Bindings to Shipments sale.paymentitemshipment.list
 
 {% note tip "" %}
 
@@ -11,67 +11,86 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.paymentItemShipment.list` retrieves a list of payment bindings to shipments based on a filter.
+The method `sale.paymentitemshipment.list` returns a list of payment bindings to shipments based on a filter.
 
 ## Method Parameters
+
+{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **select**
-[`array`](../../data-types.md) | An array containing the list of fields to be selected (see fields of the [sale_payment_item_shipment](../data-types.md#sale_payment_item_shipment) object).
- 
-If not provided or an empty array is passed, all available fields of payment bindings to shipments will be selected. ||
+[`array`](../../data-types.md) | An array of fields to return. Available fields:
+- `id` — binding identifier
+- `paymentId` — payment identifier
+- `shipmentId` — shipment identifier
+- `xmlId` — external identifier of the binding
+- `dateInsert` — binding creation date
+
+If the parameter is not provided or an empty array is passed, all fields are returned.
+
+Unknown fields are silently skipped. If the array contains no known fields, the method returns all fields except `shipmentId` ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering the selected payment bindings to shipments in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
- 
-Possible values for `field` correspond to the fields of the [sale_payment_item_shipment](../data-types.md) object.
+[`object`](../../data-types.md) | An object for filtering bindings in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
+
+The available fields are the same as in `select`. Pass field names in camelCase: unknown fields and fields in uppercase, such as `PAYMENT_ID`, are silently skipped, and the method returns bindings without this condition.
+
+To select bindings by several values, pass an array: `{"paymentId": [1025, 1027]}`.
 
 An additional prefix can be assigned to the key to specify the filter behavior. Possible prefix values:
-
-- `=` — equals (works with arrays as well)
-- `%` — LIKE, substring search. The % symbol in the filter value does not need to be passed. The search looks for the substring in any position of the string.
-- `>` — greater than
-- `<` — less than
-- `!=` — not equal
-- `!%` — NOT LIKE, substring search. The % symbol in the filter value does not need to be passed. The search goes from both sides.
 - `>=` — greater than or equal to
+- `>` — greater than
 - `<=` — less than or equal to
-- `=%` — LIKE, substring search. The % symbol needs to be passed in the value. Examples: 
-    - `"mol%"` — searching for values starting with "mol"
-    - `"%mol"` — searching for values ending with "mol"
-    - `"%mol%"` — searching for values where "mol" can be in any position
-- `%=` — LIKE (see description above)
-- `!=%` — NOT LIKE, substring search. The % symbol needs to be passed in the value. Examples:
-    - `"mol%"` — searching for values not starting with "mol"
-    - `"%mol"` — searching for values not ending with "mol"
-    - `"%mol%"` — searching for values where the substring "mol" is not present in any position
-- `!%=` — NOT LIKE (see description above)
- ||
-|| **order**
-[`object`](../../data-types.md) | An object for sorting the selected payment bindings to shipments in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
- 
-Possible values for `field` correspond to the fields of the [sale_payment_item_shipment](../data-types.md) object.
- 
-Possible values for `order`:
+- `<` — less than
+- `%` — LIKE, substring search. The `%` symbol in the filter value does not need to be passed. The search looks for a substring at any position in the string
+- `=%` — LIKE, substring search. The `%` symbol needs to be passed in the value. Examples:
+    - `"bx_%"` — searches for values starting with `bx_`
+    - `"%_erp"` — searches for values ending with `_erp`
+    - `"%order%"` — searches for values where `order` can be at any position
+- `%=` — LIKE (similar to `=%`)
+- `!%` — NOT LIKE, substring search. The `%` symbol in the filter value does not need to be passed. The search goes from both sides
+- `!=%` — NOT LIKE, substring search. The `%` symbol needs to be passed in the value. Examples:
+    - `"bx_%"` — searches for values not starting with `bx_`
+    - `"%_erp"` — searches for values not ending with `_erp`
+    - `"%order%"` — searches for values where the substring `order` is not present at any position
+- `!%=` — NOT LIKE (similar to `!=%`)
+- `=` — equal, exact match (used by default)
+- `!=` — not equal
+- `!` — not equal
 
+Pass the `dateInsert` value in ISO 8601 format, for example `2026-11-30T22:00:00+01:00` ||
+|| **order**
+[`object`](../../data-types.md) | An object for sorting bindings in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
+
+The available fields are the same as in `select`. Unknown fields are silently skipped. By default, bindings are sorted by `id` in ascending order.
+
+Possible values for `order`:
 - `asc` — in ascending order
 - `desc` — in descending order
- ||
+
+The value is case-insensitive. Any other value returns the error `100` ||
 || **start**
 [`integer`](../../data-types.md) | This parameter is used to manage pagination.
- 
+
 The page size of results is always static: 50 records.
- 
-To select the second page of results, the value `50` must be passed. To select the third page of results, the value is `100`, and so on.
- 
+
+To select the second page of results, pass the value `50`. To select the third page of results, pass the value `100`, and so on.
+
 The formula for calculating the `start` parameter value:
- 
-`start = (N-1) * 50`, where `N` is the desired page number
- ||
+
+`start = (N-1) * 50`, where `N` is the desired page number.
+
+A value that is not a multiple of 50 is rounded down to the start of the page: `start: 20` returns the first page. A negative or non-numeric value also returns the first page ||
 |#
+
+{% note tip "" %}
+
+To retrieve the bindings of one payment, filter by `paymentId`; to retrieve the bindings of one shipment, filter by `shipmentId`. The [sale.payment.list](../payment/sale-payment-list.md) method returns the identifiers of order payments, and the [sale.shipment.list](../shipment/sale-shipment-list.md) method returns the identifiers of shipments.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -85,7 +104,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","shipmentId","paymentId","xmlId","dateInsert"],"filter":{"paymentId":1025,"shipmentId":2467},"order":{"id":"desc"}}' \
+    -d '{"select":["id","shipmentId","paymentId","xmlId","dateInsert"],"filter":{"paymentId":1025},"order":{"shipmentId":"desc"},"start":0}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paymentitemshipment.list
     ```
 
@@ -95,7 +114,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","shipmentId","paymentId","xmlId","dateInsert"],"filter":{"paymentId":1025,"shipmentId":2467},"order":{"id":"desc"},"auth":"**put_access_token_here**"}' \
+    -d '{"select":["id","shipmentId","paymentId","xmlId","dateInsert"],"filter":{"paymentId":1025},"order":{"shipmentId":"desc"},"start":0,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paymentitemshipment.list
     ```
 
@@ -115,7 +134,7 @@ The formula for calculating the `start` parameter value:
         id: number
         shipmentId: number
         paymentId: number
-        xmlId: string
+        xmlId: string | null
         dateInsert: ISODate | null
       }[]
     }
@@ -138,10 +157,9 @@ The formula for calculating the `start` parameter value:
           ],
           filter: {
             paymentId: 1025,
-            shipmentId: 2467,
           },
           order: {
-            id: 'desc',
+            shipmentId: 'desc',
           },
           start: 0,
         },
@@ -189,10 +207,9 @@ The formula for calculating the `start` parameter value:
               ],
               filter: {
                 paymentId: 1025,
-                shipmentId: 2467,
               },
               order: {
-                id: 'desc',
+                shipmentId: 'desc',
               },
               start: 0,
             },
@@ -219,6 +236,8 @@ The formula for calculating the `start` parameter value:
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
@@ -233,15 +252,85 @@ The formula for calculating the `start` parameter value:
             ],
             filter={
                 "paymentId": 1025,
-                "shipmentId": 2467,
             },
             order={
-                "id": "desc",
+                "shipmentId": "desc",
             },
-            start='1713172802.193215',
+            start=0,
         ).response
         result = bitrix_response.result
         print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.paymentitemshipment.list(
+            select=[
+                "id",
+                "shipmentId",
+                "paymentId",
+                "xmlId",
+                "dateInsert",
+            ],
+            filter={
+                "paymentId": 1025,
+            },
+            order={
+                "shipmentId": "desc",
+            },
+        ).as_list().response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list_fast`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.paymentitemshipment.list(
+            select=[
+                "id",
+                "shipmentId",
+                "paymentId",
+                "xmlId",
+                "dateInsert",
+            ],
+            filter={
+                "paymentId": 1025,
+            },
+        ).as_list_fast(descending=True).response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
@@ -272,15 +361,15 @@ The formula for calculating the `start` parameter value:
                         'dateInsert',
                     ],
                     'filter' => [
-                        'paymentId'  => 1025,
-                        'shipmentId' => 2467,
+                        'paymentId' => 1025,
                     ],
                     'order' => [
-                        'id' => 'desc',
+                        'shipmentId' => 'desc',
                     ],
+                    'start' => 0,
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
@@ -295,21 +384,21 @@ The formula for calculating the `start` parameter value:
 
     ```js
     BX24.callMethod(
-        "sale.paymentitemshipment.list", {
-            "select": [
-                "id",
-                "shipmentId",
-                "paymentId",
-                "xmlId",
-                "dateInsert",
+        'sale.paymentitemshipment.list', {
+            select: [
+                'id',
+                'shipmentId',
+                'paymentId',
+                'xmlId',
+                'dateInsert',
             ],
-            "filter": {
-                "paymentId": 1025,
-                "shipmentId": 2467,
+            filter: {
+                paymentId: 1025,
             },
-            "order": {
-                "id": "desc",
-            }
+            order: {
+                shipmentId: 'desc',
+            },
+            start: 0
         },
         function(result) {
             if (result.error()) {
@@ -338,11 +427,11 @@ The formula for calculating the `start` parameter value:
             ],
             'filter' => [
                 'paymentId' => 1025,
-                'shipmentId' => 2467,
             ],
             'order' => [
-                'id' => 'desc',
-            ]
+                'shipmentId' => 'desc',
+            ],
+            'start' => 0,
         ]
     );
 
@@ -358,12 +447,12 @@ The formula for calculating the `start` parameter value:
     res, err := client.Core().Call(ctx, "sale.paymentitemshipment.list", b24.Params{
     	"select": []string{"id", "shipmentId", "paymentId", "xmlId", "dateInsert"},
     	"filter": b24.Params{
-    		"paymentId":  1025,
-    		"shipmentId": 2467,
+    		"paymentId": 1025,
     	},
     	"order": b24.Params{
-    		"id": "desc",
+    		"shipmentId": "desc",
     	},
+    	"start": 0,
     }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("sale.paymentitemshipment.list: %w", err)
@@ -401,22 +490,31 @@ HTTP status: **200**
     "result": {
         "paymentItemsShipment": [
             {
-                "dateInsert": "2024-04-11T16:59:21+02:00",
-                "id": 1180,
+                "dateInsert": "2026-12-10T09:28:20+01:00",
+                "id": 1183,
                 "paymentId": 1025,
-                "shipmentId": 2467,
-                "xmlId": "bx_6617fac9afe1e"
+                "shipmentId": 2472,
+                "xmlId": "bx_6b1a62a4c0417"
+            },
+            {
+                "dateInsert": "2026-12-10T09:27:56+01:00",
+                "id": 1181,
+                "paymentId": 1025,
+                "shipmentId": 2471,
+                "xmlId": "erp-shipment-2471-v2"
             }
         ]
     },
-    "total": 1,
+    "total": 2,
     "time": {
-        "start": 1713172802.193215,
-        "finish": 1713172802.464073,
-        "duration": 0.2708580493927002,
-        "processing": 0.018366098403930664,
-        "date_start": "2024-04-15T12:20:02+02:00",
-        "date_finish": "2024-04-15T12:20:02+02:00"
+        "start": 1796891340.112145,
+        "finish": 1796891340.364073,
+        "duration": 0.2519280910491943,
+        "processing": 0,
+        "date_start": "2026-12-10T09:29:00+01:00",
+        "date_finish": "2026-12-10T09:29:00+01:00",
+        "operating_reset_at": 1796891940,
+        "operating": 0
     }
 }
 ```
@@ -429,11 +527,15 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | The root element of the response ||
 || **paymentItemsShipment**
-[`sale_payment_item_shipment[]`](../data-types.md) | An array of objects containing information about the selected payment bindings to shipments ||
+[`sale_payment_item_shipment[]`](../data-types.md#sale_payment_item_shipment) | An array of objects with the data of payment bindings to shipments:
+- each object contains the fields from `select`
+- if no matching bindings are found, the array is empty ||
 || **total**
-[`integer`](../../data-types.md) | The total number of records found ||
+[`integer`](../../data-types.md) | The total number of bindings found ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next page. Returned if more records are found than fit on the current page ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -442,8 +544,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error": "100",
+    "error_description": "Invalid order \"WRONG\""
 }
 ```
 
@@ -452,14 +554,19 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient rights to read the elements of the shipment's tabular part ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Invalid order "WRONG" | The sort direction passed in `order` is other than `asc` and `desc`. The text includes the passed value in uppercase ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {filter}. Should be value of type array. | A value other than an object was passed in `filter`. The text includes the passed value ||
+|| `400` | `100` | Invalid value {id} to match with parameter {select}. Should be value of type array. | A value other than an array was passed in `select` ||
+|| `400` | `100` | Invalid value {id} to match with parameter {order}. Should be value of type array. | A value other than an object was passed in `order` ||
+|| `400` | `200040300010` | Access Denied | No read access to the Online Store ||
 |#
+
+A value of an unsuitable type in `filter`, for example `{"paymentId": "abc"}`, does not cause an error: the method returns an empty list.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./sale-payment-item-shipment-add.md)

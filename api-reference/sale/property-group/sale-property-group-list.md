@@ -11,44 +11,67 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.propertygroup.list` retrieves a list of property groups.
+The method `sale.propertygroup.list` retrieves a list of property groups with filtering, sorting, and pagination.
 
 ## Method Parameters
+
+{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **select**
-[`array`](../../data-types.md) | An array of fields to select (see fields of the [sale_order_property_group](../data-types.md) object).
+[`array`](../../data-types.md) | An array of fields to return. Available fields:
+- `id` — group identifier
+- `name` — group name
+- `personTypeId` — payer type identifier
+- `sort` — display order of the group
 
-If the array is not provided or is empty, all available fields of property groups will be selected.
-||
+If the parameter is not passed, is an empty array, or the array contains no known fields, all fields are returned ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering the selected property groups in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
+[`object`](../../data-types.md) | An object for filtering property groups in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
 
-Possible values for `field` correspond to the fields of the [sale_order_property_group](../data-types.md) object.
+The available fields are the same as in `select`. Pass field names in camelCase: unknown fields and uppercase fields, for example `PERSON_TYPE_ID`, are silently skipped, and the method returns groups without this condition.
 
-An additional prefix can be specified for the key to clarify the filter behavior. Possible prefix values:
-- `+` — filtering by the exact value of the specified field; this also includes elements where the field value is undefined (NULL)
+A prefix can be set for the key to clarify the filter behavior:
+- no prefix — equal, exact match
+- `!` — not equal
 - `>=` — greater than or equal to
 - `>` — greater than
 - `<=` — less than or equal to
 - `<` — less than
-- `%` — LIKE, substring search. The % symbol in the filter value does not need to be passed. The search looks for a substring at any position in the string
-- `!=` — not equal
-- `!` — not equal
-||
-|| **order**
-[`object`](../../data-types.md) | An object for sorting the selected property groups in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
+- `@` — in the list, the value is passed as an array
+- `!@` — not in the list, the value is passed as an array
+- `%` — contains a substring, case-insensitive, the `%` symbol does not need to be passed in the value
+- `+` — equal or the value is not set (`null`)
 
-Possible values for `field` correspond to the fields of the [sale_order_property_group](../data-types.md) object.
+Other prefixes, for example `!=`, `~`, `=%`, `><`, are not supported: the condition is silently skipped. The `!%` prefix works as `%`, the negation is not applied ||
+|| **order**
+[`object`](../../data-types.md) | An object for sorting property groups in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
+
+The available fields are the same as in `select`. By default, sorting is by `id` in ascending order.
 
 Possible values for `order`:
 - `asc` — in ascending order
 - `desc` — in descending order
-||
+
+Unknown fields are silently skipped. Any value other than `asc` sorts in descending order without an error. If `order` or `filter` is not passed as an object, the parameter is silently ignored ||
+|| **start**
+[`integer`](../../data-types.md) | This parameter is used to manage pagination.
+
+The page size of results is always static: 50 records.
+
+To select the second page of results, pass the value `50`. To select the third page of results, pass `100`, and so on.
+
+The formula for calculating the `start` parameter value:
+
+`start = (N-1) * 50`, where `N` is the desired page number.
+
+The value for the next page is returned in the `next` field of the response. If the response has no `next` field, the current page is the last one.
+
+A value that is not a multiple of 50 is rounded down to the start of the page: `start = 70` returns the second page. With `start = -1`, the method returns the first 50 records without calculating `total` ||
 |#
 
 ## Code Examples
@@ -59,21 +82,21 @@ Possible values for `order`:
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","name","personTypeId","sort"],"filter":{">=id":14},"order":{"name":"asc","id":"desc"}}' \
+    -d '{"select":["id","name","personTypeId","sort"],"filter":{"personTypeId":7},"order":{"name":"asc","id":"desc"},"start":0}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.propertygroup.list
     ```
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","name","personTypeId","sort"],"filter":{">=id":14},"order":{"name":"asc","id":"desc"},"auth":"**put_access_token_here**"}' \
+    -d '{"select":["id","name","personTypeId","sort"],"filter":{"personTypeId":7},"order":{"name":"asc","id":"desc"},"start":0,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.propertygroup.list
     ```
 
@@ -91,7 +114,7 @@ Possible values for `order`:
       id: number
       name: string
       personTypeId: number
-      sort: number
+      sort: number | null
     }
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
@@ -110,7 +133,7 @@ Possible values for `order`:
         params: {
           select: ['id', 'name', 'personTypeId', 'sort'],
           filter: {
-            '>=id': 14,
+            personTypeId: 7,
           },
           order: {
             name: 'asc',
@@ -155,7 +178,7 @@ Possible values for `order`:
             params: {
               select: ['id', 'name', 'personTypeId', 'sort'],
               filter: {
-                '>=id': 14,
+                personTypeId: 7,
               },
               order: {
                 name: 'asc',
@@ -186,6 +209,8 @@ Possible values for `order`:
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
@@ -198,15 +223,86 @@ Possible values for `order`:
                 "sort",
             ],
             filter={
-                ">=id": 14,
+                "personTypeId": 7,
             },
             order={
                 "name": "asc",
                 "id": "desc",
             },
+            start=0,
         ).response
         result = bitrix_response.result
         print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.propertygroup.list(
+            select=[
+                "id",
+                "name",
+                "personTypeId",
+                "sort",
+            ],
+            filter={
+                "personTypeId": 7,
+            },
+            order={
+                "name": "asc",
+                "id": "desc",
+            },
+        ).as_list().response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list_fast`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.propertygroup.list(
+            select=[
+                "id",
+                "name",
+                "personTypeId",
+                "sort",
+            ],
+            filter={
+                "personTypeId": 7,
+            },
+        ).as_list_fast(descending=True).response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
@@ -231,12 +327,13 @@ Possible values for `order`:
                 [
                     'select' => ['id', 'name', 'personTypeId', 'sort'],
                     'filter' => [
-                        '>=id' => 14,
+                        'personTypeId' => 7,
                     ],
                     'order' => [
                         'name' => 'asc',
                         'id'   => 'desc',
                     ],
+                    'start' => 0,
                 ]
             );
     
@@ -261,12 +358,13 @@ Possible values for `order`:
         "sale.propertygroup.list", {
             "select": ["id", "name", "personTypeId", "sort"],
             "filter": {
-                ">=id": 14,
+                "personTypeId": 7,
             },
             "order": {
                 "name": "asc",
                 "id": "desc",
-            }
+            },
+            "start": 0
         },
         function(result) {
             if (result.error()) {
@@ -287,11 +385,12 @@ Possible values for `order`:
         'sale.propertygroup.list',
         [
             'select' => ['id', 'name', 'personTypeId', 'sort'],
-            'filter' => ['>=id' => 14],
+            'filter' => ['personTypeId' => 7],
             'order' => [
                 'name' => 'asc',
                 'id' => 'desc',
-            ]
+            ],
+            'start' => 0,
         ]
     );
 
@@ -307,12 +406,13 @@ Possible values for `order`:
     res, err := client.Core().Call(ctx, "sale.propertygroup.list", b24.Params{
     	"select": []string{"id", "name", "personTypeId", "sort"},
     	"filter": b24.Params{
-    		">=id": 14,
+    		"personTypeId": 7,
     	},
     	"order": b24.Params{
     		"name": "asc",
     		"id":   "desc",
     	},
+    	"start": 0,
     }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("sale.propertygroup.list: %w", err)
@@ -328,7 +428,7 @@ Possible values for `order`:
     	ID           b24.ID `json:"id"`
     	Name         string `json:"name"`
     	PersonTypeID b24.ID `json:"personTypeId"`
-    	Sort         int    `json:"sort"`
+    	Sort         *int   `json:"sort"`
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -349,27 +449,29 @@ HTTP status: **200**
     "result": {
         "propertyGroups": [
             {
-                "id": 18,
-                "name": "New property group 2",
-                "personTypeId": 3,
-                "sort": 100
+                "id": 14,
+                "name": "Company Information",
+                "personTypeId": 7,
+                "sort": 300
             },
             {
-                "id": 14,
-                "name": "New property group 1",
-                "personTypeId": 3,
-                "sort": 100
+                "id": 15,
+                "name": "Contact Information",
+                "personTypeId": 7,
+                "sort": 400
             }
         ]
     },
     "total": 2,
     "time": {
-        "start": 1711544498.747502,
-        "finish": 1711544498.987554,
-        "duration": 0.2400519847869873,
-        "processing": 0.010115861892700195,
-        "date_start": "2024-03-27T16:01:38+02:00",
-        "date_finish": "2024-03-27T16:01:38+02:00"
+        "start": 1796891328,
+        "finish": 1796891328.632952,
+        "duration": 0.6329519748687744,
+        "processing": 0,
+        "date_start": "2026-12-10T09:28:48+01:00",
+        "date_finish": "2026-12-10T09:28:48+01:00",
+        "operating_reset_at": 1796891880,
+        "operating": 0
     }
 }
 ```
@@ -382,9 +484,17 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **propertyGroups**
-[`sale_order_property_group[]`](../data-types.md) | Array of objects containing information about the selected property groups ||
+[`sale_order_property_group[]`](../data-types.md#sale_order_property_group) | Array of objects with property group data. Specifics:
+- each object contains the fields from `select`
+- if nothing is found, the array is empty
+- the list may contain groups of payer types that no longer exist in [sale.persontype.list](../person-type/sale-person-type-list.md)
+- to filter groups whose `sort` is returned as `null`, pass `"sort": 0` in the filter ||
+|| **total**
+[`integer`](../../data-types.md) | Total number of groups found. Not returned when `start = -1` ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next page. Returned only if more records are found than returned in the response ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -393,8 +503,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error": "200040300010",
+    "error_description": "Access Denied"
 }
 ```
 
@@ -403,9 +513,9 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient rights to read property groups ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Internal server error. | `select` is a string instead of an array ||
+|| `400` | `200040300010` | Access Denied | No permission to read data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

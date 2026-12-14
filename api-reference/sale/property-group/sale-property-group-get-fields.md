@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.propertygroup.getFields` retrieves the available fields of property groups.
+The method `sale.propertygroup.getFields` retrieves the description of property group fields: type, whether the field is required, and whether it can be modified.
 
 No parameters.
 
@@ -25,7 +25,7 @@ No parameters.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -35,7 +35,7 @@ No parameters.
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -248,12 +248,14 @@ HTTP status: **200**
         }
     },
     "time": {
-        "start": 1711455574.780152,
-        "finish": 1711455574.977252,
-        "duration": 0.19709992408752441,
-        "processing": 0.002568960189819336,
-        "date_start": "2024-03-26T15:19:34+02:00",
-        "date_finish": "2024-03-26T15:19:34+02:00"
+        "start": 1796891221,
+        "finish": 1796891221.511099,
+        "duration": 0.511099100112915,
+        "processing": 0,
+        "date_start": "2026-12-10T09:27:01+01:00",
+        "date_finish": "2026-12-10T09:27:01+01:00",
+        "operating_reset_at": 1796891820,
+        "operating": 0
     }
 }
 ```
@@ -264,11 +266,37 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **propertyGroup**
-[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the identifier of the object [sale_order_property_group](../data-types.md), and `value` is an object of type [rest_field_description](../../data-types.md) ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `propertyGroup` key — the description of property group fields [(detailed description)](#result) ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **propertyGroup**
+[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the name of a property group field [sale_order_property_group](../data-types.md#sale_order_property_group), and `value` is the field description in the [rest_field_description](../data-types.md#rest_field_description) format.
+
+For `personTypeId`, the `isImmutable` flag is `false`, but you cannot change the payer type with the [sale.propertygroup.update](./sale-property-group-update.md) method: the passed value is ignored ||
+|#
+
+#### Field Description {#field-description}
+
+Each value in `propertyGroup` is a [rest_field_description](../data-types.md#rest_field_description) object with the following keys:
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **type**
+[`string`](../../data-types.md) | Field data type. For property group fields, the value is `integer` or `string` ||
+|| **isRequired**
+[`boolean`](../../data-types.md) | `true` if the field must be passed to `add` and `update` ||
+|| **isReadOnly**
+[`boolean`](../../data-types.md) | `true` if the value is generated automatically and is not passed to `add` and `update` ||
+|| **isImmutable**
+[`boolean`](../../data-types.md) | `true` if the value is set on creation and does not change on update ||
 |#
 
 ## Error Handling
@@ -277,8 +305,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error": "200040300010",
+    "error_description": "Access Denied"
 }
 ```
 
@@ -287,9 +315,8 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient permissions to read available fields of property groups ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200040300010` | Access Denied | No permission to read data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

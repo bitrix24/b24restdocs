@@ -9,36 +9,46 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-When creating a [shipping property](../shipment-property/index.md), you can immediately set values. In an order, there are three books that need to be shipped to different addresses. Create a shipping property called "Delivery Address" with three values. If the delivery address changes, update the shipping property value using the `sale.shipmentpropertyvalue.*` methods.
+A shipment property value is the data of a specific shipment for one [shipment property](../shipment-property/index.md), for example, a comment for the courier or the delivery floor. A property defines a field for all shipments, and a value stores what is filled in for one shipment. The `sale.shipmentpropertyvalue.*` methods retrieve, set, clear, and delete such values.
 
 > Quick navigation: [all methods](#all-methods)
->
-> User documentation: [Online Store: Personal Account](https://helpdesk.bitrix24.com/open/26006727/)
 
-## Linking Shipping Property Values to Other Objects
+## Relationship with Other Objects
 
-**Shipments.** Specify the shipment ID. You can obtain a list of IDs using the [sale.shipment.list](../shipment/sale-shipment-list.md) method.
+A value links a shipment and a shipment property. The value fields are described in the [sale_shipment_property_value](../data-types.md#sale_shipment_property_value) reference.
 
-**Shipping Properties.** Create shipping properties using the [sale.shipmentproperty.*](../shipment-property/index.md) methods.
+**Shipment.** A value belongs to one shipment, the `shipmentId` field. In the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) method, the shipment ID is passed in `fields.shipment.id`. You can retrieve it using the [sale.shipment.list](../shipment/sale-shipment-list.md) method with a filter by `orderId`.
+
+**Shipment property.** A value relates to one property, the `shipmentPropsId` field. Properties are created and configured using the [sale.shipmentproperty.*](../shipment-property/index.md) methods, and [sale.shipmentproperty.list](../shipment-property/sale-shipment-property-list.md) returns the list with identifiers.
+
+**Order.** A shipment belongs to an order. Property values of the order itself are a different object, handled by the [sale.propertyvalue.*](../property-value/index.md) methods.
 
 ## How to Get Started
 
 1. Retrieve the shipment ID using [sale.shipment.list](../shipment/sale-shipment-list.md).
-2. Retrieve the shipment property ID using [sale.shipmentproperty.list](../shipment-property/sale-shipment-property-list.md).
-3. Change property values using [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md).
-4. Check values using [sale.shipmentpropertyvalue.get](./sale-shipment-property-value-get.md) or [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md).
+2. Retrieve the current shipment property values using [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) with the filter `{"@shipmentId": [4120]}`, where `4120` is the shipment ID. The response contains the `shipmentPropsId` of each property.
+3. Set new values using [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md): pass the shipment ID and `shipmentPropsId` + `value` pairs.
+4. Check a single value by its `id` using [sale.shipmentpropertyvalue.get](./sale-shipment-property-value-get.md).
+
+## Value Format
+
+The `value` format depends on the shipment property type, the `type` and `multiple` fields in the [sale.shipmentproperty.get](../shipment-property/sale-shipment-property-get.md) response. What to pass for each type is described in the [Value Format](./sale-shipment-property-value-modify.md#value) table.
+
+## Limitations and Specifics
+
+Values are created automatically when a shipment is created, one for each property applicable to the shipment. There is no separate `add` method. The specifics of updating, deleting, and paginating are described on the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md), [sale.shipmentpropertyvalue.delete](./sale-shipment-propertyvalue-delete.md), and [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) pages.
 
 ## Overview of Methods {#all-methods}
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the methods: administrator
+> Who can execute the methods: retrieve values and the field description — a user with access to the Online Store, update and delete values — a user with permission to modify data in the Online Store
 
 #| 
 || **Method** | **Description** ||
-|| [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) | Updates the shipping property values ||
-|| [sale.shipmentpropertyvalue.get](./sale-shipment-property-value-get.md) | Returns the shipping property values ||
-|| [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) | Returns a list of shipping property values ||
-|| [sale.shipmentpropertyvalue.delete](./sale-shipment-propertyvalue-delete.md) | Deletes shipping property values ||
-|| [sale.shipmentpropertyvalue.getFields](./sale-shipment-property-value-get-fields.md) | Returns available fields for shipping property values ||
+|| [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) | Updates shipment property values ||
+|| [sale.shipmentpropertyvalue.get](./sale-shipment-property-value-get.md) | Returns a shipment property value by ID ||
+|| [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) | Returns a list of shipment property values ||
+|| [sale.shipmentpropertyvalue.delete](./sale-shipment-propertyvalue-delete.md) | Deletes a shipment property value ||
+|| [sale.shipmentpropertyvalue.getFields](./sale-shipment-property-value-get-fields.md) | Returns the description of shipment property value fields ||
 |#

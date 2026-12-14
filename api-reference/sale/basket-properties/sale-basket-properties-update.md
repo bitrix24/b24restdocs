@@ -1,4 +1,4 @@
-# Change the property of the basket item sale.basketproperties.update
+# Update a Basket Item Property sale.basketproperties.update
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.basketproperties.update` modifies the property for an item (position) in the basket of an order.
+The method `sale.basketproperties.update` modifies a basket item property in an order.
 
 ## Method Parameters
 
@@ -23,47 +23,39 @@ The method `sale.basketproperties.update` modifies the property for an item (pos
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_basket_item_property.id`](../data-types.md#sale_basket_item_property) | Identifier of the basket item (position) property.
-Can be retrieved using the [`sale.basketproperties.list`](./sale-basket-properties-list.md) method ||
+[`sale_basket_item_property.id`](../data-types.md#sale_basket_item_property) | Identifier of the basket item property. It is returned by the [sale.basketproperties.add](./sale-basket-properties-add.md) method, and you can find a property using the [sale.basketproperties.list](./sale-basket-properties-list.md) method ||
 || **fields***
-[`object`](../../data-types.md) | Values of the fields to be modified (detailed description is provided [below](#parametr-fields)) for the basket item (position) property:
-
-```js
-fields: {
-    name: "value",
-    value: "value",
-    code: "value",
-    sort: "value",
-    xmlId: "value",
-}
-```
- ||
+[`object`](../../data-types.md) | New values of the property fields: `name`, `value`, `code`, `sort`, `xmlId` [(detailed description)](#parametr-fields) ||
 |#
 
 ### Parameter fields {#parametr-fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
-Pass the `name`, `value`, and `code` fields in every call, even if you change only one of them. String fields store up to 255 characters: Bitrix24 truncates a longer value without an error.
-
 #|
 || **Name**
 `type` | **Description** ||
 || **name***
-[`string`](../../data-types.md) | Name of the property ||
+[`string`](../../data-types.md) | Name of the property, up to 255 characters ||
 || **value***
-[`string`](../../data-types.md) | Value of the property ||
+[`string`](../../data-types.md) | Value of the property, up to 255 characters ||
 || **code***
-[`string`](../../data-types.md) | Symbolic code of the property ||
+[`string`](../../data-types.md) | Symbolic code of the property, up to 255 characters ||
 || **sort**
-[`integer`](../../data-types.md) | Position in the list of properties ||
+[`integer`](../../data-types.md) | Sort order of the property within the item. If it is not passed, the value does not change. A non-numeric value, for example `"abc"`, is saved as `0` ||
 || **xmlId**
-[`string`](../../data-types.md) | External code of the property ||
+[`string`](../../data-types.md) | External code of the property, up to 255 characters. If it is not passed, the value does not change ||
 |#
+
+{% note tip "" %}
+
+Pass the `name`, `value`, and `code` fields in every call, even if you change only one of them. You can omit the `sort` and `xmlId` fields: the method retains their previous values. Bitrix24 truncates strings longer than 255 characters without an error, while the method response returns the full value.
+
+{% endnote %}
 
 {% note warning "" %}
 
-A property cannot be moved to another basket item. If you pass a new `basketId` in `fields`, the method returns no error, but the property stays with the previous item. To make the property appear for the right item, delete it with the [sale.basketproperties.delete](./sale-basket-properties-delete.md) method and create it again with the [sale.basketproperties.add](./sale-basket-properties-add.md) method.
+A property cannot be moved to another basket item. If you pass the `basketId` field in `fields`, the method returns no error, but the property stays with the previous item. To make the property appear for the right item, delete it with the [sale.basketproperties.delete](./sale-basket-properties-delete.md) method and create it again with the [sale.basketproperties.add](./sale-basket-properties-add.md) method.
 
 {% endnote %}
 
@@ -75,7 +67,7 @@ A property cannot be moved to another basket item. If you pass a new `basketId` 
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -85,7 +77,7 @@ A property cannot be moved to another basket item. If you pass a new `basketId` 
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -122,7 +114,7 @@ A property cannot be moved to another basket item. If you pass a new `basketId` 
         params: {
           id: 17,
           fields: {
-            name: 'Articul',
+            name: 'Article',
             value: '123-456-789',
             code: 'ARTICUL',
           },
@@ -159,7 +151,7 @@ A property cannot be moved to another basket item. If you pass a new `basketId` 
             params: {
               id: 17,
               fields: {
-                name: 'Articul',
+                name: 'Article',
                 value: '123-456-789',
                 code: 'ARTICUL',
               },
@@ -215,6 +207,7 @@ A property cannot be moved to another basket item. If you pass a new `basketId` 
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -324,6 +317,7 @@ A property cannot be moved to another basket item. If you pass a new `basketId` 
     	Name     string `json:"name"`
     	Sort     int    `json:"sort"`
     	Value    string `json:"value"`
+    	XmlID    string `json:"xmlId"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -347,18 +341,18 @@ HTTP status: **200**
             "name": "Article",
             "sort": 100,
             "value": "123-456-789",
-            "xmlId": "bx_662a44cff2b81"
+            "xmlId": "bx_6b1a627972130"
         }
     },
-    "total": 1,
     "time": {
-        "start": 1714049553.754992,
-        "finish": 1714049555.158799,
-        "duration": 1.4038069248199463,
-        "processing": 0.67576003074646,
-        "date_start": "2024-04-25T14:52:33+02:00",
-        "date_finish": "2024-04-25T14:52:35+02:00",
-        "operating": 0
+        "start": 1796891328,
+        "finish": 1796891328.437055,
+        "duration": 0.4370551109313965,
+        "processing": 0,
+        "date_start": "2026-12-10T09:28:48+01:00",
+        "date_finish": "2026-12-10T09:28:48+01:00",
+        "operating_reset_at": 1796891880,
+        "operating": 0.2256031036376953
     }
 }
 ```
@@ -369,13 +363,19 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **basketProperty**
-[`sale_basket_item_property`](../data-types.md#sale_basket_item_property) | Object with data of the modified basket item (position) property ||
-|| **total**
-[`integer`](../../data-types.md) | Number of processed records ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `basketProperty` key [(detailed description)](#result) ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **basketProperty**
+[`sale_basket_item_property`](../data-types.md#sale_basket_item_property) | Object with the data of the basket item property after the update:
+- `sort` — always returned: the passed value or the previously saved one ||
 |#
 
 ## Error Handling
@@ -394,13 +394,13 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `0` | `Required fields: name, code` — the required fields `name`, `value`, or `code` are not passed in `fields`. The names of the missing fields are listed in `error_description` ||
-|| `200240400003` | `basket property is not exists` — there is no property with this `id` ||
-|| `100` | `Could not find value for parameter {fields}` — the `fields` parameter is not passed ||
-|| `100` | `Bitrix\Sale\BasketPropertyItem constructor must be is public` — the `id` parameter is not passed ||
-|| `200040300020` | `Access Denied` — insufficient rights to modify ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Required fields: name, value, code | Required fields are missing in `fields`. The text lists only the missing fields, for example `Required fields: name, code` ||
+|| `400` | `200240400003` | basket property is not exists | There is no property with this `id`, or `id` is not a number ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store ||
+|| `400` | Order error code, for example `SALE_EVENT_ON_BEFORE_ORDER_SAVED_ERROR` | Order save error text | Bitrix24 failed to save the order that contains the item: for example, an event handler canceled the save. Described based on the method source code ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

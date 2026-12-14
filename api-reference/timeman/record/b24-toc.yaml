@@ -3,15 +3,19 @@ href: index.md
 items:  
   - name: Overview of Methods  
     href: index.md  
+  - name: Retrieve a Time Tracking Record  
+    href: timeman-worktimerecord-get.md  
   - name: Retrieve a List of Time Tracking Records  
+    href: timeman-worktimerecord-list.md  
+  - name: Retrieve a List of Time Tracking Records v 3.0  
     href: timeman-record-list.md  
-  - name: Retrieve a List of Workday Comments  
+  - name: Retrieve a List of Workday Comments v 3.0  
     href: timeman-record-comment-list.md  
-  - name: Retrieve a List of Time Tracking Record Fields  
+  - name: Retrieve a List of Time Tracking Record Fields v 3.0  
     href: timeman-record-field-list.md  
-  - name: Retrieve a Time Tracking Record Field  
+  - name: Retrieve a Time Tracking Record Field v 3.0  
     href: timeman-record-field-get.md  
-  - name: Retrieve a List of Workday Comment Fields  
+  - name: Retrieve a List of Workday Comment Fields v 3.0  
     href: timeman-record-comment-field-list.md  
-  - name: Retrieve a Workday Comment Field  
+  - name: Retrieve a Workday Comment Field v 3.0  
     href: timeman-record-comment-field-get.md  

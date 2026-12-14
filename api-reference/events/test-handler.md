@@ -68,7 +68,7 @@ Bitrix24 sends the event as a POST request, so the data ends up in `$_REQUEST`. 
 
 {% note warning "" %}
 
-The handler records the entire request, including the `auth` block with the application tokens, and the `log` folder sits in the web directory next to `handler.php`. Close the folder to external access before the first `event.test` call — otherwise the tokens are publicly available from the very first event. Use this code only for a one-time check: delete the files from the `log` folder right after it. Do not write tokens to the log in a production handler.
+The handler records the entire request, including the `auth` block with the application tokens, and the `log` folder sits in the web directory next to `handler.php`. Close the folder to external access before the first `event.test` call — otherwise the tokens are publicly available from the very first event. For example, on Apache put an `.htaccess` file with the line `Require all denied` in the `log` folder; on nginx deny access to it with the `deny all` directive in a `location` block. Use this code only for a one-time check: delete the files from the `log` folder right after it. Do not write tokens to the log in a production handler.
 
 {% endnote %}
 
@@ -133,7 +133,7 @@ The SDK tabs assume an already-created client. Read how to initialize it in the 
 
     ```html
     <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@2/dist/umd/index.min.js"></script>
     <script>
       async function bindEvent() {
         try {
@@ -206,7 +206,7 @@ The SDK tabs assume an already-created client. Read how to initialize it in the 
 
 {% endlist %}
 
-A successful registration returns `true`.
+A successful registration returns `true`. Register the handler once: a repeated call with the same event-URL pair returns the `Handler already binded` error. In the JS (UMD) example, the registration runs every time the application is opened, so check the subscriptions with the [event.get](./event-get.md) method before it.
 
 ```json
 {
@@ -268,7 +268,7 @@ In the example, the `any` parameter with the value `data` is used as a test valu
 
     ```html
     <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@2/dist/umd/index.min.js"></script>
     <script>
       async function testEvent() {
         try {
@@ -346,11 +346,72 @@ A successful call to the `event.test` method returns `1`. The response confirms 
 }
 ```
 
+## What the Handler Receives
+
+Data is transmitted as a POST request {.b24-info}
+
+Bitrix24 sends the request with the `application/x-www-form-urlencoded` content type, and all values arrive as strings. The example below shows the same structure in JSON format.
+
+```json
+{
+    "event": "ONAPPTEST",
+    "event_handler_id": "1",
+    "data": {
+        "QUERY": {
+            "any": "data"
+        },
+        "LANGUAGE_ID": "en"
+    },
+    "ts": "1573120286",
+    "auth": {
+        "access_token": "s6p6eclrvim6da22ft9ch94ekreb52lv",
+        "expires_in": "3600",
+        "scope": "crm",
+        "domain": "some-domain.bitrix24.com",
+        "server_endpoint": "https://oauth.bitrix.info/rest/",
+        "status": "L",
+        "client_endpoint": "https://some-domain.bitrix24.com/rest/",
+        "member_id": "d897063e1ce7c5eb9f04b9751eef5915",
+        "application_token": "51856fefc120afa4b628cc82d3935cce"
+    }
+}
+```
+
+#|
+|| **Parameter**
+`type` | **Description** ||
+|| **event**
+[`string`](../data-types.md) | Symbolic code of the event — `ONAPPTEST` ||
+|| **event_handler_id**
+[`integer`](../data-types.md) | Identifier of the subscription that Bitrix24 assigned when the handler was registered. It is not returned over REST — use it as a label in the logs to tell subscriptions apart ||
+|| **data**
+[`object`](../data-types.md) | Event data.
+
+The structure is described [below](#data) ||
+|| **ts**
+[`timestamp`](../data-types.md) | Date and time the event was sent from the queue, in Unix format, in seconds ||
+|| **auth**
+[`object`](../data-types.md) | Authorization parameters and data about the Bitrix24 account the event came from. The `scope` value is the list of the application's scopes; the `ONAPPTEST` event does not require a separate scope.
+
+The structure is described in the article [{#T}](./index.md#auth) ||
+|#
+
+### The data Parameter {#data}
+
+#|
+|| **Parameter**
+`type` | **Description** ||
+|| **QUERY**
+[`object`](../data-types.md) | Parameters passed to the `event.test` call, unchanged. In the example this is `any` with the value `data` ||
+|| **LANGUAGE_ID**
+[`string`](../data-types.md) | Language code of the Bitrix24 account the event came from, for example `en` ||
+|#
+
 ## Verify the Result
 
 Open the `log` folder located next to the `handler.php` file. If the scenario is executed successfully, a file containing the event data will appear in it.
 
-The file content is the output of `var_export`, not executable code. The `auth` block is collapsed in the example, its keys are covered in the article [{#T}](./index.md#auth).
+The handler from the example saves the request with `var_export`, so the data in the file looks like a PHP array rather than JSON. This is not executable code. The `auth` block is collapsed in the example.
 
 ```
 array (
@@ -369,17 +430,10 @@ array (
 )
 ```
 
-Compare the keys in the file against what you sent:
+Compare the file against what you sent:
 
-#|
-|| **Key** | **What to check** ||
-|| `event` | The value `ONAPPTEST` — the test event is the one that arrived ||
-|| `event_handler_id` | Identifier of the subscription that Bitrix24 assigned when the handler was registered. It is not returned over REST — use it as a label in the logs to tell subscriptions apart ||
-|| `data.QUERY` | Parameters of the `event.test` call. In the example this is `any` with the value `data` ||
-|| `data.LANGUAGE_ID` | Interface language of the Bitrix24 account the event came from ||
-|| `ts` | Date and time the event was sent from the queue, in Unix format ||
-|| `auth` | Event authorization data. The structure is described in the article [{#T}](./index.md#auth) ||
-|#
+- `event` contains `ONAPPTEST` — this is the test event
+- `data.QUERY` contains the same key-value pairs that you passed to `event.test`
 
 If the file is created and contains `data.QUERY.any`, the handler is accessible from Bitrix24 and accepts event data. You can test handlers for real events the same way: replace `ONAPPTEST` with the event code you need and perform the action in Bitrix24 that triggers it.
 
@@ -396,6 +450,7 @@ If any method of the scenario returns an error, look up its code in the table. T
 || `ERROR_UNSUPPORTED_PROTOCOL` | The handler address does not use the `http` or `https` protocol ||
 || `ERROR_ARGUMENT` with the text `Argument 'EVENT' is null or empty` or `Argument 'HANDLER' is null or empty` | The `event` or `handler` parameter was not passed ||
 || `ERROR_CORE` with the text `Handler already binded` | A handler with the same event-URL pair is already registered. Check the subscriptions with the [event.get](./event-get.md) method and remove the extra one with [event.unbind](./event-unbind.md) if needed ||
+|| `ERROR_CORE` with the text `Process of binding the handler has already started` | The same handler is being registered by a parallel request. Wait for the response to the first call and check the subscription with the [event.get](./event-get.md) method ||
 |#
 
 If the `event.bind` method returned `true` and the `event.test` method returned `1`, but the file does not appear in the `log` folder, check the following in order:
@@ -425,6 +480,78 @@ After the check, remove the subscription so that the test event stops reaching y
     -H "Accept: application/json" \
     -d '{"event":"ONAPPTEST","handler":"https://example.com/handler.php","auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/event.unbind
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    try {
+      const response = await $b24.actions.v2.call.make<{ count: number }>({
+        method: 'event.unbind',
+        params: {
+          event: 'ONAPPTEST',
+          handler: 'https://example.com/handler.php',
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('event.unbind removed:', result.count)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- PHP CRest
+
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'event.unbind',
+        [
+            'event' => 'ONAPPTEST',
+            'handler' => 'https://example.com/handler.php'
+        ]
+    );
+
+    if (isset($result['result']['count'])) {
+        echo 'removed: ' . $result['result']['count'];
+    }
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "event.unbind", b24.Params{
+    	"event":   "ONAPPTEST",
+    	"handler": "https://example.com/handler.php",
+    })
+    if err != nil {
+    	return fmt.Errorf("event.unbind: %w", err)
+    }
+
+    var out struct {
+    	Count int `json:"count"`
+    }
+    if err := json.Unmarshal(res.Result, &out); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    fmt.Println("removed:", out.Count)
     ```
 
 {% endlist %}

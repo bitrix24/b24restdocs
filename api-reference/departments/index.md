@@ -22,7 +22,7 @@ Two groups of methods work with the company structure:
 
 {% note info "" %}
 
-`humanresources.*` methods are called at an address that includes `/rest/api/`. The PHP SDK, BX24.js, and PHP CRest do not support this address yet — use direct HTTP requests. See the [REST 3.0 overview](../rest-v3.md#sdk) for information on SDK support.
+`humanresources.*` methods are called at an address that includes `/rest/api/`. BX24.js and PHP CRest do not support this address yet — use direct HTTP requests. See the [REST 3.0 overview](../rest-v3.md#sdk) for information on SDK support.
 
 {% endnote %}
 

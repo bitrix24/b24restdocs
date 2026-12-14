@@ -72,9 +72,9 @@ If the filter contains neither `DELETED` nor `=DELETED`, the method returns only
 || **MODIFIED_BY_ID**
 [`integer`](../../data-types.md) | Identifier of the user who modified the folder ||
 || **DATE_CREATE**
-[`datetime`](../../data-types.md) | Date and time of folder creation in the format of the `DATE_CREATE` field from the response, for example `12/28/2021 03:04:04 pm` ||
+[`string`](../../data-types.md) | Date and time of folder creation in the format of the `DATE_CREATE` field from the response, for example `12/28/2021 03:04:04 pm` ||
 || **DATE_MODIFY**
-[`datetime`](../../data-types.md) | Date and time of folder modification in the format of the `DATE_MODIFY` field from the response ||
+[`string`](../../data-types.md) | Date and time of folder modification in the format of the `DATE_MODIFY` field from the response ||
 |#
 
 {% note warning "" %}
@@ -151,11 +151,7 @@ The method does not accept dates in ISO 8601 format and field names that are not
     }
 
     try {
-      // landing.site.getFolders returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // landing.site.getFolders has no pagination: it returns all matching folders in one response
       const response = await $b24.actions.v2.call.make<Folder[]>({
         method: 'landing.site.getFolders',
         params: {
@@ -165,7 +161,6 @@ The method does not accept dates in ISO 8601 format and field names that are not
             '=DELETED': 'N',
             ACTIVE: 'Y',
           },
-          start: 0,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -194,11 +189,7 @@ The method does not accept dates in ISO 8601 format and field names that are not
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // landing.site.getFolders returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // landing.site.getFolders has no pagination: it returns all matching folders in one response
           const response = await $b24.actions.v2.call.make({
             method: 'landing.site.getFolders',
             params: {
@@ -208,7 +199,6 @@ The method does not accept dates in ISO 8601 format and field names that are not
                 '=DELETED': 'N',
                 ACTIVE: 'Y',
               },
-              start: 0,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -456,7 +446,7 @@ HTTP Status: **200**
 || **result**
 [`object[]`](../../data-types.md) | List of site folders [(detailed description)](#folder). Folders are sorted by `DATE_MODIFY` from newest to oldest. There is no pagination: the method returns all matching folders.
 
-The method returns `result: []` without an error if there are no matching folders, there is no site with `siteId`, or the user does not have "view" access permission for this site ||
+The method returns `result: []` without an error if there are no matching folders, there is no site with `siteId`, or the user does not have "view" access permission for this site. For a knowledge base, an empty array is also returned if `scope` is not passed or does not match the site type [(details)](../types.md) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -487,9 +477,9 @@ The method returns `result: []` without an error if there are no matching folder
 || **MODIFIED_BY_ID**
 [`string`](../../data-types.md) | Identifier of the user who modified the folder ||
 || **DATE_CREATE**
-[`string`](../../data-types.md) | Date and time of creation in string format ||
+[`string`](../../data-types.md) | Date and time of creation in the format set in the account settings, for example `11/12/2021 08:39:53 pm`. For parsing, use `DATE_CREATE_ISO` ||
 || **DATE_MODIFY**
-[`string`](../../data-types.md) | Date and time of modification in string format ||
+[`string`](../../data-types.md) | Date and time of modification in the format set in the account settings. For parsing, use `DATE_MODIFY_ISO` ||
 || **DATE_CREATE_ISO**
 [`string`](../../data-types.md) | Date and time of creation in ISO 8601 format with the time zone, for example `2021-11-12T20:39:53+01:00` ||
 || **DATE_MODIFY_ISO**

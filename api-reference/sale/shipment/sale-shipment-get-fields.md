@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: any user
 
-The method `sale.shipment.getFields` retrieves the available shipment fields.
+The method `sale.shipment.getFields` retrieves the description of shipment fields: type, whether the field is required, and whether it can be changed.
 
 No parameters.
 
@@ -25,7 +25,7 @@ No parameters.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -35,7 +35,7 @@ No parameters.
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -199,7 +199,7 @@ No parameters.
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.shipment.getFields", nil, b24.WithIdempotent())
     if err != nil {
-        return fmt.Errorf("sale.shipment.getFields: %w", err)
+	return fmt.Errorf("sale.shipment.getFields: %w", err)
     }
 
     // The method wraps the response in an object with the "shipment" key.
@@ -503,41 +503,51 @@ HTTP status: **200**
    }
 }
 ```
+
 ### Returned Data
 
 #|
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **shipment**
-[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the identifier of the object [`sale_order_shipment`](../data-types.md#sale_order_shipment), and `value` is an object of type [`rest_field_description`](../data-types.md#rest_field_description) ||
+[`object`](../../data-types.md) | Root element of the response [(detailed description)](#result) ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Result Object {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **shipment**
+[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the name of a shipment field [sale_order_shipment](../data-types.md#sale_order_shipment), and `value` is the field description in the [rest_field_description](../data-types.md#rest_field_description) format.
+
+The method does not return the `shipmentItems` field: shipment contents are changed with the [sale.shipmentitem.*](../shipment-item/index.md) methods ||
+|#
+
+#### Field Description {#field-description}
+
+Each value in `shipment` is a [rest_field_description](../data-types.md#rest_field_description) object with the following keys:
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **type**
+[`string`](../../data-types.md) | Field data type. Shipment fields return `integer`, `double`, `string`, `char`, or `datetime` ||
+|| **isRequired**
+[`boolean`](../../data-types.md) | `true` if the field must be passed to [sale.shipment.add](./sale-shipment-add.md). Fields with `isRequired: true` and `isImmutable: false` are also required in [sale.shipment.update](./sale-shipment-update.md) ||
+|| **isReadOnly**
+[`boolean`](../../data-types.md) | `true` if the value is generated automatically and is not passed to `add` and `update` ||
+|| **isImmutable**
+[`boolean`](../../data-types.md) | `true` if the value is set on creation and does not change on update ||
 |#
 
 ## Error Handling
 
-HTTP status: **400**
-
-```json
-{
-   "error":0,
-   "error_description":"error"
-}
-```
-
 {% include notitle [error handling](../../../_includes/error-info.md) %}
 
-### Possible Error Codes
-
-#|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient permissions to read available shipment fields ||
-|| `0` | Other errors (e.g., fatal errors) ||
-|#
-
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 

@@ -19,7 +19,7 @@ The methods `humanresources.employee.*` help you find an employee by name, count
 
 {% note info "" %}
 
-The methods in this section belong to REST 3.0 and are called at a URL containing `/rest/api/`. The PHP SDK, BX24.js, and PHP CRest do not support this URL yet. The call specifics and response format are described in the [REST 3.0 overview](../../rest-v3.md).
+The methods in this section belong to REST 3.0 and are called at a URL containing `/rest/api/`. BX24.js and PHP CRest do not support this URL yet. See the [REST 3.0 overview](../../rest-v3.md#sdk) for the SDKs that work with REST 3.0. The call specifics and response format are described in the [REST 3.0 overview](../../rest-v3.md).
 
 {% endnote %}
 

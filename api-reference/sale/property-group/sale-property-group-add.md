@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.propertygroup.add` creates a property group.
+The method `sale.propertygroup.add` creates a property group for a payer type.
 
 ## Method Parameters
 
@@ -23,10 +23,10 @@ The method `sale.propertygroup.add` creates a property group.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | Field values for creating a property group ||
+[`object`](../../data-types.md) | Fields of the new property group [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
@@ -34,12 +34,22 @@ The method `sale.propertygroup.add` creates a property group.
 || **Name**
 `type` | **Description** ||
 || **personTypeId***
-[`sale_person_type.id`](../data-types.md) | Identifier of the payer type ||
+[`sale_person_type.id`](../data-types.md#sale_person_type) | Identifier of the payer type for which the group is created. You can retrieve the identifier using the [sale.persontype.list](../person-type/sale-person-type-list.md) method.
+
+The payer type cannot be changed after the group is created ||
 || **name***
-[`string`](../../data-types.md) | Name of the property group ||
+[`string`](../../data-types.md) | Group name that the buyer sees at checkout, for example `Delivery Details`. An empty string or a string of spaces only is not accepted ||
 || **sort**
-[`integer`](../../data-types.md) | Sorting ||
+[`integer`](../../data-types.md) | Display order of the group among the payer type's groups. Default is `100`.
+
+The value `0` and a non-numeric value are saved as `0`, and method responses return `null` ||
 |#
+
+{% note tip "" %}
+
+Pass field names in camelCase. The `id` field is assigned automatically: a passed value is ignored. Fields that are not in the table are ignored without an error.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -49,21 +59,21 @@ The method `sale.propertygroup.add` creates a property group.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"personTypeId":3,"name":"New Property Group","sort":100}}' \
+    -d '{"fields":{"personTypeId":5,"name":"New Property Group","sort":100}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.propertygroup.add
     ```
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"personTypeId":3,"name":"New Property Group","sort":100},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"personTypeId":5,"name":"New Property Group","sort":100},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.propertygroup.add
     ```
 
@@ -83,7 +93,7 @@ The method `sale.propertygroup.add` creates a property group.
         id: number
         name: string
         personTypeId: number
-        sort: number
+        sort: number | null
       }
     }
 
@@ -92,8 +102,8 @@ The method `sale.propertygroup.add` creates a property group.
         method: 'sale.propertygroup.add',
         params: {
           fields: {
-            personTypeId: 3,
-            name: 'New property group',
+            personTypeId: 5,
+            name: 'New Property Group',
             sort: 100,
           },
         },
@@ -128,8 +138,8 @@ The method `sale.propertygroup.add` creates a property group.
             method: 'sale.propertygroup.add',
             params: {
               fields: {
-                personTypeId: 3,
-                name: 'New property group',
+                personTypeId: 5,
+                name: 'New Property Group',
                 sort: 100,
               },
             },
@@ -160,7 +170,7 @@ The method `sale.propertygroup.add` creates a property group.
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "personTypeId": 3,
+        "personTypeId": 5,
         "name": "New property group",
         "sort": 100,
     }
@@ -194,7 +204,7 @@ The method `sale.propertygroup.add` creates a property group.
                 'sale.propertygroup.add',
                 [
                     'fields' => [
-                        'personTypeId' => 3,
+                        'personTypeId' => 5,
                         'name'        => 'New Property Group',
                         'sort'        => 100,
                     ],
@@ -221,7 +231,7 @@ The method `sale.propertygroup.add` creates a property group.
     BX24.callMethod(
         "sale.propertygroup.add", {
             "fields": {
-                "personTypeId": 3,
+                "personTypeId": 5,
                 "name": "New Property Group",
                 "sort": 100,
             }
@@ -245,7 +255,7 @@ The method `sale.propertygroup.add` creates a property group.
         'sale.propertygroup.add',
         [
             'fields' => [
-                'personTypeId' => 3,
+                'personTypeId' => 5,
                 'name' => 'New Property Group',
                 'sort' => 100,
             ]
@@ -263,7 +273,7 @@ The method `sale.propertygroup.add` creates a property group.
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.propertygroup.add", b24.Params{
     	"fields": b24.Params{
-    		"personTypeId": 3,
+    		"personTypeId": 5,
     		"name":         "New Property Group",
     		"sort":         100,
     	},
@@ -282,7 +292,7 @@ The method `sale.propertygroup.add` creates a property group.
     	ID           b24.ID `json:"id"`
     	Name         string `json:"name"`
     	PersonTypeID b24.ID `json:"personTypeId"`
-    	Sort         int    `json:"sort"`
+    	Sort         *int   `json:"sort"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -302,17 +312,19 @@ HTTP status: **200**
         "propertyGroup": {
             "id": 16,
             "name": "New Property Group",
-            "personTypeId": 3,
+            "personTypeId": 5,
             "sort": 100
         }
     },
     "time": {
-        "start": 1711451989.729911,
-        "finish": 1711451989.907491,
-        "duration": 0.1775798797607422,
-        "processing": 0.008534908294677734,
-        "date_start": "2024-03-26T14:19:49+02:00",
-        "date_finish": "2024-03-26T14:19:49+02:00"
+        "start": 1796891233,
+        "finish": 1796891235.104967,
+        "duration": 2.1049671173095703,
+        "processing": 2,
+        "date_start": "2026-12-10T09:27:13+01:00",
+        "date_finish": "2026-12-10T09:27:15+01:00",
+        "operating_reset_at": 1796891820,
+        "operating": 1.281113862991333
     }
 }
 ```
@@ -325,9 +337,10 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **propertyGroup**
-[`sale_order_property_group`](../data-types.md) | Object with information about the added property group ||
+[`sale_order_property_group`](../data-types.md#sale_order_property_group) | Object with the data of the created property group:
+- `id` — identifier of the created group. Pass it in the `propsGroupId` field when creating order properties ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -336,8 +349,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "Required fields: name"
+    "error": "ERROR_NO_PERSON_TYPE",
+    "error_description": "Cannot find the payer type #99"
 }
 ```
 
@@ -346,12 +359,12 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200950000006` | An empty value was passed for one of the required fields ||
-|| `200040300020` | Insufficient permissions to add a property group ||
-|| `100` | The `fields` parameter is not specified or is empty ||
-|| `0` | Required fields are not provided ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_NO_PERSON_TYPE` | Cannot find the payer type #`ID` | The payer type with the passed `personTypeId` does not exist ||
+|| `400` | `200950000006` | Empty value | `personTypeId` is `0`, a negative or non-numeric value, or `name` is an empty string or a string of spaces only ||
+|| `400` | `0` | Required fields: `field list` | `fields` does not contain `personTypeId` or `name`, and the text lists the missing fields. The error also occurs when field names are passed in uppercase, for example `PERSON_TYPE_ID` ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -364,3 +377,5 @@ HTTP status: **400**
 - [{#T}](./sale-property-group-list.md)
 - [{#T}](./sale-property-group-delete.md)
 - [{#T}](./sale-property-group-get-fields.md)
+- [{#T}](../property/sale-property-add.md)
+- [{#T}](../shipment-property/sale-shipment-property-add.md)

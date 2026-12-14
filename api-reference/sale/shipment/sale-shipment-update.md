@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: user with permission to modify Online Store data
 
-The method `sale.shipment.update` updates a shipment.
+The method `sale.shipment.update` modifies shipment fields.
 
 ## Method Parameters
 
@@ -23,14 +23,12 @@ The method `sale.shipment.update` updates a shipment.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_order_shipment.id`](../data-types.md) | Shipment identifier ||
+[`sale_order_shipment.id`](../data-types.md#sale_order_shipment) | Shipment identifier. You can get shipment identifiers using the method [sale.shipment.list](./sale-shipment-list.md) ||
 || **fields***
-[`object`](../../data-types.md) | Field values for updating the shipment ||
+[`object`](../../data-types.md) | Shipment field values [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
-
-General parameters relevant for shipment properties of any type:
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
@@ -38,60 +36,88 @@ General parameters relevant for shipment properties of any type:
 || **Name**
 `type` | **Description** ||
 || **allowDelivery***
-[`string`](../../data-types.md) | Indicator of delivery permission.
-Possible values:
-- `Y` – yes (delivery allowed)
-- `N` – no (delivery not allowed) ||
+[`string`](../../data-types.md) | Delivery permission flag. Possible values:
+- `Y` — delivery is allowed
+- `N` — delivery is not allowed
+
+Any other value is saved as `N` ||
 || **deducted***
-[`string`](../../data-types.md) | Indicator of whether the shipment has been shipped.
-Possible values:
-- `Y` – yes (shipped)
-- `N` – no (not shipped) ||
+[`string`](../../data-types.md) | Shipped flag. Possible values:
+- `Y` — shipped
+- `N` — not shipped
+
+When the value changes, Bitrix24 updates `dateDeducted` and `empDeductedId` ||
 || **deliveryId***
-[`sale_delivery_service`](../data-types.md) | Delivery service identifier ||
+[`sale_delivery_service.id`](../data-types.md#sale_delivery_service) | Delivery service identifier. You can get delivery service identifiers using the method [sale.delivery.getlist](../delivery/delivery/sale-delivery-get-list.md) ||
 || **statusId**
-[`sale_status`](../data-types.md) | Delivery status identifier.
+[`sale_status.id`](../data-types.md#sale_status) | Delivery status identifier. You can get delivery statuses using the method [sale.status.list](../status/sale-status-list.md) with the filter `{"type": "D"}`. The method does not check whether the status exists.
 
-If not provided, the status DN is used (see the default status table in the documentation for [`sale.status.*`](../status/index.md)) ||
+If not provided, the current status is kept ||
 || **deliveryDocDate**
-[`datetime`](../../data-types.md) | Shipment document date ||
+[`datetime`](../../data-types.md) | Shipment document date in ISO 8601 format, for example `2024-02-13T13:05:49+01:00`. A value that cannot be recognized as a date is silently skipped.
+
+If not provided, the current value is kept ||
 || **deliveryDocNum**
-[`string`](../../data-types.md) | Shipment document number ||
+[`string`](../../data-types.md) | Shipment document number.
+
+If not provided, the value is cleared ||
 || **trackingNumber**
-[`string`](../../data-types.md) | Shipment identifier ||
+[`string`](../../data-types.md) | Shipment identifier.
+
+If not provided, the value is cleared ||
+|| **customPriceDelivery**
+[`string`](../../data-types.md) | Manually set delivery cost flag. Possible values:
+- `Y` — the cost is set manually, `priceDelivery` takes priority: `basePriceDelivery` is used only if `priceDelivery` is not provided
+- `N` — `basePriceDelivery` takes priority: `priceDelivery` is used only if `basePriceDelivery` is not provided
+
+In both modes, the value of the priority field is written to both `basePriceDelivery` and `priceDelivery`.
+
+The logic differs from [sale.shipment.add](./sale-shipment-add.md): there, with `Y`, the `basePriceDelivery` field is ignored, while in `update` it serves as a fallback value.
+
+If not provided, the value is reset to `N` ||
 || **basePriceDelivery**
-[`double`](../../data-types.md) | Base delivery cost (without discounts / surcharges).
+[`double`](../../data-types.md) | Base delivery cost without discounts and markups.
 
-If provided, it is also used for setting the `priceDelivery` value. The provided `priceDelivery` value is ignored in this case.
+With `customPriceDelivery` = `N`, the value is written to both `basePriceDelivery` and `priceDelivery`. If both fields are provided, `basePriceDelivery` is used.
 
-If neither basePriceDelivery nor priceDelivery is provided, both prices are set to 0.
-
-With `customPriceDelivery` = `Y`, the priority is reversed: `priceDelivery` is written to both prices, and `basePriceDelivery` is used only if `priceDelivery` is not provided ||
+With `customPriceDelivery` = `Y`, the field is used only if `priceDelivery` is not provided ||
 || **priceDelivery**
 [`double`](../../data-types.md) | Delivery cost.
 
-If provided and basePriceDelivery is not set, it is also used for setting the basePriceDelivery value.
+With `customPriceDelivery` = `N`, the value is written to both prices only if `basePriceDelivery` is not provided.
 
-If neither basePriceDelivery nor priceDelivery is provided, both prices are set to 0 ||
-|| **customPriceDelivery**
-[`string`](../../data-types.md) | Indicator of custom delivery cost. Possible values:
-- `Y` — the delivery cost is set manually
-- `N` — the cost is calculated from `basePriceDelivery` or by the delivery service
+With `customPriceDelivery` = `Y`, the value is written to both prices. In this mode, pass a number in `priceDelivery` or `basePriceDelivery`.
 
-With `Y`, pass a finite number in `priceDelivery` or `basePriceDelivery`. If both fields are provided, `priceDelivery` is written to both prices and `basePriceDelivery` is ignored. If only `basePriceDelivery` is provided, its value is also written to `priceDelivery` ||
+If neither `basePriceDelivery` nor `priceDelivery` is provided, both prices become `0` ||
 || **comments**
-[`string`](../../data-types.md) | Manager's comment ||
-|| **companyId**
-[`integer`](../../data-types.md) | Company identifier from the "Online Store" module.
+[`string`](../../data-types.md) | Manager's comment.
 
-Currently not used ||
+If not provided, the value is cleared ||
+|| **companyId**
+[`integer`](../../data-types.md) | Company identifier from the Online Store module. The value is saved without checking whether the company exists.
+
+If not provided or `0` is passed, the order's company is used. If the order has no company, `null` ||
 || **responsibleId**
-[`user`](../../data-types.md) | Identifier of the user responsible for the shipment ||
+[`user`](../../data-types.md#standart-objects) | Identifier of the user responsible for the shipment. You can get user identifiers using the method [user.get](../../user/user-get.md). The method does not check whether the user exists.
+
+If not provided, the person responsible for the order is used ||
 || **xmlId**
 [`string`](../../data-types.md) | External shipment identifier.
 
-Can be used for synchronizing the shipment with an external system ||
+If not provided, the current value is kept ||
 |#
+
+{% note warning "" %}
+
+The method does not update fields partially. In each call, pass `allowDelivery`, `deducted`, `deliveryId`, and all fields whose values you want to keep: `deliveryDocNum`, `trackingNumber`, `comments`, `responsibleId`, `companyId`, `customPriceDelivery`, and the delivery cost. You can get the current values using the method [sale.shipment.get](./sale-shipment-get.md).
+
+{% endnote %}
+
+{% note tip "" %}
+
+The shipment's order cannot be changed: the method silently skips the `orderId` field. Fields not listed in the table are also silently skipped. The method does not change shipment products — use the [sale.shipmentitem.*](../shipment-item/index.md) methods.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -101,7 +127,7 @@ Can be used for synchronizing the shipment with an external system ||
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -111,7 +137,7 @@ Can be used for synchronizing the shipment with an external system ||
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -343,10 +369,11 @@ Can be used for synchronizing the shipment with an external system ||
             }
         },
         function(result) {
-            if (result.error())
-                console.error(result.error().ex);
-            else
-                console.log(result.data());
+            if (result.error()) {
+                console.error(result.error());
+            } else {
+                console.info(result.data());
+            }
         }
     );
     ```
@@ -412,17 +439,17 @@ Can be used for synchronizing the shipment with an external system ||
     }
 
     var item struct {
-    	AccountNumber     string  `json:"accountNumber"`
-    	AllowDelivery     string  `json:"allowDelivery"`
-    	BasePriceDelivery float64 `json:"basePriceDelivery"`
-    	Canceled          string  `json:"canceled"`
-    	Comments          string  `json:"comments"`
-    	Currency          string  `json:"currency"`
+    	ID            b24.ID  `json:"id"`
+    	AccountNumber string  `json:"accountNumber"`
+    	StatusID      string  `json:"statusId"`
+    	Deducted      string  `json:"deducted"`
+    	PriceDelivery float64 `json:"priceDelivery"`
+    	Comments      string  `json:"comments"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.AccountNumber, item.AllowDelivery)
+    fmt.Println(item.ID, item.StatusID, item.PriceDelivery)
     ```
 
 {% endlist %}
@@ -443,14 +470,14 @@ HTTP status: **200**
          "companyId":null,
          "currency":"USD",
          "customPriceDelivery":"N",
-         "dateAllowDelivery":"2024-04-12T10:01:23+02:00",
+         "dateAllowDelivery":"2024-04-12T14:31:18+01:00",
          "dateCanceled":null,
-         "dateDeducted":"2024-04-12T10:01:23+02:00",
-         "dateInsert":"2024-04-11T14:17:52+02:00",
+         "dateDeducted":"2024-04-12T14:31:18+01:00",
+         "dateInsert":"2024-04-11T13:17:52+01:00",
          "dateMarked":null,
-         "dateResponsibleId":"2024-04-12T10:01:23+02:00",
+         "dateResponsibleId":"2024-04-12T14:31:18+01:00",
          "deducted":"N",
-         "deliveryDocDate":"2024-02-13T15:05:49+02:00",
+         "deliveryDocDate":"2024-02-13T13:05:49+01:00",
          "deliveryDocNum":"MyDocumentNumber",
          "deliveryId":3,
          "deliveryName":"Pickup",
@@ -490,8 +517,8 @@ HTTP status: **200**
       "finish":1712928679.68092,
       "duration":1.2633028030395508,
       "processing":1.0808379650115967,
-      "date_start":"2024-04-12T16:31:18+02:00",
-      "date_finish":"2024-04-12T16:31:19+02:00"
+      "date_start":"2024-04-12T14:31:18+01:00",
+      "date_finish":"2024-04-12T14:31:19+01:00"
    }
 }
 ```
@@ -504,9 +531,13 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **shipment**
-[`sale_order_shipment`](../data-types.md) | Object with information about the updated shipment ||
+[`sale_order_shipment`](../data-types.md#sale_order_shipment) | Object with shipment data after the change. Response specifics:
+- the object contains all shipment fields, including fields without a value
+- `shipmentItems` — an array of [shipment items](../data-types.md#sale_order_shipment_item). If there are no items, an empty array is returned
+
+All fields are described in the [sale_order_shipment](../data-types.md#sale_order_shipment) type ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -515,8 +546,8 @@ HTTP status: **400**
 
 ```json
 {
-   "error":0,
-   "error_description":"Required fields: name"
+    "error": "0",
+    "error_description": "Required fields: allowDelivery, deducted, deliveryId"
 }
 ```
 
@@ -525,19 +556,19 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201140400001` | Shipment not found ||
-|| `200040300020` | Insufficient permissions to update the shipment ||
-|| `BX_INVALID_VALUE` | Value of one of the fields did not pass validation before saving ||
-|| `100` | Parameter `id` not specified ||
-|| `100` | Parameter `fields` not specified or empty ||
-|| `0` | Required fields of the `fields` structure not provided ||
-|| `0` | `priceDelivery must be a finite number when customPriceDelivery is Y.` — with `customPriceDelivery` = `Y`, a non-numeric value is passed in `priceDelivery` ||
-|| `0` | `priceDelivery or basePriceDelivery must be a finite number when customPriceDelivery is Y.` — with `customPriceDelivery` = `Y`, neither `priceDelivery` nor `basePriceDelivery` is provided ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `201140400001` | shipment is not exists | The shipment with the specified `id` is not found or is a system shipment ||
+|| `400` | `0` | Required fields: allowDelivery, deducted, deliveryId | Required fields are not passed. The message lists the missing fields ||
+|| `400` | `0` | priceDelivery must be a finite number when customPriceDelivery is Y. | With `customPriceDelivery` = `Y`, a non-numeric value is passed in `priceDelivery` ||
+|| `400` | `0` | priceDelivery or basePriceDelivery must be a finite number when customPriceDelivery is Y. | With `customPriceDelivery` = `Y`, neither `priceDelivery` nor `basePriceDelivery` is provided ||
+|| `400` | `SALE_SHIPMENT_WRONG_DELIVERY_SERVICE` | Incorrect delivery service specified | The delivery service with the specified `deliveryId` is not found ||
+|| `400` | `OB_DELIVERY_NOT_FOUND` | Delivery service was not found | `0` is passed in `deliveryId` ||
+|| `400` | `200040300020` | Access Denied | No permission to modify Online Store data ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 

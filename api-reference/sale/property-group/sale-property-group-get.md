@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.propertygroup.get` retrieves the values of all fields in a property group.
+The method `sale.propertygroup.get` retrieves the values of all fields in a property group by its identifier.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ The method `sale.propertygroup.get` retrieves the values of all fields in a prop
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_order_property_group.id`](../data-types.md) | Identifier of the property group ||
+[`sale_order_property_group.id`](../data-types.md#sale_order_property_group) | Identifier of the property group. You can retrieve it using the [sale.propertygroup.list](./sale-property-group-list.md) method ||
 |#
 
 ## Code Examples
@@ -34,7 +34,7 @@ The method `sale.propertygroup.get` retrieves the values of all fields in a prop
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -44,7 +44,7 @@ The method `sale.propertygroup.get` retrieves the values of all fields in a prop
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -68,7 +68,7 @@ The method `sale.propertygroup.get` retrieves the values of all fields in a prop
         id: number
         name: string
         personTypeId: number
-        sort: number
+        sort: number | null
       }
     }
 
@@ -237,7 +237,7 @@ The method `sale.propertygroup.get` retrieves the values of all fields in a prop
     	ID           b24.ID `json:"id"`
     	Name         string `json:"name"`
     	PersonTypeID b24.ID `json:"personTypeId"`
-    	Sort         int    `json:"sort"`
+    	Sort         *int   `json:"sort"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -256,18 +256,20 @@ HTTP Status: **200**
     "result": {
         "propertyGroup": {
             "id": 10,
-            "name": "Delivery Service",
-            "personTypeId": 4,
-            "sort": 100
+            "name": "Delivery Details",
+            "personTypeId": 5,
+            "sort": 200
         }
     },
     "time": {
-        "start": 1711455022.718165,
-        "finish": 1711455022.90226,
-        "duration": 0.18409514427185059,
-        "processing": 0.018402099609375,
-        "date_start": "2024-03-26T15:10:22+02:00",
-        "date_finish": "2024-03-26T15:10:22+02:00"
+        "start": 1796891295,
+        "finish": 1796891295.294916,
+        "duration": 0.29491591453552246,
+        "processing": 0,
+        "date_start": "2026-12-10T09:28:15+01:00",
+        "date_finish": "2026-12-10T09:28:15+01:00",
+        "operating_reset_at": 1796891880,
+        "operating": 0
     }
 }
 ```
@@ -280,9 +282,9 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **propertyGroup**
-[`sale_order_property_group`](../data-types.md) | Information about the property group ||
+[`sale_order_property_group`](../data-types.md#sale_order_property_group) | Object with the data of the property group ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -291,8 +293,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": 200940400001,
-    "error_description": "property group does not exist"
+    "error": "200940400001",
+    "error_description": "property group is not exists"
 }
 ```
 
@@ -301,11 +303,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200940400001` | Property group not found ||
-|| `200040300010` | Insufficient permissions to read the property group ||
-|| `100` | Parameter `id` not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200940400001` | property group is not exists | The property group with the passed `id` is not found, or `id` is a non-numeric value ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `200040300010` | Access Denied | No permission to read data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
@@ -318,3 +319,5 @@ HTTP Status: **400**
 - [{#T}](./sale-property-group-list.md)
 - [{#T}](./sale-property-group-delete.md)
 - [{#T}](./sale-property-group-get-fields.md)
+- [{#T}](../property/sale-property-list.md)
+- [{#T}](../shipment-property/sale-shipment-property-list.md)

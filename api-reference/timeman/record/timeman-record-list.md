@@ -1,4 +1,4 @@
-# Get a List of Time Records timeman.record.list
+# Get a List of Time Records v 3.0 timeman.record.list
 
 {% note tip "" %}
 
@@ -672,6 +672,7 @@ HTTP Status: **400**
 
 ## Continue Learning
 
+- [{#T}](./timeman-worktimerecord-list.md)
 - [{#T}](./timeman-record-comment-list.md)
 - [{#T}](./timeman-record-field-list.md)
 - [{#T}](./timeman-record-field-get.md)

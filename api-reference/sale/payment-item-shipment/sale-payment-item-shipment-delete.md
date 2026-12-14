@@ -1,4 +1,4 @@
-# Remove the binding sale.paymentItemShipment.delete
+# Delete Payment Binding to Shipment sale.paymentitemshipment.delete
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.paymentItemShipment.delete` removes the payment binding to the shipment.
+The method `sale.paymentitemshipment.delete` deletes a payment binding to a shipment.
 
 ## Method Parameters
 
@@ -23,8 +23,14 @@ The method `sale.paymentItemShipment.delete` removes the payment binding to the 
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_payment_item_shipment.id`](../data-types.md) | Identifier of the payment binding to the shipment ||
+[`sale_payment_item_shipment.id`](../data-types.md#sale_payment_item_shipment) | Identifier of the payment binding to the shipment. You can retrieve the identifier using the [sale.paymentitemshipment.list](./sale-payment-item-shipment-list.md) method ||
 |#
+
+{% note tip "" %}
+
+Deleting a binding does not delete the payment or the shipment. When a payment is deleted using [sale.payment.delete](../payment/sale-payment-delete.md) or an order is deleted using [sale.order.delete](../order/sale-order-delete.md), the bindings are deleted automatically. When a shipment is deleted using [sale.shipment.delete](../shipment/sale-shipment-delete.md), the bindings to it remain. Delete them using this method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -157,15 +163,15 @@ The method `sale.paymentItemShipment.delete` removes the payment binding to the 
                     'id' => 1182
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
         // Your data processing logic
         processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error deleting payment item shipment: ' . $e->getMessage();
@@ -235,12 +241,14 @@ HTTP status: **200**
 {
     "result":true,
     "time":{
-        "start":1713169441.44016,
-        "finish":1713169442.182851,
-        "duration":0.7426910400390625,
-        "processing":0.5059871673583984,
-        "date_start":"2024-04-15T11:24:01+02:00",
-        "date_finish":"2024-04-15T11:24:02+02:00"
+        "start":1796891325.093225,
+        "finish":1796891325.884511,
+        "duration":0.7912859916687012,
+        "processing":0,
+        "date_start":"2026-12-10T09:28:45+01:00",
+        "date_finish":"2026-12-10T09:28:45+01:00",
+        "operating_reset_at":1796891925,
+        "operating":0.5421040058135986
     }
 }
 ```
@@ -251,9 +259,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of removing the payment binding to the shipment ||
+[`boolean`](../../data-types.md) | `true` if the binding is deleted ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -262,8 +270,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":201240400001,
-    "error_description":"payment item does not exist"
+    "error":"201240400001",
+    "error_description":"payment item is not exists"
 }
 ```
 
@@ -272,16 +280,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201240400001` | Payment binding to the shipment not found ||
-|| `200040300020` | Insufficient permissions to delete the payment binding to the shipment ||
-|| `100` | Parameter `id` not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201240400001` | payment item is not exists | The binding with the passed `id` was not found, including when it has already been deleted. The error is also returned for a non-numeric `id` and for the identifier of a basket item binding to a payment ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter was not passed ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./sale-payment-item-shipment-add.md)

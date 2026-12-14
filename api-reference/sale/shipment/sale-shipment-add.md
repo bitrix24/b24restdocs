@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: user with permission to modify Online Store data
 
-The method `sale.shipment.add` adds a shipment.
+The method `sale.shipment.add` adds a shipment to an order.
 
 ## Method Parameters
 
@@ -23,10 +23,10 @@ The method `sale.shipment.add` adds a shipment.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | Field values for creating a shipment ||
+[`object`](../../data-types.md) | Field values for creating a shipment [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
@@ -34,60 +34,68 @@ The method `sale.shipment.add` adds a shipment.
 || **Name**
 `type` | **Description** ||
 || **orderId***
-[`sale_order.id`](../data-types.md) | Order identifier ||
+[`sale_order.id`](../data-types.md#sale_order) | Order identifier. You can get order identifiers using the method [sale.order.list](../order/sale-order-list.md) ||
 || **allowDelivery***
-[`string`](../../data-types.md) | Delivery permission indicator
-Possible values:
-- `Y` – yes (delivery allowed)
-- `N` – no (delivery not allowed) ||
-|| **deducted***
-[`string`](../../data-types.md) | Indicator of whether the shipment has been shipped
-Possible values:
-- `Y` – yes (shipped)
-- `N` – no (not shipped) ||
-|| **deliveryId***
-[`sale_delivery_service.id`](../data-types.md) | Delivery service identifier ||
-|| **statusId**
-[`sale_status`](../data-types.md) | Delivery status identifier
+[`string`](../../data-types.md) | Delivery permission flag. Possible values:
+- `Y` — delivery is allowed
+- `N` — delivery is not allowed
 
-If not provided, the status DN will be used (see the default status table in the documentation for [`sale.status.*`](../status/index.md)) ||
+With `Y`, Bitrix24 fills in `dateAllowDelivery` and `empAllowDeliveryId`. Any other value is saved as `N` ||
+|| **deducted***
+[`string`](../../data-types.md) | Shipped flag. Possible values:
+- `Y` — shipped
+- `N` — not shipped
+
+With `Y`, Bitrix24 fills in `dateDeducted` and `empDeductedId` ||
+|| **deliveryId***
+[`sale_delivery_service.id`](../data-types.md#sale_delivery_service) | Delivery service identifier. You can get delivery service identifiers using the method [sale.delivery.getlist](../delivery/delivery/sale-delivery-get-list.md) ||
+|| **statusId**
+[`sale_status.id`](../data-types.md#sale_status) | Delivery status identifier. You can get delivery statuses using the method [sale.status.list](../status/sale-status-list.md) with the filter `{"type": "D"}`. The method does not check whether the status exists.
+
+Default is `DN` ||
 || **deliveryDocDate**
-[`datetime`](../../data-types.md) | Shipment document date ||
+[`datetime`](../../data-types.md) | Shipment document date in ISO 8601 format, for example `2026-12-10T12:05:48+01:00`. A value that cannot be recognized as a date is silently skipped ||
 || **deliveryDocNum**
 [`string`](../../data-types.md) | Shipment document number ||
 || **trackingNumber**
 [`string`](../../data-types.md) | Shipment identifier ||
 || **basePriceDelivery**
-[`double`](../../data-types.md) | Base delivery cost (without discounts / surcharges).
+[`double`](../../data-types.md) | Base delivery cost without discounts and markups.
 
-If provided, the value will also be used as the delivery cost (shipment field `priceDelivery`).
+If provided with `customPriceDelivery` = `N`, the same value is written to `priceDelivery`. If not provided, both prices are calculated based on the delivery service.
 
-If not provided, both the base delivery cost and the delivery cost will be calculated automatically based on the selected delivery service.
-
-With `customPriceDelivery` = `Y`, the field does not replace `priceDelivery`: pass the cost in `priceDelivery` ||
+With `customPriceDelivery` = `Y`, the field is ignored: `priceDelivery` is written to both prices ||
 || **customPriceDelivery**
-[`string`](../../data-types.md) | Indicator of custom delivery cost. Possible values:
-- `Y` — the delivery cost is set manually in the `priceDelivery` field
-- `N` — the cost is calculated from `basePriceDelivery` or by the delivery service
+[`string`](../../data-types.md) | Manually set delivery cost flag. Possible values:
+- `Y` — the delivery cost is taken from `priceDelivery`
+- `N` — the cost is taken from `basePriceDelivery` or calculated based on the delivery service
 
 Default is `N` ||
 || **priceDelivery**
-[`double`](../../data-types.md) | Delivery cost. Applies only if `customPriceDelivery` = `Y`, and in that case it is required: pass a finite number. The same value is saved to `basePriceDelivery` if it is not provided.
+[`double`](../../data-types.md) | Delivery cost. Required with `customPriceDelivery` = `Y`: pass a number. The value is written to both `priceDelivery` and `basePriceDelivery`.
 
-If `customPriceDelivery` is not `Y`, the provided value is ignored ||
+With `customPriceDelivery` = `N`, the field is ignored ||
 || **comments**
 [`string`](../../data-types.md) | Manager's comment ||
 || **companyId**
-[`integer`](../../data-types.md) | Company identifier from the "Online Store" module.
+[`integer`](../../data-types.md) | Company identifier from the Online Store module. The value is saved without checking whether the company exists.
 
-Currently not used ||
+If not provided, the order's company is used. If the order has no company, `null` is saved in the shipment ||
 || **responsibleId**
-[`user`](../../data-types.md) | Identifier of the user responsible for the shipment ||
-|| **xmlId**
-[`string`](../../data-types.md) | External shipment identifier.
+[`user`](../../data-types.md#standart-objects) | Identifier of the user responsible for the shipment. You can get user identifiers using the method [user.get](../../user/user-get.md). The method does not check whether the user exists.
 
-Can be used for synchronizing the shipment with an external system ||
+Default is the person responsible for the order ||
+|| **xmlId**
+[`string`](../../data-types.md) | External shipment identifier for synchronization with an external system.
+
+By default, Bitrix24 generates a value like `bx_6617e02cae2a1` ||
 |#
+
+{% note tip "" %}
+
+The method silently skips fields not listed in the table. Add products to the shipment after creating it using the method [sale.shipmentitem.add](../shipment-item/sale-shipment-item-add.md). If the order already has a payment, link the new shipment to it manually using the method [sale.paymentitemshipment.add](../payment-item-shipment/sale-payment-item-shipment-add.md).
+
+{% endnote %}
 
 ## Code Examples
 
@@ -97,21 +105,21 @@ Can be used for synchronizing the shipment with an external system ||
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"orderId":2068,"allowDelivery":"Y","deducted":"Y","deliveryId":2,"statusId":"DN","deliveryDocDate":"2024-02-13T14:05:48","deliveryDocNum":"DocumentNumber123456","trackingNumber":"trackingNumber","basePriceDelivery":999.99,"comments":"My comment for manager","responsibleId":25,"xmlId":"myXmlId"}}' \
+    -d '{"fields":{"orderId":1163,"allowDelivery":"Y","deducted":"Y","deliveryId":1,"statusId":"DN","deliveryDocDate":"2026-12-10T12:05:48+01:00","deliveryDocNum":"DOC-000125","trackingNumber":"TRK-4815162342","basePriceDelivery":999.99,"comments":"Deliver after 18:00","responsibleId":25,"xmlId":"shipment-ext-1001"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.shipment.add
     ```
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"orderId":2068,"allowDelivery":"Y","deducted":"Y","deliveryId":2,"statusId":"DN","deliveryDocDate":"2024-02-13T14:05:48","deliveryDocNum":"DocumentNumber123456","trackingNumber":"trackingNumber","basePriceDelivery":999.99,"comments":"My comment for manager","responsibleId":25,"xmlId":"myXmlId"},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"orderId":1163,"allowDelivery":"Y","deducted":"Y","deliveryId":1,"statusId":"DN","deliveryDocDate":"2026-12-10T12:05:48+01:00","deliveryDocNum":"DOC-000125","trackingNumber":"TRK-4815162342","basePriceDelivery":999.99,"comments":"Deliver after 18:00","responsibleId":25,"xmlId":"shipment-ext-1001"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.shipment.add
     ```
 
@@ -133,6 +141,7 @@ Can be used for synchronizing the shipment with an external system ||
         basePriceDelivery: number
         canceled: string
         comments: string
+        companyId?: number
         currency: string
         customPriceDelivery: string
         dateAllowDelivery: ISODate | null
@@ -167,18 +176,18 @@ Can be used for synchronizing the shipment with an external system ||
         method: 'sale.shipment.add',
         params: {
           fields: {
-            orderId: 2068,
+            orderId: 1163,
             allowDelivery: 'Y',
             deducted: 'Y',
-            deliveryId: 2,
+            deliveryId: 1,
             statusId: 'DN',
-            deliveryDocDate: '2024-02-13T14:05:48',
-            deliveryDocNum: 'DocumentNumber123456',
-            trackingNumber: 'trackingNumber',
+            deliveryDocDate: '2026-12-10T12:05:48+01:00',
+            deliveryDocNum: 'DOC-000125',
+            trackingNumber: 'TRK-4815162342',
             basePriceDelivery: 999.99,
-            comments: 'My comment for manager',
+            comments: 'Deliver after 18:00',
             responsibleId: 25,
-            xmlId: 'myXmlId',
+            xmlId: 'shipment-ext-1001',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -212,18 +221,18 @@ Can be used for synchronizing the shipment with an external system ||
             method: 'sale.shipment.add',
             params: {
               fields: {
-                orderId: 2068,
+                orderId: 1163,
                 allowDelivery: 'Y',
                 deducted: 'Y',
-                deliveryId: 2,
+                deliveryId: 1,
                 statusId: 'DN',
-                deliveryDocDate: '2024-02-13T14:05:48',
-                deliveryDocNum: 'DocumentNumber123456',
-                trackingNumber: 'trackingNumber',
+                deliveryDocDate: '2026-12-10T12:05:48+01:00',
+                deliveryDocNum: 'DOC-000125',
+                trackingNumber: 'TRK-4815162342',
                 basePriceDelivery: 999.99,
-                comments: 'My comment for manager',
+                comments: 'Deliver after 18:00',
                 responsibleId: 25,
-                xmlId: 'myXmlId',
+                xmlId: 'shipment-ext-1001',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -253,18 +262,18 @@ Can be used for synchronizing the shipment with an external system ||
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "orderId": 2068,
+        "orderId": 1163,
         "allowDelivery": "Y",
         "deducted": "Y",
-        "deliveryId": 2,
+        "deliveryId": 1,
         "statusId": "DN",
-        "deliveryDocDate": "2024-02-13T14:05:48",
-        "deliveryDocNum": "DocumentNumber123456",
-        "trackingNumber": "trackingNumber",
+        "deliveryDocDate": "2026-12-10T12:05:48+01:00",
+        "deliveryDocNum": "DOC-000125",
+        "trackingNumber": "TRK-4815162342",
         "basePriceDelivery": 999.99,
-        "comments": "My comment for manager",
+        "comments": "Deliver after 18:00",
         "responsibleId": 25,
-        "xmlId": "myXmlId",
+        "xmlId": "shipment-ext-1001",
     }
 
     try:
@@ -296,18 +305,18 @@ Can be used for synchronizing the shipment with an external system ||
                 'sale.shipment.add',
                 [
                     'fields' => [
-                        'orderId'           => 2068,
+                        'orderId'           => 1163,
                         'allowDelivery'     => 'Y',
                         'deducted'          => 'Y',
-                        'deliveryId'        => 2,
+                        'deliveryId'        => 1,
                         'statusId'          => 'DN',
-                        'deliveryDocDate'   => '2024-02-13T14:05:48',
-                        'deliveryDocNum'    => 'DocumentNumber123456',
-                        'trackingNumber'    => 'trackingNumber',
+                        'deliveryDocDate'   => '2026-12-10T12:05:48+01:00',
+                        'deliveryDocNum'    => 'DOC-000125',
+                        'trackingNumber'    => 'TRK-4815162342',
                         'basePriceDelivery' => 999.99,
-                        'comments'          => 'My comment for manager',
+                        'comments'          => 'Deliver after 18:00',
                         'responsibleId'     => 25,
-                        'xmlId'             => 'myXmlId',
+                        'xmlId'             => 'shipment-ext-1001',
                     ],
                 ]
             );
@@ -330,18 +339,18 @@ Can be used for synchronizing the shipment with an external system ||
     BX24.callMethod(
         'sale.shipment.add', {
             fields: {
-                orderId: 2068,
+                orderId: 1163,
                 allowDelivery: 'Y',
                 deducted: 'Y',
-                deliveryId: 2,
+                deliveryId: 1,
                 statusId: 'DN',
-                deliveryDocDate: '2024-02-13T14:05:48',
-                deliveryDocNum: 'DocumentNumber123456',
-                trackingNumber: 'trackingNumber',
+                deliveryDocDate: '2026-12-10T12:05:48+01:00',
+                deliveryDocNum: 'DOC-000125',
+                trackingNumber: 'TRK-4815162342',
                 basePriceDelivery: 999.99,
-                comments: 'My comment for manager',
+                comments: 'Deliver after 18:00',
                 responsibleId: 25,
-                xmlId: 'myXmlId',
+                xmlId: 'shipment-ext-1001',
             }
         },
         function(result) {
@@ -363,18 +372,18 @@ Can be used for synchronizing the shipment with an external system ||
         'sale.shipment.add',
         [
             'fields' => [
-                'orderId' => 2068,
+                'orderId' => 1163,
                 'allowDelivery' => 'Y',
                 'deducted' => 'Y',
-                'deliveryId' => 2,
+                'deliveryId' => 1,
                 'statusId' => 'DN',
-                'deliveryDocDate' => '2024-02-13T14:05:48',
-                'deliveryDocNum' => 'DocumentNumber123456',
-                'trackingNumber' => 'trackingNumber',
+                'deliveryDocDate' => '2026-12-10T12:05:48+01:00',
+                'deliveryDocNum' => 'DOC-000125',
+                'trackingNumber' => 'TRK-4815162342',
                 'basePriceDelivery' => 999.99,
-                'comments' => 'My comment for manager',
+                'comments' => 'Deliver after 18:00',
                 'responsibleId' => 25,
-                'xmlId' => 'myXmlId',
+                'xmlId' => 'shipment-ext-1001',
             ]
         ]
     );
@@ -390,18 +399,18 @@ Can be used for synchronizing the shipment with an external system ||
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.shipment.add", b24.Params{
     	"fields": b24.Params{
-    		"orderId":           2068,
+    		"orderId":           1163,
     		"allowDelivery":     "Y",
     		"deducted":          "Y",
-    		"deliveryId":        2,
+    		"deliveryId":        1,
     		"statusId":          "DN",
-    		"deliveryDocDate":   "2024-02-13T14:05:48",
-    		"deliveryDocNum":    "DocumentNumber123456",
-    		"trackingNumber":    "trackingNumber",
+    		"deliveryDocDate":   "2026-12-10T12:05:48+01:00",
+    		"deliveryDocNum":    "DOC-000125",
+    		"trackingNumber":    "TRK-4815162342",
     		"basePriceDelivery": 999.99,
-    		"comments":          "My comment for manager",
+    		"comments":          "Deliver after 18:00",
     		"responsibleId":     25,
-    		"xmlId":             "myXmlId",
+    		"xmlId":             "shipment-ext-1001",
     	},
     })
     if err != nil {
@@ -415,17 +424,17 @@ Can be used for synchronizing the shipment with an external system ||
     }
 
     var item struct {
-    	AccountNumber     string  `json:"accountNumber"`
-    	AllowDelivery     string  `json:"allowDelivery"`
-    	BasePriceDelivery float64 `json:"basePriceDelivery"`
-    	Canceled          string  `json:"canceled"`
-    	Comments          string  `json:"comments"`
-    	Currency          string  `json:"currency"`
+    	ID            b24.ID  `json:"id"`
+    	OrderID       b24.ID  `json:"orderId"`
+    	AccountNumber string  `json:"accountNumber"`
+    	StatusID      string  `json:"statusId"`
+    	PriceDelivery float64 `json:"priceDelivery"`
+    	Currency      string  `json:"currency"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.AccountNumber, item.AllowDelivery)
+    fmt.Println(item.ID, item.AccountNumber, item.PriceDelivery)
     ```
 
 {% endlist %}
@@ -436,51 +445,52 @@ HTTP status: **200**
 
 ```json
 {
-   "result":{
-      "shipment":{
-         "accountNumber":"2068\/19",
-         "allowDelivery":"Y",
-         "basePriceDelivery":999.99,
-         "canceled":"N",
-         "comments":"My comment for manager",
-         "currency":"USD",
-         "customPriceDelivery":"N",
-         "dateAllowDelivery":"2024-04-11T14:17:52+02:00",
-         "dateDeducted":"2024-04-11T14:17:52+02:00",
-         "dateInsert":"2024-04-11T14:17:52+02:00",
-         "dateResponsibleId":"2024-04-11T14:17:52+02:00",
-         "deducted":"Y",
-         "deliveryDocDate":"2024-02-13T14:05:48+02:00",
-         "deliveryDocNum":"DocumentNumber123456",
-         "deliveryId":2,
-         "deliveryName":"Courier Delivery",
-         "deliveryXmlId":"",
-         "empAllowDeliveryId":1,
-         "empDeductedId":1,
-         "empResponsibleId":1,
-         "id":2452,
-         "marked":"N",
-         "orderId":2068,
-         "priceDelivery":999.99,
-         "responsibleId":25,
-         "shipmentItems":[
-            
-         ],
-         "statusId":"DN",
-         "statusXmlId":"FFdddd",
-         "system":"N",
-         "trackingNumber":"trackingNumber",
-         "xmlId":"myXmlId"
-      }
-   },
-   "time":{
-      "start":1712837872.459187,
-      "finish":1712837873.462857,
-      "duration":1.0036699771881104,
-      "processing":0.8182649612426758,
-      "date_start":"2024-04-11T15:17:52+02:00",
-      "date_finish":"2024-04-11T15:17:53+02:00"
-   }
+    "result": {
+        "shipment": {
+            "accountNumber": "1163/5",
+            "allowDelivery": "Y",
+            "basePriceDelivery": 999.99,
+            "canceled": "N",
+            "comments": "Deliver after 18:00",
+            "companyId": 1,
+            "currency": "EUR",
+            "customPriceDelivery": "N",
+            "dateAllowDelivery": "2026-12-10T20:27:11+01:00",
+            "dateDeducted": "2026-12-10T20:27:11+01:00",
+            "dateInsert": "2026-12-10T20:27:11+01:00",
+            "dateResponsibleId": "2026-12-10T20:27:11+01:00",
+            "deducted": "Y",
+            "deliveryDocDate": "2026-12-10T12:05:48+01:00",
+            "deliveryDocNum": "DOC-000125",
+            "deliveryId": 1,
+            "deliveryName": "Courier Delivery",
+            "deliveryXmlId": "",
+            "empAllowDeliveryId": 1,
+            "empDeductedId": 1,
+            "empResponsibleId": 1,
+            "id": 1333,
+            "marked": "N",
+            "orderId": 1163,
+            "priceDelivery": 999.99,
+            "responsibleId": 25,
+            "shipmentItems": [],
+            "statusId": "DN",
+            "statusXmlId": "",
+            "system": "N",
+            "trackingNumber": "TRK-4815162342",
+            "xmlId": "shipment-ext-1001"
+        }
+    },
+    "time": {
+        "start": 1796930831,
+        "finish": 1796930831.658797,
+        "duration": 0.658797025680542,
+        "processing": 0,
+        "date_start": "2026-12-10T20:27:11+01:00",
+        "date_finish": "2026-12-10T20:27:11+01:00",
+        "operating_reset_at": 1796931360,
+        "operating": 1.4294729232788086
+    }
 }
 ```
 
@@ -492,9 +502,18 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **shipment**
-[`sale_order_shipment`](../data-types.md) | Object containing information about the added shipment ||
+[`sale_order_shipment`](../data-types.md#sale_order_shipment) | Object with data of the created shipment. Response specifics:
+- the object contains only fields that received a value on creation. Fields without a value, such as `dateCanceled`, `discountPrice`, or `companyId` for an order without a company, are not included in the response. The method [sale.shipment.get](./sale-shipment-get.md) returns the full set of fields
+- `dateAllowDelivery`, `empAllowDeliveryId` — present in the response if `allowDelivery` = `Y`
+- `dateDeducted`, `empDeductedId` — present in the response if `deducted` = `Y`
+- `deliveryDocDate` — present in the response if provided
+- `deliveryXmlId`, `statusXmlId` — always returned; if there is no value, an empty string
+- `canceled`, `marked` — `N` for a new shipment
+- `shipmentItems` — always an empty array for a new shipment
+
+All fields are described in the [sale_order_shipment](../data-types.md#sale_order_shipment) type ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -503,8 +522,8 @@ HTTP status: **400**
 
 ```json
 {
-   "error":0,
-   "error_description":"Unable to load order"
+    "error": "0",
+    "error_description": "Required fields: allowDelivery, deducted"
 }
 ```
 
@@ -513,18 +532,17 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300020` | Insufficient permissions to add shipment ||
-|| `100` | Parameter `fields` is not specified or is empty ||
-|| `0` | Order not found ||
-|| `SALE_SHIPMENT_WRONG_DELIVERY_SERVICE` | Delivery service not found ||
-|| `BX_INVALID_VALUE` | Value of one of the fields did not pass validation before saving ||
-|| `0` | Required fields not provided ||
-|| `0` | `priceDelivery must be a finite number when customPriceDelivery is Y.` — with `customPriceDelivery` = `Y`, the `priceDelivery` field is not provided or is not a number ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `0` | Required fields: allowDelivery, deducted | Required fields are not passed. The message lists the missing fields from `orderId`, `allowDelivery`, `deducted`, `deliveryId` ||
+|| `400` | `0` | priceDelivery must be a finite number when customPriceDelivery is Y. | With `customPriceDelivery` = `Y`, the `priceDelivery` field is not provided or is not a number ||
+|| `400` | `0` | Cannot load order | The order with the specified `orderId` is not found ||
+|| `400` | `SALE_SHIPMENT_WRONG_DELIVERY_SERVICE` | Incorrect delivery service specified | The delivery service with the specified `deliveryId` is not found ||
+|| `400` | `OB_DELIVERY_NOT_FOUND` | Delivery service was not found | `0` is passed in `deliveryId` ||
+|| `400` | `200040300020` | Access Denied | No permission to modify Online Store data ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 

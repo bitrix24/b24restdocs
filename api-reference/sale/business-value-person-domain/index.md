@@ -1,4 +1,4 @@
-# Statuses of Payer Types in the Online Store: Overview of Methods
+# Individual or Legal Entity for a Payer Type in the Online Store: Overview of Methods
 
 {% note tip "" %}
 

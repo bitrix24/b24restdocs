@@ -115,7 +115,7 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"order":{"id":2066,"propertyValues":[{"orderPropsId":20,"value":"John Smith"},{"orderPropsId":21,"value":"johnsmith@example.com"},{"orderPropsId":22,"value":"+10907996161"},{"orderPropsId":25,"value":"0000073738"},{"orderPropsId":26,"value":"900 S Holland Ave, Springfield, MO 65806, United States"},{"orderPropsId":51,"value":"04/17/2024"},{"orderPropsId":52,"value":"Y"},{"orderPropsId":53,"value":"948"},{"orderPropsId":54,"value":"10"}]}}}' \
+    -d '{"fields":{"order":{"id":2066,"propertyValues":[{"orderPropsId":20,"value":"John Smith"},{"orderPropsId":21,"value":"johnsmith@example.com"},{"orderPropsId":22,"value":"+10907996161"},{"orderPropsId":26,"value":"900 S Holland Ave, Springfield, MO 65806, United States"},{"orderPropsId":51,"value":"04/17/2024"},{"orderPropsId":52,"value":"Y"},{"orderPropsId":53,"value":"948"},{"orderPropsId":54,"value":"10"}]}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.propertyvalue.modify
     ```
 
@@ -125,7 +125,7 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"order":{"id":2066,"propertyValues":[{"orderPropsId":20,"value":"John Smith"},{"orderPropsId":21,"value":"johnsmith@example.com"},{"orderPropsId":22,"value":"+10907996161"},{"orderPropsId":25,"value":"0000073738"},{"orderPropsId":26,"value":"900 S Holland Ave, Springfield, MO 65806, United States"},{"orderPropsId":51,"value":"04/17/2024"},{"orderPropsId":52,"value":"Y"},{"orderPropsId":53,"value":"948"},{"orderPropsId":54,"value":"10"}]}},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"order":{"id":2066,"propertyValues":[{"orderPropsId":20,"value":"John Smith"},{"orderPropsId":21,"value":"johnsmith@example.com"},{"orderPropsId":22,"value":"+10907996161"},{"orderPropsId":26,"value":"900 S Holland Ave, Springfield, MO 65806, United States"},{"orderPropsId":51,"value":"04/17/2024"},{"orderPropsId":52,"value":"Y"},{"orderPropsId":53,"value":"948"},{"orderPropsId":54,"value":"10"}]}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.propertyvalue.modify
     ```
 
@@ -162,7 +162,6 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
                 { orderPropsId: 20, value: 'John Smith' },
                 { orderPropsId: 21, value: 'johnsmith@example.com' },
                 { orderPropsId: 22, value: '+10907996161' },
-                { orderPropsId: 25, value: '0000073738' },
                 { orderPropsId: 26, value: '900 S Holland Ave, Springfield, MO 65806, United States' },
                 { orderPropsId: 51, value: '17.04.2024' },
                 { orderPropsId: 52, value: 'Y' },
@@ -209,7 +208,6 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
                     { orderPropsId: 20, value: 'John Smith' },
                     { orderPropsId: 21, value: 'johnsmith@example.com' },
                     { orderPropsId: 22, value: '+10907996161' },
-                    { orderPropsId: 25, value: '0000073738' },
                     { orderPropsId: 26, value: '900 S Holland Ave, Springfield, MO 65806, United States' },
                     { orderPropsId: 51, value: '17.04.2024' },
                     { orderPropsId: 52, value: 'Y' },
@@ -260,10 +258,6 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
                 {
                     "orderPropsId": 22,
                     "value": "+10907996161",
-                },
-                {
-                    "orderPropsId": 25,
-                    "value": "0000073738",
                 },
                 {
                     "orderPropsId": 26,
@@ -334,10 +328,6 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
                                     'value'        => '+10907996161'
                                 ],
                                 [
-                                    'orderPropsId' => 25,
-                                    'value'        => '0000073738'
-                                ],
-                                [
                                     'orderPropsId' => 26,
                                     'value'        => '900 S Holland Ave, Springfield, MO 65806, United States'
                                 ],
@@ -394,10 +384,6 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
                         {
                             orderPropsId: 22,
                             value: '+10907996161'
-                        },
-                        {
-                            orderPropsId: 25,
-                            value: '0000073738'
                         },
                         {
                             orderPropsId: 26,
@@ -458,10 +444,6 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
                             'value' => '+10907996161'
                         ],
                         [
-                            'orderPropsId' => 25,
-                            'value' => '0000073738'
-                        ],
-                        [
                             'orderPropsId' => 26,
                             'value' => '900 S Holland Ave, Springfield, MO 65806, United States'
                         ],
@@ -512,10 +494,6 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
     				{
     					"orderPropsId": 22,
     					"value":        "+10907996161",
-    				},
-    				{
-    					"orderPropsId": 25,
-    					"value":        "0000073738",
     				},
     				{
     					"orderPropsId": 26,
@@ -648,14 +626,6 @@ HTTP Status: **200**
                 "orderPropsId": 22,
                 "orderPropsXmlId": null,
                 "value": "+10907996161"
-            },
-            {
-                "code": "LOCATION",
-                "id": 13166,
-                "name": "Location",
-                "orderPropsId": 25,
-                "orderPropsXmlId": "bx_63e3a3b974932",
-                "value": "0000073738"
             },
             {
                 "code": "ADDRESS",

@@ -1,4 +1,4 @@
-# Get the value of the basket property sale.basketproperties.get
+# Get a Basket Item Property sale.basketproperties.get
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: store manager
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.basketproperties.get` retrieves the property for an item (position) in the basket of an order by its identifier.
+The method `sale.basketproperties.get` retrieves a basket item property by its identifier.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ The method `sale.basketproperties.get` retrieves the property for an item (posit
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_basket_item_property.id`](../data-types.md#sale_basket_item_property) | Identifier of the basket item property ||
+[`sale_basket_item_property.id`](../data-types.md#sale_basket_item_property) | Identifier of the basket item property. It is returned by the [sale.basketproperties.add](./sale-basket-properties-add.md) method, and you can find a property using the [sale.basketproperties.list](./sale-basket-properties-list.md) method ||
 |#
 
 ## Code Examples
@@ -34,7 +34,7 @@ The method `sale.basketproperties.get` retrieves the property for an item (posit
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -44,7 +44,7 @@ The method `sale.basketproperties.get` retrieves the property for an item (posit
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -157,6 +157,7 @@ The method `sale.basketproperties.get` retrieves the property for an item (posit
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -175,8 +176,6 @@ The method `sale.basketproperties.get` retrieves the property for an item (posit
             ->getResult();
     
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
     
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -247,6 +246,7 @@ The method `sale.basketproperties.get` retrieves the property for an item (posit
     	Name     string `json:"name"`
     	Sort     int    `json:"sort"`
     	Value    string `json:"value"`
+    	XmlID    string `json:"xmlId"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -269,18 +269,19 @@ HTTP status: **200**
             "id": 17,
             "name": "Article",
             "sort": 100,
-            "value": "123-456-789",
-            "xmlId": "bx_662a44cff2b81"
+            "value": "4653-4877",
+            "xmlId": "bx_6b1a627972130"
         }
     },
     "time": {
-        "start": 1714050273.999413,
-        "finish": 1714050274.990796,
-        "duration": 0.9913830757141113,
-        "processing": 0.17636895179748535,
-        "date_start": "2024-04-25T15:04:33+02:00",
-        "date_finish": "2024-04-25T15:04:34+02:00",
-        "operating": 0
+        "start": 1796891263,
+        "finish": 1796891263.234201,
+        "duration": 0.23420095443725586,
+        "processing": 0,
+        "date_start": "2026-12-10T09:27:43+01:00",
+        "date_finish": "2026-12-10T09:27:43+01:00",
+        "operating_reset_at": 1796891820,
+        "operating": 0.14027690887451172
     }
 }
 ```
@@ -291,11 +292,18 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **basketProperty**
-[`sale_basket_item_property`](../data-types.md#sale_basket_item_property) | Object with the data of the basket item property ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `basketProperty` key [(detailed description)](#result) ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **basketProperty**
+[`sale_basket_item_property`](../data-types.md#sale_basket_item_property) | Object with the data of the basket item property. The [sale.basketitem.get](../basket-item/sale-basket-item-get.md) method returns the item data by `basketId` ||
 |#
 
 ## Error Handling
@@ -314,11 +322,10 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200240400003` | `basket property is not exists` — there is no property with this `id`, or `id` is not a number ||
-|| `100` | `Bitrix\Sale\BasketPropertyItem constructor must be is public` — the `id` parameter is not passed ||
-|| `200040300010` | `Access Denied` — insufficient rights for reading ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200240400003` | basket property is not exists | There is no property with this `id`, or `id` is not a number ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `200040300010` | Access Denied | No access to the Online Store ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

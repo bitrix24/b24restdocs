@@ -35,7 +35,7 @@ The methods are not available on the Free and trial plans.
 
 {% note info "" %}
 
-The methods are called at a URL containing `/rest/api/`. The PHP SDK, BX24.js, and PHP CRest do not support this URL yet — use direct HTTP requests or the JS SDK `@bitrix24/b24jssdk`
+The methods are called at a URL containing `/rest/api/`. BX24.js and PHP CRest do not support this URL yet — use direct HTTP requests or an SDK that supports REST 3.0. See the [REST 3.0 overview](../../rest-v3.md#sdk) for the SDKs that work with REST 3.0
 
 {% endnote %}
 

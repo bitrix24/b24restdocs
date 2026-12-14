@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: user with permission to modify Online Store data
 
-The method `sale.payment.add` adds a new payment.
+The method `sale.payment.add` adds a payment to an order.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ The method `sale.payment.add` adds a new payment.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | Fields for creating a payment [(detailed description)](#fields) ||
+[`object`](../../data-types.md) | Field values for creating a payment [(detailed description)](#fields) ||
 |#
 
 ### Parameter fields {#fields}
@@ -34,25 +34,59 @@ The method `sale.payment.add` adds a new payment.
 || **Name**
 `type` | **Description** ||
 || **orderId***
-[`sale_order.id`](../data-types.md#sale_order) | Order identifier ||
+[`sale_order.id`](../data-types.md#sale_order) | Order identifier. You can get order identifiers using the method [sale.order.list](../order/sale-order-list.md) ||
 || **paySystemId***
-[`sale_paysystem.id`](../data-types.md#sale_paysystem) | Payment system identifier ||
-|| **paid**
-[`string`](../../data-types.md) | Paid flag:
+[`sale_paysystem.id`](../data-types.md#sale_paysystem) | Payment system identifier. You can get payment system identifiers using the method [sale.paysystem.list](../../pay-system/sale-pay-system-list.md).
 
-- `Y` — yes
-- `N` — no
+Pass the identifier of an existing payment system. The method accepts `0` without an error but does not create the payment, see [Response Handling](#response-zero-paysystem) ||
+|| **sum**
+[`double`](../../data-types.md) | Payment amount in the order currency.
+
+Defaults to `0` ||
+|| **paid**
+[`string`](../../data-types.md) | Paid flag. Possible values:
+
+- `Y` — paid
+- `N` — not paid
+
+With `Y`, Bitrix24 writes the current user's identifier to `empPaidId` and the current date and time to `datePaid` if `datePaid` is not passed.
 
 Defaults to `N` ||
 || **datePaid**
-[`datetime`](../../data-types.md) | Payment date ||
+[`datetime`](../../data-types.md) | Payment date in ISO 8601 format, for example `2026-12-10T13:30:00+01:00` ||
 || **empPaidId**
-[`user.id`](../../data-types.md) | Identifier of the user who marked the payment as paid. If `paid` = `Y` is passed, the field is set to the current user's identifier ||
-|| **psStatus**
-[`string`](../../data-types.md) | Whether the payment succeeded according to the payment system. Options:
+[`user`](../../data-types.md#standart-objects) | Identifier of the user who marked the payment as paid. With `paid` = `Y`, the value is replaced with the current user's identifier ||
+|| **datePayBefore**
+[`datetime`](../../data-types.md) | Date by which the invoice must be paid, in ISO 8601 format. Only the date is saved, the time is reset: `2026-12-20T16:00:00+01:00` is saved as `2026-12-20T00:00:00+01:00` ||
+|| **dateBill**
+[`datetime`](../../data-types.md) | Invoice date in ISO 8601 format.
 
-- `Y` — yes
-- `N` — no ||
+Defaults to the current date and time ||
+|| **companyId**
+[`integer`](../../data-types.md) | Identifier of the Online Store company that receives the payment. There is no separate REST method for listing such companies: the order's company is returned in the `companyId` field of the [sale.order.get](../order/sale-order-get.md) response.
+
+Defaults to the order's company; if the order has no company, `null` ||
+|| **responsibleId**
+[`user`](../../data-types.md#standart-objects) | Identifier of the user responsible for the payment. You can get user identifiers using the method [user.get](../../user/user-get.md).
+
+Defaults to the person responsible for the order ||
+|| **empResponsibleId**
+[`user`](../../data-types.md#standart-objects) | Identifier of the user who assigned the responsible person.
+
+Defaults to the current user ||
+|| **comments**
+[`string`](../../data-types.md) | Payment comment ||
+|| **xmlId**
+[`string`](../../data-types.md) | External payment identifier for synchronization with an external system.
+
+By default, Bitrix24 generates a value like `bx_6b1af74034b0c` ||
+|| **psStatus**
+[`string`](../../data-types.md) | Whether the payment succeeded according to the payment system. Possible values:
+
+- `Y` — the payment succeeded
+- `N` — the payment failed
+
+Defaults to an empty string ||
 || **psStatusCode**
 [`string`](../../data-types.md) | Payment system status code ||
 || **psStatusDescription**
@@ -60,78 +94,74 @@ Defaults to `N` ||
 || **psStatusMessage**
 [`string`](../../data-types.md) | Message from the payment system ||
 || **psSum**
-[`double`](../../data-types.md) | Payment system amount ||
+[`double`](../../data-types.md) | Amount returned by the payment system. Defaults to `null` ||
 || **psCurrency**
-[`string`](../../data-types.md) | Payment system currency ||
+[`string`](../../data-types.md) | Currency returned by the payment system, for example `EUR` ||
 || **psResponseDate**
-[`datetime`](../../data-types.md) | Payment system response date ||
+[`datetime`](../../data-types.md) | Payment system response date in ISO 8601 format ||
+|| **psInvoiceId**
+[`string`](../../data-types.md) | Payment identifier in the payment system ||
 || **payVoucherNum**
 [`string`](../../data-types.md) | Payment document number ||
 || **payVoucherDate**
-[`datetime`](../../data-types.md) | Payment document date ||
-|| **datePayBefore**
-[`datetime`](../../data-types.md) | Date by which the invoice must be paid ||
-|| **dateBill**
-[`datetime`](../../data-types.md) | Invoice date. Defaults to the current date and time ||
-|| **xmlId**
-[`string`](../../data-types.md) | External identifier. Generated automatically if not passed ||
-|| **sum**
-[`double`](../../data-types.md) | Payment amount in the order currency. Defaults to `0` ||
-|| **companyId**
-[`integer`](../../data-types.md) | Identifier of the company that will receive the payment. If not passed or equal to `0`, it is taken from the order ||
-|| **payReturnNum**
-[`string`](../../data-types.md) | Return document number ||
+[`datetime`](../../data-types.md) | Payment document date in ISO 8601 format ||
 || **priceCod**
-[`double`](../../data-types.md) | Cost of payment upon delivery. Used for cash on delivery ||
-|| **payReturnDate**
-[`date`](../../data-types.md) | Return document date ||
-|| **empReturnId**
-[`user.id`](../../data-types.md) | Identifier of the user who processed the return ||
-|| **payReturnComment**
-[`string`](../../data-types.md) | Return comment ||
-|| **responsibleId**
-[`user.id`](../../data-types.md) | Identifier of the user responsible for the payment ||
-|| **empResponsibleId**
-[`user.id`](../../data-types.md) | Identifier of the user who assigned the responsible person ||
+[`double`](../../data-types.md) | Cost of payment upon delivery. Used for cash on delivery. Defaults to `0` ||
 || **isReturn**
-[`string`](../../data-types.md) | Return type:
+[`string`](../../data-types.md) | Return type. Possible values:
 
 - `Y` — to the customer's internal account
 - `P` — through the payment system
 - `N` — no return
 
 Defaults to `N` ||
-|| **comments**
-[`string`](../../data-types.md) | Payment comments ||
-|| **updated1c**
-[`string`](../../data-types.md) | Whether the payment was updated through an ERP system:
-
-- `Y` — yes
-- `N` — no ||
-|| **id1c**
-[`string`](../../data-types.md) | Identifier in the ERP system ||
-|| **version1c**
-[`string`](../../data-types.md) | Version of the payment document from the ERP system ||
-|| **externalPayment**
-[`string`](../../data-types.md) | External payment or not. Used for import from an ERP system via XML
-
-- `Y` — yes
-- `F` — yes, loaded with the order
-- `N` — no ||
-|| **psInvoiceId**
-[`string`](../../data-types.md) | Payment identifier in the payment system ||
+|| **payReturnNum**
+[`string`](../../data-types.md) | Return document number ||
+|| **payReturnDate**
+[`date`](../../data-types.md) | Return document date, for example `2026-12-15` ||
+|| **payReturnComment**
+[`string`](../../data-types.md) | Return comment ||
+|| **empReturnId**
+[`user`](../../data-types.md#standart-objects) | Identifier of the user who processed the return ||
 || **marked**
-[`string`](../../data-types.md) | Indicates whether the payment is marked as problematic:
+[`string`](../../data-types.md) | Problem payment flag. Possible values:
 
-- `Y` — yes
-- `N` — no
+- `Y` — the payment is marked as problematic
+- `N` — the payment is not marked
 
 Defaults to `N` ||
 || **reasonMarked**
-[`string`](../../data-types.md) | Reason for marking ||
+[`string`](../../data-types.md) | Reason why the payment is marked as problematic ||
 || **empMarkedId**
-[`user.id`](../../data-types.md) | Identifier of the user who marked the payment ||
+[`user`](../../data-types.md#standart-objects) | Identifier of the user who marked the payment as problematic ||
+|| **updated1c**
+[`string`](../../data-types.md) | Whether the payment was updated through an ERP system. Possible values:
+
+- `Y` — updated
+- `N` — not updated
+
+Defaults to `N` ||
+|| **id1c**
+[`string`](../../data-types.md) | Payment identifier in the ERP system ||
+|| **version1c**
+[`string`](../../data-types.md) | Version of the payment document from the ERP system ||
+|| **externalPayment**
+[`string`](../../data-types.md) | External payment flag. Used when importing from an ERP system via XML. Possible values:
+
+- `Y` — external payment
+- `F` — external payment, loaded with the order
+- `N` — not an external payment
+
+Defaults to `N` ||
 |#
+
+If an optional field is not passed and has no default value, the payment is saved with an empty value: the string fields `psStatusCode`, `psStatusDescription`, `psStatusMessage`, `psCurrency`, `psInvoiceId`, `payVoucherNum`, `payReturnNum`, `payReturnComment`, `reasonMarked`, `id1c`, `version1c` are an empty string, while the dates `psResponseDate`, `payVoucherDate`, `payReturnDate`, `datePaid` and the users `empPaidId`, `empReturnId`, `empMarkedId` are `null`. This is how [sale.payment.get](./sale-payment-get.md) returns them.
+
+{% note info "" %}
+
+If the new payment has no links of its own, the method links it to all existing non-system shipments of the order. You can check the links using the method [sale.paymentitemshipment.list](../payment-item-shipment/sale-payment-item-shipment-list.md). Link a shipment added after the payment using the method [sale.paymentitemshipment.add](../payment-item-shipment/sale-payment-item-shipment-add.md).
+
+{% endnote %}
 
 ## Code Examples
 
@@ -145,7 +175,7 @@ Defaults to `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"orderId":200,"paySystemId":1,"paid":"Y","datePaid":"2024-04-10T10:00:00","empPaidId":1,"psStatus":"Y","psStatusCode":"","psStatusDescription":"","psStatusMessage":"","psSum":100,"psCurrency":"USD","psResponseDate":"2024-04-10T10:00:00","payVoucherNum":"","payVoucherDate":"2024-04-10T10:00:00","datePayBefore":"2024-04-10T10:00:00","dateBill":"2024-04-10T10:00:00","xmlId":"","sum":100,"companyId":1,"payReturnNum":"","priceCod":100,"payReturnDate":"2024-04-10","empReturnId":1,"payReturnComment":"","responsibleId":1,"empResponsibleId":1,"isReturn":"N","comments":"","updated1c":"N","id1c":"","version1c":"","externalPayment":"N","psInvoiceId":"1","marked":"N","reasonMarked":"","empMarkedId":1}}' \
+    -d '{"fields":{"orderId":1161,"paySystemId":11,"sum":1500,"datePayBefore":"2026-12-20T00:00:00+01:00","comments":"Invoice prepayment"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.payment.add
     ```
 
@@ -155,7 +185,7 @@ Defaults to `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"orderId":200,"paySystemId":1,"paid":"Y","datePaid":"2024-04-10T10:00:00","empPaidId":1,"psStatus":"Y","psStatusCode":"","psStatusDescription":"","psStatusMessage":"","psSum":100,"psCurrency":"USD","psResponseDate":"2024-04-10T10:00:00","payVoucherNum":"","payVoucherDate":"2024-04-10T10:00:00","datePayBefore":"2024-04-10T10:00:00","dateBill":"2024-04-10T10:00:00","xmlId":"","sum":100,"companyId":1,"payReturnNum":"","priceCod":100,"payReturnDate":"2024-04-10","empReturnId":1,"payReturnComment":"","responsibleId":1,"empResponsibleId":1,"isReturn":"N","comments":"","updated1c":"N","id1c":"","version1c":"","externalPayment":"N","psInvoiceId":"1","marked":"N","reasonMarked":"","empMarkedId":1},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"orderId":1161,"paySystemId":11,"sum":1500,"datePayBefore":"2026-12-20T00:00:00+01:00","comments":"Invoice prepayment"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.payment.add
     ```
 
@@ -169,52 +199,29 @@ Defaults to `N` ||
 
     declare const $b24: B24Frame
 
-    // Shape of the payload returned in result (match the "response handling" section of the page)
+    // Shape of the payload returned in result (match the "response handling" section of the page).
+    // The response contains only the fields that got a value on creation.
     type PaymentAddResult = {
       payment: {
-        accountNumber: string
-        comments: string
-        companyId: number | null
-        currency: string
-        dateBill: ISODate | null
-        dateMarked: ISODate | null
-        datePaid: ISODate | null
-        datePayBefore: ISODate | null
-        dateResponsibleId: ISODate | null
-        empMarkedId: number | null
-        empPaidId: number | null
-        empResponsibleId: number | null
-        empReturnId: number | null
-        externalPayment: string
         id: number
-        id1c: string
-        isReturn: string
-        marked: string
         orderId: number
-        paid: string
-        payReturnComment: string
-        payReturnDate: ISODate | null
-        payReturnNum: string
+        accountNumber: string
         paySystemId: number
-        paySystemIsCash: string
         paySystemName: string
         paySystemXmlId: string
-        payVoucherDate: ISODate | null
-        payVoucherNum: string
-        priceCod: number
-        psCurrency: string
-        psInvoiceId: string
-        psResponseDate: ISODate | null
-        psStatus: string
-        psStatusCode: string
-        psStatusDescription: string
-        psStatusMessage: string
-        psSum: number | null
-        reasonMarked: string
-        responsibleId: number | null
+        paySystemIsCash: string
         sum: number
-        updated1c: string
-        version1c: string
+        currency: string
+        paid: string
+        isReturn: string
+        dateBill: ISODate
+        datePayBefore?: ISODate
+        datePaid?: ISODate
+        empPaidId?: number
+        responsibleId: number
+        empResponsibleId: number
+        dateResponsibleId: ISODate
+        comments?: string
         xmlId: string
       }
     }
@@ -224,42 +231,11 @@ Defaults to `N` ||
         method: 'sale.payment.add',
         params: {
           fields: {
-            orderId: 200,
-            paySystemId: 1,
-            paid: 'Y',
-            datePaid: '2024-04-10T10:00:00',
-            empPaidId: 1,
-            psStatus: 'Y',
-            psStatusCode: '',
-            psStatusDescription: '',
-            psStatusMessage: '',
-            psSum: 100,
-            psCurrency: 'USD',
-            psResponseDate: '2024-04-10T10:00:00',
-            payVoucherNum: '',
-            payVoucherDate: '2024-04-10T10:00:00',
-            datePayBefore: '2024-04-10T10:00:00',
-            dateBill: '2024-04-10T10:00:00',
-            xmlId: '',
-            sum: 100,
-            companyId: 1,
-            payReturnNum: '',
-            priceCod: 100,
-            payReturnDate: '2024-04-10',
-            empReturnId: 1,
-            payReturnComment: '',
-            responsibleId: 1,
-            empResponsibleId: 1,
-            isReturn: 'N',
-            comments: '',
-            updated1c: 'N',
-            id1c: '',
-            version1c: '',
-            externalPayment: 'N',
-            psInvoiceId: '1',
-            marked: 'N',
-            reasonMarked: '',
-            empMarkedId: 1,
+            orderId: 1161,
+            paySystemId: 11,
+            sum: 1500,
+            datePayBefore: '2026-12-20T00:00:00+01:00',
+            comments: 'Invoice prepayment',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -270,7 +246,7 @@ Defaults to `N` ||
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Added payment id:', result.payment.id, 'order:', result.payment.orderId)
+        console.info('Added payment id:', result.payment.id, 'number:', result.payment.accountNumber)
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -293,42 +269,11 @@ Defaults to `N` ||
             method: 'sale.payment.add',
             params: {
               fields: {
-                orderId: 200,
-                paySystemId: 1,
-                paid: 'Y',
-                datePaid: '2024-04-10T10:00:00',
-                empPaidId: 1,
-                psStatus: 'Y',
-                psStatusCode: '',
-                psStatusDescription: '',
-                psStatusMessage: '',
-                psSum: 100,
-                psCurrency: 'USD',
-                psResponseDate: '2024-04-10T10:00:00',
-                payVoucherNum: '',
-                payVoucherDate: '2024-04-10T10:00:00',
-                datePayBefore: '2024-04-10T10:00:00',
-                dateBill: '2024-04-10T10:00:00',
-                xmlId: '',
-                sum: 100,
-                companyId: 1,
-                payReturnNum: '',
-                priceCod: 100,
-                payReturnDate: '2024-04-10',
-                empReturnId: 1,
-                payReturnComment: '',
-                responsibleId: 1,
-                empResponsibleId: 1,
-                isReturn: 'N',
-                comments: '',
-                updated1c: 'N',
-                id1c: '',
-                version1c: '',
-                externalPayment: 'N',
-                psInvoiceId: '1',
-                marked: 'N',
-                reasonMarked: '',
-                empMarkedId: 1,
+                orderId: 1161,
+                paySystemId: 11,
+                sum: 1500,
+                datePayBefore: '2026-12-20T00:00:00+01:00',
+                comments: 'Invoice prepayment',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -341,7 +286,7 @@ Defaults to `N` ||
           }
 
           const result = response.getData().result
-          console.info('Added payment id:', result.payment.id, 'order:', result.payment.orderId)
+          console.info('Added payment id:', result.payment.id, 'number:', result.payment.accountNumber)
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -358,42 +303,11 @@ Defaults to `N` ||
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "orderId": 200,
-        "paySystemId": 1,
-        "paid": "Y",
-        "datePaid": "2024-04-10T10:00:00",
-        "empPaidId": 1,
-        "psStatus": "Y",
-        "psStatusCode": "",
-        "psStatusDescription": "",
-        "psStatusMessage": "",
-        "psSum": 100,
-        "psCurrency": "USD",
-        "psResponseDate": "2024-04-10T10:00:00",
-        "payVoucherNum": "",
-        "payVoucherDate": "2024-04-10T10:00:00",
-        "datePayBefore": "2024-04-10T10:00:00",
-        "dateBill": "2024-04-10T10:00:00",
-        "xmlId": "",
-        "sum": 100,
-        "companyId": 1,
-        "payReturnNum": "",
-        "priceCod": 100,
-        "payReturnDate": "2024-04-10",
-        "empReturnId": 1,
-        "payReturnComment": "",
-        "responsibleId": 1,
-        "empResponsibleId": 1,
-        "isReturn": "N",
-        "comments": "",
-        "updated1c": "N",
-        "id1c": "",
-        "version1c": "",
-        "externalPayment": "N",
-        "psInvoiceId": "1",
-        "marked": "N",
-        "reasonMarked": "",
-        "empMarkedId": 1,
+        "orderId": 1161,
+        "paySystemId": 11,
+        "sum": 1500,
+        "datePayBefore": "2026-12-20T00:00:00+01:00",
+        "comments": "Invoice prepayment",
     }
 
     try:
@@ -401,7 +315,7 @@ Defaults to `N` ||
             fields=fields,
         ).response
         result = bitrix_response.result
-        print(result)
+        print(result["payment"]["id"])
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
@@ -414,8 +328,8 @@ Defaults to `N` ||
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
-- PHP
 
+- PHP
 
     ```php
     try {
@@ -425,52 +339,21 @@ Defaults to `N` ||
                 'sale.payment.add',
                 [
                     'fields' => [
-                        'orderId'             => 200,
-                        'paySystemId'         => 1,
-                        'paid'               => 'Y',
-                        'datePaid'           => '2024-04-10T10:00:00',
-                        'empPaidId'          => 1,
-                        'psStatus'           => 'Y',
-                        'psStatusCode'       => '',
-                        'psStatusDescription' => '',
-                        'psStatusMessage'    => '',
-                        'psSum'              => 100,
-                        'psCurrency'         => 'USD',
-                        'psResponseDate'     => '2024-04-10T10:00:00',
-                        'payVoucherNum'      => '',
-                        'payVoucherDate'     => '2024-04-10T10:00:00',
-                        'datePayBefore'      => '2024-04-10T10:00:00',
-                        'dateBill'           => '2024-04-10T10:00:00',
-                        'xmlId'              => '',
-                        'sum'                => 100,
-                        'companyId'          => 1,
-                        'payReturnNum'       => '',
-                        'priceCod'           => 100,
-                        'payReturnDate'      => '2024-04-10',
-                        'empReturnId'        => 1,
-                        'payReturnComment'   => '',
-                        'responsibleId'      => 1,
-                        'empResponsibleId'   => 1,
-                        'isReturn'           => 'N',
-                        'comments'           => '',
-                        'updated1c'          => 'N',
-                        'id1c'               => '',
-                        'version1c'          => '',
-                        'externalPayment'    => 'N',
-                        'psInvoiceId'        => '1',
-                        'marked'             => 'N',
-                        'reasonMarked'       => '',
-                        'empMarkedId'        => 1,
+                        'orderId'       => 1161,
+                        'paySystemId'   => 11,
+                        'sum'           => 1500,
+                        'datePayBefore' => '2026-12-20T00:00:00+01:00',
+                        'comments'      => 'Invoice prepayment',
                     ],
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error adding payment: ' . $e->getMessage();
@@ -484,42 +367,11 @@ Defaults to `N` ||
         'sale.payment.add',
         {
             fields: {
-                orderId: 200,
-                paySystemId: 1,
-                paid: 'Y',
-                datePaid: '2024-04-10T10:00:00',
-                empPaidId: 1,
-                psStatus: 'Y',
-                psStatusCode: '',
-                psStatusDescription: '',
-                psStatusMessage: '',
-                psSum: 100,
-                psCurrency: 'USD',
-                psResponseDate: '2024-04-10T10:00:00',
-                payVoucherNum: '',
-                payVoucherDate: '2024-04-10T10:00:00',
-                datePayBefore: '2024-04-10T10:00:00',
-                dateBill: '2024-04-10T10:00:00',
-                xmlId: '',
-                sum: 100,
-                companyId: 1,
-                payReturnNum: '',
-                priceCod: 100,
-                payReturnDate: '2024-04-10',
-                empReturnId: 1,
-                payReturnComment: '',
-                responsibleId: 1,
-                empResponsibleId: 1,
-                isReturn: 'N',
-                comments: '',
-                updated1c: 'N',
-                id1c: '',
-                version1c: '',
-                externalPayment: 'N',
-                psInvoiceId: '1',
-                marked: 'N',
-                reasonMarked: '',
-                empMarkedId: 1,
+                orderId: 1161,
+                paySystemId: 11,
+                sum: 1500,
+                datePayBefore: '2026-12-20T00:00:00+01:00',
+                comments: 'Invoice prepayment',
             }
         },
         function(result) {
@@ -541,42 +393,11 @@ Defaults to `N` ||
         'sale.payment.add',
         [
             'fields' => [
-                'orderId' => 200,
-                'paySystemId' => 1,
-                'paid' => 'Y',
-                'datePaid' => '2024-04-10T10:00:00',
-                'empPaidId' => 1,
-                'psStatus' => 'Y',
-                'psStatusCode' => '',
-                'psStatusDescription' => '',
-                'psStatusMessage' => '',
-                'psSum' => 100,
-                'psCurrency' => 'USD',
-                'psResponseDate' => '2024-04-10T10:00:00',
-                'payVoucherNum' => '',
-                'payVoucherDate' => '2024-04-10T10:00:00',
-                'datePayBefore' => '2024-04-10T10:00:00',
-                'dateBill' => '2024-04-10T10:00:00',
-                'xmlId' => '',
-                'sum' => 100,
-                'companyId' => 1,
-                'payReturnNum' => '',
-                'priceCod' => 100,
-                'payReturnDate' => '2024-04-10',
-                'empReturnId' => 1,
-                'payReturnComment' => '',
-                'responsibleId' => 1,
-                'empResponsibleId' => 1,
-                'isReturn' => 'N',
-                'comments' => '',
-                'updated1c' => 'N',
-                'id1c' => '',
-                'version1c' => '',
-                'externalPayment' => 'N',
-                'psInvoiceId' => '1',
-                'marked' => 'N',
-                'reasonMarked' => '',
-                'empMarkedId' => 1,
+                'orderId' => 1161,
+                'paySystemId' => 11,
+                'sum' => 1500,
+                'datePayBefore' => '2026-12-20T00:00:00+01:00',
+                'comments' => 'Invoice prepayment',
             ]
         ]
     );
@@ -592,42 +413,11 @@ Defaults to `N` ||
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.payment.add", b24.Params{
         "fields": b24.Params{
-            "orderId":             200,
-            "paySystemId":         1,
-            "paid":                "Y",
-            "datePaid":            "2024-04-10T10:00:00",
-            "empPaidId":           1,
-            "psStatus":            "Y",
-            "psStatusCode":        "",
-            "psStatusDescription": "",
-            "psStatusMessage":     "",
-            "psSum":               100,
-            "psCurrency":          "EUR",
-            "psResponseDate":      "2024-04-10T10:00:00",
-            "payVoucherNum":       "",
-            "payVoucherDate":      "2024-04-10T10:00:00",
-            "datePayBefore":       "2024-04-10T10:00:00",
-            "dateBill":            "2024-04-10T10:00:00",
-            "xmlId":               "",
-            "sum":                 100,
-            "companyId":           1,
-            "payReturnNum":        "",
-            "priceCod":            100,
-            "payReturnDate":       "2024-04-10",
-            "empReturnId":         1,
-            "payReturnComment":    "",
-            "responsibleId":       1,
-            "empResponsibleId":    1,
-            "isReturn":            "N",
-            "comments":            "",
-            "updated1c":           "N",
-            "id1c":                "",
-            "version1c":           "",
-            "externalPayment":     "N",
-            "psInvoiceId":         "1",
-            "marked":              "N",
-            "reasonMarked":        "",
-            "empMarkedId":         1,
+            "orderId":       1161,
+            "paySystemId":   11,
+            "sum":           1500,
+            "datePayBefore": "2026-12-20T00:00:00+01:00",
+            "comments":      "Invoice prepayment",
         },
     })
     if err != nil {
@@ -641,17 +431,18 @@ Defaults to `N` ||
     }
 
     var item struct {
-        AccountNumber string `json:"accountNumber"`
-        Comments      string `json:"comments"`
-        CompanyID     b24.ID `json:"companyId"`
-        Currency      string `json:"currency"`
-        DateBill      string `json:"dateBill"`
-        DateMarked    string `json:"dateMarked"`
+        ID            b24.ID  `json:"id"`
+        OrderID       b24.ID  `json:"orderId"`
+        AccountNumber string  `json:"accountNumber"`
+        PaySystemID   b24.ID  `json:"paySystemId"`
+        Sum           float64 `json:"sum"`
+        Currency      string  `json:"currency"`
+        Paid          string  `json:"paid"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
         return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.AccountNumber, item.Comments)
+    fmt.Println(item.ID, item.AccountNumber, item.Sum, item.Currency)
     ```
 
 {% endlist %}
@@ -664,59 +455,71 @@ HTTP status: **200**
 {
     "result": {
         "payment": {
-            "accountNumber": "356\/1",
-            "comments": "",
-            "companyId": 1,
-            "currency": "USD",
-            "dateBill": "2024-04-10T10:00:00+02:00",
-            "dateMarked": "2024-04-16T16:32:49+02:00",
-            "datePaid": "2024-04-10T10:00:00+02:00",
-            "datePayBefore": "2024-04-10T10:00:00+02:00",
-            "dateResponsibleId": "2024-04-16T16:32:49+02:00",
-            "empMarkedId": 1,
-            "empPaidId": 1,
-            "empResponsibleId": 1,
-            "empReturnId": 1,
-            "externalPayment": "N",
-            "id": 144,
-            "id1c": "",
+            "accountNumber": "1161\/1",
+            "comments": "Invoice prepayment",
+            "currency": "EUR",
+            "dateBill": "2026-12-10T20:02:24+01:00",
+            "datePayBefore": "2026-12-20T00:00:00+01:00",
+            "dateResponsibleId": "2026-12-10T20:02:24+01:00",
+            "empResponsibleId": 1269,
+            "id": 655,
             "isReturn": "N",
-            "marked": "N",
-            "orderId": 200,
-            "paid": "Y",
-            "payReturnComment": "",
-            "payReturnDate": "2024-04-10T02:00:00+02:00",
-            "payReturnNum": "",
-            "paySystemId": 1,
-            "paySystemIsCash": "N",
-            "paySystemName": "Bank Transfer (Company)",
-            "paySystemXmlId": "",
-            "payVoucherDate": "2024-04-10T10:00:00+02:00",
-            "payVoucherNum": "",
-            "priceCod": 100,
-            "psCurrency": "USD",
-            "psInvoiceId": "1",
-            "psResponseDate": "2024-04-10T10:00:00+02:00",
-            "psStatus": "Y",
-            "psStatusCode": "",
-            "psStatusDescription": "",
-            "psStatusMessage": "",
-            "psSum": 100,
-            "reasonMarked": "",
-            "responsibleId": 1,
-            "sum": 100,
-            "updated1c": "N",
-            "version1c": "",
-            "xmlId": ""
+            "orderId": 1161,
+            "paid": "N",
+            "paySystemId": 11,
+            "paySystemIsCash": "Y",
+            "paySystemName": "Cash",
+            "paySystemXmlId": "bx_61372545d32ae",
+            "responsibleId": 29,
+            "sum": 1500,
+            "xmlId": "bx_6b1af74034b0c"
         }
     },
     "time": {
-        "start": 1713277968.822151,
-        "finish": 1713277972.577136,
-        "duration": 3.7549850940704346,
-        "processing": 3.3574018478393555,
-        "date_start": "2024-04-16T17:32:48+02:00",
-        "date_finish": "2024-04-16T17:32:52+02:00"
+        "start": 1796929344,
+        "finish": 1796929344.412372,
+        "duration": 0.4123721122741699,
+        "processing": 0,
+        "date_start": "2026-12-10T20:02:24+01:00",
+        "date_finish": "2026-12-10T20:02:24+01:00",
+        "operating_reset_at": 1796929920,
+        "operating": 0.21367788314819336
+    }
+}
+```
+
+### Response When paySystemId = 0 {#response-zero-paysystem}
+
+If `0` is passed in `paySystemId`, the method returns HTTP status 200 and a `payment` object but does not save the payment. The object has no `id` or `accountNumber`, `paySystemId` is `0`, and `paySystemIsCash` and `paySystemXmlId` are empty strings. Check that `id` is present in the response to make sure the payment is created.
+
+```json
+{
+    "result": {
+        "payment": {
+            "currency": "EUR",
+            "dateBill": "2026-12-10T20:29:42+01:00",
+            "dateResponsibleId": "2026-12-10T20:29:42+01:00",
+            "empResponsibleId": 1269,
+            "isReturn": "N",
+            "orderId": 1167,
+            "paid": "N",
+            "paySystemId": 0,
+            "paySystemIsCash": "",
+            "paySystemXmlId": "",
+            "responsibleId": 29,
+            "sum": 0,
+            "xmlId": "bx_6b1afda68a613"
+        }
+    },
+    "time": {
+        "start": 1796930982,
+        "finish": 1796930982.719134,
+        "duration": 0.7191340923309326,
+        "processing": 0,
+        "date_start": "2026-12-10T20:29:42+01:00",
+        "date_finish": "2026-12-10T20:29:42+01:00",
+        "operating_reset_at": 1796931540,
+        "operating": 0.34458184242248535
     }
 }
 ```
@@ -727,37 +530,61 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **payment**
-[`sale_order_payment`](../data-types.md#sale_order_payment) | Added payment in `result.payment`. The full field description is in the type reference; additional response fields are listed [below](#payment-response) ||
+[`object`](../../data-types.md) | Root element of the response. Contains the `payment` key — the created payment [(detailed description)](#payment) ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
-#### Additional Fields in payment {#payment-response}
+#### Payment Object {#payment}
 
-The other fields match the [fields parameter](#fields). The fields below are read-only.
+The object contains only fields that received a value on creation. Fields without a value, such as `companyId`, `psStatus`, or `marked`, are not included in the response. The method [sale.payment.get](./sale-payment-get.md) returns the full set of fields; all fields are described in the [sale_order_payment](../data-types.md#sale_order_payment) type.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **id**
-[`integer`](../../data-types.md) | Identifier of the created payment ||
+[`sale_order_payment.id`](../data-types.md#sale_order_payment) | Identifier of the created payment ||
+|| **orderId**
+[`sale_order.id`](../data-types.md#sale_order) | Order identifier ||
 || **accountNumber**
-[`string`](../../data-types.md) | System number of the payment ||
-|| **currency**
-[`string`](../../data-types.md) | Order currency ||
+[`string`](../../data-types.md) | Payment number in the format `<order number>/<sequence number>`, for example `1161/1` ||
+|| **paySystemId**
+[`sale_paysystem.id`](../data-types.md#sale_paysystem) | Payment system identifier ||
 || **paySystemName**
 [`string`](../../data-types.md) | Name of the payment system ||
 || **paySystemXmlId**
-[`string`](../../data-types.md) | External identifier of the payment system ||
+[`string`](../../data-types.md) | External identifier of the payment system. Always returned; if there is no value, an empty string ||
 || **paySystemIsCash**
-[`string`](../../data-types.md) | Payment type of the payment system, the `IS_CASH` field in [sale_paysystem](../data-types.md#sale_paysystem) ||
-|| **dateMarked**
-[`datetime`](../../data-types.md) | Date when the problem mark was changed ||
+[`string`](../../data-types.md) | Payment type of the payment system, the `IS_CASH` field in [sale_paysystem](../data-types.md#sale_paysystem). For example, `Y` — cash payment ||
+|| **sum**
+[`double`](../../data-types.md) | Payment amount ||
+|| **currency**
+[`string`](../../data-types.md) | Payment currency, the same as the order currency ||
+|| **paid**
+[`string`](../../data-types.md) | Paid flag: `Y` or `N` ||
+|| **datePaid**
+[`datetime`](../../data-types.md) | Payment date. Present in the response if `paid` = `Y` or the date is passed ||
+|| **empPaidId**
+[`user`](../../data-types.md#standart-objects) | Identifier of the user who marked the payment as paid. Present in the response if `paid` = `Y` ||
+|| **dateBill**
+[`datetime`](../../data-types.md) | Invoice date ||
+|| **datePayBefore**
+[`datetime`](../../data-types.md) | Date by which the invoice must be paid. Present in the response if passed ||
+|| **isReturn**
+[`string`](../../data-types.md) | Return type, `N` for a new payment ||
+|| **responsibleId**
+[`user`](../../data-types.md#standart-objects) | Identifier of the person responsible for the payment ||
+|| **empResponsibleId**
+[`user`](../../data-types.md#standart-objects) | Identifier of the user who assigned the responsible person ||
 || **dateResponsibleId**
-[`datetime`](../../data-types.md) | Date when the responsible person was changed ||
+[`datetime`](../../data-types.md) | Date when the responsible person was assigned ||
+|| **comments**
+[`string`](../../data-types.md) | Payment comment. Present in the response if passed ||
+|| **xmlId**
+[`string`](../../data-types.md) | External payment identifier ||
 |#
+
+Other fields from the [fields parameter](#fields), such as `psStatus`, `payVoucherNum`, or `marked`, are present in the response if they were passed.
 
 ## Error Handling
 
@@ -765,8 +592,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": "200040300020",
-    "error_description":"Access Denied"
+    "error": "0",
+    "error_description": "Required fields: orderId, paySystemId"
 }
 ```
 
@@ -775,24 +602,17 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300020` | `Access Denied`
-
-Insufficient rights to add payment ||
-|| `100` | `Could not find value for parameter {fields}`
-
-Parameter `fields` is not specified ||
-|| `0` | `Required fields: orderId, paySystemId`
-
-Required fields are not provided in `fields`. The message lists the missing fields ||
-|| `0` | `Cannot load order`
-
-Order with the specified `orderId` not found ||
-|| `SALE_PAYMENT_WRONG_PAYMENT_SERVICE` | `Incorrect payment system specified`
-
-A positive identifier of a nonexistent payment system is passed in `paySystemId` ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {fields}. Should be value of type array. | A non-object value is passed in `fields`. The message shows the passed value ||
+|| `400` | `0` | Required fields: orderId, paySystemId | Required fields are not passed. The message lists the missing fields, for example `Required fields: paySystemId` ||
+|| `400` | `0` | Cannot load order | The order with the specified `orderId` is not found ||
+|| `400` | `0` | SITE_ID is not specified | A non-numeric value is passed in `orderId` ||
+|| `400` | `SALE_PAYMENT_WRONG_PAYMENT_SERVICE` | Incorrect payment system specified | The payment system with the specified `paySystemId` is not found ||
+|| `400` | `200040300020` | Access Denied | No permission to modify Online Store data ||
 |#
+
+Three errors have the code `0`. Distinguish them by the text in `error_description`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
@@ -804,3 +624,4 @@ A positive identifier of a nonexistent payment system is passed in `paySystemId`
 - [{#T}](./sale-payment-list.md)
 - [{#T}](./sale-payment-delete.md)
 - [{#T}](./sale-payment-get-fields.md)
+- [{#T}](../payment-item-shipment/sale-payment-item-shipment-add.md)

@@ -1,4 +1,4 @@
-# Get Shipment Fields sale.shipment.get
+# Get Shipment by ID sale.shipment.get
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: user with access to the Online Store and permission to read the order in CRM
 
-The method `sale.shipment.get` retrieves the values of all shipment fields.
+The method `sale.shipment.get` retrieves the values of all shipment fields and the list of its products.
 
 ## Method Parameters
 
@@ -23,7 +23,9 @@ The method `sale.shipment.get` retrieves the values of all shipment fields.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_order_shipment.id`](../data-types.md) | Shipment identifier ||
+[`sale_order_shipment.id`](../data-types.md#sale_order_shipment) | Shipment identifier.
+
+You can get shipment identifiers using the method [sale.shipment.list](./sale-shipment-list.md) or from the response of the method [sale.shipment.add](./sale-shipment-add.md). System shipments are not available: for them, the method returns the error `201140400001` ||
 |#
 
 ## Code Examples
@@ -34,7 +36,7 @@ The method `sale.shipment.get` retrieves the values of all shipment fields.
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -44,7 +46,7 @@ The method `sale.shipment.get` retrieves the values of all shipment fields.
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -70,7 +72,7 @@ The method `sale.shipment.get` retrieves the values of all shipment fields.
         basePriceDelivery: number
         canceled: string
         comments: string
-        companyId: number
+        companyId: number | null
         currency: string
         customPriceDelivery: string
         dateAllowDelivery: ISODate | null
@@ -223,8 +225,6 @@ The method `sale.shipment.get` retrieves the values of all shipment fields.
             ->getResult();
     
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
     
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -284,17 +284,23 @@ The method `sale.shipment.get` retrieves the values of all shipment fields.
     }
 
     var item struct {
-    	AccountNumber     string `json:"accountNumber"`
-    	AllowDelivery     string `json:"allowDelivery"`
-    	BasePriceDelivery int    `json:"basePriceDelivery"`
-    	Canceled          string `json:"canceled"`
-    	Comments          string `json:"comments"`
-    	CompanyID         b24.ID `json:"companyId"`
+    	ID            b24.ID  `json:"id"`
+    	OrderID       b24.ID  `json:"orderId"`
+    	AccountNumber string  `json:"accountNumber"`
+    	DeliveryID    b24.ID  `json:"deliveryId"`
+    	StatusID      string  `json:"statusId"`
+    	Deducted      string  `json:"deducted"`
+    	PriceDelivery float64 `json:"priceDelivery"`
+    	ShipmentItems []struct {
+    		ID       b24.ID  `json:"id"`
+    		BasketID b24.ID  `json:"basketId"`
+    		Quantity float64 `json:"quantity"`
+    	} `json:"shipmentItems"`
     }
     if err := json.Unmarshal(raw, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.AccountNumber, item.AllowDelivery)
+    fmt.Println(item.ID, item.AccountNumber, item.StatusID, len(item.ShipmentItems))
     ```
 
 {% endlist %}
@@ -312,15 +318,15 @@ HTTP status: **200**
          "basePriceDelivery": 600,
          "canceled": "N",
          "comments": "",
-         "companyId": 0,
+         "companyId": null,
          "currency": "USD",
          "customPriceDelivery": "N",
          "dateAllowDelivery": null,
          "dateCanceled": null,
          "dateDeducted": null,
-         "dateInsert": "2024-04-11T15:05:48+02:00",
+         "dateInsert": "2024-04-11T14:05:48+01:00",
          "dateMarked": null,
-         "dateResponsibleId": "2024-04-11T15:05:48+02:00",
+         "dateResponsibleId": "2024-04-11T14:05:48+01:00",
          "deducted": "N",
          "deliveryDocDate": null,
          "deliveryDocNum": "",
@@ -332,7 +338,7 @@ HTTP status: **200**
          "empCanceledId": null,
          "empDeductedId": null,
          "empMarkedId": null,
-         "empResponsibleId": null,
+         "empResponsibleId": 1,
          "externalDelivery": "N",
          "id": 2465,
          "id1c": "",
@@ -341,11 +347,11 @@ HTTP status: **200**
          "priceDelivery": 600,
          "reasonMarked": "",
          "reasonUndoDeducted": "",
-         "responsibleId": 0,
+         "responsibleId": 1,
          "shipmentItems": [
             {
                "basketId": 2721,
-               "dateInsert": "2024-04-11T15:05:51+02:00",
+               "dateInsert": "2024-04-11T14:05:48+01:00",
                "id": 10,
                "orderDeliveryId": 2465,
                "quantity": 1,
@@ -370,8 +376,8 @@ HTTP status: **200**
       "finish": 1712840827.41618,
       "duration": 0.38983988761901855,
       "processing": 0.21664810180664062,
-      "date_start": "2024-04-11T16:07:07+02:00",
-      "date_finish": "2024-04-11T16:07:07+02:00"
+      "date_start": "2024-04-11T14:07:07+01:00",
+      "date_finish": "2024-04-11T14:07:07+01:00"
    }
 }
 ```
@@ -383,10 +389,14 @@ HTTP status: **200**
 `type` | **Description** ||
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
-|| **property**
-[`sale_order_shipment`](../data-types.md) | Shipment information ||
+|| **shipment**
+[`sale_order_shipment`](../data-types.md#sale_order_shipment) | Object with shipment data. Response specifics:
+- `discountPrice` — `0` if there is no discount. The method [sale.shipment.list](./sale-shipment-list.md) may return `null` for the same shipment
+- `shipmentItems` — an array of [shipment items](../data-types.md#sale_order_shipment_item). If there are no items, an empty array is returned
+
+All fields are described in the [sale_order_shipment](../data-types.md#sale_order_shipment) type ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -395,8 +405,8 @@ HTTP status: **400**
 
 ```json
 {
-   "error": 201140400001,
-   "error_description": "shipment does not exist"
+    "error": "201140400001",
+    "error_description": "shipment is not exists"
 }
 ```
 
@@ -405,14 +415,13 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201140400001` | Shipment not found ||
-|| `200040300010` | Insufficient permissions to read the shipment ||
-|| `100` | Parameter `id` not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `201140400001` | shipment is not exists | The shipment with the specified `id` is not found, `id` is not a number, or the shipment is a system one ||
+|| `400` | `200040300010` | Access Denied | No read permission in the Online Store module or no permission to read the shipment's order in CRM ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 

@@ -11,66 +11,82 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: user with access to the Online Store and permission to read the order in CRM
 
-The method `sale.shipment.list` retrieves a list of shipments.
+The method `sale.shipment.list` retrieves a list of shipments by filter.
 
 ## Method Parameters
+
+{% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **select**
-[`array`](../../data-types.md) | An array containing the list of fields to select (see fields of the [sale_order_shipment](../data-types.md) object).
- ||
+[`array`](../../data-types.md) | An array of shipment fields to return. Available fields: `id`, `orderId`, `accountNumber`, `allowDelivery`, `dateAllowDelivery`, `empAllowDeliveryId`, `deducted`, `dateDeducted`, `empDeductedId`, `reasonUndoDeducted`, `system`, `deliveryId`, `deliveryName`, `deliveryXmlId`, `statusId`, `statusXmlId`, `canceled`, `dateCanceled`, `empCanceledId`, `marked`, `dateMarked`, `empMarkedId`, `reasonMarked`, `deliveryDocDate`, `deliveryDocNum`, `trackingNumber`, `trackingDescription`, `trackingLastCheck`, `trackingStatus`, `currency`, `customPriceDelivery`, `basePriceDelivery`, `priceDelivery`, `discountPrice`, `comments`, `companyId`, `responsibleId`, `dateResponsibleId`, `empResponsibleId`, `xmlId`, `externalDelivery`, `id1c`, `updated1c`, `version1c`, `dateInsert`. The fields are described in the [sale_order_shipment](../data-types.md#sale_order_shipment) type.
+
+Unknown fields are silently skipped. If the parameter is not passed, an empty array is passed, or the array contains no known fields, all fields are returned.
+
+The method does not return the shipment products `shipmentItems` — use [sale.shipment.get](./sale-shipment-get.md) or [sale.shipmentitem.list](../shipment-item/sale-shipment-item-list.md) ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering the selected payment bindings to shipments in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
- 
-Possible values for `field` correspond to the fields of the [sale_order_shipment](../data-types.md) object.
+[`object`](../../data-types.md) | An object for filtering shipments in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
+
+The available fields are the same as in `select`. For example, the filter `{"orderId": 2070}` selects all shipments of an order. Unknown fields are silently skipped, and the method returns shipments without this condition.
 
 An additional prefix can be assigned to the key to specify the filter behavior. Possible prefix values:
-
-- `=` — equals (works with arrays as well)
-- `%` — LIKE, substring search. The % symbol in the filter value should not be passed. The search looks for the substring in any position of the string.
+- `=` — equals, exact match (used by default)
+- `!=` or `!` — not equal, the prefixes are equivalent
+- `@` — in the list of values. Pass the value as an array, for example `{"@orderId": [2069, 2070]}`
+- `!@` — not in the list of values. Pass the value as an array
 - `>` — greater than
-- `<` — less than
-- `!=` — not equal
-- `!%` — NOT LIKE, substring search. The % symbol in the filter value should not be passed. The search goes from both sides.
 - `>=` — greater than or equal to
+- `<` — less than
 - `<=` — less than or equal to
-- `=%` — LIKE, substring search. The % symbol should be passed in the value. Examples: 
-    - `"mol%"` — searching for values starting with "mol"
-    - `"%mol"` — searching for values ending with "mol"
-    - `"%mol%"` — searching for values where "mol" can be in any position
-- `%=` — LIKE (see description above)
-- `!=%` — NOT LIKE, substring search. The % symbol should be passed in the value. Examples:
-    - `"mol%"` — searching for values not starting with "mol"
-    - `"%mol"` — searching for values not ending with "mol"
-    - `"%mol%"` — searching for values where the substring "mol" is not present in any position
-- `!%=` — NOT LIKE (see description above)
-||
-|| **order**
-[`object`](../../data-types.md) | An object for sorting the selected payment bindings to shipments in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
- 
-Possible values for `field` correspond to the fields of the [sale_order_shipment](../data-types.md) object.
- 
-Possible values for `order`:
+- `%` — LIKE, substring search. The `%` symbol should not be passed in the filter value. The search looks for the substring in any position of the string
+- `=%` — LIKE, substring search. The `%` symbol should be passed in the value. Examples:
+    - `"mol%"` — searches for values starting with "mol"
+    - `"%mol"` — searches for values ending with "mol"
+    - `"%mol%"` — searches for values where "mol" can be in any position
+- `%=` — LIKE (same as `=%`)
+- `!%` — NOT LIKE, substring search. The `%` symbol should not be passed in the filter value. The search goes from both sides
+- `!=%` — NOT LIKE, substring search. The `%` symbol should be passed in the value. Examples:
+    - `"mol%"` — searches for values not starting with "mol"
+    - `"%mol"` — searches for values not ending with "mol"
+    - `"%mol%"` — searches for values where the substring "mol" is not present in any position
+- `!%=` — NOT LIKE (same as `!=%`)
 
+Pass dates in ISO 8601 format, for example `{">=dateInsert": "2024-04-10T22:00:00+01:00"}`.
+
+The `><` prefix (range) is not supported: a condition with it is silently skipped ||
+|| **order**
+[`object`](../../data-types.md) | An object for sorting shipments in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
+
+The available fields are the same as in `select`. Unknown fields are silently skipped. By default, sorting is by `id` in ascending order.
+
+Possible values for `order`:
 - `asc` — in ascending order
 - `desc` — in descending order
- ||
+
+Any other value returns the error `100` ||
 || **start**
 [`integer`](../../data-types.md) | This parameter is used to manage pagination.
- 
+
 The page size of results is always static: 50 records.
- 
-To select the second page of results, you need to pass the value `50`. To select the third page of results, the value is `100`, and so on.
- 
+
+To select the second page of results, pass the value `50`. To select the third page of results, pass `100`, and so on.
+
 The formula for calculating the `start` parameter value:
- 
-`start = (N-1) * 50`, where `N` — the desired page number
- ||
+
+`start = (N-1) * 50`, where `N` is the desired page number.
+
+The value for the next page is returned in the `next` field of the response. If the response has no `next` field, the current page is the last one. The total number of records is returned in the `total` field ||
 |#
+
+{% note tip "" %}
+
+The method returns only shipments of orders that the user can view in CRM. If there is no access, the method does not return an error but returns an empty `shipments` array and `total` = `0`.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -80,21 +96,21 @@ The formula for calculating the `start` parameter value:
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","accountNumber","allowDelivery","basePriceDelivery","canceled","comments","companyId","currency","customPriceDelivery","dateAllowDelivery","dateCanceled","dateDeducted","dateInsert","dateMarked","dateResponsibleId","deducted","deliveryDocDate","deliveryDocNum","deliveryId","deliveryName","deliveryXmlId","discountPrice","empAllowDeliveryId","empCanceledId","empDeductedId","empMarkedId","empResponsibleId","externalDelivery","id1c","marked","orderId","priceDelivery","reasonMarked","reasonUndoDeducted","responsibleId","statusId","statusXmlId","system","trackingDescription","trackingLastCheck","trackingNumber","trackingStatus","updated1c","version1c","xmlId"],"filter":{"@orderId":[2069,2070],">=id":2464},"order":{"id":"desc"}}' \
+    -d '{"select":["id","orderId","accountNumber","deliveryId","statusId","deducted","priceDelivery"],"filter":{"@orderId":[2069,2070],">=id":2464},"order":{"id":"desc"},"start":0}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.shipment.list
     ```
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id","accountNumber","allowDelivery","basePriceDelivery","canceled","comments","companyId","currency","customPriceDelivery","dateAllowDelivery","dateCanceled","dateDeducted","dateInsert","dateMarked","dateResponsibleId","deducted","deliveryDocDate","deliveryDocNum","deliveryId","deliveryName","deliveryXmlId","discountPrice","empAllowDeliveryId","empCanceledId","empDeductedId","empMarkedId","empResponsibleId","externalDelivery","id1c","marked","orderId","priceDelivery","reasonMarked","reasonUndoDeducted","responsibleId","statusId","statusXmlId","system","trackingDescription","trackingLastCheck","trackingNumber","trackingStatus","updated1c","version1c","xmlId"],"filter":{"@orderId":[2069,2070],">=id":2464},"order":{"id":"desc"},"auth":"**put_access_token_here**"}' \
+    -d '{"select":["id","orderId","accountNumber","deliveryId","statusId","deducted","priceDelivery"],"filter":{"@orderId":[2069,2070],">=id":2464},"order":{"id":"desc"},"start":0,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.shipment.list
     ```
 
@@ -104,7 +120,7 @@ The formula for calculating the `start` parameter value:
     // This snippet is an ES module: top-level await requires type="module" or a bundler.
     // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
     import { Text } from '@bitrix24/b24jssdk'
-    import type { B24Frame, ISODate } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
 
@@ -112,50 +128,12 @@ The formula for calculating the `start` parameter value:
     type ShipmentListResult = {
       shipments: {
         id: number
-        accountNumber: string
-        allowDelivery: string
-        basePriceDelivery: number
-        canceled: string
-        comments: string
-        companyId: number
-        currency: string
-        customPriceDelivery: string
-        dateAllowDelivery: ISODate | null
-        dateCanceled: ISODate | null
-        dateDeducted: ISODate | null
-        dateInsert: ISODate
-        dateMarked: ISODate | null
-        dateResponsibleId: ISODate
-        deducted: string
-        deliveryDocDate: ISODate | null
-        deliveryDocNum: string
-        deliveryId: number
-        deliveryName: string
-        deliveryXmlId: string
-        discountPrice: number | null
-        empAllowDeliveryId: number | null
-        empCanceledId: number | null
-        empDeductedId: number | null
-        empMarkedId: number | null
-        empResponsibleId: number | null
-        externalDelivery: string
-        id1c: string
-        marked: string
         orderId: number
-        priceDelivery: number
-        reasonMarked: string
-        reasonUndoDeducted: string
-        responsibleId: number
+        accountNumber: string
+        deliveryId: number
         statusId: string
-        statusXmlId: string
-        system: string
-        trackingDescription: string
-        trackingLastCheck: string
-        trackingNumber: string
-        trackingStatus: string
-        updated1c: string
-        version1c: string
-        xmlId: string
+        deducted: string
+        priceDelivery: number
       }[]
     }
 
@@ -170,50 +148,12 @@ The formula for calculating the `start` parameter value:
         params: {
           select: [
             'id',
-            'accountNumber',
-            'allowDelivery',
-            'basePriceDelivery',
-            'canceled',
-            'comments',
-            'companyId',
-            'currency',
-            'customPriceDelivery',
-            'dateAllowDelivery',
-            'dateCanceled',
-            'dateDeducted',
-            'dateInsert',
-            'dateMarked',
-            'dateResponsibleId',
-            'deducted',
-            'deliveryDocDate',
-            'deliveryDocNum',
-            'deliveryId',
-            'deliveryName',
-            'deliveryXmlId',
-            'discountPrice',
-            'empAllowDeliveryId',
-            'empCanceledId',
-            'empDeductedId',
-            'empMarkedId',
-            'empResponsibleId',
-            'externalDelivery',
-            'id1c',
-            'marked',
             'orderId',
-            'priceDelivery',
-            'reasonMarked',
-            'reasonUndoDeducted',
-            'responsibleId',
+            'accountNumber',
+            'deliveryId',
             'statusId',
-            'statusXmlId',
-            'system',
-            'trackingDescription',
-            'trackingLastCheck',
-            'trackingNumber',
-            'trackingStatus',
-            'updated1c',
-            'version1c',
-            'xmlId',
+            'deducted',
+            'priceDelivery',
           ],
           filter: {
             '>=id': 2464,
@@ -261,50 +201,12 @@ The formula for calculating the `start` parameter value:
             params: {
               select: [
                 'id',
-                'accountNumber',
-                'allowDelivery',
-                'basePriceDelivery',
-                'canceled',
-                'comments',
-                'companyId',
-                'currency',
-                'customPriceDelivery',
-                'dateAllowDelivery',
-                'dateCanceled',
-                'dateDeducted',
-                'dateInsert',
-                'dateMarked',
-                'dateResponsibleId',
-                'deducted',
-                'deliveryDocDate',
-                'deliveryDocNum',
-                'deliveryId',
-                'deliveryName',
-                'deliveryXmlId',
-                'discountPrice',
-                'empAllowDeliveryId',
-                'empCanceledId',
-                'empDeductedId',
-                'empMarkedId',
-                'empResponsibleId',
-                'externalDelivery',
-                'id1c',
-                'marked',
                 'orderId',
-                'priceDelivery',
-                'reasonMarked',
-                'reasonUndoDeducted',
-                'responsibleId',
+                'accountNumber',
+                'deliveryId',
                 'statusId',
-                'statusXmlId',
-                'system',
-                'trackingDescription',
-                'trackingLastCheck',
-                'trackingNumber',
-                'trackingStatus',
-                'updated1c',
-                'version1c',
-                'xmlId',
+                'deducted',
+                'priceDelivery',
               ],
               filter: {
                 '>=id': 2464,
@@ -338,6 +240,8 @@ The formula for calculating the `start` parameter value:
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
@@ -345,50 +249,12 @@ The formula for calculating the `start` parameter value:
         bitrix_response = client.sale.shipment.list(
             select=[
                 "id",
-                "accountNumber",
-                "allowDelivery",
-                "basePriceDelivery",
-                "canceled",
-                "comments",
-                "companyId",
-                "currency",
-                "customPriceDelivery",
-                "dateAllowDelivery",
-                "dateCanceled",
-                "dateDeducted",
-                "dateInsert",
-                "dateMarked",
-                "dateResponsibleId",
-                "deducted",
-                "deliveryDocDate",
-                "deliveryDocNum",
-                "deliveryId",
-                "deliveryName",
-                "deliveryXmlId",
-                "discountPrice",
-                "empAllowDeliveryId",
-                "empCanceledId",
-                "empDeductedId",
-                "empMarkedId",
-                "empResponsibleId",
-                "externalDelivery",
-                "id1c",
-                "marked",
                 "orderId",
-                "priceDelivery",
-                "reasonMarked",
-                "reasonUndoDeducted",
-                "responsibleId",
+                "accountNumber",
+                "deliveryId",
                 "statusId",
-                "statusXmlId",
-                "system",
-                "trackingDescription",
-                "trackingLastCheck",
-                "trackingNumber",
-                "trackingStatus",
-                "updated1c",
-                "version1c",
-                "xmlId",
+                "deducted",
+                "priceDelivery",
             ],
             filter={
                 "@orderId": [
@@ -400,10 +266,92 @@ The formula for calculating the `start` parameter value:
             order={
                 "id": "desc",
             },
-            start='1712847615.641893',
+            start=0,
         ).response
         result = bitrix_response.result
         print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.shipment.list(
+            select=[
+                "id",
+                "orderId",
+                "accountNumber",
+                "deliveryId",
+                "statusId",
+                "deducted",
+                "priceDelivery",
+            ],
+            filter={
+                "@orderId": [
+                    2069,
+                    2070,
+                ],
+                ">=id": 2464,
+            },
+            order={
+                "id": "desc",
+            },
+        ).as_list().response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list_fast`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.shipment.list(
+            select=[
+                "id",
+                "orderId",
+                "accountNumber",
+                "deliveryId",
+                "statusId",
+                "deducted",
+                "priceDelivery",
+            ],
+            filter={
+                "@orderId": [
+                    2069,
+                    2070,
+                ],
+            },
+        ).as_list_fast(descending=True).response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
@@ -428,50 +376,12 @@ The formula for calculating the `start` parameter value:
                 [
                     'select' => [
                         'id',
-                        'accountNumber',
-                        'allowDelivery',
-                        'basePriceDelivery',
-                        'canceled',
-                        'comments',
-                        'companyId',
-                        'currency',
-                        'customPriceDelivery',
-                        'dateAllowDelivery',
-                        'dateCanceled',
-                        'dateDeducted',
-                        'dateInsert',
-                        'dateMarked',
-                        'dateResponsibleId',
-                        'deducted',
-                        'deliveryDocDate',
-                        'deliveryDocNum',
-                        'deliveryId',
-                        'deliveryName',
-                        'deliveryXmlId',
-                        'discountPrice',
-                        'empAllowDeliveryId',
-                        'empCanceledId',
-                        'empDeductedId',
-                        'empMarkedId',
-                        'empResponsibleId',
-                        'externalDelivery',
-                        'id1c',
-                        'marked',
                         'orderId',
-                        'priceDelivery',
-                        'reasonMarked',
-                        'reasonUndoDeducted',
-                        'responsibleId',
+                        'accountNumber',
+                        'deliveryId',
                         'statusId',
-                        'statusXmlId',
-                        'system',
-                        'trackingDescription',
-                        'trackingLastCheck',
-                        'trackingNumber',
-                        'trackingStatus',
-                        'updated1c',
-                        'version1c',
-                        'xmlId',
+                        'deducted',
+                        'priceDelivery',
                     ],
                     'filter' => [
                         '>=id'     => 2464,
@@ -480,6 +390,7 @@ The formula for calculating the `start` parameter value:
                     'order'  => [
                         'id' => 'desc',
                     ],
+                    'start'  => 0,
                 ]
             );
     
@@ -502,50 +413,12 @@ The formula for calculating the `start` parameter value:
         "sale.shipment.list", {
             "select": [
                 "id",
-                "accountNumber",
-                "allowDelivery",
-                "basePriceDelivery",
-                "canceled",
-                "comments",
-                "companyId",
-                "currency",
-                "customPriceDelivery",
-                "dateAllowDelivery",
-                "dateCanceled",
-                "dateDeducted",
-                "dateInsert",
-                "dateMarked",
-                "dateResponsibleId",
-                "deducted",
-                "deliveryDocDate",
-                "deliveryDocNum",
-                "deliveryId",
-                "deliveryName",
-                "deliveryXmlId",
-                "discountPrice",
-                "empAllowDeliveryId",
-                "empCanceledId",
-                "empDeductedId",
-                "empMarkedId",
-                "empResponsibleId",
-                "externalDelivery",
-                "id1c",
-                "marked",
                 "orderId",
-                "priceDelivery",
-                "reasonMarked",
-                "reasonUndoDeducted",
-                "responsibleId",
+                "accountNumber",
+                "deliveryId",
                 "statusId",
-                "statusXmlId",
-                "system",
-                "trackingDescription",
-                "trackingLastCheck",
-                "trackingNumber",
-                "trackingStatus",
-                "updated1c",
-                "version1c",
-                "xmlId",
+                "deducted",
+                "priceDelivery",
             ],
             "filter": {
                 ">=id": 2464,
@@ -553,7 +426,8 @@ The formula for calculating the `start` parameter value:
             },
             "order": {
                 "id": "desc",
-            }
+            },
+            "start": 0
         },
         function(result) {
             if (result.error()) {
@@ -575,50 +449,12 @@ The formula for calculating the `start` parameter value:
         [
             'select' => [
                 "id",
-                "accountNumber",
-                "allowDelivery",
-                "basePriceDelivery",
-                "canceled",
-                "comments",
-                "companyId",
-                "currency",
-                "customPriceDelivery",
-                "dateAllowDelivery",
-                "dateCanceled",
-                "dateDeducted",
-                "dateInsert",
-                "dateMarked",
-                "dateResponsibleId",
-                "deducted",
-                "deliveryDocDate",
-                "deliveryDocNum",
-                "deliveryId",
-                "deliveryName",
-                "deliveryXmlId",
-                "discountPrice",
-                "empAllowDeliveryId",
-                "empCanceledId",
-                "empDeductedId",
-                "empMarkedId",
-                "empResponsibleId",
-                "externalDelivery",
-                "id1c",
-                "marked",
                 "orderId",
-                "priceDelivery",
-                "reasonMarked",
-                "reasonUndoDeducted",
-                "responsibleId",
+                "accountNumber",
+                "deliveryId",
                 "statusId",
-                "statusXmlId",
-                "system",
-                "trackingDescription",
-                "trackingLastCheck",
-                "trackingNumber",
-                "trackingStatus",
-                "updated1c",
-                "version1c",
-                "xmlId",
+                "deducted",
+                "priceDelivery",
             ],
             'filter' => [
                 ">=id" => 2464,
@@ -626,7 +462,8 @@ The formula for calculating the `start` parameter value:
             ],
             'order' => [
                 "id" => "desc",
-            ]
+            ],
+            'start' => 0
         ]
     );
 
@@ -640,7 +477,7 @@ The formula for calculating the `start` parameter value:
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.shipment.list", b24.Params{
-    	"select": []string{"id", "accountNumber", "allowDelivery", "basePriceDelivery", "canceled", "comments", "companyId", "currency", "customPriceDelivery", "dateAllowDelivery", "dateCanceled", "dateDeducted", "dateInsert", "dateMarked", "dateResponsibleId", "deducted", "deliveryDocDate", "deliveryDocNum", "deliveryId", "deliveryName", "deliveryXmlId", "discountPrice", "empAllowDeliveryId", "empCanceledId", "empDeductedId", "empMarkedId", "empResponsibleId", "externalDelivery", "id1c", "marked", "orderId", "priceDelivery", "reasonMarked", "reasonUndoDeducted", "responsibleId", "statusId", "statusXmlId", "system", "trackingDescription", "trackingLastCheck", "trackingNumber", "trackingStatus", "updated1c", "version1c", "xmlId"},
+    	"select": []string{"id", "orderId", "accountNumber", "deliveryId", "statusId", "deducted", "priceDelivery"},
     	"filter": b24.Params{
     		"@orderId": []int{2069, 2070},
     		">=id":     2464,
@@ -648,6 +485,7 @@ The formula for calculating the `start` parameter value:
     	"order": b24.Params{
     		"id": "desc",
     	},
+    	"start": 0,
     }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("sale.shipment.list: %w", err)
@@ -660,18 +498,19 @@ The formula for calculating the `start` parameter value:
     }
 
     var items []struct {
-    	AccountNumber     string `json:"accountNumber"`
-    	AllowDelivery     string `json:"allowDelivery"`
-    	BasePriceDelivery int    `json:"basePriceDelivery"`
-    	Canceled          string `json:"canceled"`
-    	Comments          string `json:"comments"`
-    	CompanyID         b24.ID `json:"companyId"`
+    	ID            b24.ID  `json:"id"`
+    	OrderID       b24.ID  `json:"orderId"`
+    	AccountNumber string  `json:"accountNumber"`
+    	DeliveryID    b24.ID  `json:"deliveryId"`
+    	StatusID      string  `json:"statusId"`
+    	Deducted      string  `json:"deducted"`
+    	PriceDelivery float64 `json:"priceDelivery"`
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
     for _, it := range items {
-    	fmt.Println(it.AccountNumber)
+    	fmt.Println(it.ID, it.AccountNumber, it.StatusID)
     }
     ```
 
@@ -687,97 +526,21 @@ HTTP Status: **200**
       "shipments":[
          {
             "accountNumber":"2070\/2",
-            "allowDelivery":"N",
-            "basePriceDelivery":0,
-            "canceled":"N",
-            "comments":"",
-            "companyId":0,
-            "currency":"USD",
-            "customPriceDelivery":"N",
-            "dateAllowDelivery":null,
-            "dateCanceled":null,
-            "dateDeducted":null,
-            "dateInsert":"2024-04-11T16:59:20+02:00",
-            "dateMarked":null,
-            "dateResponsibleId":"2024-04-11T16:59:20+02:00",
             "deducted":"N",
-            "deliveryDocDate":null,
-            "deliveryDocNum":"",
             "deliveryId":1,
-            "deliveryName":"No delivery",
-            "deliveryXmlId":"",
-            "discountPrice":null,
-            "empAllowDeliveryId":null,
-            "empCanceledId":null,
-            "empDeductedId":null,
-            "empMarkedId":null,
-            "empResponsibleId":null,
-            "externalDelivery":"N",
             "id":2467,
-            "id1c":"",
-            "marked":"N",
             "orderId":2070,
             "priceDelivery":0,
-            "reasonMarked":"",
-            "reasonUndoDeducted":"",
-            "responsibleId":0,
-            "statusId":"DN",
-            "statusXmlId":"FFdddd",
-            "system":"N",
-            "trackingDescription":"",
-            "trackingLastCheck":"",
-            "trackingNumber":"",
-            "trackingStatus":"",
-            "updated1c":"N",
-            "version1c":"",
-            "xmlId":"bx_6617fac818ee2"
+            "statusId":"DN"
          },
          {
             "accountNumber":"2069\/2",
-            "allowDelivery":"N",
-            "basePriceDelivery":600,
-            "canceled":"N",
-            "comments":"",
-            "companyId":0,
-            "currency":"USD",
-            "customPriceDelivery":"N",
-            "dateAllowDelivery":null,
-            "dateCanceled":null,
-            "dateDeducted":null,
-            "dateInsert":"2024-04-11T15:05:48+02:00",
-            "dateMarked":null,
-            "dateResponsibleId":"2024-04-11T15:05:48+02:00",
             "deducted":"N",
-            "deliveryDocDate":null,
-            "deliveryDocNum":"",
             "deliveryId":2,
-            "deliveryName":"Courier delivery",
-            "deliveryXmlId":"",
-            "discountPrice":null,
-            "empAllowDeliveryId":null,
-            "empCanceledId":null,
-            "empDeductedId":null,
-            "empMarkedId":null,
-            "empResponsibleId":null,
-            "externalDelivery":"N",
             "id":2465,
-            "id1c":"",
-            "marked":"N",
             "orderId":2069,
             "priceDelivery":600,
-            "reasonMarked":"",
-            "reasonUndoDeducted":"",
-            "responsibleId":0,
-            "statusId":"DN",
-            "statusXmlId":"FFdddd",
-            "system":"N",
-            "trackingDescription":"",
-            "trackingLastCheck":"",
-            "trackingNumber":"",
-            "trackingStatus":"",
-            "updated1c":"N",
-            "version1c":"",
-            "xmlId":"bx_6617e02cae2a1"
+            "statusId":"DN"
          }
       ]
    },
@@ -787,8 +550,8 @@ HTTP Status: **200**
       "finish":1712847615.857499,
       "duration":0.2156059741973877,
       "processing":0.02844095230102539,
-      "date_start":"2024-04-11T18:00:15+02:00",
-      "date_finish":"2024-04-11T18:00:15+02:00"
+      "date_start":"2024-04-11T16:00:15+01:00",
+      "date_finish":"2024-04-11T16:00:15+01:00"
    }
 }
 ```
@@ -801,11 +564,18 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | The root element of the response ||
 || **shipments**
-[`sale_order_shipment[]`](../data-types.md) | An array of objects with information about the selected shipments ||
+[`sale_order_shipment[]`](../data-types.md#sale_order_shipment) | An array of objects with shipment data. Response specifics:
+- each object contains the fields from `select`
+- the method does not return system shipments
+- `discountPrice` — `null` if no discount was saved. The method [sale.shipment.get](./sale-shipment-get.md) returns `0` for the same shipment
+
+All fields are described in the [sale_order_shipment](../data-types.md#sale_order_shipment) type ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next page. Returned if more records are found than fit on the current page ||
 || **total**
-[`integer`](../../data-types.md) | The total number of records found, subject to the same permission restrictions as the shipment selection ||
+[`integer`](../../data-types.md) | The total number of shipments matching the filter, taking user permissions into account ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -814,8 +584,8 @@ HTTP Status: **400**
 
 ```json
 {
-   "error":0,
-   "error_description":"error"
+    "error": "100",
+    "error_description": "Invalid order \"WRONG\""
 }
 ```
 
@@ -824,12 +594,12 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient permissions to read shipments ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200040300010` | Access Denied | No read permission in the Online Store module ||
+|| `400` | `100` | Invalid order "WRONG" | A sort direction other than `asc` and `desc` is passed in `order`. The error message shows the direction in uppercase ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 

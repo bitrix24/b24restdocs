@@ -1,4 +1,4 @@
-# Get a List of Basket Properties sale.basketproperties.list
+# Get a List of Basket Item Properties sale.basketproperties.list
 
 {% note tip "" %}
 
@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: store manager
+> Who can execute the method: a user with access to the Online Store
 
-The method `sale.basketproperties.list` retrieves a set of properties for the items (positions) in the basket, selected based on a filter.
+The method `sale.basketproperties.list` retrieves a list of basket item properties by filter.
 
 ## Method Parameters
 
@@ -23,40 +23,28 @@ The method `sale.basketproperties.list` retrieves a set of properties for the it
 || **Name**
 `type` | **Description** ||
 || **select**
-[`array`](../../data-types.md) | An array containing the list of fields to be selected (see fields of the object [`sale_basket_item_property`](../data-types.md#sale_basket_item_property)).
+[`array`](../../data-types.md) | An array of fields to return: `id`, `basketId`, `name`, `value`, `code`, `sort`, `xmlId`.
 
-If the array is not provided or an empty array is passed, all available fields of the basket item properties will be selected. ||
+If the array is not passed or is empty, the method returns all fields ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering the selected basket item properties in the format `{"field_1": "value_1", ... "field_N": "value_N"}`. If it is not passed, the method returns the properties of all basket items.
+[`object`](../../data-types.md) | An object for filtering properties in the format `{"field_1": "value_1", ... "field_N": "value_N"}`. If it is not passed, the method returns the properties of all basket items.
 
-Possible values for `field` correspond to the fields of the object [`sale_basket_item_property`](../data-types.md#sale_basket_item_property).
+Possible values for `field`: `id`, `basketId`, `name`, `value`, `code`, `sort`, `xmlId`. To retrieve the properties of a single item, pass `{"basketId": 6806}`.
 
-An additional prefix can be specified for the key to clarify the filter behavior. Possible prefix values:
-- `>=` — greater than or equal to
-- `>` — greater than
-- `<=` — less than or equal to
-- `<` — less than
-- `@` — IN (an array is passed as the value)
-- `!@` — NOT IN (an array is passed as the value)
-- `%` — LIKE, substring search. The % symbol in the filter value does not need to be passed. The search looks for the substring in any position of the string.
-- `=%` — LIKE, substring search. The % symbol needs to be passed in the value. Examples:
-  - `"mol%"` — searching for values starting with "mol"
-  - `"%mol"` — searching for values ending with "mol"
-  - `"%mol%"` — searching for values where "mol" can be in any position
-- `%=` — LIKE (see description above)
-- `!%` — NOT LIKE, substring search. The % symbol in the filter value does not need to be passed. The search goes from both sides.
-- `!=%` — NOT LIKE, substring search. The % symbol needs to be passed in the value. Examples:
-  - `"mol%"` — searching for values not starting with "mol"
-  - `"%mol"` — searching for values not ending with "mol"
-  - `"%mol%"` — searching for values where the substring "mol" is not present in any position
-- `!%=` – NOT LIKE (see description above)
-- `=` exact match (used by default)
-- `!=` — not equal
-- `!` — not equal
+You can add a prefix to the key to change the filter condition:
+- `=` — equal, used by default
+- `!=` or `!` — not equal
+- `>`, `>=`, `<`, `<=` — greater than, greater than or equal to, less than, less than or equal to
+- `@` — in the list, the value is passed as an array, for example `{"@id": [17, 18]}`
+- `!@` — not in the list, the value is passed as an array
+- `%` — contains a substring, the `%` symbol is not needed in the value, for example `{"%code": "XML"}`
+- `!%` — does not contain a substring
+- `=%` or `%=` — matches a pattern, the `%` symbol is passed in the value, for example `{"=%code": "MYAPP_%"}`
+- `!=%` or `!%=` — does not match a pattern
 ||
 || **order**
 [`object`](../../data-types.md) | An object for sorting the selected properties in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
-Possible values for `field` correspond to the fields of the object [`sale_basket_item_property`](../data-types.md#sale_basket_item_property).
+Possible values for `field`: `id`, `basketId`, `name`, `value`, `code`, `sort`, `xmlId`.
 
 Possible values for `order`:
 - `asc` — in ascending order
@@ -65,13 +53,11 @@ Possible values for `order`:
 If `order` is not passed, the properties are returned in ascending order of `id`, not by the `sort` field. To retrieve the properties in `sort` order, pass `{"sort": "asc", "id": "asc"}`
 ||
 || **start**
-[`integer`](../../data-types.md) | This parameter is used to manage pagination.
-The page size of results is always static - 50 records.
-To select the second page of results, you need to pass the value - 50. To select the third page of results, the value - 100, and so on.
-The formula for calculating the start parameter value:
-start = (N-1) * 50, where N is the desired page number.
-If it is not passed, the method returns the first page
-||
+[`integer`](../../data-types.md) | Offset for pagination. The page size is 50 records and cannot be changed.
+
+The value is calculated by the formula `start = (N - 1) * 50`, where `N` is the desired page number: pass `50` for the second page and `100` for the third. If the response contains the `next` field, pass its value in `start` of the next call.
+
+If it is not passed, the method returns the first page ||
 |#
 
 {% note warning "" %}
@@ -88,7 +74,7 @@ The method skips unknown fields in `select`, `filter`, and `order` without an er
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -98,7 +84,7 @@ The method skips unknown fields in `select`, `filter`, and `order` without an er
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
@@ -218,6 +204,8 @@ The method skips unknown fields in `select`, `filter`, and `order` without an er
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
@@ -252,6 +240,78 @@ The method skips unknown fields in `select`, `filter`, and `order` without an er
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
+    Example `as_list`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.basketproperties.list(
+            select=[
+                "id",
+                "basketId",
+                "value",
+                "name",
+                "code",
+            ],
+            filter={
+                "basketId": 6806,
+            },
+            order={
+                "id": "desc",
+            },
+        ).as_list().response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+    Example `as_list_fast`
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.sale.basketproperties.list(
+            select=[
+                "id",
+                "basketId",
+                "value",
+                "name",
+                "code",
+            ],
+            filter={
+                "basketId": 6806,
+            },
+        ).as_list_fast(descending=True).response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
 - PHP
 
     ```php
@@ -283,8 +343,6 @@ The method skips unknown fields in `select`, `filter`, and `order` without an er
             ->getResult();
     
         echo 'Success: ' . print_r($result, true);
-        // Your data processing logic here
-        processData($result);
     
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -311,6 +369,7 @@ The method skips unknown fields in `select`, `filter`, and `order` without an er
             order: {
                 id: 'desc',
             },
+            start: 0,
         },
         function(result)
         {
@@ -396,6 +455,8 @@ The method skips unknown fields in `select`, `filter`, and `order` without an er
 
 HTTP Status: **200**
 
+Example response for an item added not from the catalog. For a catalog item, the response also contains the internal properties with the `CATALOG.XML_ID` and `PRODUCT.XML_ID` codes.
+
 ```json
 {
     "result": {
@@ -418,12 +479,13 @@ HTTP Status: **200**
     },
     "total": 2,
     "time": {
-        "start": 1714052872.323321,
-        "finish": 1714052872.818371,
-        "duration": 0.49504995346069336,
-        "processing": 0.0272219181060791,
-        "date_start": "2024-04-25T15:47:52+02:00",
-        "date_finish": "2024-04-25T15:47:52+02:00",
+        "start": 1796891671,
+        "finish": 1796891671.939133,
+        "duration": 0.9391329288482666,
+        "processing": 0,
+        "date_start": "2026-12-10T09:34:31+01:00",
+        "date_finish": "2026-12-10T09:34:31+01:00",
+        "operating_reset_at": 1796892240,
         "operating": 0
     }
 }
@@ -435,13 +497,25 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | The root element of the response ||
-|| **basketProperties**
-[`sale_basket_item_property[]`](../data-types.md#sale_basket_item_property) | An array of objects containing information about the selected properties of items (positions) in the basket for orders. If no properties are found, the array is empty ||
+[`object`](../../data-types.md) | The root element of the response. Contains the `basketProperties` key [(detailed description)](#result) ||
 || **total**
-[`integer`](../../data-types.md) | The total number of records found ||
+[`integer`](../../data-types.md) | The total number of properties found ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next page. Returned only if more records are found than returned in the response ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **basketProperties**
+[`sale_basket_item_property[]`](../data-types.md#sale_basket_item_property) | An array of objects with basket item properties:
+- the set of fields in each object is defined by the `select` parameter. If `select` is not passed, all fields are returned
+- for catalog items, the array contains the internal properties with the `CATALOG.XML_ID` and `PRODUCT.XML_ID` codes, which Bitrix24 adds automatically
+- if no properties are found, the array is empty ||
 |#
 
 ## Error Handling
@@ -450,8 +524,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "200040300010",
-    "error_description": "Access Denied"
+    "error": "100",
+    "error_description": "Invalid order \"WRONG\""
 }
 ```
 
@@ -460,9 +534,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | `Access Denied` — insufficient permissions to read ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Invalid order "WRONG" | The sort direction in `order` is other than `asc` and `desc`. The text contains the passed value in uppercase ||
+|| `400` | `100` | Invalid value {id} to match with parameter {select}. Should be value of type array. | `select` is a string, not an array. The text contains the passed `select` value instead of `{id}` ||
+|| `400` | `200040300010` | Access Denied | No access to the Online Store ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

@@ -55,18 +55,26 @@ The result depends on `scope` in the method groups that work with sites, pages, 
 
 ## What Changes in Special Scopes
 
-Special scopes change not only the selection of sites and pages but also the set of available blocks and site settings.
+Special scopes change not only the selection of sites and pages but also the set of available blocks and [additional site fields](./site/additional-fields.md). Methods silently skip fields of unavailable groups on write and do not return them on read.
 
 #| 
-|| **Scope** | **What Changes for the User** ||
-|| `KNOWLEDGE` | Methods only work with knowledge bases. Some site settings are unavailable, such as SEO fields, analytics, pixels, custom code, favicon, cookies banner, Bitrix24 widget, catalog settings, and optimization. ||
-|| `GROUP` | Methods only work with group knowledge bases. The restrictions on settings are the same as for `KNOWLEDGE`. ||
-|| `VIBE` | Methods only work with the main page and vibe. In addition to general restrictions, some design settings are unavailable, such as font themes, page appearance animation, and the back-to-top button. ||
+|| **Scope** | **What Changes** | **Unavailable `ADDITIONAL_FIELDS` Field Groups** ||
+|| `KNOWLEDGE` | Methods only work with knowledge bases | `B24BUTTON_*` — Bitrix24 widget, `COOKIES_*` — cookies banner, `COPYRIGHT_*` — Bitrix24 signature, `CSSBLOCK_*` and `HEADBLOCK_*` — custom code, `FAVICON_*`, `GACOUNTER_*`, `GTM_*`, `YACOUNTER_*`, `PIXELFB_*`, `PIXELVK_*` — analytics and pixels, `METAMAIN_*`, `METAROBOTS_*`, `METAGOOGLEVERIFICATION_*`, `METAYANDEXVERIFICATION_*`, `ROBOTS_*` — SEO, `SETTINGS_*` — store settings, `SPEED_*` — optimization ||
+|| `GROUP` | Methods only work with group knowledge bases | The same groups as for `KNOWLEDGE` ||
+|| `VIBE` | Methods only work with the main page and vibe | All groups unavailable in `KNOWLEDGE`, as well as `THEMEFONTS_*` — fonts, `TRANSITION_*` — page transition animation, `UP_*` — back-to-top button ||
 |#
 
 ## What You Need to Know
 
-- When creating a site, `fields.TYPE` must be available in the current `scope`, otherwise the [landing.site.add](./site/landing-site-add.md) method returns the `ACCESS_DENIED` error. For knowledge bases, the `scope` value must match `fields.TYPE`
+- When creating a site, `fields.TYPE` must be available in the current `scope`, otherwise the [landing.site.add](./site/landing-site-add.md) method returns the `ACCESS_DENIED` error. For knowledge bases, the `scope` value must match `fields.TYPE`. For example, a request with `"scope": "KNOWLEDGE"` and `"TYPE": "PAGE"` returns HTTP status 400 and the response:
+
+  ```json
+  {
+      "error": "ACCESS_DENIED",
+      "error_description": "Site create access was denied."
+  }
+  ```
+
 - The [landing.site.update](./site/landing-site-update.md) method does not check the new `fields.TYPE` against `scope`: you can change the type, for example, from `PAGE` to `KNOWLEDGE`, and after that the site is available only with `scope` set to `KNOWLEDGE`
 - The `MAINPAGE` value is accepted only by the `scope` parameter. It does not work in `fields.TYPE`: [landing.site.add](./site/landing-site-add.md) returns the `ACCESS_DENIED` error, and [landing.site.update](./site/landing-site-update.md) returns the `BX_INVALID_VALUE` error. For the main page, pass `VIBE` in `fields.TYPE`
 - An exact value in the type filter works only if it is a single value available in the current `scope`. If an array or a type outside the current `scope` is passed, the type filter is not applied and the method returns all types of this `scope`. For knowledge bases, pass `scope` with the same value as in the type filter
@@ -111,6 +119,187 @@ When creating a knowledge base, `scope` and `fields.TYPE` must match. Example of
     }
 }
 ```
+
+### Full Example of a Request with Scope
+
+The request retrieves the first two pages of the knowledge base with the identifier `45` using the [landing.landing.getList](./page/methods/landing-landing-get-list.md) method. The `scope` parameter is passed at the top level of the request body, next to `params`.
+
+{% list tabs %}
+
+- cURL (Webhook)
+
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "scope": "KNOWLEDGE",
+        "params": {
+          "select": ["ID", "TITLE", "SITE_ID"],
+          "filter": {"SITE_ID": 45},
+          "order": {"ID": "asc"},
+          "limit": 2
+        }
+      }' \
+      https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.landing.getList
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "scope": "KNOWLEDGE",
+        "params": {
+          "select": ["ID", "TITLE", "SITE_ID"],
+          "filter": {"SITE_ID": 45},
+          "order": {"ID": "asc"},
+          "limit": 2
+        },
+        "auth": "**put_access_token_here**"
+      }' \
+      https://**put_your_bitrix24_address**/rest/landing.landing.getList
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    type KnowledgePage = {
+      ID: string
+      TITLE: string
+      SITE_ID: string
+      DOMAIN_ID: string
+    }
+
+    try {
+      const response = await $b24.actions.v2.call.make<KnowledgePage[]>({
+        method: 'landing.landing.getList',
+        params: {
+          // scope is a top-level parameter, next to params
+          scope: 'KNOWLEDGE',
+          params: {
+            select: ['ID', 'TITLE', 'SITE_ID'],
+            filter: { SITE_ID: 45 },
+            order: { ID: 'asc' },
+            limit: 2,
+          },
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        // An empty array usually means that scope is missing or does not match the site type
+        console.info(response.getData()!.result)
+      }
+    } catch (error) {
+      console.error(error)
+    }
+    ```
+
+- PHP
+
+    ```php
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'landing.landing.getList',
+                [
+                    // scope is passed at the top level, next to params
+                    'scope' => 'KNOWLEDGE',
+                    'params' => [
+                        'select' => ['ID', 'TITLE', 'SITE_ID'],
+                        'filter' => ['SITE_ID' => 45],
+                        'order' => ['ID' => 'asc'],
+                        'limit' => 2,
+                    ],
+                ]
+            );
+
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+
+        print_r($result);
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        echo 'Error getting pages: ' . $e->getMessage();
+    }
+    ```
+
+- BX24.js
+
+    ```js
+    BX24.callMethod(
+        'landing.landing.getList',
+        {
+            scope: 'KNOWLEDGE',
+            params: {
+                select: ['ID', 'TITLE', 'SITE_ID'],
+                filter: { SITE_ID: 45 },
+                order: { ID: 'asc' },
+                limit: 2
+            }
+        },
+        function(result)
+        {
+            if (result.error())
+            {
+                console.error(result.error());
+            }
+            else
+            {
+                console.info(result.data());
+            }
+        }
+    );
+    ```
+
+{% endlist %}
+
+Response with knowledge base pages:
+
+```json
+{
+    "result": [
+        {
+            "ID": "287",
+            "TITLE": "Knowledge Base in Light Theme",
+            "SITE_ID": "45",
+            "DOMAIN_ID": "0"
+        },
+        {
+            "ID": "289",
+            "TITLE": "Search Results",
+            "SITE_ID": "45",
+            "DOMAIN_ID": "0"
+        }
+    ],
+    "time": {
+        "start": 1796928379,
+        "finish": 1796928379.871743,
+        "duration": 0.8717429637908936,
+        "processing": 0,
+        "date_start": "2026-12-10T19:46:19+01:00",
+        "date_finish": "2026-12-10T19:46:19+01:00",
+        "operating_reset_at": 1796928960,
+        "operating": 0
+    }
+}
+```
+
+If you send the same request without `scope`, the method does not find the knowledge base pages and returns an empty array `"result": []`. No error is returned, so an empty result for a knowledge base usually means that `scope` is not passed or does not match the site type.
 
 ## Continue Your Learning
 

@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: a user with permission to modify data in the Online Store
 
-The method `sale.shipmentpropertyvalue.delete` deletes the shipment property value.
+The method `sale.shipmentpropertyvalue.delete` deletes a shipment property value by its identifier.
 
 ## Method Parameters
 
@@ -23,8 +23,16 @@ The method `sale.shipmentpropertyvalue.delete` deletes the shipment property val
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_shipment_property_value.id`](../data-types.md#sale_shipment_property_value) | Identifier of the shipment property value ||
+[`sale_shipment_property_value.id`](../data-types.md#sale_shipment_property_value) | Identifier of the shipment property value, an integer.
+
+You can retrieve the identifiers using the [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) method with a filter by `shipmentId` ||
 |#
+
+{% note tip "" %}
+
+The method deletes only the value in the shipment; the shipment property itself remains. If you later pass this property to [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md), Bitrix24 creates the value again with a new `id`. To clear a value without deleting it, pass an empty string in `value` to `modify`.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -157,15 +165,13 @@ The method `sale.shipmentpropertyvalue.delete` deletes the shipment property val
                     'id' => 38165,
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
-        // Your logic for processing data
-        processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error deleting shipment property value: ' . $e->getMessage();
@@ -234,12 +240,14 @@ HTTP status: **200**
 {
     "result":true,
     "time":{
-        "start":1718022651.487441,
-        "finish":1718022652.140667,
-        "duration":0.6532258987426758,
-        "processing":0.41815900802612305,
-        "date_start":"2024-06-10T15:30:51+03:00",
-        "date_finish":"2024-06-10T15:30:52+03:00"
+        "start":1796891785,
+        "finish":1796891786.02958,
+        "duration":1.0295801162719727,
+        "processing":1,
+        "date_start":"2026-12-10T09:36:25+01:00",
+        "date_finish":"2026-12-10T09:36:26+01:00",
+        "operating_reset_at":1796892060,
+        "operating":0.39643001556396484
     }
 }
 ```
@@ -250,9 +258,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of the deletion of the property value ||
+[`boolean`](../../data-types.md) | `true` if the property value is deleted. `true` is returned even if the order could not be saved ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -261,7 +269,7 @@ HTTP status: **400**
 
 ```json
 {
-    "error":201040400001,
+    "error":"201040400001",
     "error_description":"Property value has not been found"
 }
 ```
@@ -271,17 +279,21 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201040400001` | The property value to be deleted was not found ||
-|| `200040300020` | Insufficient permissions to delete the property value ||
-|| `100` | The `id` parameter is missing ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter was not passed ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {id}. Should be value of type int. | A value other than an integer was passed in `id` ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store module ||
+|| `400` | `201040400001` | Property value has not been found | The shipment property value with this `id` was not found: it has already been deleted, does not exist, or is the identifier of an order property value ||
+|| `400` | `20104040002` | Shipment has not been found | The shipment the value belongs to was not found. The code consists of 11 digits: this is exactly how the method returns it ||
+|| `400` | `201040400003` | Property value has not been found | The value was not found in the shipment property collection ||
+|| `400` | `201040400004` | Property value delete error | Failed to delete the property value ||
 |#
 
-{% include notitle [system errors](../../../_includes/system-errors.md) %}
+{% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./sale-shipment-property-value-modify.md)
 - [{#T}](./sale-shipment-property-value-get.md)
 - [{#T}](./sale-shipment-property-value-list.md)

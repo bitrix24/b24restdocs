@@ -19,8 +19,6 @@ Filled values can be retrieved using the method [landing.site.getadditionalfield
 
 {% note info "" %}
 
-The method `landing.site.getadditionalfields` returns only fields with a non-empty value: filled website fields and the `SETTINGS_*` [store settings](#settings) fields that have a default value. Empty fields are not included in the response.
-
 For recording, use the field codes in the `ADDITIONAL_FIELDS` object, for example:
 
 ```json
@@ -40,15 +38,207 @@ For recording, use the field codes in the `ADDITIONAL_FIELDS` object, for exampl
 - A field code consists of the settings group code and the parameter code joined by `_`, for example `THEME_CODE`, `BACKGROUND_COLOR`.
 - All values are passed as strings, except for fields of the `integer` type and arrays indicated in the tables.
 - For flag fields, the values `Y` and `N` are used.
-- By default, fields outside the [store settings](#settings) are not set and are not saved until they are passed. If a field has a default value, it is specified in the field description.
+- By default, fields outside the [store settings](#settings) are not set and are not saved until they are passed, and the `landing.site.getadditionalfields` method does not return them. "Default" in the description of such a field is the value the website uses while the field is not set.
 - The `*_USE` and `UP_SHOW` flags without a value work as `N`. Exceptions:
   - `SPEED_USE_LAZY`, `SPEED_USE_WEBPACK`, and `COPYRIGHT_SHOW` without a value work as `Y`, and you can disable them only with the `N` value
   - `B24BUTTON_USE` without a value: the widget is connected if the `B24BUTTON_CODE` field is filled
-- The set of fields depends on the website type, plan, and installed modules. Some groups are unavailable for the `KNOWLEDGE` and `GROUP` knowledge bases and the `VIBE` main page, the list is in the article [Working with Site Types and Scopes](../types.md).
+- The set of fields depends on the website type, plan, and installed modules. In special [scopes](../types.md), some groups are unavailable, and the methods silently skip the fields of these groups:
+  - `KNOWLEDGE` and `GROUP` — `B24BUTTON_*`, `COOKIES_*`, `COPYRIGHT_*`, `CSSBLOCK_*`, `FAVICON_*`, `GACOUNTER_*`, `GTM_*`, `HEADBLOCK_*`, `METAGOOGLEVERIFICATION_*`, `METAMAIN_*`, `METAROBOTS_*`, `METAYANDEXVERIFICATION_*`, `PIXELFB_*`, `PIXELVK_*`, `ROBOTS_*`, `SETTINGS_*`, `SPEED_*`, `YACOUNTER_*`
+  - `VIBE` — the same groups, as well as `THEMEFONTS_*`, `TRANSITION_*`, and `UP_*`
 - The `landing.site.update` method changes only the codes passed in `ADDITIONAL_FIELDS`, and the other additional fields are retained.
+- Field values are not validated. The `landing.site.add` and `landing.site.update` methods silently skip an unknown field code and save an invalid value of an enumerated field as is without returning an error. A website with such a value may not work as expected, so after recording, check the fields with the `landing.site.getadditionalfields` method.
 - The SEO and meta tag fields `METAMAIN_*`, `METAOG_*`, `METAROBOTS_INDEX` are described in the article [Additional Page Fields](../page/additional-fields.md).
 - The file fields `BACKGROUND_PICTURE` and `FAVICON_PICTURE` accept a file identifier when recorded. When read with the `landing.site.getadditionalfields` method from an application, the file URL is returned, and when called via a webhook, the file identifier is returned.
 - In fields with HTML code, for example `HEADBLOCK_CODE` and `METAGOOGLEVERIFICATION_META`, when called via a webhook, the account security filter may modify tags: `<script>` is saved as `<sc ript>`, `<meta` as `<met a`. Such code does not work on the website, so after recording, check the value with the `landing.site.getadditionalfields` method.
+
+## Example of Writing and Reading Fields
+
+The request changes the body text font and enables the back-to-top button for the website with the identifier `333` using the [landing.site.update](./landing-site-update.md) method. The other additional fields of the website do not change.
+
+{% list tabs %}
+
+- cURL (Webhook)
+
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "id": 333,
+        "fields": {
+          "ADDITIONAL_FIELDS": {
+            "THEMEFONTS_CODE": "Roboto",
+            "UP_SHOW": "Y"
+          }
+        }
+      }' \
+      https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/landing.site.update
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{
+        "id": 333,
+        "fields": {
+          "ADDITIONAL_FIELDS": {
+            "THEMEFONTS_CODE": "Roboto",
+            "UP_SHOW": "Y"
+          }
+        },
+        "auth": "**put_access_token_here**"
+      }' \
+      https://**put_your_bitrix24_address**/rest/landing.site.update
+    ```
+
+- JS (TS)
+
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    try {
+      const response = await $b24.actions.v2.call.make<boolean>({
+        method: 'landing.site.update',
+        params: {
+          id: 333,
+          fields: {
+            ADDITIONAL_FIELDS: {
+              THEMEFONTS_CODE: 'Roboto',
+              UP_SHOW: 'Y',
+            },
+          },
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        // Values are not validated: read the fields back with landing.site.getadditionalfields
+        console.info('Site updated:', response.getData()!.result)
+      }
+    } catch (error) {
+      console.error(error)
+    }
+    ```
+
+- Python
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.landing.site.update(
+            bitrix_id=333,
+            fields={
+                "ADDITIONAL_FIELDS": {
+                    "THEMEFONTS_CODE": "Roboto",
+                    "UP_SHOW": "Y",
+                },
+            },
+        ).response
+        print(bitrix_response.result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    ```
+
+- PHP
+
+    ```php
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'landing.site.update',
+                [
+                    'id' => 333,
+                    'fields' => [
+                        'ADDITIONAL_FIELDS' => [
+                            'THEMEFONTS_CODE' => 'Roboto',
+                            'UP_SHOW' => 'Y',
+                        ],
+                    ],
+                ]
+            );
+
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+
+        echo 'Success: ' . var_export($result, true);
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        echo 'Error updating site: ' . $e->getMessage();
+    }
+    ```
+
+{% endlist %}
+
+The method returns `"result": true`. The response of the [landing.site.getadditionalfields](./landing-site-get-additional-fields.md) method for this website after recording contains the filled website fields and the `SETTINGS_*` fields with default values:
+
+```json
+{
+    "result": {
+        "BACKGROUND_USE": "Y",
+        "BACKGROUND_COLOR": "#f4f7fb",
+        "SETTINGS_HIDE_NOT_AVAILABLE": "L",
+        "SETTINGS_HIDE_NOT_AVAILABLE_OFFERS": "N",
+        "SETTINGS_PRODUCT_SUBSCRIPTION": "Y",
+        "SETTINGS_USE_PRODUCT_QUANTITY": "Y",
+        "SETTINGS_DISPLAY_COMPARE": "Y",
+        "SETTINGS_PRICE_CODE": ["BASE"],
+        "SETTINGS_USE_PRICE_COUNT": "N",
+        "SETTINGS_SHOW_PRICE_COUNT": 1,
+        "SETTINGS_CURRENCY_ID": "EUR",
+        "SETTINGS_PRICE_VAT_INCLUDE": "Y",
+        "SETTINGS_SHOW_OLD_PRICE": "Y",
+        "SETTINGS_SHOW_DISCOUNT_PERCENT": "Y",
+        "SETTINGS_USE_ENHANCED_ECOMMERCE": "Y",
+        "SETTINGS_DATA_LAYER_NAME": "dataLayer",
+        "SETTINGS_BRAND_PROPERTY": "BRAND_REF",
+        "SETTINGS_CART_POSITION": "BL",
+        "THEME_CODE": "1construction",
+        "THEMEFONTS_CODE": "Roboto",
+        "UP_SHOW": "Y"
+    },
+    "time": {
+        "start": 1796928471,
+        "finish": 1796928471.119262,
+        "duration": 0.1192619800567627,
+        "processing": 0,
+        "date_start": "2026-12-10T19:47:51+01:00",
+        "date_finish": "2026-12-10T19:47:51+01:00",
+        "operating_reset_at": 1796929020,
+        "operating": 0
+    }
+}
+```
+
+If there is no website with this `id`, the user does not have the "edit settings" access permission for the website, or the website does not belong to the passed `scope`, the `landing.site.update` method does not save the fields and returns HTTP status 400:
+
+```json
+{
+    "error": "ACCESS_DENIED",
+    "error_description": "Site edit access was denied."
+}
+```
+
+Other recording errors are listed on the [landing.site.update](./landing-site-update.md) method page.
 
 ## Theme and Fonts
 
@@ -91,7 +281,7 @@ For recording, use the field codes in the `ADDITIONAL_FIELDS` object, for exampl
 || **B24BUTTON_CODE**
 [`string`](../../data-types.md) | URL of the Bitrix24 widget script, for example `https://cdn-com.bitrix24.com/b123456/crm/site_button/loader_3_abcdef.js`. It can be obtained in the widget settings in CRM. The `N` value means no widget is selected ||
 || **B24BUTTON_COLOR**
-[`string`](../../data-types.md) | Source of the widget color: `site` — website theme color, `button` — color from the widget settings, `custom` — color from `B24BUTTON_COLOR_VALUE` ||
+[`string`](../../data-types.md) | Source of the widget color: `site` — website theme color, `button` — color from the widget settings, `custom` — color from `B24BUTTON_COLOR_VALUE`. Without a value, works as `site` ||
 || **B24BUTTON_COLOR_VALUE**
 [`string`](../../data-types.md) | Custom widget color in HEX format. Used if `B24BUTTON_COLOR = custom`. Default is `#03c1fe` ||
 |#
@@ -115,7 +305,7 @@ For recording, use the field codes in the `ADDITIONAL_FIELDS` object, for exampl
 || **BACKGROUND_PICTURE**
 [`string`](../../data-types.md) \| [`integer`](../../data-types.md) | Background image of the website. When recorded, the file identifier is passed. When read from an application, the file URL is returned, and when called via a webhook, the file identifier is returned, for example `"27849"` ||
 || **BACKGROUND_POSITION**
-[`string`](../../data-types.md) | Background image display mode: `center` — full screen, `repeat` — tiled, `center_repeat_y` — fit to width, `no_repeat` — no repeat ||
+[`string`](../../data-types.md) | Background image display mode: `center` — full screen, `repeat` — tiled, `center_repeat_y` — fit to width, `no_repeat` — no repeat. Without a value, works as `center_repeat_y` ||
 || **BACKGROUND_COLOR**
 [`string`](../../data-types.md) | Background color of the website in HEX format, for example `#ffffff` ||
 |#
@@ -136,7 +326,7 @@ Analytics fields are not available on all plans. If analytics integrations are n
 || **GACOUNTER_SEND_CLICK**
 [`string`](../../data-types.md) | Send click events: `Y` or `N` ||
 || **GACOUNTER_CLICK_TYPE**
-[`string`](../../data-types.md) | What data to send in the click event: `href` — link address, `text` — link text ||
+[`string`](../../data-types.md) | What data to send in the click event: `href` — link address, `text` — link text. Without a value, works as `text` ||
 || **GACOUNTER_SEND_SHOW**
 [`string`](../../data-types.md) | Send block show events: `Y` or `N` ||
 || **GTM_USE**
@@ -176,7 +366,7 @@ Analytics fields are not available on all plans. If analytics integrations are n
 || **VIEW_USE**
 [`string`](../../data-types.md) | Enable a custom view for the website pages: `Y` or `N` ||
 || **VIEW_TYPE**
-[`string`](../../data-types.md) | Type of view: `no` — no margins, `ltr` — top and side margins, `all` — margins on all sides, `mobile` — for mobile devices, `adaptive` — adaptive container. Applied if `VIEW_USE = Y` ||
+[`string`](../../data-types.md) | Type of view: `no` — no margins, `ltr` — top and side margins, `all` — margins on all sides, `mobile` — for mobile devices, `adaptive` — adaptive container. Applied if `VIEW_USE = Y`. Without a value, works as `no` ||
 |#
 
 ## Site Ownership Verification
@@ -193,7 +383,7 @@ These fields set the meta tag that webmaster services use to verify site ownersh
 || **METAYANDEXVERIFICATION_USE**
 [`string`](../../data-types.md) | Enable the meta tag of the regional webmaster service: `Y` or `N` ||
 || **METAYANDEXVERIFICATION_META**
-[`string`](../../data-types.md) | Meta tag of the regional webmaster service in the `<meta name="yandex-verification" content="code" />` format ||
+[`string`](../../data-types.md) | Meta tag of the regional webmaster service in the `<meta name="yandex-verification" content="code" />` format. The code can contain Latin letters, digits, `_`, and `-` ||
 |#
 
 ## Robots.txt
@@ -223,7 +413,7 @@ The fields `HEADBLOCK_*` are not available on all plans.
 || **CSSBLOCK_CODE**
 [`string`](../../data-types.md) | Arbitrary CSS code for the website ||
 || **CSSBLOCK_FILE**
-[`string`](../../data-types.md) | Link to an external CSS file ||
+[`string`](../../data-types.md) | URL of an external CSS file, for example `https://example.com/styles.css`. The file is included on the website pages with the `<link rel="stylesheet">` tag ||
 |#
 
 ## Icon and Page Transition
@@ -317,7 +507,7 @@ The `SETTINGS_*` fields set the parameters of the store showcase and cart. The `
 || **SETTINGS_CART_POSITION**
 [`string`](../../data-types.md) | Position of the cart button on the page: `TL` — top left, `TC` — top center, `TR` — top right, `CL` — center left, `CR` — center right, `BL` — bottom left, `BC` — bottom center, `BR` — bottom right. Default is `BL` ||
 || **SETTINGS_AGREEMENT_USE**
-[`string`](../../data-types.md) | Request buyer consent at checkout: `Y` or `N` ||
+[`string`](../../data-types.md) | Request buyer consent at checkout: `Y` or `N`. Without a value, works as `Y` if an agreement is set in `SETTINGS_AGREEMENT_ID` or `SETTINGS_AGREEMENTS`, otherwise as `N`. With `N`, the agreements are reset ||
 || **SETTINGS_AGREEMENTS**
 [`object[]`](../../data-types.md) | List of agreements shown at checkout, for example `[{"ID": 30, "CHECKED": "Y", "REQUIRED": "N"}]`. Elements with an empty or duplicate `ID` are not saved [(detailed description)](#agreements) ||
 || **SETTINGS_AGREEMENT_ID**

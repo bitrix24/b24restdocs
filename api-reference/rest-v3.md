@@ -11,14 +11,30 @@ Choose a tool for working with an AI agent:
 
 REST 3.0 is a new version of the API in Bitrix24 that makes working with integrations more predictable and structured. Key improvements include:
 
-- a unified response format for all methods,
-- retrieving related data in a single request,
-- repeated calls without duplicates using the `Idempotency-Key` header,
-- built-in OpenAPI documentation.
+- a unified response format for all methods
+- retrieving related data in a single request
+- repeated calls without duplicates using the `Idempotency-Key` header
+- built-in OpenAPI documentation
 
 Both versions work simultaneously and do not replace each other. The old methods keep working at the previous address, while only the methods already migrated to the new version are available at the REST 3.0 address — see the list in the [Where REST 3.0 is available](#where) section.
 
 > Quick navigation: [comparison table of versions](#table)
+
+## Which version to choose {#choose}
+
+Use REST 3.0 if the method is available in the new version and you need one of the following:
+
+- protection against duplicates when a request is repeated, using the [`Idempotency-Key`](#idempotency) header
+- fields of related objects in `select` in a single request — see [Connections between objects](#connection)
+- a common [filter](#filter) schema with operators and condition groups
+- a unified response and error format for all methods
+
+Use the old version if:
+
+- the method is not available in REST 3.0 — check the [OpenAPI documentation](#openapi)
+- parameters are passed in `form-data` format or in the query string
+- the integration is written with BX24.js or PHP CRest
+- you need list traversal or `batch` through the SDK in b24gosdk or b24pysdk
 
 ## How to call the new version {#call}
 
@@ -60,10 +76,10 @@ https://**put_your_bitrix24_address**/rest/api/tasks.task.chat.message.send
 
 - Requests without parameters can be sent as GET or POST, for example, the method without parameters `rest.documentation.openapi`.
 
- ```bash
- curl -X GET \
- https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.openapi
- ```
+```bash
+curl -X GET \
+https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.openapi
+```
 
 ### Calling through an SDK {#sdk}
 
@@ -74,12 +90,13 @@ https://**put_your_bitrix24_address**/rest/api/tasks.task.chat.message.send
 
 Only the methods that the SDK recognizes as available in the new version are sent to REST 3.0. The client sends the remaining calls to the previous version of REST, and no error is raised ||
 || [b24jssdk](../sdk/b24jssdk/index.md), JS and TS | Yes. Call the methods through the `$b24.actions.v3` namespace instead of `$b24.actions.v2` ||
-|| b24phpsdk, BX24.js, PHP CRest | No. Use direct HTTP requests, for example, via `curl` or `fetch` ||
+|| [b24phpsdk](../sdk/b24phpsdk/index.md), PHP | Yes, in SDK v3 for PHP 8.4+. Pass `ApiVersion::v3` as the last argument of the call: `$b24Service->core->call('tasks.task.get', ['id' => 51], ApiVersion::v3)`. The class is imported as follows: `use Bitrix24\SDK\Core\Contracts\ApiVersion;` ||
+|| BX24.js, PHP CRest | No. Use direct HTTP requests, for example, via `curl` or `fetch` ||
 |#
 
 {% note warning "" %}
 
-List traversal and `batch` in b24gosdk and b24pysdk work only with the previous version of REST. On REST 3.0, call these methods through a regular method call.
+List traversal and `batch` in b24gosdk and b24pysdk work only with the previous version of REST. On REST 3.0, call methods one at a time, without `batch` and without automatic page traversal by the SDK.
 
 {% endnote %}
 
@@ -256,15 +273,53 @@ Lists are returned as an array within the `items` key.
 }
 ```
 
+### List parameters {#list-params}
+
+List methods, such as `tasks.task.list`, accept common parameters:
+
+- `select` — an array of fields to return
+- `filter` — an array of conditions; the syntax is described in the [Filtering](#filter) section
+- `order` — sorting in the `{"field": "direction"}` format, where the direction is `asc` or `desc`
+- `pagination` — pagination: `limit` is the number of records per page, `page` is the page number, `offset` is the offset from the beginning of the list. If `page` is passed, `offset` is ignored
+
+Allowed values, default values, and sortable fields are listed on the page of each method, for example [tasks.task.list](./tasks/tasks-task-list-rest-v3.md).
+
+```bash
+curl -X POST \
+-H "Content-Type: application/json" \
+-H "Accept: application/json" \
+-d '{"select":["id","title"],"order":{"id":"desc"},"pagination":{"limit":2,"page":1}}' \
+https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/tasks.task.list
+```
+
+The response contains the two tasks with the largest identifiers:
+
+```json
+{
+    "result": {
+        "items": [
+            {
+                "id": 4757,
+                "title": "Contact the client"
+            },
+            {
+                "id": 4647,
+                "title": "Prepare a commercial proposal"
+            }
+        ]
+    }
+}
+```
+
 ### Structure of an unsuccessful response
 
 Any method can return an error, for example, due to access denial or incorrect request parameters. An error response comes with a 4xx status and does not contain the `result` object. In the new format, the error contains:
 
-- `code` — the error code, always returned,
+- `code` — the error code, always returned
 
-- `message` — the error message in the language of your Bitrix24, always returned,
+- `message` — the error message in the language of your Bitrix24, always returned
 
-- `validation` — details about the error, returned if the error is related to request parameters.
+- `validation` — details about the error, returned if the error is related to request parameters
 
 ```json
 {
@@ -281,14 +336,16 @@ Any method can return an error, for example, due to access denial or incorrect r
 }
 ```
 
-Error codes start with the `BITRIX_REST_V3_EXCEPTION_` prefix. Typical errors and statuses common to all methods:
+### Typical errors {#errors}
+
+Error codes start with the `BITRIX_REST_V3_EXCEPTION_` prefix. The table lists typical errors and statuses common to all methods. Errors of individual mechanisms are listed in their sections: [repeated calls without duplicates](#idempotency), [batch call](#batch).
 
 #|
 || **Code** | **HTTP status** | **Reason** ||
-|| `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` | 400 | A required field is not filled in or the value does not fit the type ||
+|| `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` | 400 | A required field is not filled in or the value does not fit the type. This also applies to values in `filter` conditions, for example, a string instead of a number ||
 || `BITRIX_REST_V3_EXCEPTION_INVALIDJSONEXCEPTION` | 400 | The request body is not valid JSON ||
-|| `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION` | 400 | A field that the object does not have is specified in `filter` or in a related field of `select` ||
-|| `BITRIX_REST_V3_EXCEPTION_UNKNOWNFILTEROPERATOREXCEPTION` | 400 | A non-existent operator is specified in a filter condition ||
+|| `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION` | 400 | A field that the object does not have is specified in a `filter` condition or in a related object field in `select` ||
+|| `BITRIX_REST_V3_EXCEPTION_UNKNOWNFILTEROPERATOREXCEPTION` | 400 | An operator that is not in the list of [supported operators](#operators) is specified in a `filter` condition ||
 || `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION` | 400 | An object with the passed identifier is not found ||
 || `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION` | 403 | The user has no permissions for the object ||
 || `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION` | 403 | The webhook or application does not have the required scope ||
@@ -426,19 +483,18 @@ https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_y
 
 ### Filter errors {#filter-errors}
 
-#|
-|| **Code** | **HTTP status** | **Reason** ||
-|| `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION` | 400 | A field that the object does not have is specified in a condition ||
-|| `BITRIX_REST_V3_EXCEPTION_UNKNOWNFILTEROPERATOREXCEPTION` | 400 | An operator that is not in the table above is specified in a condition ||
-|| `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` | 400 | The value in a condition does not fit the type, for example, a string instead of a number ||
-|#
+An error in a filter condition returns one of three codes with status 400. The reasons are described in the [typical errors](#errors) table:
+
+- `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION` — the object does not have the field
+- `BITRIX_REST_V3_EXCEPTION_UNKNOWNFILTEROPERATOREXCEPTION` — the operator is not in the list
+- `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` — the value does not fit the type
 
 ## Batch call {#batch}
 
 The `batch` method combines several calls into a single request. In REST 3.0, its format is different: the request body is a JSON array at the root, without the `cmd` wrapper. Each element of the array describes one call and contains two fields:
 
-- `method` — the method name,
-- `query` — an object with the method parameters in the same form in which they are passed in a regular call.
+- `method` — the method name
+- `query` — an object with the method parameters in the same form in which they are passed in a regular call
 
 ```bash
 curl -X POST \
@@ -483,9 +539,9 @@ The format of the previous version with the `cmd` object and strings like `"meth
 || Body format | JSON or form-data | Only JSON ||
 || Response structure | Different response formats in modules | Unified format for all methods ||
 || Fields and connections | Only fields of the current object of the call are available | Fields of related objects are available, they are specified in `select` with a dot ||
-|| Documentation | apidocs.bitrix24.com and github | OpenAPI, apidocs.bitrix24.com and github ||
+|| Documentation | Method pages in the REST documentation | Method pages and the [OpenAPI description](#openapi) provided by Bitrix24 itself ||
 || Number of requests | More, all related objects are separate calls | Fewer, nested selections reduce the number of separate requests and lower overall server load ||
-|| batch | URL-encoding of nested requests, limited ability to pass data to subsequent steps | JSON array of objects, data from previous steps is structurally substituted, arrays from the results of the previous method can be used ||
+|| batch | URL-encoding of nested requests, limited ability to pass data to subsequent steps | JSON array of objects with the `method` and `query` fields; parameters are passed without URL encoding. See the [Batch call](#batch) section for details ||
 || Filter | Different capabilities for methods, most do not support complex logic | A common filter scheme in all methods that support the `filter` parameter ||
 || Errors | Format depends on the method | Unified code, description, and HTTP status ||
 || Repeated call | No protection against duplicates | The `Idempotency-Key` header returns the stored response instead of running the method again ||
@@ -499,3 +555,6 @@ The format of the previous version with the `cmd` object and strings like `"meth
 - [{#T}](./tasks/fields-rest-v3.md)
 - [{#T}](./tasks/index.md)
 - [{#T}](./note/index.md)
+- [{#T}](./crm/index.md)
+- [{#T}](./catalog/index.md)
+- [{#T}](../sdk/index.md)
