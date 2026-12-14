@@ -132,10 +132,8 @@ The examples make the "Contract number" field required at the "Approval" stage i
 
 - JS (TS)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`: such a call returns the SDK error `JSSDK_CORE_METHOD_NOT_SUPPORT_IN_API_V3`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(ApiVersion.v3).call`.
-
     ```ts
-    import { ApiVersion, Text } from '@bitrix24/b24jssdk'
+    import { Text } from '@bitrix24/b24jssdk'
     import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
@@ -151,15 +149,15 @@ The examples make the "Contract number" field required at the "Approval" stage i
     }
 
     try {
-      const response = await $b24.getHttpClient(ApiVersion.v3).call<RequirementResult>(
-        'crm.smartprocess1038.field.required.set',
-        {
+      const response = await $b24.actions.v3.call.make<RequirementResult>({
+        method: 'crm.smartprocess1038.field.required.set',
+        params: {
           fieldId: 'UF_CRM_CONTRACT_NUMBER',
           categoryId: 69,
           requiredStageIds: ['DT1038_69:CLIENT'],
         },
-        Text.getUuidRfc4122()
-      )
+        requestId: Text.getUuidRfc4122()
+      })
 
       if (!response.isSuccess) {
         console.error(response.getErrorMessages().join('; '))
@@ -175,24 +173,22 @@ The examples make the "Contract number" field required at the "Approval" stage i
 
 - JS (UMD)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(B24Js.ApiVersion.v3).call`.
-
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function setRequirement() {
         try {
           const $b24 = await B24Js.initializeB24Frame()
 
-          const response = await $b24.getHttpClient(B24Js.ApiVersion.v3).call(
-            'crm.smartprocess1038.field.required.set',
-            {
+          const response = await $b24.actions.v3.call.make({
+            method: 'crm.smartprocess1038.field.required.set',
+            params: {
               fieldId: 'UF_CRM_CONTRACT_NUMBER',
               categoryId: 69,
               requiredStageIds: ['DT1038_69:CLIENT'],
             },
-            B24Js.Text.getUuidRfc4122()
-          )
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
           if (!response.isSuccess) {
             console.error(response.getErrorMessages().join('; '))
@@ -250,9 +246,9 @@ The examples make the "Contract number" field required at the "Approval" stage i
 
 - PHP
 
-    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -262,7 +258,8 @@ The examples make the "Contract number" field required at the "Approval" stage i
                     'fieldId' => 'UF_CRM_CONTRACT_NUMBER',
                     'categoryId' => 69,
                     'requiredStageIds' => ['DT1038_69:CLIENT'],
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -320,7 +317,7 @@ The examples make the "Contract number" field required at the "Approval" stage i
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "crm.smartprocess1038.field.required.set", b24.Params{
     	"fieldId":          "UF_CRM_CONTRACT_NUMBER",
     	"categoryId":       69,

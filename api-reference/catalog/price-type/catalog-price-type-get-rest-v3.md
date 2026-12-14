@@ -135,7 +135,7 @@ A call to the new API differs by the `/api/` parameter added to the request:
 - JS (UMD)
 
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function getPriceType() {
         try {
@@ -175,21 +175,32 @@ A call to the new API differs by the `/api/` parameter added to the request:
 
 - Python
 
+    The method has no ready-made wrapper in `b24pysdk` that calls it in REST 3.0: the SDK sends to REST 3.0 only the methods from the `Config().api_v3_methods` list. Add the method to this list and call it via `bitrix_token.call_method` with `prefer_version=3`.
+
     ```python
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    from b24pysdk import Config
+    from b24pysdk.errors import BitrixSDKException
+    from b24pysdk.errors.v3 import BitrixAPIError
+
+    method = "catalog.pricetype.get"
+    Config().configure(api_v3_methods=Config().api_v3_methods | {method})
 
     try:
-        bitrix_response = client.catalog.pricetype.get(
-            bitrix_id=31,
-            select=["id", "name", "base", "sort", "xmlId"],
-        ).response
-        result = bitrix_response.result
+        response = bitrix_token.call_method(
+            api_method=method,
+            params={
+                "id": 31,
+                "select": ["id", "name", "base", "sort", "xmlId"],
+            },
+            prefer_version=3,
+        )
+        result = response["result"]
         print(result)
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
+            f"code: {error.code}",
+            f"message: {error.error.message}",
             sep="\n",
         )
     except BitrixSDKException as error:
@@ -200,9 +211,9 @@ A call to the new API differs by the `/api/` parameter added to the request:
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -211,7 +222,8 @@ A call to the new API differs by the `/api/` parameter added to the request:
                 [
                     'id' => 31,
                     'select' => ['id', 'name', 'base', 'sort', 'xmlId'],
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -267,7 +279,7 @@ A call to the new API differs by the `/api/` parameter added to the request:
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "catalog.pricetype.get", b24.Params{
     	"id":     31,
     	"select": []string{"id", "name", "base", "sort", "xmlId"},

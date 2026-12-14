@@ -100,7 +100,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - JS (UMD)
 
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function getLanguages() {
         try {
@@ -132,18 +132,29 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - Python
 
+    The method has no ready-made wrapper in `b24pysdk` that calls it in REST 3.0: the SDK sends to REST 3.0 only the methods from the `Config().api_v3_methods` list. Add the method to this list and call it via `bitrix_token.call_method` with `prefer_version=3`.
+
     ```python
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    from b24pysdk import Config
+    from b24pysdk.errors import BitrixSDKException
+    from b24pysdk.errors.v3 import BitrixAPIError
+
+    method = "catalog.pricetype.lang.getlanguages"
+    Config().configure(api_v3_methods=Config().api_v3_methods | {method})
 
     try:
-        bitrix_response = client.catalog.pricetype.lang.getlanguages().response
-        result = bitrix_response.result
+        response = bitrix_token.call_method(
+            api_method=method,
+            params={},
+            prefer_version=3,
+        )
+        result = response["result"]
         print(result)
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
+            f"code: {error.code}",
+            f"message: {error.error.message}",
             sep="\n",
         )
     except BitrixSDKException as error:
@@ -154,15 +165,16 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
             ->call(
                 'catalog.pricetype.lang.getlanguages',
-                []
+                [],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -212,7 +224,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "catalog.pricetype.lang.getlanguages", b24.Params{}, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("catalog.pricetype.lang.getlanguages: %w", err)

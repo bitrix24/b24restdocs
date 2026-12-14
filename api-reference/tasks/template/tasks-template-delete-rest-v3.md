@@ -74,12 +74,10 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - JS (TS)
 
-    REST 3.0 task template methods are not yet included in the list of methods known to `$b24.actions.v3.call.make`: such a call returns the SDK error `JSSDK_CORE_METHOD_NOT_SUPPORT_IN_API_V3`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(ApiVersion.v3).call`.
-
     ```ts
     // This snippet is an ES module: top-level await requires type="module" or a bundler.
     // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
-    import { ApiVersion, Text } from '@bitrix24/b24jssdk'
+    import { Text } from '@bitrix24/b24jssdk'
     import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
@@ -90,13 +88,13 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
 
     try {
-      const response = await $b24.getHttpClient(ApiVersion.v3).call<TemplateDeleteResult>(
-        'tasks.template.delete',
-        {
+      const response = await $b24.actions.v3.call.make<TemplateDeleteResult>({
+        method: 'tasks.template.delete',
+        params: {
           id: 151,
         },
-        Text.getUuidRfc4122()
-      )
+        requestId: Text.getUuidRfc4122()
+      })
 
       // The payload is available only on a successful response
       if (!response.isSuccess) {
@@ -113,24 +111,21 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - JS (UMD)
 
-    REST 3.0 task template methods are not yet included in the list of methods known to `$b24.actions.v3.call.make`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(B24Js.ApiVersion.v3).call`.
-
     ```html
-    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function deleteTemplate() {
         try {
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          const response = await $b24.getHttpClient(B24Js.ApiVersion.v3).call(
-            'tasks.template.delete',
-            {
+          const response = await $b24.actions.v3.call.make({
+            method: 'tasks.template.delete',
+            params: {
               id: 151,
             },
-            B24Js.Text.getUuidRfc4122()
-          )
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
           // The payload is available only on a successful response
           if (!response.isSuccess) {
@@ -186,9 +181,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -196,7 +191,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
                 'tasks.template.delete',
                 [
                     'id' => 151,
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response

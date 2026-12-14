@@ -120,10 +120,8 @@ The examples add a comment to a deal’s timeline. For another object type, repl
 
 - JS (TS)
 
-    CRM methods are not yet included in the list of REST 3.0 methods supported by `$b24.actions.v3.call.make`: such a call returns the SDK error `JSSDK_CORE_METHOD_NOT_SUPPORT_IN_API_V3`. Call the method using the REST 3.0 HTTP client — `$b24.getHttpClient(ApiVersion.v3).call`.
-
     ```ts
-    import { ApiVersion, Text } from '@bitrix24/b24jssdk'
+    import { Text } from '@bitrix24/b24jssdk'
     import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
@@ -133,16 +131,16 @@ The examples add a comment to a deal’s timeline. For another object type, repl
     }
 
     try {
-      const response = await $b24.getHttpClient(ApiVersion.v3).call<CommentAddResult>(
-        'crm.deal.timeline.comment.add',
-        {
+      const response = await $b24.actions.v3.call.make<CommentAddResult>({
+        method: 'crm.deal.timeline.comment.add',
+        params: {
           fields: {
             ownerId: 741,
             text: 'Sent a commercial proposal, awaiting a response by December 1',
           },
         },
-        Text.getUuidRfc4122()
-      )
+        requestId: Text.getUuidRfc4122()
+      })
 
       if (!response.isSuccess) {
         console.error(response.getErrorMessages().join('; '))
@@ -158,25 +156,23 @@ The examples add a comment to a deal’s timeline. For another object type, repl
 
 - JS (UMD)
 
-    CRM methods are not yet included in the list of REST 3.0 methods supported by `$b24.actions.v3.call.make`. Call the method using the REST 3.0 HTTP client — `$b24.getHttpClient(B24Js.ApiVersion.v3).call`.
-
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function addComment() {
         try {
           const $b24 = await B24Js.initializeB24Frame()
 
-          const response = await $b24.getHttpClient(B24Js.ApiVersion.v3).call(
-            'crm.deal.timeline.comment.add',
-            {
+          const response = await $b24.actions.v3.call.make({
+            method: 'crm.deal.timeline.comment.add',
+            params: {
               fields: {
                 ownerId: 741,
                 text: 'Sent a commercial proposal, awaiting a response by December 1',
               },
             },
-            B24Js.Text.getUuidRfc4122()
-          )
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
           if (!response.isSuccess) {
             console.error(response.getErrorMessages().join('; '))
@@ -235,9 +231,9 @@ The examples add a comment to a deal’s timeline. For another object type, repl
 
 - PHP
 
-    The SDK does not yet support calls to `/rest/api/`. Send a direct HTTP request, for example, using cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -248,7 +244,8 @@ The examples add a comment to a deal’s timeline. For another object type, repl
                         'ownerId' => 741,
                         'text' => 'Sent a commercial proposal, awaiting a response by December 1',
                     ],
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -308,7 +305,7 @@ The examples add a comment to a deal’s timeline. For another object type, repl
 - Go
 
     ```go
-    // client and ctx have already been created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "crm.deal.timeline.comment.add", b24.Params{
     	"fields": b24.Params{
     		"ownerId": 741,

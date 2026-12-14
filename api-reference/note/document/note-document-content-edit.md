@@ -125,7 +125,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - JS (UMD)
 
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function editContent() {
         try {
@@ -184,7 +184,36 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP
 
-    The SDK does not yet support calls to the `/rest/api/` address. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'note.document.content.edit',
+                [
+                    'id' => 42,
+                    'edits' => [
+                        [
+                            'old' => 'Old text',
+                            'new' => 'New text',
+                            'replaceAll' => false,
+                        ],
+                    ],
+                ],
+                ApiVersion::v3
+            );
+
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+
+        print_r($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
 
 - BX24.js
 
@@ -196,7 +225,29 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - Go
 
-    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request.
+    ```go
+    // client and ctx are already created; the client's base URL contains /rest/api/
+    res, err := client.Core().Call(ctx, "note.document.content.edit", b24.Params{
+    	"id": 42,
+    	"edits": []b24.Params{
+    		{"old": "Old text", "new": "New text", "replaceAll": false},
+    	},
+    })
+    if err != nil {
+    	return fmt.Errorf("note.document.content.edit: %w", err)
+    }
+
+    var result struct {
+    	Item struct {
+    		Changed  bool   `json:"changed"`
+    		Markdown string `json:"markdown"`
+    	} `json:"item"`
+    }
+    if err := json.Unmarshal(res.Result, &result); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    fmt.Println(result.Item.Changed, result.Item.Markdown)
+    ```
 
 {% endlist %}
 

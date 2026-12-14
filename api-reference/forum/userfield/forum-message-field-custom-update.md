@@ -209,7 +209,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - JS (UMD)
 
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function updateCustomField() {
         try {
@@ -247,25 +247,39 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - Python
 
+    The method has no ready-made wrapper in `b24pysdk` that calls it in REST 3.0: the SDK sends to REST 3.0 only the methods from the `Config().api_v3_methods` list. Add the method to this list and call it via `bitrix_token.call_method` with `prefer_version=3`.
+
     ```python
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    from b24pysdk import Config
+    from b24pysdk.errors import BitrixSDKException
+    from b24pysdk.errors.v3 import BitrixAPIError
+
+    method = "forum.message.field.custom.update"
+    Config().configure(api_v3_methods=Config().api_v3_methods | {method})
 
     try:
-        bitrix_response = client.forum.message.field.custom.update(
-            id=6008091,
-            fields={
-                "sort": 150,
-                "isMandatory": True,
-                "editFormLabel": {"de": "Code im externen System", "en": "External system code"},
+        response = bitrix_token.call_method(
+            api_method=method,
+            params={
+                "id": 6008091,
+                "fields": {
+                    "sort": 150,
+                    "isMandatory": True,
+                    "editFormLabel": {
+                        "de": "Code im externen System",
+                        "en": "External system code",
+                    },
+                },
             },
-        ).response
-        result = bitrix_response.result
+            prefer_version=3,
+        )
+        result = response["result"]
         print(result)
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
+            f"code: {error.code}",
+            f"message: {error.error.message}",
             sep="\n",
         )
     except BitrixSDKException as error:
@@ -276,9 +290,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -291,7 +305,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
                         'isMandatory' => true,
                         'editFormLabel' => ['de' => 'Code im externen System', 'en' => 'External system code'],
                     ],
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -355,7 +370,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "forum.message.field.custom.update", b24.Params{
     	"id": 6008091,
     	"fields": b24.Params{

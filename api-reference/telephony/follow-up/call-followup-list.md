@@ -222,8 +222,7 @@ Calling the new API differs by adding the `/api/` parameter to the request:
 - JS (UMD)
 
     ```html
-    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function getFollowUpList() {
         try {
@@ -267,44 +266,52 @@ Calling the new API differs by adding the `/api/` parameter to the request:
 
 - Python
 
+    The method has no ready-made wrapper in `b24pysdk` that calls it in REST 3.0: the SDK sends to REST 3.0 only the methods from the `Config().api_v3_methods` list. Add the method to this list and call it via `bitrix_token.call_method` with `prefer_version=3`.
+
     ```python
+    from b24pysdk import Config
     from b24pysdk.errors import BitrixSDKException
     from b24pysdk.errors.v3 import BitrixAPIError
 
+    method = "call.followup.list"
+    Config().configure(api_v3_methods=Config().api_v3_methods | {method})
+
     try:
-        bitrix_response = client.call.followup.list(
-            filter={
-                "startDate": {
-                    "from": "2026-01-01T00:00:00Z",
-                    "to": "2026-01-31T23:59:59Z",
+        response = bitrix_token.call_method(
+            api_method=method,
+            params={
+                "filter": {
+                    "startDate": {
+                        "from": "2026-01-01T00:00:00Z",
+                        "to": "2026-01-31T23:59:59Z",
+                    },
                 },
+                "select": [
+                    "callId",
+                    "startDate",
+                    "participants",
+                    "overview.topic",
+                    "overview.actionItems",
+                ],
+                "order": {
+                    "startDate": "desc",
+                },
+                "pagination": {
+                    "limit": 20,
+                },
+                "mentionFormat": "html",
             },
-            select=[
-                "callId",
-                "startDate",
-                "participants",
-                "overview.topic",
-                "overview.actionItems",
-            ],
-            order={
-                "startDate": "desc",
-            },
-            pagination={
-                "limit": 20,
-            },
-            mention_format="html",
-        ).response
-        result = bitrix_response.result
+            prefer_version=3,
+        )
+        result = response["result"]
         print(result)
     except BitrixAPIError as error:
         print(
-            "Bitrix API v3 error",
+            "Bitrix API error",
             f"code: {error.code}",
             f"message: {error.error.message}",
             sep="\n",
         )
-        if error.has_validation:
-            print(f"validation: {error.validation}")
     except BitrixSDKException as error:
         print(f"Bitrix SDK error: {error.message}")
     except Exception as error:
@@ -313,9 +320,9 @@ Calling the new API differs by adding the `/api/` parameter to the request:
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -332,7 +339,8 @@ Calling the new API differs by adding the `/api/` parameter to the request:
                     'order' => ['startDate' => 'desc'],
                     'pagination' => ['limit' => 20],
                     'mentionFormat' => 'html',
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -403,7 +411,7 @@ Calling the new API differs by adding the `/api/` parameter to the request:
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "call.followup.list", b24.Params{
     	"filter": b24.Params{
     		"startDate": b24.Params{

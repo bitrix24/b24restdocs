@@ -92,10 +92,8 @@ The examples retrieve all fields of a product item in an SPA item with the type 
 
 - JS (TS)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`: such a call returns the SDK error `JSSDK_CORE_METHOD_NOT_SUPPORT_IN_API_V3`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(ApiVersion.v3).call`.
-
     ```ts
-    import { ApiVersion, Text } from '@bitrix24/b24jssdk'
+    import { Text } from '@bitrix24/b24jssdk'
     import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
@@ -112,14 +110,14 @@ The examples retrieve all fields of a product item in an SPA item with the type 
     }
 
     try {
-      const response = await $b24.getHttpClient(ApiVersion.v3).call<ProductRowGetResult>(
-        'crm.smartprocess1038.productrow.get',
-        {
+      const response = await $b24.actions.v3.call.make<ProductRowGetResult>({
+        method: 'crm.smartprocess1038.productrow.get',
+        params: {
           id: 2409,
           select: ['id', 'ownerId', 'ownerTypeId', 'productId', 'productName', 'price', 'quantity', 'discountTypeId', 'discountRate', 'discountSum', 'taxRate', 'taxIncluded', 'measureCode', 'measureName', 'sort', 'productTypeId'],
         },
-        Text.getUuidRfc4122()
-      )
+        requestId: Text.getUuidRfc4122()
+      })
 
       if (!response.isSuccess) {
         console.error(response.getErrorMessages().join('; '))
@@ -135,23 +133,21 @@ The examples retrieve all fields of a product item in an SPA item with the type 
 
 - JS (UMD)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(B24Js.ApiVersion.v3).call`.
-
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function getProductRow() {
         try {
           const $b24 = await B24Js.initializeB24Frame()
 
-          const response = await $b24.getHttpClient(B24Js.ApiVersion.v3).call(
-            'crm.smartprocess1038.productrow.get',
-            {
+          const response = await $b24.actions.v3.call.make({
+            method: 'crm.smartprocess1038.productrow.get',
+            params: {
               id: 2409,
               select: ['id', 'ownerId', 'ownerTypeId', 'productId', 'productName', 'price', 'quantity', 'discountTypeId', 'discountRate', 'discountSum', 'taxRate', 'taxIncluded', 'measureCode', 'measureName', 'sort', 'productTypeId'],
             },
-            B24Js.Text.getUuidRfc4122()
-          )
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
           if (!response.isSuccess) {
             console.error(response.getErrorMessages().join('; '))
@@ -208,9 +204,9 @@ The examples retrieve all fields of a product item in an SPA item with the type 
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -219,7 +215,8 @@ The examples retrieve all fields of a product item in an SPA item with the type 
                 [
                     'id' => 2409,
                     'select' => ['id', 'ownerId', 'ownerTypeId', 'productId', 'productName', 'price', 'quantity', 'discountTypeId', 'discountRate', 'discountSum', 'taxRate', 'taxIncluded', 'measureCode', 'measureName', 'sort', 'productTypeId'],
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -275,7 +272,7 @@ The examples retrieve all fields of a product item in an SPA item with the type 
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "crm.smartprocess1038.productrow.get", b24.Params{
     	"id":     2409,
     	"select": []string{"id", "ownerId", "ownerTypeId", "productId", "productName", "price", "quantity", "discountTypeId", "discountRate", "discountSum", "taxRate", "taxIncluded", "measureCode", "measureName", "sort", "productTypeId"},

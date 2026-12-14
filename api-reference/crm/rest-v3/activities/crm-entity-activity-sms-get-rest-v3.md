@@ -99,10 +99,8 @@ The examples retrieve a deal SMS with all fields. For another object type, repla
 
 - JS (TS)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`: such a call returns the SDK error `JSSDK_CORE_METHOD_NOT_SUPPORT_IN_API_V3`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(ApiVersion.v3).call`.
-
     ```ts
-    import { ApiVersion, Text } from '@bitrix24/b24jssdk'
+    import { Text } from '@bitrix24/b24jssdk'
     import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
@@ -124,13 +122,13 @@ The examples retrieve a deal SMS with all fields. For another object type, repla
     }
 
     try {
-      const response = await $b24.getHttpClient(ApiVersion.v3).call<SmsGetResult>(
-        'crm.deal.activity.sms.get',
-        {
+      const response = await $b24.actions.v3.call.make<SmsGetResult>({
+        method: 'crm.deal.activity.sms.get',
+        params: {
           id: 8715,
         },
-        Text.getUuidRfc4122()
-      )
+        requestId: Text.getUuidRfc4122()
+      })
 
       if (!response.isSuccess) {
         console.error(response.getErrorMessages().join('; '))
@@ -146,22 +144,20 @@ The examples retrieve a deal SMS with all fields. For another object type, repla
 
 - JS (UMD)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(B24Js.ApiVersion.v3).call`.
-
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function getSms() {
         try {
           const $b24 = await B24Js.initializeB24Frame()
 
-          const response = await $b24.getHttpClient(B24Js.ApiVersion.v3).call(
-            'crm.deal.activity.sms.get',
-            {
+          const response = await $b24.actions.v3.call.make({
+            method: 'crm.deal.activity.sms.get',
+            params: {
               id: 8715,
             },
-            B24Js.Text.getUuidRfc4122()
-          )
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
           if (!response.isSuccess) {
             console.error(response.getErrorMessages().join('; '))
@@ -217,9 +213,9 @@ The examples retrieve a deal SMS with all fields. For another object type, repla
 
 - PHP
 
-    The SDK does not yet support calls to `/rest/api/`. Use a direct HTTP request, for example, through cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -227,7 +223,8 @@ The examples retrieve a deal SMS with all fields. For another object type, repla
                 'crm.deal.activity.sms.get',
                 [
                     'id' => 8715,
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -281,7 +278,7 @@ The examples retrieve a deal SMS with all fields. For another object type, repla
 - Go
 
     ```go
-    // client and ctx have already been created — see the "SDK for Go" section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "crm.deal.activity.sms.get", b24.Params{
     	"id": 8715,
     }, b24.WithIdempotent())

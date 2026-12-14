@@ -103,10 +103,8 @@ The examples delete the `DT1038_127:UC_WUHOJE` stage of an SPA with the type ID 
 
 - JS (TS)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`: such a call returns the SDK error `JSSDK_CORE_METHOD_NOT_SUPPORT_IN_API_V3`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(ApiVersion.v3).call`.
-
     ```ts
-    import { ApiVersion, Text } from '@bitrix24/b24jssdk'
+    import { Text } from '@bitrix24/b24jssdk'
     import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
@@ -116,13 +114,13 @@ The examples delete the `DT1038_127:UC_WUHOJE` stage of an SPA with the type ID 
     }
 
     try {
-      const response = await $b24.getHttpClient(ApiVersion.v3).call<StageDeleteResult>(
-        'crm.smartprocess1038.category.stage.delete',
-        {
+      const response = await $b24.actions.v3.call.make<StageDeleteResult>({
+        method: 'crm.smartprocess1038.category.stage.delete',
+        params: {
           id: 'DT1038_127:UC_WUHOJE',
         },
-        Text.getUuidRfc4122()
-      )
+        requestId: Text.getUuidRfc4122()
+      })
 
       if (!response.isSuccess) {
         console.error(response.getErrorMessages().join('; '))
@@ -138,22 +136,20 @@ The examples delete the `DT1038_127:UC_WUHOJE` stage of an SPA with the type ID 
 
 - JS (UMD)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(B24Js.ApiVersion.v3).call`.
-
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function deleteStage() {
         try {
           const $b24 = await B24Js.initializeB24Frame()
 
-          const response = await $b24.getHttpClient(B24Js.ApiVersion.v3).call(
-            'crm.smartprocess1038.category.stage.delete',
-            {
+          const response = await $b24.actions.v3.call.make({
+            method: 'crm.smartprocess1038.category.stage.delete',
+            params: {
               id: 'DT1038_127:UC_WUHOJE',
             },
-            B24Js.Text.getUuidRfc4122()
-          )
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
           if (!response.isSuccess) {
             console.error(response.getErrorMessages().join('; '))
@@ -209,9 +205,9 @@ The examples delete the `DT1038_127:UC_WUHOJE` stage of an SPA with the type ID 
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -219,7 +215,8 @@ The examples delete the `DT1038_127:UC_WUHOJE` stage of an SPA with the type ID 
                 'crm.smartprocess1038.category.stage.delete',
                 [
                     'id' => 'DT1038_127:UC_WUHOJE',
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -273,7 +270,7 @@ The examples delete the `DT1038_127:UC_WUHOJE` stage of an SPA with the type ID 
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "crm.smartprocess1038.category.stage.delete", b24.Params{
     	"id": "DT1038_127:UC_WUHOJE",
     })

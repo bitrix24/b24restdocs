@@ -266,7 +266,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - JS (UMD)
 
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function addProductProperty() {
         try {
@@ -351,9 +351,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -369,7 +369,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
                         'filtrable' => true,
                         'hint' => 'What the lining is made of',
                     ],
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -439,7 +440,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "catalog.product.property.add", b24.Params{
     	"fields": b24.Params{
     		"iblockId":     25,

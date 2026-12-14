@@ -135,10 +135,8 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
 
 - JS (TS)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`: such a call returns the SDK error `JSSDK_CORE_METHOD_NOT_SUPPORT_IN_API_V3`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(ApiVersion.v3).call`.
-
     ```ts
-    import { ApiVersion, Text } from '@bitrix24/b24jssdk'
+    import { Text } from '@bitrix24/b24jssdk'
     import type { B24Frame } from '@bitrix24/b24jssdk'
 
     declare const $b24: B24Frame
@@ -155,9 +153,9 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
     }
 
     try {
-      const response = await $b24.getHttpClient(ApiVersion.v3).call<RecyclebinListResult>(
-        'crm.recyclebin.list',
-        {
+      const response = await $b24.actions.v3.call.make<RecyclebinListResult>({
+        method: 'crm.recyclebin.list',
+        params: {
           filter: [
             ['entityTypeId', 'in', [2, 1038]],
             ['deletedTime', '>=', '2026-11-01T00:00:00+01:00'],
@@ -170,8 +168,8 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
             limit: 50,
           },
         },
-        Text.getUuidRfc4122()
-      )
+        requestId: Text.getUuidRfc4122()
+      })
 
       if (!response.isSuccess) {
         console.error(response.getErrorMessages().join('; '))
@@ -187,18 +185,16 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
 
 - JS (UMD)
 
-    CRM methods are not yet included in the list of REST 3.0 methods known to `$b24.actions.v3.call.make`. Call the method through the REST 3.0 HTTP client — `$b24.getHttpClient(B24Js.ApiVersion.v3).call`.
-
     ```html
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function listRecyclebin() {
         try {
           const $b24 = await B24Js.initializeB24Frame()
 
-          const response = await $b24.getHttpClient(B24Js.ApiVersion.v3).call(
-            'crm.recyclebin.list',
-            {
+          const response = await $b24.actions.v3.call.make({
+            method: 'crm.recyclebin.list',
+            params: {
               filter: [
                 ['entityTypeId', 'in', [2, 1038]],
                 ['deletedTime', '>=', '2026-11-01T00:00:00+01:00'],
@@ -211,8 +207,8 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
                 limit: 50,
               },
             },
-            B24Js.Text.getUuidRfc4122()
-          )
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
 
           if (!response.isSuccess) {
             console.error(response.getErrorMessages().join('; '))
@@ -278,9 +274,9 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
 
 - PHP
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -298,7 +294,8 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
                     'pagination' => [
                         'limit' => 50,
                     ],
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -372,7 +369,7 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "crm.recyclebin.list", b24.Params{
     	"filter": []any{
     		[]any{"entityTypeId", "in", []int{2, 1038}},

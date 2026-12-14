@@ -121,8 +121,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - JS (UMD)
 
     ```html
-    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
-    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
     <script>
       async function createFeedPost() {
         try {
@@ -182,9 +181,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```
 - PHP
 
-    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
-
     ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
     try {
         $response = $b24Service
             ->core
@@ -193,7 +192,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
                 [
                     'messageId' => 15,
                     'title' => 'Contract discussion'
-                ]
+                ],
+                ApiVersion::v3
             );
 
         $result = $response
@@ -249,7 +249,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 - Go
 
     ```go
-    // client and ctx are already created — see the Go SDK section
+    // client and ctx are already created; the client's base URL contains /rest/api/
     res, err := client.Core().Call(ctx, "mail.message.createfeedpost", b24.Params{
     	"messageId": 15,
     	"title":     "Contract discussion",
