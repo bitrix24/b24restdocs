@@ -35,8 +35,9 @@ When selecting, use masks:
 - "*" - to select all fields (excluding custom and multiple fields)  
 - "UF_*" - to select all custom fields (excluding multiple fields)  
 
-There are no masks for selecting multiple fields. To select multiple fields, specify the required ones in the selection list ("PHONE", "EMAIL", etc.).  
-There is no option to add a logical OR condition to the filter if you need to select by several different fields. ||  
+There are no masks for selecting multiple fields. To select multiple fields, specify the required ones in the selection list: `PHONE`, `EMAIL`, `WEB`, `IM`.
+
+Without `select`, the method returns the same fields as with the `*` mask ||  
 || **filter**  
 [`object`](../../data-types.md) | An object for filtering selected leads in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.  
 
@@ -47,39 +48,29 @@ An additional prefix can be assigned to the key to specify the filter behavior. 
 - `>` — greater than  
 - `<=` — less than or equal to  
 - `<` — less than  
-- `@` — IN (an array is passed as the value)  
-- `!@` — NOT IN (an array is passed as the value)  
+- `@` — IN, an array is passed as the value
+- `!@` — NOT IN, an array is passed as the value
 - `%` — LIKE, substring search. The `%` symbol in the filter value should not be passed. The search looks for a substring in any position of the string  
 - `=%` — LIKE, substring search. The `%` symbol should be passed in the value. Examples:  
-  - "mol%" — searching for values starting with "mol"  
-  - "%mol" — searching for values ending with "mol"  
-  - "%mol%" — searching for values where "mol" can be in any position  
-
-- `%=` — LIKE (see description above)  
-
-- `!%` — NOT LIKE, substring search. The `%` symbol in the filter value should not be passed. The search goes from both sides.  
-
-- `=%` — NOT LIKE, substring search. The `%` symbol should be passed in the value. Examples:  
-  - "mol%" — searching for values not starting with "mol"  
-  - "%mol" — searching for values not ending with "mol"  
-  - "%mol%" — searching for values where the substring "mol" is not present in any position  
-
-- `!%=` — NOT LIKE (see description above)  
-
+  - `"mol%"` — searches for values starting with "mol"
+  - `"%mol"` — searches for values ending with "mol"
+  - `"%mol%"` — searches for values where "mol" can be in any position
+- `%=` — LIKE, same as `=%`
 - `*` — word search. The value is split into words, and each word must occur in the field as a substring, in any order. For non-string fields, it works as `=`
-
 - `*=` — same as `*`
-
-- `=` — equal, exact match (used by default)  
-- `!=` - not equal  
+- `=` — equal, exact match, used by default
+- `!=` — not equal
 - `!` — not equal  
 
-In the filter, the `LAST_COMMUNICATION_TIME` field accepts a date in ISO 8601 format, for example, `2026-01-01T00:00:00+01:00`
-  ||  
+There are no NOT LIKE prefixes: the `!%`, `!=%`, and `!%=` keys filter the same way as LIKE. The filter does not support a logical OR condition between different fields.
+
+In the filter, the `LAST_COMMUNICATION_TIME` field accepts a date in ISO 8601 format, for example, `2026-01-01T00:00:00+01:00` ||  
 || **order**  
-Possible values for `order`:  
-- `asc` — in ascending order  
-- `desc` — in descending order ||  
+[`object`](../../data-types.md) | An object for sorting selected leads in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where:
+- `field_N` — a lead field from [crm.lead.fields](./crm-lead-fields.md)
+- `value_N` — the sort direction: `ASC` — ascending, `DESC` — descending. The case does not matter, any other value sorts in descending order
+
+For example, `{"DATE_CREATE": "DESC", "ID": "ASC"}`. Without `order`, leads are returned in ascending order of `ID` ||  
 || **start**  
 [`integer`](../../data-types.md) | This parameter is used to control pagination.  
 
@@ -489,6 +480,8 @@ System fields hidden from the user by [system field visibility settings](../inde
 
 HTTP Status: **200**
 
+The response example is shortened: two of the 50 leads on the page are shown.
+
 ```json
 {
   "result": [
@@ -603,10 +596,7 @@ HTTP Status: **200**
       "UF_CRM_1704817278": null,
       "UF_CRM_1706782596092": null,
       "UF_CRM_1708952993785": true
-    },
-    
-      48 more leads with similar structure
-    
+    }
   ],
   "next": 50,
   "total": 654,
@@ -628,9 +618,7 @@ HTTP Status: **200**
 || **Name**  
 `type`  | **Description** ||  
 || **result**  
-[`array`](../../data-types.md) | The root element of the response. Contains an array of objects with information about the fields of deals.  
-
-Note that the structure of the fields may change due to the `select` parameter.  
+[`array`](../../data-types.md) | The root element of the response. Contains an array of objects with lead fields. The set of fields depends on the `select` parameter.
 
 For information about the structure of a lead, see the method [`crm.lead.get`](./crm-lead-get.md) ||  
 || **total**  
@@ -638,14 +626,14 @@ For information about the structure of a lead, see the method [`crm.lead.get`](.
 || **next**  
 [`integer`](../../data-types.md) | Contains the value to be passed in the next request in the `start` parameter to get the next batch of data.  
 
-The `next` parameter appears in the response if the number of items matching your request exceeds `50` ||  
+The `next` parameter is returned only if more leads remain after the current page ||  
 || **time**  
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||  
 |#
 
 ## Error Handling
 
-> HTTP Status: 40x, 50x Error
+HTTP Status: **400**
 
 ```json
 {
@@ -660,8 +648,10 @@ The `next` parameter appears in the response if the number of items matching you
 
 #|  
 || **Error Text** | **Description** ||  
-|| `Access denied` | The user does not have permission to read leads ||  
+|| `Access denied.` | The user does not have permission to read leads. The `error` field is empty ||
 |#
+
+The method ignores unknown fields in `filter` and `select` without an error. A `filter` value that cannot be cast to the field type, such as text instead of a date, does not cause an error either: the method returns an empty `result`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

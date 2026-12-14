@@ -33,6 +33,8 @@ The fields and value types correspond to the description on the [Task Template F
 
 Pass only the fields that need to be changed. The template creator does not change: `CREATED_BY` from the request is ignored. Templates for new employees with `TPARAM_TYPE: 1` are an exception: in them, `CREATED_BY` changes the creator. An empty value or `0` in `CREATED_BY` returns the `TASKS_TEMPLATE_AUTHOR_CREATOR_INVALID` error. Only an administrator can specify another employee; otherwise, the method returns the `TASKS_TEMPLATE_AUTHOR_ASSIGN_OTHER_DENIED` error. The method also ignores an empty `TITLE` value.
 
+The method ignores the `STATUS`, `STAGE_ID`, `ADD_IN_REPORT`, `XML_ID`, and `TEMPLATE_CHILDREN_COUNT` fields without an error.
+
 `TASK_ID` can be changed only if the user can edit both the new and the previous task ||
 |#
 
@@ -61,7 +63,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
         "DESCRIPTION": "Updated task template for preparing weekly project status and final approval before sending",
         "PRIORITY": 1,
         "TASK_CONTROL": "Y",
-        "ADD_IN_REPORT": "Y",
         "UF_CRM_TASK": ["L_1179", "D_1833"]
       }
     }' \
@@ -81,7 +82,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
         "DESCRIPTION": "Updated task template for preparing weekly project status and final approval before sending",
         "PRIORITY": 1,
         "TASK_CONTROL": "Y",
-        "ADD_IN_REPORT": "Y",
         "UF_CRM_TASK": ["L_1179", "D_1833"]
       },
       "auth": "**put_access_token_here**"
@@ -112,7 +112,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
             DESCRIPTION: 'Updated task template for preparing weekly project status and final approval before sending',
             PRIORITY: 1,
             TASK_CONTROL: 'Y',
-            ADD_IN_REPORT: 'Y',
             UF_CRM_TASK: ['L_1179', 'D_1833'],
           },
         },
@@ -152,7 +151,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
                 DESCRIPTION: 'Updated task template for preparing weekly project status and final approval before sending',
                 PRIORITY: 1,
                 TASK_CONTROL: 'Y',
-                ADD_IN_REPORT: 'Y',
                 UF_CRM_TASK: ['L_1179', 'D_1833'],
               },
             },
@@ -187,7 +185,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
         "DESCRIPTION": "An updated task template for preparing the weekly project status and the final approval before sending",
         "PRIORITY": 1,
         "TASK_CONTROL": "Y",
-        "ADD_IN_REPORT": "Y",
         "UF_CRM_TASK": [
             "L_1179",
             "D_1833",
@@ -229,7 +226,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
                         'DESCRIPTION' => 'Updated task template for preparing weekly project status and final approval before sending',
                         'PRIORITY' => 1,
                         'TASK_CONTROL' => 'Y',
-                        'ADD_IN_REPORT' => 'Y',
                         'UF_CRM_TASK' => ['L_1179', 'D_1833']
                     ]
                 ]
@@ -258,7 +254,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
                 DESCRIPTION: 'Updated task template for preparing weekly project status and final approval before sending',
                 PRIORITY: 1,
                 TASK_CONTROL: 'Y',
-                ADD_IN_REPORT: 'Y',
                 UF_CRM_TASK: ['L_1179', 'D_1833']
             }
         },
@@ -290,7 +285,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
                 'DESCRIPTION' => 'Updated task template for preparing weekly project status and final approval before sending',
                 'PRIORITY' => 1,
                 'TASK_CONTROL' => 'Y',
-                'ADD_IN_REPORT' => 'Y',
                 'UF_CRM_TASK' => ['L_1179', 'D_1833']
             ]
         ]
@@ -310,7 +304,6 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
     		"DESCRIPTION":   "Updated task template for preparing weekly project status and final approval before sending",
     		"PRIORITY":      1,
     		"TASK_CONTROL":  "Y",
-    		"ADD_IN_REPORT": "Y",
     		"UF_CRM_TASK":   []string{"L_1179", "D_1833"},
     	},
     })

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with "Read" permission and download permission for the source folder, and "Add" permission for the target folder
 
-The method `disk.folder.copyTo` copies a folder and its contents to the specified folder. Nested files and folders without read or download permission are skipped along with their contents; the rest are copied. The response does not report skipped objects. The response contains only the new root folder object of the copy. Retrieve its contents using [disk.folder.getChildren](./disk-folder-get-children.md).
+The method `disk.folder.copyTo` copies a folder and its contents to the specified folder. Nested files and folders without read or download permission are skipped along with their contents; the rest are copied. The response does not report skipped objects. The response contains only the new root folder object of the copy. If the target folder already contains a folder with the same name, the method copies nothing and returns `result: null` without an error. Retrieve the contents of the copy using [disk.folder.getChildren](./disk-folder-get-children.md).
 
 ## Method Parameters
 
@@ -305,7 +305,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object containing data about the created folder ||
+[`object`](../../data-types.md) \| `null` | Object containing data about the created folder.
+
+If the target folder already contains a folder with the same name, `null` is returned: the copy is not created and no error is returned ||
 || **ID**
 [`integer`](../../data-types.md) | Identifier of the folder ||
 || **NAME**
@@ -361,7 +363,6 @@ HTTP status: **400**
 #|
 || **Code** | **Description** | **Value** ||
 || `ERROR_ARGUMENT` | Invalid value of parameter {Parameter #1} | Required parameter `id` or `targetFolderId` is missing ||
-|| `DISK_OBJ_22000` | A folder with this name already exists | A folder with this name already exists ||
 || `ERROR_NOT_FOUND` | Could not find entity with id `X` | Folder with the specified `id` or `targetFolderId` not found ||
 || `ACCESS_DENIED` | Access denied! | HTTP status **403**. The user lacks "Read" permission or download permission for the source folder, or "Add" permission for the target folder ||
 |#

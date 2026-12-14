@@ -355,7 +355,7 @@ HTTP status: **200**
       "CATEGORY_NAME": "Second pipeline",
       "CATEGORY_SORT": 500,
       "IS_DEFAULT_CATEGORY": false
-    },
+    }
   ],
   "time": {
     "start": 1752142616.128453,

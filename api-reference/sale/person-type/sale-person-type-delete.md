@@ -258,7 +258,7 @@ HTTP status: **400**
 ```json
 {
     "error": 200750000008,
-    "error_description": "The payer type with ID=8 is used in orders",
+    "error_description": "The payer type with ID=8 is used in orders"
 }
 ```
 

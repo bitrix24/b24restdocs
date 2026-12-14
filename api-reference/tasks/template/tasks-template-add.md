@@ -23,16 +23,80 @@ The method `tasks.template.add` creates a new task template.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | Fields of the new task template [(detailed description)](./fields.md).
+[`object`](../../data-types.md) | An object with the fields of the new task template. [Field description](#parameter-fields) ||
+|#
 
-Required fields for creating a template:
-- `TITLE` — title of the task template
-- `RESPONSIBLE_ID` — ID of the Participant
+### Parameter fields
 
-If a user without administrator permissions calls the method, this user becomes the template creator, and `CREATED_BY` in `fields` is ignored. An administrator can specify a different creator in `CREATED_BY`. For templates for new employees with `TPARAM_TYPE: 1`, `CREATED_BY` is not ignored:
+#|
+|| **Name**
+`type` | **Description** ||
+|| **TITLE***
+[`string`](../../data-types.md) | Template title ||
+|| **RESPONSIBLE_ID***
+[`integer`](../../data-types.md) | Responsible person identifier. You can retrieve the identifier using the [user.get](../../user/user-get.md) method ||
+|| **DESCRIPTION**
+[`string`](../../data-types.md) | Template description ||
+|| **PRIORITY**
+[`enum`](../../data-types.md) | Priority. Possible values:
+- `2` — high
+- `1` — medium
+- `0` — low
+
+Default is `1` ||
+|| **CREATED_BY**
+[`integer`](../../data-types.md) | Creator identifier.
+
+If a user without administrator permissions calls the method, this user becomes the creator, and `CREATED_BY` is ignored. An administrator can specify a different creator. For templates for new employees with `TPARAM_TYPE: 1`, `CREATED_BY` is not ignored:
 - an empty value or `0` returns the `TASKS_TEMPLATE_AUTHOR_CREATOR_INVALID` error
 - another employee, if the method is called by a non-administrator, returns the `TASKS_TEMPLATE_AUTHOR_ASSIGN_OTHER_DENIED` error ||
+|| **ACCOMPLICES**
+[`integer[]`](../../data-types.md) | Participant identifiers ||
+|| **AUDITORS**
+[`integer[]`](../../data-types.md) | Auditor identifiers ||
+|| **MULTITASK**
+[`enum`](../../data-types.md) | Multitasking indicator: a separate task is created from the template for each responsible person in `RESPONSIBLES`. Possible values:
+- `Y` — yes
+- `N` — no
+
+Default is `N` ||
+|| **RESPONSIBLES**
+[`integer[]`](../../data-types.md) | Identifiers of the responsible persons of a multitask. Used together with `MULTITASK: "Y"` ||
+|| **GROUP_ID**
+[`integer`](../../data-types.md) | Project identifier. You can retrieve the identifier using the [sonet_group.get](../../sonet-group/sonet-group-get.md) method. Default is `null` ||
+|| **PARENT_ID**
+[`integer`](../../data-types.md) | Parent task identifier for tasks created from the template. You can retrieve the identifier using the [tasks.task.list](../tasks-task-list.md) method. If no task with this identifier exists, `0` is saved. Default is `null` ||
+|| **DEPENDS_ON**
+[`integer[]`](../../data-types.md) | Identifiers of the templates that the new template depends on. You can retrieve the identifiers using the [tasks.template.list](./tasks-template-list.md) method ||
+|| **BASE_TEMPLATE_ID**
+[`integer`](../../data-types.md) | Parent template identifier: the new template becomes its child template. Default is `0` ||
+|| **SITE_ID**
+[`string`](../../data-types.md) | Site identifier. Default is `s1` ||
+|| **DEADLINE_AFTER**
+[`integer`](../../data-types.md) | Task deadline in seconds from the moment the task is created from the template, for example, `86400` — one day later ||
+|| **START_DATE_PLAN_AFTER**
+[`integer`](../../data-types.md) | Planned task start in seconds from the moment the task is created from the template ||
+|| **END_DATE_PLAN_AFTER**
+[`integer`](../../data-types.md) | Planned task completion in seconds from the moment the task is created from the template ||
+|| **TASK_CONTROL**
+[`enum`](../../data-types.md) | Accept work after completion: `Y` — yes, `N` — no. Default is `N` ||
+|| **REPLICATE**
+[`enum`](../../data-types.md) | Recurring task indicator: `Y` — yes, `N` — no. Default is `N`. With `Y`, a schedule in `REPLICATE_PARAMS` is required ||
+|| **REPLICATE_PARAMS**
+[`object`](../../data-types.md) | Recurrence schedule: `PERIOD` — `daily`, `weekly`, `monthly`, or `yearly`, `TIME` — start time `HH:MI`, `START_DATE` — start of recurrence in the date and time format of your Bitrix24, for example `03/16/2026 00:00:00`, `REPEAT_TILL` — `endless`, `times`, or `date`. For `PERIOD: weekly`, pass `EVERY_WEEK` — the interval in weeks, and `WEEK_DAYS` — an array of weekdays from `1` to `7`, where `1` is Monday. Parameters for each period are described in [REPLICATE_PARAMS Parameter](./fields.md#replicate_params) ||
+|| **TPARAM_TYPE**
+[`integer`](../../data-types.md) | Template type. Possible values:
+- `1` — template for new employees
+- not passed — regular template, `null` is saved ||
+|| **UF_CRM_TASK**
+[`string[]`](../../data-types.md) | Link to CRM items. IDs are passed with a type prefix, for example, `L_15` for a lead or `D_27` for a deal ||
+|| **UF_TASK_WEBDAV_FILES**
+[`array`](../../data-types.md) | Drive files ||
+|| **UF_\***
+[`any`](../../data-types.md) | Custom template fields. The list of fields in your Bitrix24 is returned by the [tasks.template.fields](./tasks-template-fields.md) method ||
 |#
+
+The method ignores the `ID`, `STATUS`, `STAGE_ID`, `ADD_IN_REPORT`, `XML_ID`, and `TEMPLATE_CHILDREN_COUNT` fields without an error. A template's `STATUS` is always `1`. The method saves the service recurrence fields `REPLICATE_TYPE` and `TPARAM_REPLICATION_COUNT` as is, there is no need to pass them.
 
 If `fields` does not contain `TITLE` or `RESPONSIBLE_ID`, or `RESPONSIBLE_ID` refers to a non-existent user, the method does not create a template and returns `"result": 0` without an error message.
 
@@ -61,7 +125,8 @@ If you pass `REPLICATE: "Y"`, also pass the schedule in `REPLICATE_PARAMS`. With
         "PARENT_ID": 8131,
         "TITLE": "Weekly project status preparation",
         "DESCRIPTION": "Task template for preparing and approving weekly project status with the team and manager",
-        "PRIORITY": 2,        "RESPONSIBLE_ID": 102,
+        "PRIORITY": 2,
+        "RESPONSIBLE_ID": 102,
         "REPLICATE": "Y",
         "START_DATE_PLAN_AFTER": "32400",
         "END_DATE_PLAN_AFTER": "97200",
@@ -90,7 +155,8 @@ If you pass `REPLICATE: "Y"`, also pass the schedule in `REPLICATE_PARAMS`. With
         "PARENT_ID": 8131,
         "TITLE": "Weekly project status preparation",
         "DESCRIPTION": "Task template for preparing and approving weekly project status with the team and manager",
-        "PRIORITY": 2,        "RESPONSIBLE_ID": 102,
+        "PRIORITY": 2,
+        "RESPONSIBLE_ID": 102,
         "REPLICATE": "Y",
         "START_DATE_PLAN_AFTER": "32400",
         "END_DATE_PLAN_AFTER": "97200",
@@ -225,7 +291,8 @@ If you pass `REPLICATE: "Y"`, also pass the schedule in `REPLICATE_PARAMS`. With
         "PARENT_ID": 8131,
         "TITLE": "Preparing the weekly project status",
         "DESCRIPTION": "A task template for preparing and approving the weekly project status with the team and the manager",
-        "PRIORITY": 2,        "RESPONSIBLE_ID": 102,
+        "PRIORITY": 2,
+        "RESPONSIBLE_ID": 102,
         "REPLICATE": "Y",
         "START_DATE_PLAN_AFTER": "32400",
         "END_DATE_PLAN_AFTER": "97200",
@@ -237,7 +304,7 @@ If you pass `REPLICATE: "Y"`, also pass the schedule in `REPLICATE_PARAMS`. With
             ],
             "TIME": "11:00",
             "REPEAT_TILL": "endless",
-            "START_DATE": "16.03.2026 00:00:00",
+            "START_DATE": "03/16/2026 00:00:00",
         },
         "UF_CRM_TASK": [
             "L_1179",
@@ -393,7 +460,7 @@ If you pass `REPLICATE: "Y"`, also pass the schedule in `REPLICATE_PARAMS`. With
     			"WEEK_DAYS":   []int{2},
     			"TIME":        "11:00",
     			"REPEAT_TILL": "endless",
-    			"START_DATE":  "16.03.2026 00:00:00",
+    			"START_DATE":  "03/16/2026 00:00:00",
     		},
     		"UF_CRM_TASK": []string{"L_1179", "D_1833"},
     	},

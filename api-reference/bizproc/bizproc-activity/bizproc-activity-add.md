@@ -172,15 +172,15 @@ Examples:
   - `text` — text
   - `user` — user  ||
 || **Options** 
-[`array`](../../data-types.md) | Array of values for the parameter of type list `'TYPE': select'` like:
+[`object`](../../data-types.md) | Values of a list parameter `'Type': 'select'` as an object where each key is a value and each value is its title:
 
 ```js
-[
+{
     'value1': 'title1',
     'value2': 'title2',
     'value3': 'title3',
     'value4': 'title4'
-]
+}
 ```
 ||
 || **Required** 

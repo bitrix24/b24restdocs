@@ -28,7 +28,7 @@ The method `sale.statusLang.deleteByFilter` deletes the localization records of 
 ```js
 fields: {
     statusId: 'value',
-    lid: 'value'
+    lid: 'value',
     name: 'value'
 }
 ```

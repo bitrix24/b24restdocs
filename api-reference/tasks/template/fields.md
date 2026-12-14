@@ -30,7 +30,7 @@ Access to tasks is required to work with templates. Available actions and some f
 || **ID**
  [`integer`](../../data-types.md) | Template identifier. In [tasks.template.add](./tasks-template-add.md), the input field `ID` is ignored and removed before saving ||
 || **PARENT_ID**
-[`integer`](../../data-types.md) | Parent task identifier. Default is `0` ||
+[`integer`](../../data-types.md) | Parent task identifier. If no task with this identifier exists, `0` is saved. Default is `null` ||
 || **TITLE**
 [`string`](../../data-types.md) | Template title ||
 || **DESCRIPTION**
@@ -43,9 +43,9 @@ Access to tasks is required to work with templates. Available actions and some f
 
 Default is `1`. The method saves a value outside the list as `1` ||
 || **GROUP_ID**
-[`integer`](../../data-types.md) | Project identifier. Default is `0` ||
+[`integer`](../../data-types.md) | Project identifier. Default is `null` ||
 || **STAGE_ID**
-[`integer`](../../data-types.md) | Stage identifier. Default is `0` ||
+[`integer`](../../data-types.md) | Stage identifier. Always `0`: the passed value is ignored ||
 || **CREATED_BY**
 [`integer`](../../data-types.md) | Creator identifier. When a user without administrator permissions creates a template, the calling user becomes the creator, and the passed value is ignored. An administrator can specify a different creator. On template update, the creator does not change, and the passed value is ignored. Templates for new employees are an exception to these rules ||
 || **RESPONSIBLE_ID**
@@ -59,14 +59,7 @@ Default is `1`. The method saves a value outside the list as `1` ||
 || **AUDITORS**
 [`array`](../../data-types.md) | List of auditors ||
 || **STATUS**
-[`enum`](../../data-types.md) | Status of the task to be created from the template. Possible values:
-- `2` — waiting for execution
-- `3` — in progress
-- `4` — awaiting control
-- `5` — completed
-- `6` — deferred
-
-Default is `2` ||
+[`enum`](../../data-types.md) | Template status. Always `1`: a value passed to [tasks.template.add](./tasks-template-add.md) and [tasks.template.update](./tasks-template-update.md) is ignored ||
 || **MULTITASK**
 [`enum`](../../data-types.md) | Multitasking indicator. Possible values:
 - `Y` — yes
@@ -92,25 +85,27 @@ Default is `N` ||
 - `Y` — yes
 - `N` — no
 
-Default is `N` ||
+Always `N`: the passed value is ignored ||
 || **XML_ID**
-[`string`](../../data-types.md) | External identifier.
-
-Default is `null` ||
+[`string`](../../data-types.md) | External identifier. Always `null`: the passed value is ignored ||
 || **DEADLINE_AFTER**
-[`datetime`](../../data-types.md) | Deadline after.
+[`integer`](../../data-types.md) | Task deadline in seconds from the moment the task is created from the template, for example, `86400` — one day later.
 
 Default is `null` ||
 || **START_DATE_PLAN_AFTER**
-[`datetime`](../../data-types.md) | Planned start after.
+[`integer`](../../data-types.md) | Planned task start in seconds from the moment the task is created from the template.
 
 Default is `null` ||
 || **END_DATE_PLAN_AFTER**
-[`datetime`](../../data-types.md) | Planned completion after.
+[`integer`](../../data-types.md) | Planned task completion in seconds from the moment the task is created from the template.
 
 Default is `null` ||
 || **TPARAM_TYPE**
-[`enum`](../../data-types.md) | For new users. Default is `0` ||
+[`enum`](../../data-types.md) | Template type. Possible values:
+- `1` — template for new employees
+- `null` — regular template
+
+Default is `null` ||
 || **TPARAM_REPLICATION_COUNT**
 [`integer`](../../data-types.md) | Number of created tasks. Default is `0` ||
 || **REPLICATE_TYPE**
@@ -120,11 +115,11 @@ Default is `null` ||
 || **BASE_TEMPLATE_ID**
 [`integer`](../../data-types.md) | Parent template identifier.
 
-Default is `null` ||
+Default is `0` ||
 || **TEMPLATE_CHILDREN_COUNT**
-[`integer`](../../data-types.md) | Number of child templates.
+[`integer`](../../data-types.md) | Number of child templates. Read-only, the passed value is ignored.
 
-Default is `null` ||
+Default is `0` ||
 || **UF_CRM_TASK**
 [`array`](../../data-types.md) | Link to CRM items. IDs are passed with a type prefix, for example, `L_15` for a lead or `D_27` for a deal ||
 || **UF_TASK_WEBDAV_FILES**
@@ -151,7 +146,7 @@ To obtain a complete list of custom fields for a specific account, use the [task
 
 Possible values: `daily`, `weekly`, `monthly`, `yearly` ||
 || **START_DATE**
-[`datetime`](../../data-types.md) | Start date and time of repetition in the format `31.12.2026 14:00:00`
+[`datetime`](../../data-types.md) | Start date and time of repetition in the date and time format of your Bitrix24, for example `12/31/2026 14:00:00`
 ||
 || **TIME**
 [`string`](../../data-types.md) | Start time in the format `HH:MI`.
@@ -169,7 +164,7 @@ Possible values:
 
 Used when `REPEAT_TILL = times` ||
 || **END_DATE**
-[`datetime`](../../data-types.md) | End date of repetition in the format `31.12.2026 14:00:00`.
+[`datetime`](../../data-types.md) | End date of repetition in the date and time format of your Bitrix24, for example `12/31/2026 14:00:00`.
 
 Used when `REPEAT_TILL = date`
 ||

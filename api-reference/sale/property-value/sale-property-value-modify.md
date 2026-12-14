@@ -29,13 +29,14 @@ The method `sale.propertyvalue.modify` updates the property values of an order.
 
 ```json
 {
-    "order":
-    {
+    "order": {
         "id": "value",
-        "propertyValues": {
-            "orderPropsId": "value",
-            "value": "value"
-        },
+        "propertyValues": [
+            {
+                "orderPropsId": "value",
+                "value": "value"
+            }
+        ]
     }
 }
 ```
@@ -54,11 +55,15 @@ The method `sale.propertyvalue.modify` updates the property values of an order.
 [`object`](../../data-types.md) | An object containing the order ID and property values in the form of a structure:
 
 ```json
-"id": "value",
-"propertyValues": {
-    "orderPropsId": "value",
-    "value": "value"
-},
+{
+    "id": "value",
+    "propertyValues": [
+        {
+            "orderPropsId": "value",
+            "value": "value"
+        }
+    ]
+}
 ```
 
 ||
