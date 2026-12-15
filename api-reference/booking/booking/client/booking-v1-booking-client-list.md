@@ -78,6 +78,7 @@ The method returns all clients of the booking in a single response. It has no pa
           code: string
           module: string
         }
+        visitStatus: 'unknown' | 'visited' | 'notVisited'
       }[]
     }
 
@@ -268,14 +269,16 @@ HTTP status: **200**
                 "type": {
                     "code": "COMPANY",
                     "module": "crm"
-                }
+                },
+                "visitStatus": "notVisited"
             },
             {
                 "id": 2,
                 "type": {
                     "code": "CONTACT",
                     "module": "crm"
-                }
+                },
+                "visitStatus": "notVisited"
             }
         ]
     },
@@ -325,6 +328,11 @@ If the booking has no clients, an empty array `[]` is returned ||
 [`integer`](../../../data-types.md) | Identifier of the CRM contact or company. Client data can be retrieved using the method [crm.item.get](../../../crm/universal/crm-item-get.md): with `entityTypeId = 3` for a contact, with `entityTypeId = 4` for a company ||
 || **type**
 [`object`](../../../data-types.md) | Client type [(detailed description)](#type) ||
+|| **visitStatus**
+[`string`](../../../data-types.md) | Client visit status. Possible values:
+- `unknown` — it is unknown whether the client came
+- `visited` — the client came
+- `notVisited` — the client did not come ||
 |#
 
 #### Object type {#type}

@@ -13,11 +13,9 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.resource.slots.unset` removes the time slot settings for the specified resource.
+The method `booking.v1.resource.slots.unset` does not remove resource slots: for an existing resource, it always returns error `1060` `Resource schedule is empty`. The weekly template cannot be left empty — a resource without it is closed for booking.
 
-The method removes all resource slots at once. A single slot cannot be removed by its identifier — pass the required set of slots using the [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method.
-
-After a successful call, the [onBookingResourceUpdate](../events/on-booking-resource-update.md) event is triggered: slots are retained within the resource itself. Calling the method again on a resource without slots does not return an error.
+To change the resource schedule, pass a new set of slots using the [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method. To close the resource on specific days, pass these dates with an empty `slots` array using the [booking.v1.resource.dateslots.set](./booking-v1-resource-dateslots-set.md) method.
 
 ## Method Parameters
 
@@ -230,33 +228,7 @@ Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resour
 
 ## Response Handling
 
-HTTP status: **200**
-
-```json
-{
-    "result": true,
-    "time": {
-        "start": 1724068028.331234,
-        "finish": 1724068028.726591,
-        "duration": 0.3953571319580078,
-        "processing": 0.13033390045166016,
-        "date_start": "2025-01-21T13:47:08+02:00",
-        "date_finish": "2025-01-21T13:47:08+02:00",
-        "operating": 0
-    }
-}
-```
-
-### Returned Data
-
-#|
-|| **Name**
-`type` | **Description** ||
-|| **result**
-[`boolean`](../../../data-types.md) | Root element of the response, contains `true` in case of success ||
-|| **time**
-[`time`](../../../data-types.md#time) | Information about the execution time of the request ||
-|#
+The method does not return a successful response: for an existing resource, error `1060` is returned.
 
 ## Error Handling
 
@@ -264,8 +236,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": "1009",
-    "error_description": "Resource not found"
+    "error": "1060",
+    "error_description": "Resource schedule is empty"
 }
 ```
 
@@ -275,10 +247,10 @@ HTTP status: **400**
 
 #|
 || **Code** | **Description** | **Value** ||
+|| `1060` | `Resource schedule is empty` | The method is called for an existing resource. The weekly template cannot be removed, it can only be replaced using the [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method ||
 || `1009` | `Resource not found` | Resource with the specified `resourceId` not found ||
 || `100` | `Could not find value for parameter {resourceId}` | Required parameter `resourceId` not provided ||
 || `0` | `Booking tool is disabled. Please contact your administrator.` | The Booking tool is disabled in the Bitrix24 settings ||
-|| `1007` | `Failed updating resource` | The resource could not be saved ||
 || `0` | `Feature is not available` | The Booking tool is not available on the current plan ||
 |#
 

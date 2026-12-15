@@ -54,7 +54,9 @@ The set of methods available for an SPA depends on the settings of its type. For
 
 My company is the company on whose behalf you work with clients: its requisites are filled in on invoices and documents. The `crm.company.*` methods do not return my companies, and the `crm.mycompany.*` methods do not return client companies.
 
-The `crm.mycompany.*` methods are available only to a CRM administrator. To read the name, contacts, and requisites of my company without administrator permissions, use [crm.mycompany.basic.get](./crm-my-company-basic-get-rest-v3.md) and [crm.mycompany.basic.list](./crm-my-company-basic-list-rest-v3.md): they require only the permission to view companies, invoices, or documents.
+The `crm.mycompany.*` methods, except `getdefault`, are available only to a CRM administrator. To read the name, contacts, and requisites of my company without administrator permissions, use [crm.mycompany.basic.get](./crm-my-company-basic-get-rest-v3.md) and [crm.mycompany.basic.list](./crm-my-company-basic-list-rest-v3.md): they require only the permission to view companies, invoices, or documents.
+
+The default my company is the one CRM fills in as the seller on invoices and documents when no company is selected. The [crm.mycompany.getdefault](./crm-my-company-get-default-rest-v3.md) method returns it without administrator permissions, and only a CRM administrator can set it with the [crm.mycompany.setdefault](./crm-my-company-set-default-rest-v3.md) method.
 
 ## Vendors and Signing Contacts {#system-categories}
 
@@ -91,6 +93,8 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, other 
 
 **Estimate and deal.** A deal is created based on an estimate by the [crm.quote.convert](./crm-quote-convert-rest-v3.md) method with `entityTypeId` equal to `2`. The method checks the required deal fields and runs the deal's automation rules and workflows. The estimate's custom fields must be synchronized with the deal fields, otherwise the deal is not created.
 
+**Lead, deal, contact, and company.** A deal, contact, or company is created from a lead by the [crm.lead.convert](./crm-lead-convert-rest-v3.md) method: `entityTypeIds` is `[2]` for a deal, `[3]` for a contact, `[4]` for a company. The method binds an existing contact and company by the `contactId` and `companyId` parameters and moves the lead to the `CONVERTED` stage.
+
 **Deal, invoice, and estimate.** An invoice or estimate is created based on a deal by the [crm.deal.convert](./crm-deal-convert-rest-v3.md) method: `entityTypeIds` is `[31]` for an invoice or `[7]` for an estimate. The deal's title, amount, currency, client, and products are transferred to the document. Each call creates a new document.
 
 **Product rows.** Products of deals, leads, estimates, invoices, and SPAs are stored separately from the item fields. They are handled by the [crm.&lt;type&gt;.productrow.*](../product-rows/crm-entity-product-row-list-rest-v3.md) group of methods.
@@ -125,6 +129,7 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, other 
 || [crm.&lt;type&gt;.permissions.field.get](./crm-entity-permissions-field-get-rest-v3.md) | Returns the description of an item permission field by name ||
 || [crm.quote.convert](./crm-quote-convert-rest-v3.md) | Creates a deal from an estimate ||
 || [crm.deal.convert](./crm-deal-convert-rest-v3.md) | Creates an invoice or estimate from a deal ||
+|| [crm.lead.convert](./crm-lead-convert-rest-v3.md) | Converts a lead to a deal, contact, or company ||
 |#
 
 ### Multiple Fields and Contacts
@@ -143,6 +148,8 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, other 
 || **Method** | **Description** ||
 || [crm.mycompany.basic.get](./crm-my-company-basic-get-rest-v3.md) | Returns the name, contacts, and requisites of my company ||
 || [crm.mycompany.basic.list](./crm-my-company-basic-list-rest-v3.md) | Returns a list of my companies with contacts and requisites ||
+|| [crm.mycompany.getdefault](./crm-my-company-get-default-rest-v3.md) | Returns the ID of the default my company ||
+|| [crm.mycompany.setdefault](./crm-my-company-set-default-rest-v3.md) | Sets the default my company ||
 |#
 
 ### Object Fields

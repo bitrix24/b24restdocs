@@ -15,6 +15,8 @@ Choose a tool for working with an AI agent:
 
 The method `booking.v1.resource.slots.list` returns the configuration of time slots for the specified resource.
 
+The method returns the weekly template — slots that repeat every week. The schedule for specific dates is returned by the [booking.v1.resource.dateslots.list](./booking-v1-resource-dateslots-list.md) method.
+
 ## Method Parameters
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
@@ -72,8 +74,6 @@ Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resour
         to: number
         timezone: string
         weekDays: string[]
-        slotSize: number
-        isCompanySchedule: 'Y' | 'N'
       }[]
     }
 
@@ -238,13 +238,11 @@ Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resour
 
     // Numeric fields with the value 0 arrive as null, hence the pointers
     var items []struct {
-    	From              *int     `json:"from"`
-    	ID                b24.ID   `json:"id"`
-    	IsCompanySchedule string   `json:"isCompanySchedule"`
-    	SlotSize          *int     `json:"slotSize"`
-    	Timezone          string   `json:"timezone"`
-    	To                int      `json:"to"`
-    	WeekDays          []string `json:"weekDays"`
+    	From     *int     `json:"from"`
+    	ID       b24.ID   `json:"id"`
+    	Timezone string   `json:"timezone"`
+    	To       int      `json:"to"`
+    	WeekDays []string `json:"weekDays"`
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -267,8 +265,6 @@ HTTP status: **200**
             {
                 "from": 540,
                 "id": 11,
-                "isCompanySchedule": "N",
-                "slotSize": 60,
                 "timezone": "Europe/Berlin",
                 "to": 1080,
                 "weekDays": [
@@ -311,7 +307,9 @@ HTTP status: **200**
 
 If no slots are set for the resource, the method returns an empty array.
 
-Numeric fields with the value `0` are returned as `null`. This applies to `from` for a slot starting at the beginning of the day and to `slotSize`.
+Numeric fields with the value `0` are returned as `null`. For example, `from` for a slot that starts at 0:00.
+
+The method does not return the booking duration: it is the `slotSize` field of the resource, returned by the [booking.v1.resource.get](../booking-v1-resource-get.md) and [booking.v1.resource.list](../booking-v1-resource-list.md) methods.
 
 #|
 || **Name**
@@ -333,14 +331,6 @@ Numeric fields with the value `0` are returned as `null`. This applies to `from`
 - `Fri` — Friday
 - `Sat` — Saturday
 - `Sun` — Sunday ||
-|| **slotSize**
-[`integer`](../../../data-types.md) | Booking duration in minutes ||
-|| **isCompanySchedule**
-[`string`](../../../data-types.md) | Whether the resource uses the working time from the company schedule. Possible values:
-- `Y` — working hours and days are taken from the company schedule
-- `N` — the slot has its own schedule
-
-If the value is `Y`, the `from`, `to`, and `weekDays` fields contain the current company schedule at the time of the request. They change along with the company schedule without calling [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) again. The `timezone` and `slotSize` fields are settings of the resource itself ||
 |#
 
 ## Error Handling

@@ -30,7 +30,7 @@ The methods in this section belong to REST 3.0. The call specifics and response 
    - set the full composition by roles — [humanresources.node.member.set](./humanresources-node-member-set.md). Participants not included in the request are removed from the department or team
    - transfer employees to another place — [humanresources.node.member.move](./humanresources-node-member-move.md). The employees are removed from all their departments and remain only in the target one
    - remove users — [humanresources.node.member.remove](./humanresources-node-member-remove.md). Other participants remain unchanged
-4. Verify the composition of the department or team using the [humanresources.node.get](../node/humanresources-node-get.md) method: pass `members` in `select`
+4. Verify the composition of the department or team using the [humanresources.node.member.list](./humanresources-node-member-list.md) method — it returns participants page by page, with their roles and positions. You can also retrieve the composition using the [humanresources.node.get](../node/humanresources-node-get.md) method: pass `members` in `select`
 
 
 ## Section Limitations
@@ -78,6 +78,7 @@ Example of `role` in the `add` method: `"role": "MEMBER_EMPLOYEE"`. Example of `
 
 #| 
 || **Method** | **Description** ||
+|| [humanresources.node.member.list](./humanresources-node-member-list.md) | Returns participants of a department or team ||
 || [humanresources.node.member.add](./humanresources-node-member-add.md) | Adds users to a department or team ||
 || [humanresources.node.member.set](./humanresources-node-member-set.md) | Updates the composition of participants in a department or team by roles ||
 || [humanresources.node.member.move](./humanresources-node-member-move.md) | Transfers users to another department or team ||

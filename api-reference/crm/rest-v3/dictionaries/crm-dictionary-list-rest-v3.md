@@ -43,6 +43,8 @@ To specify a deal type, pass the value ID in the `typeId` field: for the "Sales"
 || Stage groups | `crm.dictionary.stagesemantic.list` | The `stageSemanticId` field ||
 || Activity providers | `crm.dictionary.activityprovider.list` | The `providerId` field of an activity ||
 || Custom field types | `crm.dictionary.customfieldtype.list` | The `userTypeId` field in the [crm.&lt;type&gt;.field.custom.add](../fields/crm-entity-field-custom-add-rest-v3.md) method ||
+|| Activity types for the item filter | `crm.dictionary.activitytypecode.list` | The `activity.typeCode` condition in the filter of the [crm.&lt;type&gt;.list](../items/crm-entity-list-rest-v3.md) method ||
+|| Customer journey channels | `crm.dictionary.trackingpathchannel.list` | The `trackingTrace.channelCode` condition in the filter of the [crm.&lt;type&gt;.list](../items/crm-entity-list-rest-v3.md) method ||
 |#
 
 The method name is written in lowercase: `crm.dictionary.dealtype.list`, not `crm.dictionary.dealType.list`. If the name is written in a different case or contains an unknown directory, the method returns the ["Method Not Found"](#method-not-found) error.
@@ -309,6 +311,36 @@ The `customfieldtype` directory lists the custom field types that can be created
 |#
 
 Filtering is available only by the `id` and `name` fields with the `=`, `!=`, and `in` operators, without `negative` in condition groups. Sorting is available only by `id` and `name`. Permission to view CRM objects is not checked for this directory: any user can retrieve it.
+
+### Activity Types for the Item Filter {#activity-type-codes}
+
+The `activitytypecode` directory contains the activity types accepted by the `activity.typeCode` condition in the filter of the [crm.&lt;type&gt;.list](../items/crm-entity-list-rest-v3.md) method. The directory contains standard types, for example, a meeting, an incoming call, or a universal To-do activity, and the types of connected channels: SMS, Open Channel chats, CRM forms. Of the activity types registered by applications, an application sees only its own, and a webhook sees none: for such a code, the [crm.dictionary.activitytypecode.get](./crm-dictionary-get-rest-v3.md) method returns the ["Value Not Found"](./crm-dictionary-get-rest-v3.md#not-found) error.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`string`](../../../data-types.md) | Activity type code, for example, `1` — meeting, `2.1` — incoming call, `CRM_TODO.*.*` — universal To-do activity ||
+|| **name**
+[`string`](../../../data-types.md) | Activity type name in the response language ||
+|#
+
+Filtering is available only by the `id` field with the `=`, `!=`, and `in` operators, without `negative` in condition groups. Sorting is available only by `id`. The code is case-sensitive: `CRM_TODO.*.*` finds the universal To-do activity, but `crm_todo.*.*` does not.
+
+### Customer Journey Channels {#tracking-path-channels}
+
+The `trackingpathchannel` directory contains the channels through which a client came to CRM, from end-to-end analytics: email, call, Open Channel, website, CRM form, application. The channel code is passed in the `trackingTrace.channelCode` condition of the [crm.&lt;type&gt;.list](../items/crm-entity-list-rest-v3.md) method filter.
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`string`](../../../data-types.md) | Channel code in lowercase, for example, `mail`, `call`, `imol`, `form`, `rest` ||
+|| **name**
+[`string`](../../../data-types.md) | Channel name in the response language ||
+|#
+
+Filtering and sorting values is not available: a `filter` or `order` condition causes a validation error. The method returns the channels in the order in which Bitrix24 stores them. Pagination with `pagination` works.
 
 ## Code Examples
 

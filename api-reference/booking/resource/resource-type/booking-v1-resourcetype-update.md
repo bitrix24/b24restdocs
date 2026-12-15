@@ -108,7 +108,7 @@ The value `-1` means the reminder arrives on the morning of the booking day ||
 - `bitrix24` — Bitrix24 notifications
 - `ai_call` — AI agent call
 
-The method does not validate the value: the codes listed are the ones Bitrix24 supports.
+The method validates the code: it must belong to a sending service available in Bitrix24. The method does not save an unknown code and returns error `422`.
 
 The field is retained on the type but has no effect on sending: Bitrix24 picks the sender by the `senderCode` field of the resource. Set it using the [booking.v1.resource.update](../booking-v1-resource-update.md) method ||
 |#
@@ -523,6 +523,7 @@ HTTP Status: **400**
 || `1007` | Resource type not found | A non-existent `id` of the resource type was specified ||
 || `100` | Could not find value for parameter \{id\} | A required parameter was not provided ||
 || `422` | Invalid value of the {field} field | An invalid value of an enumerated field, for example `templateTypeConfirmation` ||
+|| `422` | Invalid value of the senderCode field | An unknown sending service code is passed in `senderCode`. The method does not save the changes ||
 || `422` | Invalid value of the fields field | An empty `fields` object was passed ||
 || `1011` | Resource type with code "X" already exists | This `code` is already taken by another resource type ||
 || `1053` | Resource type name is already taken | This `name` is already taken by another resource type ||

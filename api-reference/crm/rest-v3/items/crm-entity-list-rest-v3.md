@@ -169,6 +169,102 @@ A condition can be set on a field of a related object using dot notation:
 
 Fields of employees, stages, pipelines, and other reference lists cannot be filtered using dot notation: `["assignedBy.lastName", "=", "Schmidt"]` causes the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. Filter by ID instead: `assignedById`, `stageId`, `categoryId`.
 
+#### Filtering by Activities, Stage History, Source, and Products {#extra-filters}
+
+You can select items not only by their own fields but also by related data: activities, stage history, the end-to-end analytics source, and products.
+
+These conditions exist only in the filter: you cannot pass them in `select` and `order`. The `activity.*`, `stageHistory.*`, `trackingTrace.sourceId`, and `trackingTrace.channelCode` conditions and the [Activities view](#activity-view) conditions are combined with other conditions only with AND logic: in a group with `"logic": "or"` or `"negative": true`, the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error.
+
+The `stageHistory.*` conditions and the Activities view conditions work only if the webhook or app has the entire `crm` scope. If access is granted only to individual methods or to some of the fields, the method returns an [access error](#insufficient-scope).
+
+The `activity.*` conditions select items by related activities. They are available for leads, deals, contacts, companies, estimates, invoices, and SPAs. For my companies, this filter causes an error.
+
+#|
+|| **Condition** | **Operators** | **Value** ||
+|| `activity.createdTime` — activity creation date
+`activity.deadlineTime` — activity deadline | `>`, `>=`, `<`, `<=`, `between` | Date and time with a time zone: `2026-12-01T00:00:00+03:00` ||
+|| `activity.assignedById` — person responsible for the activity
+`activity.authorId` — activity author | `=`, `in` | User ID ||
+|| `activity.kind` — activity kind | `=`, `in` | `planned` — scheduled activity, `incoming` — incoming activity ||
+|| `activity.typeCode` — activity type | `=`, `in` | Activity type code, for example, `CRM_TODO.*.*` — universal activity, `2.1` — incoming call. The codes are returned by the [crm.dictionary.activitytypecode.list](../dictionaries/crm-dictionary-list-rest-v3.md#activity-type-codes) method; the code is case-sensitive ||
+|| `activity.isCompleted` — activity status | `=` | `true` — the activity is completed, `false` — not completed ||
+|#
+
+All `activity.*` conditions are checked against the same activity of the item. The method searches only among activities created in the last 365 days.
+
+Example: deals with an incomplete activity assigned to user `1` with a deadline in December 2026.
+
+```json
+{
+    "filter": [
+        ["activity.assignedById", "=", 1],
+        ["activity.isCompleted", "=", false],
+        ["activity.deadlineTime", "between", ["2026-12-01T00:00:00+03:00", "2026-12-31T23:59:59+03:00"]]
+    ]
+}
+```
+
+The `stageHistory.*` conditions select items by stage history. They are available only for leads and deals. Each condition can be passed once. All conditions are checked against the same stage history record.
+
+#|
+|| **Condition** | **Operators** | **Value** ||
+|| `stageHistory.stageId` — stage the item was at | `=`, `in` | Stage ID, for example, `NEW`. For a deal outside the default pipeline — `C<pipeline ID>:<stage>`, for example, `C9:NEW` ||
+|| `stageHistory.supposedStageId` — stage including skipped ones | `=`, `in` | Stage ID. If the item moved across several stages at once, the skipped stages are considered passed ||
+|| `stageHistory.stageSemanticId` — group of this stage | `=`, `in` | Group of the stage the item was at: `P` — in progress, `S` — successful, `F` — failed ||
+|| `stageHistory.activeDate` — active period | `between` | Period in the `["2026-12-01", "2026-12-31"]` format, both dates inclusive. Matching items are those that reached the stage no later than the end of the period and were not closed before its start — as in the "Active period" field of the list filter ||
+|#
+
+The `trackingTrace.sourceId` condition selects items by the end-to-end analytics source. Operators — `=` and `in`. The value is a source ID, including an archived one, as in the `trackingSourceId` field, or the `organic` string for items without a source. The condition checks the entire history of the item, not just the current source.
+
+The `trackingTrace.channelCode` condition selects items by the customer journey channel in end-to-end analytics, for example, `call` — a call, `form` — a CRM form. Operators — `=` and `in`. Lowercase channel codes are returned by the [crm.dictionary.trackingpathchannel.list](../dictionaries/crm-dictionary-list-rest-v3.md#tracking-path-channels) method.
+
+The `productsId` condition selects items by products. It is available for leads, deals, estimates, invoices, and SPAs. Matching items are those that have a product row with one of the passed products. Operators: `=` for a single product ID and `in` for a list. An empty list `[]` finds no items. In a group with `"negative": true`, the condition causes an error.
+
+#### Activities View {#activity-view}
+
+In Bitrix24, the list of leads, deals, and SPA items can be opened in the "Activities" view — a Kanban board where items are arranged by activity due dates. The filter can select items of one of its columns. For an SPA, counters must be enabled for this. The column is set by the required `activityViewStage` condition with the `=` operator:
+
+- `OVERDUE` — overdue
+- `PENDING` — due today
+- `THIS_WEEK` — due this week
+- `NEXT_WEEK` — due next week
+- `IDLE` — idle
+- `LATER` — due later
+
+Additional conditions:
+
+- `activityCounterType` with the `=` and `in` operators — counter type, as in the list filter:
+  - `INCOMING_CHANNEL` — inbound
+  - `READY_TODO` — pressing
+  - `PENDING` — for today
+  - `OVERDUE` — overdue
+  - `IDLE` — no activities
+- `activityViewUserScope` with the `=` operator — whose activities to take into account: `all` — all employees, `others` — other employees. Without this condition, the column is built from the current user's activities
+- `activityResponsibleId` with the `=` and `in` operators — IDs of the persons responsible for activities
+
+How to select employees depends on the activity counter mode. The mode is returned by the [crm.settings.get](../settings/crm-settings-get-rest-v3.md) method for the `crm.counter.activity_responsible.used` setting:
+
+- `true` — by the person responsible for the activity. Employees are set by `activityResponsibleId`
+- `false` — by the person responsible for the item. Employees are set by the `assignedById` condition with the `=` or `in` operator, and `activityResponsibleId` causes an error
+
+`activityViewUserScope` cannot be passed together with employee IDs.
+
+The `categoryId` condition with the `=` operator sets the pipeline from which the column is built.
+
+Example: items with overdue activities of all employees in the default pipeline.
+
+```json
+{
+    "filter": [
+        ["activityViewStage", "=", "OVERDUE"],
+        ["activityViewUserScope", "=", "all"],
+        ["categoryId", "=", 0]
+    ]
+}
+```
+
+If the object type has no Activities view or counters are disabled for the SPA, the method returns the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error.
+
 #### Comment Search {#comments-search}
 
 For leads, deals, contacts, companies, and estimates, the `comments` field is filtered with the `search` operator, a case-insensitive search through the comment text. A word is matched as part of the text: the query `Bitrix` finds a comment containing the word `BitrixGPT`.
@@ -693,6 +789,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `#FIELD#` | DTO `#DTO#` in field `#FIELD#` requires attribute `Filterable` to perform this request | The field cannot be used in a filter. Use fields whose `filterable` attribute is `true` in `crm.<type>.field.list` ||
 || `#FIELD#` | DTO `#DTO#` in field `#FIELD#` requires attribute `Sortable` to perform this request | The field cannot be used for sorting. Use fields whose `sortable` attribute is `true` in `crm.<type>.field.list` ||
 || `#FIELD#` | This request requires data type `#TYPE#` in field `#FIELD#` | Pass a value of the field type: a number, `true` or `false`, or a date and time with a time zone ||
+|| `activity.typeCode` | Entity with ID `NOPE` was not found | Pass a code from the [crm.dictionary.activitytypecode.list](../dictionaries/crm-dictionary-list-rest-v3.md#activity-type-codes) method in the same case ||
 |#
 
 #### Filter Errors
@@ -707,6 +804,14 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION`
 || `-` | Invalid filter `Filter collection operand limit exceeded.` | Pass no more than 1000 values in all `in` lists ||
 || `-` | Invalid filter `Comment search length limit exceeded.` | Shorten the `comments` search string to 2000 bytes ||
 || `-` | Invalid filter `Invalid comment search expression.` | Fix the `comments` search string: for example, close parentheses and quotation marks ||
+|| `-` | Invalid filter `activity.*` | Remove the `activity.*` conditions from the filter: my companies have no activity filter ||
+|| `-` | Invalid filter `[["trackingTrace.channelCode","=","nope"]]` | Pass a channel code from the [crm.dictionary.trackingpathchannel.list](../dictionaries/crm-dictionary-list-rest-v3.md#tracking-path-channels) method in lowercase ||
+|| `-` | Invalid filter `stageHistory` | Remove the `stageHistory.*` conditions: they are available only for leads and deals ||
+|| `-` | Invalid filter `activityViewStage` | Add `["activityViewStage", "=", "<column>"]` to the top level of the filter: without it and inside a group with `"logic": "or"`, the Activities view conditions do not work ||
+|| `-` | Invalid filter `activityViewUserScope` | Keep one of the conditions: `activityViewUserScope` or employee IDs ||
+|| `-` | Invalid filter `This entity type does not support the activity view.` | Remove the Activities view conditions: this view is available only for leads, deals, and SPAs ||
+|| `-` | Invalid filter `This entity type does not support activity counters.` | Counters are disabled for the SPA. Enable them in the type settings ||
+|| `-` | Invalid filter `The user role does not match the activity view mode.` | Set employees with the `assignedById` condition: in the mode by the person responsible for the item, `activityResponsibleId` does not work ||
 |#
 
 #### Unknown Filter Operator
@@ -752,6 +857,15 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 #|
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | Incorrect `pagination` parameter value: #PAGINATION# | Pass `pagination` as an object with only the `limit`, `page`, and `offset` keys. Pass a positive number in `limit`, a non-negative number in `offset`, and a number in `page` ||
+|#
+
+#### Insufficient Access Permissions {#insufficient-scope}
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP status: **403**
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `-` | Insufficient access permissions: required scope is missing | The filter contains `stageHistory.*` conditions or Activities view conditions, and the webhook or app does not have the entire `crm` scope. Grant the entire `crm` scope or remove these conditions ||
 |#
 
 #### Method Not Found {#method-not-found}

@@ -34,7 +34,9 @@ The methods only work when the Booking tool is enabled in the Bitrix24 settings.
 
 **Resource Type.** A type has its own notification configurations, but a resource does not inherit them: a resource receives its own default values when created. Set the notification configurations directly in [booking.v1.resource.add](./booking-v1-resource-add.md).
 
-**Slots.** Slots define the times when a resource is available for booking: for example, only on Tuesdays and Thursdays from 11:00 AM to 3:00 PM. Slots are retained within the resource itself, so changing them triggers the [onBookingResourceUpdate](./events/on-booking-resource-update.md) event, just as updating the resource does.
+**Slots.** Slots define the times when a resource is available for booking: for example, only on Tuesdays and Thursdays from 11:00 AM to 3:00 PM. A new resource immediately gets slots based on the company schedule. The booking duration is set by the `slotSize` resource field. Slots are retained within the resource itself, so changing them triggers the [onBookingResourceUpdate](./events/on-booking-resource-update.md) event, just as updating the resource does.
+
+**Catalog Services.** The services a resource provides are linked with the `skuIds` field in the [booking.v1.resource.add](./booking-v1-resource-add.md) and [booking.v1.resource.update](./booking-v1-resource-update.md) methods. By services, the [booking.v1.resource.list](./booking-v1-resource-list.md) method finds resources with the `skuId` filter, and the [booking.v1.availability.slots](../booking-v1-availability-slots.md) method finds available time.
 
 **CRM Deal.** A resource defines whether a deal is created for its bookings and in which pipeline. To set this, use the `isDealCreationEnabled` and `dealCategoryId` fields in the [booking.v1.resource.add](./booking-v1-resource-add.md) and [booking.v1.resource.update](./booking-v1-resource-update.md) methods.
 
@@ -76,7 +78,10 @@ See the [Slots](./slots/index.md) section for details.
 || **Method** | **Description** ||
 || [booking.v1.resource.slots.set](./slots/booking-v1-resource-slots-set.md) | Sets slots for the resource ||
 || [booking.v1.resource.slots.list](./slots/booking-v1-resource-slots-list.md) | Retrieves slot settings for the resource ||
-|| [booking.v1.resource.slots.unset](./slots/booking-v1-resource-slots-unset.md) | Removes slots for the resource ||
+|| [booking.v1.resource.slots.unset](./slots/booking-v1-resource-slots-unset.md) | Does not remove slots: returns error `1060` for an existing resource ||
+|| [booking.v1.resource.dateslots.set](./slots/booking-v1-resource-dateslots-set.md) | Sets the date-specific schedule of the resource ||
+|| [booking.v1.resource.dateslots.list](./slots/booking-v1-resource-dateslots-list.md) | Retrieves the date-specific schedule of the resource ||
+|| [booking.v1.resource.dateslots.unset](./slots/booking-v1-resource-dateslots-unset.md) | Removes the date-specific schedule of the resource ||
 |#
 
 ### Events
@@ -86,7 +91,7 @@ How to subscribe to events — see the [Resource Events](./events/index.md) and 
 #|
 || **Event** | **Triggered** ||
 || [onBookingResourceAdd](./events/on-booking-resource-add.md) | When a resource is created manually or by the [booking.v1.resource.add](./booking-v1-resource-add.md) method ||
-|| [onBookingResourceUpdate](./events/on-booking-resource-update.md) | When a resource is updated manually or by the [booking.v1.resource.update](./booking-v1-resource-update.md), [booking.v1.resource.slots.set](./slots/booking-v1-resource-slots-set.md), [booking.v1.resource.slots.unset](./slots/booking-v1-resource-slots-unset.md) methods ||
+|| [onBookingResourceUpdate](./events/on-booking-resource-update.md) | When a resource is updated manually or by the [booking.v1.resource.update](./booking-v1-resource-update.md) and [booking.v1.resource.slots.set](./slots/booking-v1-resource-slots-set.md) methods ||
 || [onBookingResourceDelete](./events/on-booking-resource-delete.md) | When a resource is deleted manually or by the [booking.v1.resource.delete](./booking-v1-resource-delete.md) method ||
 || [onBookingResourceTypeAdd](./resource-type/events/on-booking-resource-type-add.md) | When a resource type is created manually or by the [booking.v1.resourceType.add](./resource-type/booking-v1-resourcetype-add.md) method ||
 || [onBookingResourceTypeUpdate](./resource-type/events/on-booking-resource-type-update.md) | When a resource type is updated manually or by the [booking.v1.resourceType.update](./resource-type/booking-v1-resourcetype-update.md) method ||

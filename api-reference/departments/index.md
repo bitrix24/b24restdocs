@@ -28,7 +28,7 @@ Two groups of methods work with the company structure:
 
 ## How to Choose a Method Group
 
-Both groups of methods are available. For a new integration, use REST 3.0 methods: they work with both teams and participants. The `department.*` methods are needed to delete a department: REST 3.0 has no such method. Choose the section based on your task:
+Both groups of methods are available. For a new integration, use REST 3.0 methods: they work with both teams and participants. Choose the section based on your task:
 
 #|
 || **If you need to** | **Open the section** ||
@@ -48,7 +48,7 @@ If your integration already runs on `department.*` methods, find a REST 3.0 repl
 || [department.add](department-add.md) | [humanresources.node.add](./node/humanresources-node-add.md) ||
 || [department.update](department-update.md) | [humanresources.node.edit](./node/humanresources-node-edit.md) — name and description, [humanresources.node.move](./node/humanresources-node-move.md) — move to another parent department, [participant methods](./node-member/index.md) — head ||
 || [department.get](department-get.md) | [humanresources.node.list](./node/humanresources-node-list.md), [humanresources.node.get](./node/humanresources-node-get.md) ||
-|| [department.delete](department-delete.md) | There is no counterpart: a department or team cannot be deleted with REST 3.0 methods ||
+|| [department.delete](department-delete.md) | [humanresources.node.delete](./node/humanresources-node-delete.md) ||
 || [department.fields](department-fields.md) | [humanresources.node.field.list](./node/humanresources-node-field-list.md), [humanresources.node.field.get](./node/humanresources-node-field-get.md) ||
 |#
 
@@ -79,7 +79,7 @@ The list is returned in `result.items`; the response has no `total` field. The e
 ### If You Work with REST 3.0
 
 1. Find the `id` of a department or team using [humanresources.node.list](./node/humanresources-node-list.md). If the `id` is already known, retrieve the data using [humanresources.node.get](./node/humanresources-node-get.md)
-2. Create a new department or team using [humanresources.node.add](./node/humanresources-node-add.md), or update its properties using [humanresources.node.edit](./node/humanresources-node-edit.md)
+2. Create a new department or team using [humanresources.node.add](./node/humanresources-node-add.md), or update its properties using [humanresources.node.edit](./node/humanresources-node-edit.md). You can delete a department or team using [humanresources.node.delete](./node/humanresources-node-delete.md)
 3. Get user identifiers using [user.get](../user/user-get.md) if you need to prepare the participant list
 4. Add participants using [humanresources.node.member.add](./node-member/humanresources-node-member-add.md) or set the full participant list using [humanresources.node.member.set](./node-member/humanresources-node-member-set.md)
 5. If a department or team needs its own chats, channels, or collabs, configure them using [humanresources.node.communication.edit](./node-communication/humanresources-node-communication-edit.md)
@@ -143,6 +143,10 @@ The list is returned in `result.items`; the response has no `total` field. The e
 || [humanresources.node.children](./node/humanresources-node-children.md) | Returns child departments and teams ||
 || [humanresources.node.count](./node/humanresources-node-count.md) | Returns the number of departments and teams ||
 || [humanresources.node.move](./node/humanresources-node-move.md) | Moves a department or team to a new parent ||
+|| [humanresources.node.changeorder](./node/humanresources-node-changeorder.md) | Changes the position of a department or team among its siblings ||
+|| [humanresources.node.delete](./node/humanresources-node-delete.md) | Deletes a department or team ||
+|| [humanresources.node.settings.get](./node/humanresources-node-settings-get.md) | Returns the head authorities of a department or team ||
+|| [humanresources.node.settings.update](./node/humanresources-node-settings-update.md) | Updates the head authorities of a department or team ||
 || [humanresources.node.field.list](./node/humanresources-node-field-list.md) | Returns a list of department or team fields ||
 || [humanresources.node.field.get](./node/humanresources-node-field-get.md) | Returns the description of a department or team field ||
 |#
@@ -151,6 +155,7 @@ The list is returned in `result.items`; the response has no `total` field. The e
 
 #|
 || **Method** | **Description** ||
+|| [humanresources.node.member.list](./node-member/humanresources-node-member-list.md) | Returns participants of a department or team ||
 || [humanresources.node.member.add](./node-member/humanresources-node-member-add.md) | Adds users to a department or team ||
 || [humanresources.node.member.set](./node-member/humanresources-node-member-set.md) | Updates department or team participants by role ||
 || [humanresources.node.member.move](./node-member/humanresources-node-member-move.md) | Moves users to another department or team ||

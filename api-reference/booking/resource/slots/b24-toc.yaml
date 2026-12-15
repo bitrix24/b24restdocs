@@ -9,3 +9,9 @@ items:
     href: booking-v1-resource-slots-list.md
   - name: Remove slots for resource
     href: booking-v1-resource-slots-unset.md
+  - name: Set date-specific schedule for resource
+    href: booking-v1-resource-dateslots-set.md
+  - name: Get date-specific schedule for resource
+    href: booking-v1-resource-dateslots-list.md
+  - name: Remove date-specific schedule for resource
+    href: booking-v1-resource-dateslots-unset.md

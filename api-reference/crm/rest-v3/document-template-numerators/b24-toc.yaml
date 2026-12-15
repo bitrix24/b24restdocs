@@ -1,0 +1,17 @@
+title: Document Template Numerators
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Create a Numerator
+    href: crm-document-template-numerator-add-rest-v3.md
+  - name: Update a Numerator
+    href: crm-document-template-numerator-update-rest-v3.md
+  - name: Get a Numerator by ID
+    href: crm-document-template-numerator-get-rest-v3.md
+  - name: Get a List of Numerators
+    href: crm-document-template-numerator-list-rest-v3.md
+  - name: Count Numerators
+    href: crm-document-template-numerator-aggregate-rest-v3.md
+  - name: Delete a Numerator
+    href: crm-document-template-numerator-delete-rest-v3.md

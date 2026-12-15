@@ -74,6 +74,8 @@ Not every group of REST 3.0 methods is available for every type. For example, on
 || Primary company of a contact `setprimarycompany` | — | — | + | — | — | — | — | — | — | — ||
 || Item permissions `permissions.get` | + | + | + | + | + | + | — | — | — | + ||
 || Deal creation from an estimate `convert` | — | — | — | — | + | — | — | — | — | — ||
+|| [Lead conversion](./rest-v3/items/crm-lead-convert-rest-v3.md) `convert` | — | + | — | — | — | — | — | — | — | — ||
+|| [Default my company](./rest-v3/items/index.md) `getdefault`, `setdefault` | — | — | — | — | — | — | + | — | — | — ||
 || [Field descriptions](./rest-v3/fields/index.md) `field.get`, `field.list` | + | + | + | + | + | + | + | — | — | + ||
 || [Custom fields and required fields](./rest-v3/fields/index.md) | + | + | + | + | + | + | — | — | — | + ||
 || [Pipelines](./rest-v3/categories/index.md) | + | — | + | + | — | — | — | — | — | + ||
@@ -85,15 +87,18 @@ Not every group of REST 3.0 methods is available for every type. For example, on
 || [Addresses](./rest-v3/addresses/index.md) | — | + | + | + | — | — | — | — | — | — ||
 || [Card views](./rest-v3/detail-page-layout/index.md) | + | + | + | + | + | + | — | + | + | + ||
 || [Activities](./rest-v3/activities/index.md) | + | + | + | + | + | + | — | + | — | + ||
+|| [To-do activities](./rest-v3/activities/index.md) | + | + | + | + | — | + | — | — | — | + ||
+|| [Activity counters](./rest-v3/activities/crm-entity-activity-counter-list-rest-v3.md) | + | + | + | + | + | + | — | — | — | + ||
 || [Calls and Open Channel chats](./rest-v3/activities/index.md) | + | + | + | + | + | + | — | + | — | + ||
 || [SMS](./rest-v3/activities/index.md) | + | + | + | + | + | + | — | + | — | + ||
 || [Timeline Comments](./rest-v3/timeline-comments/index.md) | + | + | + | + | + | + | + | + | + | + ||
 || Item copy `copy` | + | + | + | + | + | + | + | — | — | + ||
 || [Change history](./rest-v3/history/index.md) | + | + | + | + | — | + | — | — | — | + ||
 || [Stage history](./rest-v3/history/index.md) | + | + | — | — | — | + | — | — | — | + ||
+|| [Recurring items](./rest-v3/recurring/index.md) | + | — | — | — | — | + | — | — | — | + ||
 |#
 
-[SPA types](./rest-v3/smart-process-types/index.md), [directories](./rest-v3/dictionaries/index.md), the [CRM recycle bin](./rest-v3/recyclebin/index.md), [lead mode](./rest-v3/lead-mode/index.md), [digital workplaces](./automated-solution/index.md), [email templates](./rest-v3/email-templates/index.md), [repeat sales segments](./rest-v3/repeat-sale-segments/index.md), and [CRM settings](./rest-v3/settings/index.md) are not tied to an object type: `crm.smartprocess.*`, `crm.dictionary.<directory>.*`, `crm.recyclebin.*`, `crm.lead.isenabled`, `crm.lead.enable`, `crm.lead.disable`, `crm.automatedsolution.*`, `crm.emailtemplate.*`, `crm.repeatsale.segment.*`, `crm.settings.*`.
+[SPA types](./rest-v3/smart-process-types/index.md), [directories](./rest-v3/dictionaries/index.md), the [CRM recycle bin](./rest-v3/recyclebin/index.md), [lead mode](./rest-v3/lead-mode/index.md), [digital workplaces](./automated-solution/index.md), [email templates](./rest-v3/email-templates/index.md), [repeat sales segments](./rest-v3/repeat-sale-segments/index.md), [CRM settings](./rest-v3/settings/index.md), and [document template numerators](./rest-v3/document-template-numerators/index.md) are not tied to an object type: `crm.smartprocess.*`, `crm.dictionary.<directory>.*`, `crm.recyclebin.*`, `crm.lead.isenabled`, `crm.lead.enable`, `crm.lead.disable`, `crm.automatedsolution.*`, `crm.emailtemplate.*`, `crm.repeatsale.segment.*`, `crm.settings.*`, `crm.document.template.numerator.*`.
 
 The exact list of methods available in your Bitrix24 is returned by the [OpenAPI documentation](../rest-v3.md#openapi).
 
@@ -157,14 +162,15 @@ CRM entities are linked to Bitrix24 users, tasks, the product catalog, telephony
 #|
 || **Section** | **What the methods do** ||
 || [SPA Types](./rest-v3/smart-process-types/index.md) | Create, update, and retrieve SPA types and the description of their fields. The type ID `entityTypeId` is required for the method name, for example `crm.smartprocess1038.add` ||
-|| [Items](./rest-v3/items/index.md) | Create, copy, update, retrieve, count, and delete CRM items, work with multiple fields, the primary contact, and the primary company of a contact, return user permissions for an item, create a deal from an estimate, and create an invoice or an estimate from a deal. This section also has the methods for vendor companies and contacts and for signing contacts, and the fields page for each object type ||
+|| [Items](./rest-v3/items/index.md) | Create, copy, update, retrieve, count, and delete CRM items, work with multiple fields, the primary contact, and the primary company of a contact, return user permissions for an item, create a deal from an estimate, create an invoice or an estimate from a deal, convert a lead, and return and set the default my company. This section also has the methods for vendor companies and contacts and for signing contacts, and the fields page for each object type ||
 || [Field Management](./rest-v3/fields/index.md) | Return field descriptions, create custom fields and list values, and set required fields ||
 || [Pipelines and Stages](./rest-v3/categories/index.md) | Create and configure pipelines and stages of deals and SPAs, pipelines of contacts and companies, and stages of estimates ||
 || [Product Items](./rest-v3/product-rows/index.md) | Add, update, and replace products in deals, leads, estimates, invoices, documents, and SPAs ||
+|| [Recurring Items](./rest-v3/recurring/index.md) | Create and configure templates from which Bitrix24 creates deals, invoices, and SPA items on a schedule, and create an item from a template right away ||
 || [Requisites](./rest-v3/requisites/index.md) | Work with requisites, bank details, and requisite addresses of contacts and companies, and link client and my company requisites to items ||
 || [Addresses](./rest-v3/addresses/index.md) | Work with addresses of contacts, companies, and leads ||
 || [Card Views](./rest-v3/detail-page-layout/index.md) | Configure the sections and fields of the item card, select the view for a user, and set the common view ||
-|| [Activities](./rest-v3/activities/index.md) | Retrieve, complete, and delete activities, manage activity links to items, send and read emails and SMS, and read item calls and Open Channel chats. Activities of other types are created by the [timeline](./timeline/index.md) methods of the previous version ||
+|| [Activities](./rest-v3/activities/index.md) | Retrieve, complete, and delete activities, manage activity links to items, create and update To-do activities, return activity counters, send and read emails and SMS, and read item calls and Open Channel chats. Activities of other types are created by the [timeline](./timeline/index.md) methods of the previous version ||
 || [Timeline Comments](./rest-v3/timeline-comments/index.md) | Add and retrieve comments in the item timeline. Comments are updated and deleted by the [crm.timeline.comment.*](./timeline/comments/index.md) methods of the previous version ||
 || [Change History](./rest-v3/history/index.md) | Retrieve the history of item field and stage changes ||
 || [CRM Recycle Bin](./rest-v3/recyclebin/index.md) | Retrieve deleted CRM items and restore them ||
@@ -173,6 +179,7 @@ CRM entities are linked to Bitrix24 users, tasks, the product catalog, telephony
 || [Email Templates](./rest-v3/email-templates/index.md) | Retrieve the CRM email templates available to the user for an object type ||
 || [Repeat Sales Segments](./rest-v3/repeat-sale-segments/index.md) | Retrieve the AI-assisted repeat sales segments used to create deals ||
 || [CRM Settings](./rest-v3/settings/index.md) | Retrieve and update general CRM settings: the default section view, access to new items, the recycle bin, duplicate control, CoPilot features, and more ||
+|| [Document Template Numerators](./rest-v3/document-template-numerators/index.md) | Create, update, retrieve, count, and delete the numerators that set CRM document numbers ||
 || [Digital Workplaces](./automated-solution/index.md) | Create, update, delete, and retrieve digital workplaces and their SPAs. The section also contains the previous-version `crm.automatedsolution.*` methods at the `/rest/` address ||
 || [CRM Forms](./form/index.md) | Create, configure, enable, and delete CRM forms, and retrieve the code for embedding a form on a website ||
 |#
@@ -185,7 +192,7 @@ These methods are called at the previous version address `/rest/`.
 || **Section** | **What the methods do** ||
 || [SPA Types](./universal/user-defined-object-types/index.md) | Delete SPA types and return the internal type `id`. SPA types can be created, updated, and retrieved with the [REST 3.0 methods](./rest-v3/smart-process-types/index.md) ||
 || [Timeline and Activities](./timeline/index.md) | Create activities, comments, log entries, and other timeline items ||
-|| [Document Generator](./document-generator/index.md) | Generate documents from templates and manage templates and numerators ||
+|| [Document Generator](./document-generator/index.md) | Generate documents from templates and manage templates and numerators. Numerators can also be managed with [REST 3.0 methods](./rest-v3/document-template-numerators/index.md) ||
 || [CRM Automation](./automation/index.md) | Run webhook triggers and register application triggers ||
 || [Currencies](./currency/index.md) | Manage CRM currencies, the base currency, and localization ||
 || [Call Lists](./call-list/index.md) | Create call lists and manage their statuses ||

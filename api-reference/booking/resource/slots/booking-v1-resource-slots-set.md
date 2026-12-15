@@ -13,9 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.resource.slots.set` sets time slots for the specified resource.
+The method `booking.v1.resource.slots.set` sets the weekly template of a resource — time slots that repeat every week.
 
-The method replaces the entire set of resource slots: slots absent from the request are removed. An empty `slots` array removes all resource slots, the same way [booking.v1.resource.slots.unset](./booking-v1-resource-slots-unset.md) does.
+The method replaces the entire set of resource slots: slots absent from the request are removed. An empty `slots` array returns error `1060`: a resource without a weekly template is closed for booking.
+
+A new resource immediately gets a template based on the company schedule, so you only need to call the method to set custom working hours.
+
+The template applies to all dates except dates with a separate schedule. Such dates are set by the [booking.v1.resource.dateslots.set](./booking-v1-resource-dateslots-set.md) method.
 
 After a successful call, the [onBookingResourceUpdate](../events/on-booking-resource-update.md) event is triggered: slots are retained within the resource itself.
 
@@ -38,19 +42,15 @@ Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resour
 #|
 || **Name**
 `type` | **Description** ||
-|| **from**
-[`integer`](../../../data-types.md) | Time in minutes from the start of the day from which booking is available. Value in the range from 0 to 1440. For example, `540` means booking is available from 9:00 AM.
-
-Mandatory if `isCompanySchedule` is not provided or equals `N` ||
-|| **to**
-[`integer`](../../../data-types.md) | Time in minutes from the start of the day until which booking is available. Value in the range from 0 to 1440 and strictly greater than `from`. For example, `1080` means booking is available until 6:00 PM.
-
-Mandatory if `isCompanySchedule` is not provided or equals `N` ||
+|| **from***
+[`integer`](../../../data-types.md) | Time in minutes from the start of the day from which booking is available. Value in the range from 0 to 1440. For example, `540` means booking is available from 9:00 AM ||
+|| **to***
+[`integer`](../../../data-types.md) | Time in minutes from the start of the day until which booking is available. Value in the range from 0 to 1440 and strictly greater than `from`. For example, `1080` means booking is available until 6:00 PM ||
 || **timezone***
 [`string`](../../../data-types.md) | Time zone in the IANA format relative to which the slot time is set. For example, `Europe/Berlin`.
 
 An unknown time zone is silently replaced with `UTC` by the method ||
-|| **weekDays**
+|| **weekDays***
 [`array`](../../../data-types.md) | An array of available weekdays for the slot. Possible values:
 - `Mon` — Monday
 - `Tue` — Tuesday
@@ -58,51 +58,18 @@ An unknown time zone is silently replaced with `UTC` by the method ||
 - `Thu` — Thursday
 - `Fri` — Friday
 - `Sat` — Saturday
-- `Sun` — Sunday
-
-Mandatory if `isCompanySchedule` is not provided or equals `N` ||
-|| **slotSize***
-[`integer`](../../../data-types.md) | Booking duration in minutes. The value cannot be negative ||
-|| **isCompanySchedule**
-[`string`](../../../data-types.md) | Whether the resource uses the working time from the company schedule. Possible values:
-- `Y` — working hours and days are taken from the company schedule
-- `N` — the slot has its own schedule defined by `from`, `to`, and `weekDays`
-
-Default is `N` ||
+- `Sun` — Sunday ||
 |#
 
-The `timezone` and `slotSize` fields are always mandatory. The `from`, `to`, and `weekDays` fields are mandatory for a slot with its own schedule, that is, when `isCompanySchedule` is not provided or equals `N`.
+The booking duration is set by the `slotSize` field of the resource, which is changed by the [booking.v1.resource.update](../booking-v1-resource-update.md) method. If you pass the `slotSize` or `isCompanySchedule` fields in a slot object, the method ignores them.
 
-If `isCompanySchedule` equals `Y`:
-
-- the `from`, `to`, and `weekDays` fields can be omitted. If they are provided, the method ignores them and takes the hours and days from the company schedule
-- the slot must be the only element of the `slots` array, otherwise the method returns the `1007` error
-
-Example of parameters for a resource that follows the company schedule:
-
-```json
-{
-    "resourceId": 10,
-    "slots": [
-        {
-            "timezone": "Europe/Berlin",
-            "slotSize": 30,
-            "isCompanySchedule": "Y"
-        }
-    ]
-}
-```
-
-The method ignores the `id` field: slot identifiers are assigned by Bitrix24.
+The method also ignores the `id` field: slot identifiers are assigned by Bitrix24.
 
 ## Code Examples
 
 {% include [Note on examples](../../../../_includes/examples.md) %}
 
-Example of setting time slots for a resource:
-
-- availability from Monday to Friday from 9:00 AM to 6:00 PM in the `Europe/Berlin` time zone
-- slot duration of 30 minutes
+The examples make resource `10` available from Monday to Friday from 9:00 AM to 6:00 PM in the `Europe/Berlin` time zone.
 
 {% list tabs %}
 
@@ -112,7 +79,7 @@ Example of setting time slots for a resource:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"resourceId":10,"slots":[{"from":540,"to":1080,"timezone":"Europe/Berlin","weekDays":["Mon","Tue","Wed","Thu","Fri"],"slotSize":30,"isCompanySchedule":"N"}]}' \
+    -d '{"resourceId":10,"slots":[{"from":540,"to":1080,"timezone":"Europe/Berlin","weekDays":["Mon","Tue","Wed","Thu","Fri"]}]}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.resource.slots.set
     ```
 
@@ -122,7 +89,7 @@ Example of setting time slots for a resource:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"resourceId":10,"slots":[{"from":540,"to":1080,"timezone":"Europe/Berlin","weekDays":["Mon","Tue","Wed","Thu","Fri"],"slotSize":30,"isCompanySchedule":"N"}],"auth":"**put_access_token_here**"}' \
+    -d '{"resourceId":10,"slots":[{"from":540,"to":1080,"timezone":"Europe/Berlin","weekDays":["Mon","Tue","Wed","Thu","Fri"]}],"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/booking.v1.resource.slots.set
     ```
 
@@ -147,8 +114,6 @@ Example of setting time slots for a resource:
               to: 1080,
               timezone: 'Europe/Berlin',
               weekDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-              slotSize: 30,
-              isCompanySchedule: 'N',
             },
           ],
         },
@@ -189,8 +154,6 @@ Example of setting time slots for a resource:
                   to: 1080,
                   timezone: 'Europe/Berlin',
                   weekDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-                  slotSize: 30,
-                  isCompanySchedule: 'N',
                 },
               ],
             },
@@ -235,8 +198,6 @@ Example of setting time slots for a resource:
                         "Thu",
                         "Fri",
                     ],
-                    "slotSize": 30,
-                    "isCompanySchedule": "N",
                 },
             ],
         ).response
@@ -267,12 +228,10 @@ Example of setting time slots for a resource:
                     'resourceId' => 10,
                     'slots'      => [
                         [
-                            'from'              => 540,
-                            'to'                => 1080,
-                            'timezone'          => 'Europe/Berlin',
-                            'weekDays'          => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-                            'slotSize'          => 30,
-                            'isCompanySchedule' => 'N'
+                            'from'     => 540,
+                            'to'       => 1080,
+                            'timezone' => 'Europe/Berlin',
+                            'weekDays' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
                         ]
                     ]
                 ]
@@ -301,8 +260,6 @@ Example of setting time slots for a resource:
                     to: 1080,
                     timezone: "Europe/Berlin",
                     weekDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
-                    slotSize: 30,
-                    isCompanySchedule: "N"
                 }
             ]
         },
@@ -330,8 +287,6 @@ Example of setting time slots for a resource:
                     'to' => 1080,
                     'timezone' => 'Europe/Berlin',
                     'weekDays' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-                    'slotSize' => 30,
-                    'isCompanySchedule' => 'N'
                 ]
             ]
         ]
@@ -350,12 +305,10 @@ Example of setting time slots for a resource:
     	"resourceId": 10,
     	"slots": []b24.Params{
     		{
-    			"from":              540,
-    			"to":                1080,
-    			"timezone":          "Europe/Berlin",
-    			"weekDays":          []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
-    			"slotSize":          30,
-    			"isCompanySchedule": "N",
+    			"from":     540,
+    			"to":       1080,
+    			"timezone": "Europe/Berlin",
+    			"weekDays": []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
     		},
     	},
     })
@@ -420,14 +373,15 @@ HTTP status: **400**
 #|
 || **Code** | **Description** | **Value** ||
 || `1009` | `Resource not found` | Resource with the specified `resourceId` not found ||
-|| `0` | `Required fields: timezone, slotSize` | The required `timezone` or `slotSize` fields are missing in the slot object. The message lists only the missing ones ||
-|| `422` | `Invalid range fields` | Invalid values in the slot object: `from` or `to` outside the 0–1440 range, `from` greater than or equal to `to`, an empty or unknown weekday, a negative `slotSize`, an invalid `isCompanySchedule` value. Also returned if `from`, `to`, or `weekDays` are not provided for a slot with its own schedule. The method does not indicate which field or which slot caused the error ||
+|| `0` | `Required fields: timezone` | The required `timezone` field is missing in the slot object ||
+|| `422` | `Invalid range fields` | Invalid values in the slot object: `from`, `to`, or `weekDays` are not provided, `from` or `to` is outside the 0–1440 range, `from` is not less than `to`, or a weekday is empty or unknown. The method does not indicate which field or which slot caused the error ||
 || `422` | `Array's element must be array, string given` | An element of the `slots` array is not an object ||
 || `100` | `Could not find value for parameter {resourceId}` | The `resourceId` parameter is not provided ||
 || `100` | `Could not find value for parameter {slots}` | The `slots` parameter is not provided ||
 || `0` | `Booking tool is disabled. Please contact your administrator.` | The Booking tool is disabled in the Bitrix24 settings ||
 || `1007` | `Failed updating resource` | The resource could not be saved ||
-|| `1007` | `Company schedule can be used only as a single slot range` | A slot with `isCompanySchedule` = `Y` is provided together with other slots ||
+|| `1060` | `Resource schedule is empty` | An empty `slots` array is passed ||
+|| `1063` | `Failed locking resource schedule for writing` | Another request is changing the resource schedule at this moment. Retry the call later ||
 || `0` | `Feature is not available` | The Booking tool is not available on the current plan ||
 |#
 

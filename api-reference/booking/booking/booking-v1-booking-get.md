@@ -70,9 +70,12 @@ The method `booking.v1.booking.get` returns information about a booking by its i
           to: { timestamp: number; timezone: string }
         }
         description: string | null
+        groupId: number | null
         id: number
         name: string
         resourceIds: number[]
+        visitStatus: 'unknown' | 'visited' | 'notVisited'
+        isConfirmed: 'Y' | 'N'
       }
     }
 
@@ -264,12 +267,15 @@ HTTP status: **200**
         }
      },
      "description": null,
+     "groupId": null,
      "id": 15,
+     "isConfirmed": "Y",
      "name": "booking 1",
      "resourceIds": [
         1,
         2
-     ]
+     ],
+     "visitStatus": "unknown"
     }
 },
 "time": {
@@ -302,12 +308,23 @@ HTTP status: **200**
 [`object`](../../data-types.md) | Booking time period. The structure is described [below](#date-period) ||
 || **description**
 [`string`](../../data-types.md) | Description of the booking. Can be `null` ||
+|| **groupId**
+[`integer`](../../data-types.md) | Identifier of the group session the booking belongs to. `null` means the booking does not belong to a group session ||
 || **id**
 [`integer`](../../data-types.md) | Booking identifier ||
+|| **isConfirmed**
+[`string`](../../data-types.md) | Whether the booking is confirmed. Possible values:
+- `Y` — confirmed
+- `N` — not confirmed ||
 || **name**
 [`string`](../../data-types.md) | Name of the booking ||
 || **resourceIds**
 [`array`](../../data-types.md) | Array of resource identifiers associated with the booking. Resource descriptions can be obtained using the method [booking.v1.resource.get](../resource/booking-v1-resource-get.md) ||
+|| **visitStatus**
+[`string`](../../data-types.md) | Visit status. Possible values:
+- `unknown` — it is unknown whether the client came
+- `visited` — the client came
+- `notVisited` — the client did not come ||
 |#
 
 #### datePeriod Fields {#date-period}

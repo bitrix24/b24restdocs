@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The `crm.<type>.aggregate` method returns the number of CRM items that match a filter. The object type is set by the `<type>` segment of the method name.
+The `crm.<type>.aggregate` method returns the number of CRM items that match a filter. For leads, deals, estimates, invoices, and SPAs, the method also calculates the total amount of items in the accounting currency, and for deals, the average amount as well. The object type is set by the `<type>` segment of the method name.
 
 The method counts the same items that [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) would return with the same filter: only items available to the user, without my companies in `crm.company.aggregate` and without recurring deal templates in `crm.deal.aggregate`.
 
@@ -52,9 +52,7 @@ The method name is written in lowercase: `crm.smartinvoice.aggregate`, not `crm.
 || **Name**
 `type` | **Description** ||
 || **select***
-[`object`](../../../data-types.md) | Aggregate function and field. The method accepts only one value — `{"count": ["id"]}`, the number of items.
-
-Other functions and fields, for example, `{"sum": ["opportunity"]}` or `{"count": ["title"]}`, cause the `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION` error, even though the OpenAPI description of the method lists the `avg`, `sum`, `min`, `max`, and `countDistinct` functions ||
+[`object`](../../../data-types.md) | Aggregate functions and fields in the `{"function": ["field"]}` format. You can pass several functions in one request, for example, `{"count": ["id"], "sum": ["opportunityInReportCurrency"]}`. [Parameter description](#select) ||
 || **filter**
 [`array`](../../../data-types.md) | Item selection conditions in the REST 3.0 format. The format, operators, condition groups, and limits are the same as for the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md#filter) method, including [comment search](./crm-entity-list-rest-v3.md#comments-search) with the `search` operator.
 
@@ -62,6 +60,22 @@ If the parameter is not passed, the method counts all available items ||
 |#
 
 The method does not accept the `order` and `pagination` parameters: if they are passed, it returns a sort or pagination error.
+
+### The select Parameter {#select}
+
+#|
+|| **Function and field** | **What it returns** | **Object types** ||
+|| `{"count": ["id"]}` | Number of items | All ||
+|| `{"sum": ["opportunityInReportCurrency"]}` | Total amount of items in the accounting currency | Lead, deal, estimate, invoice, SPA ||
+|| `{"count": ["opportunityInReportCurrency"]}` | Number of items whose amount was included in the calculation | Lead, deal, estimate, invoice, SPA ||
+|| `{"avg": ["opportunityInReportCurrency"]}` | Average item amount in the accounting currency | Deal ||
+|#
+
+Amounts are calculated based on the user's permissions: the calculation includes only items at stages where the user can view amounts.
+
+Other functions and fields, for example, `{"max": ["opportunityInReportCurrency"]}`, `{"sum": ["opportunity"]}`, or `{"count": ["title"]}`, cause the `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION` error, even though the OpenAPI description of the method lists the `min`, `max`, and `countDistinct` functions. Contacts, companies, and my companies have no `opportunityInReportCurrency` field: requesting an amount causes the `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION` error.
+
+### The filter Parameter {#filter}
 
 You can filter by fields whose `filterable` attribute is `true` in the [crm.&lt;type&gt;.field.list](../fields/crm-entity-field-list-rest-v3.md) response. Each object type has its own set of fields, which are described on these pages:
 
@@ -385,6 +399,12 @@ HTTP status: **200**
 [`object`](../../../data-types.md) | Result of the `count` function for the fields from `select` ||
 || **result.result.count.id**
 [`integer`](../../../data-types.md) | Number of items that match the filter. If no items match, `0` ||
+|| **result.result.sum.opportunityInReportCurrency**
+[`double`](../../../data-types.md) | Total amount of items in the accounting currency. Returned if `{"sum": ["opportunityInReportCurrency"]}` is passed in `select` ||
+|| **result.result.count.opportunityInReportCurrency**
+[`integer`](../../../data-types.md) | Number of items whose amount was included in the calculation. Returned if `{"count": ["opportunityInReportCurrency"]}` is passed in `select` ||
+|| **result.result.avg.opportunityInReportCurrency**
+[`double`](../../../data-types.md) | Average deal amount in the accounting currency. Returned if `{"avg": ["opportunityInReportCurrency"]}` is passed in `select` ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -423,7 +443,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to Fix** ||
-|| `-` | Invalid field in `select`: #SELECT# | Pass `select` as the object `{"count": ["id"]}`. The method does not accept other functions, fields, or the array `["id"]` ||
+|| `-` | Invalid field in `select`: #SELECT# | Pass `select` as an object with functions from the [parameter description](#select), for example, `{"count": ["id"]}`. The method does not accept the `min`, `max`, and `countDistinct` functions, other fields, or the array `["id"]`; `avg` works only for deals ||
 |#
 
 #### Filter Errors
@@ -450,7 +470,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to Fix** ||
-|| `-` | Unknown field `#FIELD#` found in entity `#DTO#` | Check the field name in `filter` on the fields page of the object type ||
+|| `-` | Unknown field `#FIELD#` found in entity `#DTO#` | Check the field name in `select` and `filter` on the fields page of the object type. Contacts, companies, and my companies have no `opportunityInReportCurrency` field ||
 |#
 
 #### Extra Parameters

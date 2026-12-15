@@ -23,7 +23,7 @@ The method `booking.v1.booking.list` returns a list of bookings with filtering a
 || **Name**
 `type` | **Description** ||
 || **filter**
-[`object`](../../data-types.md) | Booking filter. Supports the `resourceId`, `within`, `createdWithin`, and `client` keys [(detailed description)](#filter).
+[`object`](../../data-types.md) | Booking filter. Supports the `resourceId`, `groupId`, `within`, `createdWithin`, and `client` keys [(detailed description)](#filter).
 
 Conditions from different keys are combined with AND logic. The method skips unknown keys without an error ||
 || **order**
@@ -47,6 +47,10 @@ If `order` is not passed, the order of bookings is not guaranteed ||
 The method skips an empty array or a non-array value without an error.
 
 Resource identifiers are returned by the [booking.v1.resource.list](../resource/booking-v1-resource-list.md) method ||
+|| **groupId**
+[`integer`](../../data-types.md) | Group session identifier. The method returns the bookings of this session.
+
+The identifier is returned in the `groupId` field of the [booking.v1.booking.get](./booking-v1-booking-get.md) and [booking.v1.booking.list](./booking-v1-booking-list.md) methods ||
 || **within**
 [`object`](../../data-types.md) | Booking time period [(detailed description)](#within) ||
 || **createdWithin**
@@ -113,7 +117,9 @@ To find bookings of several clients of the same type, pass an array of identifie
 
 {% note warning "" %}
 
-Pass one element in `entities`. If the array contains several elements of the same type, the method uses only the first one. If you pass a contact and a company at the same time, the method returns an empty list, even for bookings that have both clients.
+The method returns a booking if at least one of its clients is in `entities`. You can pass a contact and a company in one request: the method returns bookings that have the contact or the company.
+
+If the array contains several elements of the same type, the method uses only the first of them. To find bookings of several contacts, pass their identifiers as an array in `id`.
 
 If `code` or `module` does not match the client type, for example, if `code` is passed in lowercase, the method skips the `client` filter without an error.
 
@@ -176,9 +182,12 @@ If `code` or `module` does not match the client type, for example, if `code` is 
           to: { timestamp: number; timezone: string }
         }
         description: string | null
+        groupId: number | null
         id: number
         name: string | null
         resourceIds: number[]
+        visitStatus: 'unknown' | 'visited' | 'notVisited'
+        isConfirmed: 'Y' | 'N'
       }[]
     }
 
@@ -519,12 +528,15 @@ HTTP status: **200**
                     }
                 },
                 "description": null,
+                "groupId": null,
                 "id": 15,
+                "isConfirmed": "Y",
                 "name": "booking 15",
                 "resourceIds": [
                     1,
                     2
-                ]
+                ],
+                "visitStatus": "unknown"
             }
         ]
     },
@@ -573,12 +585,23 @@ HTTP status: **200**
 [`object`](../../data-types.md) | Booking time period [(detailed description)](#date-period) ||
 || **description**
 [`string`](../../data-types.md) | Description of the booking. If the description is not set, `null` is returned ||
+|| **groupId**
+[`integer`](../../data-types.md) | Identifier of the group session the booking belongs to. `null` means the booking does not belong to a group session ||
 || **id**
 [`integer`](../../data-types.md) | Identifier of the booking ||
+|| **isConfirmed**
+[`string`](../../data-types.md) | Whether the booking is confirmed. Possible values:
+- `Y` — confirmed
+- `N` — not confirmed ||
 || **name**
 [`string`](../../data-types.md) | Name of the booking. If the name is not set, `null` is returned ||
 || **resourceIds**
 [`array`](../../data-types.md) | Array of resource identifiers associated with the booking. The resource description is returned by the [booking.v1.resource.get](../resource/booking-v1-resource-get.md) method ||
+|| **visitStatus**
+[`string`](../../data-types.md) | Visit status. Possible values:
+- `unknown` — it is unknown whether the client came
+- `visited` — the client came
+- `notVisited` — the client did not come ||
 |#
 
 #### datePeriod Object {#date-period}

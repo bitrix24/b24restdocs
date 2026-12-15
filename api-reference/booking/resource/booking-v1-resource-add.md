@@ -15,6 +15,8 @@ Choose a tool for working with an AI agent:
 
 The method `booking.v1.resource.add` adds a new resource.
 
+A new resource immediately gets a weekly slot template based on the company schedule. To set custom working hours, call the [booking.v1.resource.slots.set](./slots/booking-v1-resource-slots-set.md) method.
+
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -67,6 +69,18 @@ If no pipeline is selected, deals are created in the default pipeline.
 You can get the list of pipelines using the [crm.category.list](../../crm/universal/category/crm-category-list.md) method with `entityTypeId = 2`.
 
 The method validates the pipeline you pass: it must exist, and the user calling the method must have permission to add deals to it ||
+|| **slotSize**
+[`integer`](../../data-types.md) | Booking duration in minutes — the step at which Bitrix24 offers booking times in the resource schedule. An integer greater than 0.
+
+Default is `60` ||
+|| **skuIds**
+[`array`](../../data-types.md) | Array of identifiers of the catalog services the resource provides. No more than 1000 elements.
+
+Service identifiers are returned by the [catalog.product.service.list](../../catalog/product/service/catalog-product-service-list.md) method.
+
+An empty array `[]` means no services are linked.
+
+To pass the field, you need permission to modify resources and permission to read the catalog ||
 || **isInfoNotificationOn**
 [`string`](../../data-types.md) | Booking message to the client. Possible values:
 - `Y` — enabled
@@ -174,7 +188,7 @@ Default is 10800 ||
 - `bitrix24` — Bitrix24 notifications
 - `ai_call` — AI agent call
 
-The method does not validate the value: the codes listed are the ones Bitrix24 supports.
+The method validates the code: it must belong to a sending service available in Bitrix24. The method does not save an unknown code and returns error `422`
 
 Default is `bitrix24` ||
 |#
@@ -625,6 +639,10 @@ HTTP Status: **400**
 || `1013` | `Resource type with id {id} does not exist` | A non-existent `typeId` is specified ||
 || `422` | `Invalid value of the {field} field` | An invalid value of an enumerated field, for example `templateTypeInfo` ||
 || `422` | `Invalid value of the dealCategoryId field` | `dealCategoryId` is not an integer ||
+|| `422` | `Invalid value of the slotSize field` | `slotSize` is not an integer or is less than 1 ||
+|| `422` | `Invalid value of the skuIds field` | `skuIds` contains more than 1000 elements, a nonexistent identifier, or the identifier of a product rather than a service. The method does not create the resource ||
+|| `422` | `Invalid value of the senderCode field` | An unknown sending service code is passed in `senderCode`. The method does not create the resource ||
+|| `403` | `Permission denied` | `skuIds` is passed, but the user does not have permission to modify resources or read the catalog ||
 || `0` | `Feature is not available` | The Booking tool is not available on the current plan ||
 || `0` | `Booking tool is disabled. Please contact your administrator.` | The Booking tool is disabled in the Bitrix24 settings ||
 |#

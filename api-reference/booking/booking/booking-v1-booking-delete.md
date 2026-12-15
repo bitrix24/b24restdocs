@@ -271,6 +271,7 @@ HTTP Status: **400**
 || **Code** | **Description** | **Value** ||
 || `100` | `Could not find value for parameter {id}` | Required parameter `id` not provided ||
 || `1020` | `booking not found` | No booking with the specified `id` was found ||
+|| `403` | `Booking is unavailable` | The booking belongs to a group session, and the Booking tool is not available on the current plan. A regular booking is deleted even in this case ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

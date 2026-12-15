@@ -13,7 +13,16 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The `ONBOOKINGUPDATE` event will trigger when a booking is updated manually or via the [booking.v1.booking.update](../booking-v1-booking-update.md) method.
+The `ONBOOKINGUPDATE` event will trigger when a booking is updated manually or via the [booking.v1.booking.update](../booking-v1-booking-update.md) method. One method call sends one event, even if it changes both the confirmation and other fields.
+
+The event is also sent when the booking confirmation changes without a call to the [booking.v1.booking.update](../booking-v1-booking-update.md) method:
+
+- the client confirmed the booking via a link
+- a manager confirmed the booking or removed the confirmation in the interface
+- a workflow or an AI agent changed the confirmation
+- Bitrix24 removed the confirmation because the client is late
+
+The event contains only the booking `ID`. To find out the new `isConfirmed` value, call the [booking.v1.booking.get](../booking-v1-booking-get.md) method.
 
 {% note info "" %}
 

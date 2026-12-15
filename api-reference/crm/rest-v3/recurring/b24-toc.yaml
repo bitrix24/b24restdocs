@@ -1,0 +1,17 @@
+title: Recurring Items
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Create a Recurring Item Template
+    href: crm-entity-recurring-add-rest-v3.md
+  - name: Update a Recurring Item Template
+    href: crm-entity-recurring-update-rest-v3.md
+  - name: Get a Recurring Item Template
+    href: crm-entity-recurring-get-rest-v3.md
+  - name: Get a List of Recurring Item Templates
+    href: crm-entity-recurring-list-rest-v3.md
+  - name: Create an Item from a Template
+    href: crm-entity-recurring-expose-rest-v3.md
+  - name: Delete a Recurring Item Template
+    href: crm-entity-recurring-delete-rest-v3.md

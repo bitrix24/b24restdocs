@@ -41,6 +41,8 @@ The `crm.dictionary.<directory>.get` method returns a single CRM directory value
 || Stage groups | `crm.dictionary.stagesemantic.get` ||
 || Activity providers | `crm.dictionary.activityprovider.get` ||
 || Custom field types | `crm.dictionary.customfieldtype.get` ||
+|| Activity types for the item filter | `crm.dictionary.activitytypecode.get` ||
+|| Customer journey channels | `crm.dictionary.trackingpathchannel.get` ||
 |#
 
 The method name is written in lowercase: `crm.dictionary.dealtype.get`, not `crm.dictionary.dealType.get`. If the name is written in a different case or contains an unknown directory, the method returns the ["Method Not Found"](#method-not-found) error.

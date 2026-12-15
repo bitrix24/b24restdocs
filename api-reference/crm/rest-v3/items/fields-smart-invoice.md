@@ -77,6 +77,14 @@ Can be edited, filtered, and sorted ||
 [`object`](#stage) | Invoice stage. An object of type [stage](#stage).
 
 Read-only. Requested in `select` ||
+|| **previousStageId**
+[`string`](../../../data-types.md) | Identifier of the stage the invoice was at before the current one, for example, `DT31_5:S`. If the stage has not changed — an empty string.
+
+Read-only. Can be filtered and sorted ||
+|| **previousStage**
+[```object | null```](#stage) | Previous stage. An object of type [stage](#stage). If the stage has not changed — `null`.
+
+Read-only. Requested in `select` ||
 || **movedTime**
 [`datetime`](../../../data-types.md) | Date and time of the last stage change.
 
@@ -116,6 +124,10 @@ Can be edited, filtered, and sorted ||
 [`double`](../../../data-types.md) | Invoice amount, not less than `0`. For a negative value, the method returns the error 'Field value must be 0 or greater'. The way the amount is calculated is set by the `isManualOpportunity` field.
 
 Can be edited, filtered, and sorted ||
+|| **opportunityInReportCurrency**
+[```double | null```](../../../data-types.md) | Invoice amount in the accounting currency. If the user is not allowed to view amounts at the invoice stage — `null`. The total amount across several invoices is calculated by the [crm.smartinvoice.aggregate](./crm-entity-aggregate-rest-v3.md) method.
+
+Read-only. Can be filtered and sorted ||
 || **isManualOpportunity**
 [`boolean`](../../../data-types.md) | Amount calculation mode: `true` — the amount is set manually, `false` — the amount is calculated from the product rows. Defaults to `false`.
 
@@ -366,7 +378,7 @@ Fields `contact`, `contacts`, `company`, `myCompany`, `relatedDeal`, `relatedQuo
 
 ### Stage Object {#stage}
 
-Field `stage`.
+Fields `stage` and `previousStage`.
 
 #|
 || **Name**

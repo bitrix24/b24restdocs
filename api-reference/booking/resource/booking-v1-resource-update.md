@@ -68,6 +68,18 @@ If the field is not passed, the pipeline does not change.
 You can get the list of pipelines using the [crm.category.list](../../crm/universal/category/crm-category-list.md) method with `entityTypeId = 2`.
 
 If the value differs from the saved one, the method validates the pipeline: it must exist, and the user calling the method must have permission to add deals to it. If the value has not changed, no validation is performed ||
+|| **slotSize**
+[`integer`](../../data-types.md) | Booking duration in minutes — the step at which Bitrix24 offers booking times in the resource schedule. An integer greater than 0.
+
+If the field is not passed, the duration does not change ||
+|| **skuIds**
+[`array`](../../data-types.md) | Array of identifiers of the catalog services the resource provides. No more than 1000 elements.
+
+Service identifiers are returned by the [catalog.product.service.list](../../catalog/product/service/catalog-product-service-list.md) method.
+
+An empty array `[]` unlinks all services from the resource. If the field is not passed, the services do not change.
+
+To pass the field, you need permission to modify resources and permission to read the catalog ||
 || **isInfoNotificationOn**
 [`string`](../../data-types.md) | Booking message to the client. Possible values:
 - `Y` — enabled
@@ -137,7 +149,7 @@ The value `-1` means the reminder arrives on the morning of the booking day ||
 - `bitrix24` — Bitrix24 notifications
 - `ai_call` — AI agent call
 
-The method does not validate the value: the codes listed are the ones Bitrix24 supports ||
+The method validates the code: it must belong to a sending service available in Bitrix24. The method does not save an unknown code and returns error `422` ||
 |#
 
 Fields with the `Y` and `N` flags accept strings only. The method silently ignores values of other types, such as `true`, and fields absent from the table.
@@ -585,6 +597,11 @@ HTTP status: **400**
 || `1013` | `Resource type with id {id} does not exist` | Non-existent `typeId` specified ||
 || `422` | `Invalid value of the {field} field` | An invalid value of an enumerated field, for example `templateTypeInfo` ||
 || `422` | `Invalid value of the dealCategoryId field` | `dealCategoryId` is not an integer ||
+|| `422` | `Invalid value of the slotSize field` | `slotSize` is not an integer or is less than 1 ||
+|| `422` | `Invalid value of the skuIds field` | `skuIds` contains more than 1000 elements, a nonexistent identifier, or the identifier of a product rather than a service. The method does not change the resource services ||
+|| `422` | `Invalid value of the senderCode field` | An unknown sending service code is passed in `senderCode`. The method does not save the changes ||
+|| `403` | `Permission denied` | `skuIds` is passed, but the user does not have permission to modify resources or read the catalog ||
+|| `1063` | `Failed locking resource schedule for writing` | Another request is changing the resource schedule at this moment. Retry the call later ||
 || `0` | `Feature is not available` | The Booking tool is not available on the current plan ||
 || `0` | `Booking tool is disabled. Please contact your administrator.` | The Booking tool is disabled in the Bitrix24 settings ||
 |#

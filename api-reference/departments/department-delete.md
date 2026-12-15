@@ -15,7 +15,7 @@ Choose a tool for working with an AI agent:
 
 The `department.delete` method deletes a department from the company structure. Child departments remain and move to the department one level up.
 
-The method belongs to the previous API version. A department cannot be deleted in REST 3.0. Method correspondence is described in the [section overview](./index.md#v2-v3).
+The method belongs to the previous API version. In REST 3.0, a department or team is deleted by the [humanresources.node.delete](./node/humanresources-node-delete.md) method. Method correspondence is described in the [section overview](./index.md#v2-v3).
 
 ## Method Parameters
 

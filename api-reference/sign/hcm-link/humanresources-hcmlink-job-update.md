@@ -53,6 +53,14 @@ Possible values:
 [`object`](../../data-types.md) | Additional job data ||
 |#
 
+PIN, payroll, and vacation balance request jobs have the following restrictions:
+
+- the status of a completed job does not change
+- only new keys from `data` are stored, values already written are not overwritten
+- when a payroll or vacation balance request job is canceled, `data` is not stored
+
+Pass the response to such a job using the [humanresources.hcmlink.field.value.set](./humanresources-hcmlink-field-value-set.md) method with the `job` parameter.
+
 ## Code Examples
 
 {% include [Note on examples](../../../_includes/examples.md) %}

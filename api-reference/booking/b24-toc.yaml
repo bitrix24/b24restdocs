@@ -5,6 +5,10 @@ items:
     href: index.md  
   - name: Get Client Type List  
     href: booking-v1-clienttype-list.md  
+  - name: Find Available Booking Time
+    href: booking-v1-availability-slots.md
+  - name: Find Dates with Available Time
+    href: booking-v1-availability-dates.md
   - name: Resource  
     include:  
       path: resource/b24-toc.yaml  
@@ -16,4 +20,8 @@ items:
   - name: Booking  
     include:  
       path: booking/b24-toc.yaml  
-      mode: link  
+      mode: link
+  - name: REST 3.0
+    include:
+      path: rest-v3/b24-toc.yaml
+      mode: link

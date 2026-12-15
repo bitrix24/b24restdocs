@@ -5,6 +5,8 @@ items:
     href: index.md
   - name: Add booking
     href: booking-v1-booking-add.md
+  - name: Create deal for booking
+    href: booking-v1-booking-createdeal.md
   - name: Create booking from waitlist
     href: booking-v1-booking-createfromwaitlist.md      
   - name: Update booking 

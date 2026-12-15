@@ -139,7 +139,7 @@ Default is 10800 ||
 - `bitrix24` — Bitrix24 notifications
 - `ai_call` — AI agent call
 
-The method does not validate the value: the codes listed are the ones Bitrix24 supports.
+The method validates the code: it must belong to a sending service available in Bitrix24. The method does not save an unknown code and returns error `422`.
 
 The field is retained on the type but has no effect on sending: Bitrix24 picks the sender by the `senderCode` field of the resource. Set it using the [booking.v1.resource.add](../booking-v1-resource-add.md) method.
 
@@ -558,6 +558,7 @@ HTTP Status: **400**
 || `0` | `Required fields: name, code` | Required fields are not provided in `fields`. The message lists only the missing ones. Code `0` is shared by several errors — tell them apart by the text ||
 || `100` | `Could not find value for parameter {fields}` | The `fields` parameter is not provided ||
 || `422` | `Invalid value of the {field} field` | An invalid value of an enumerated field, for example `templateTypeConfirmation` ||
+|| `422` | `Invalid value of the senderCode field` | An unknown sending service code is passed in `senderCode`. The method does not create the resource type ||
 || `1010` | `Resource type with code "X" already exists` | A resource type with this `code` already exists ||
 || `1053` | `Resource type name is already taken` | A resource type with this `name` already exists ||
 || `1054` | `Resource type name is empty` | An empty string or only spaces were passed in `name` ||
