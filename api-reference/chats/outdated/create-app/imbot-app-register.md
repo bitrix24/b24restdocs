@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+Development of this method has been halted. The method only works in the old version of the messenger. Integrate applications through [Chat Widgets](../../../widgets/im/index.md).
+
+{% endnote %}
+
 > Scope: [`imbot`](../../../scopes/permissions.md)
 >
 > Who can execute the method: any user

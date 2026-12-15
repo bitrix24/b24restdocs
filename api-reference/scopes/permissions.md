@@ -41,6 +41,12 @@ To make the call succeed, add the required scope to the application or webhook s
 
 Some methods work only in the application context. When a webhook calls such a method, Bitrix24 returns the `WRONG_AUTH_TYPE` error with the `Application context required` description. The [placement.bind](../widgets/placement-bind.md) method behaves this way, for example.
 
+## Methods Without a Scope {#base}
+
+A method page may list the `basic` scope instead of a code. Such a method does not require any scope to be granted: you can call it with any set of scopes, as long as the authorization context and the user's permissions allow it. The basic methods include [common methods and events](../common/index.md) and the [event methods](../events/index.md) `event.*`. However, the event an application subscribes to must be within its scopes: `ONCRMDEALADD` requires `crm`.
+
+The [scope](../common/system/scope.md) method returns the scopes granted to an application or a webhook.
+
 ## Scope Codes {#codes}
 
 #|
@@ -67,31 +73,34 @@ Some methods work only in the application context. When a webhook calls such a m
 || **im** | [Chat and Notifications](../chats/index.md) | Chat and Notifications ||
 || **imbot** | [Creating and managing Chatbots](../chat-bots/index.md) | Chat bots ||
 || **imopenlines** | [Open Channels](../imopenlines/index.md), [Connectors for external messengers](../imopenlines/imconnector/index.md) | Open Channels ||
-|| **intranet** | [Widgets](../widgets/index.md) | Widgets ||
+|| **intranet** | Intranet. The scope contains no REST API methods, and no embedding point requires it. Registering widgets requires the `placement` scope | Intranet ||
 || **landing** | [Websites](../landing/index.md) | Websites ||
 || **lists** | [Lists](../lists/index.md) | Universal lists ||
 || **log** | [Live Feed](../log/index.md) | News feed ||
+|| **mail** | [E-mail in REST 3.0](../mail/index.md) | E-mail ||
 || **mailservice** | [Email Services](../mailservice/index.md) | Email services ||
 || **main** | [Event Log](../event-log/index.md) | Event Log ||
 || **messageservice** | [Messaging Service](../messageservice/index.md) | Messaging Service ||
 || **mobile** | [Mobile App](../widgets/mobile-app.md) | Mobile App ||
+|| **note** | [Knowledge Base 2.0 in REST 3.0](../note/index.md) | Knowledge Base ||
 || **pay_system** | [Payment Systems](../pay-system/index.md) | Payment Systems ||
-|| **placement** | [Widgets](../widgets/index.md) | App Embedding ||
+|| **placement** | [Widgets](../widgets/index.md): the `placement.*` methods for registering handlers and the `userfieldtype.*` methods for custom field types. Required for any embedding point except `SETTING_CONNECTOR` | App Embedding ||
 || **pull** | [Push&Pull](../../settings/interactivity/index.md) | Push&Pull ||
-|| **rpa** | [Business Automation](../outdated/rpa/index.md) | Business Automation ||
+|| **rpa** | [Business Automation](../outdated/rpa/index.md). Development of the `rpa.*` methods has been halted. For new integrations, use CRM SPAs | Business Automation ||
 || **sale** | [Online store](../sale/index.md) | Online store ||
 || **salescenter** | [CRM. Payment](../crm/universal/payment/index.md) | Chat sales ||
 || **sign.b2e** | [e-Signature](../sign/index.md) | e-Signature ||
-|| **[sonet_group](*key_sonet)** | [Social Network Working Groups](../sonet-group/sonet-group-create.md) | Social Network Working Groups ||
+|| **socialnetwork** | Social Network Working Groups. The scope includes the [socialnetwork.api.workgroup.get](../sonet-group/socialnetwork-api-workgroup-get.md) and [socialnetwork.api.workgroup.list](../sonet-group/socialnetwork-api-workgroup-list.md) methods | Social Network Working Groups ||
+|| **sonet_group** | [Social Network Working Groups](../sonet-group/sonet-group-create.md): the `sonet_group.*` and `sonet_group_subject.*` methods and the `onSonetGroup*` events | Social Network Working Groups ||
 || **stafftrack** | [Check-in](../stafftrack/index.md) | Check-in ||
 || **syncconnector** | [Bitrix24 Sync Call Follow-ups](../telephony/follow-up/index.md#sync) | Bitrix24 Sync ||
-|| **[task](*key_task)** | [Tasks](../tasks/index.md) | Tasks ||
+|| **task** | [Tasks](../tasks/index.md), including the REST 3.0 methods | Tasks ||
+|| **tasks** | [Tasks](../tasks/index.md), the REST 3.0 methods. The `task` scope also works for them | Tasks ||
 || **telephony** | [Telephony](../telephony/index.md) | Telephony ||
 || **timeman** | [Time Tracking](../timeman/index.md) | Time Tracking ||
-|| **user** | [Users](../user/index.md)
-Versions:
-- **user_brief** — Users (minimal)
-- **user_basic** — Users (basic) | Users ||
+|| **user** | [Users](../user/index.md): access to all profile fields, inviting new employees, and changing the data of existing ones | Users ||
+|| **user_basic** | [Users](../user/index.md), basic level: profile data together with employees' contact details | Users ||
+|| **user_brief** | [Users](../user/index.md), minimal level: names, positions, photos, and other data without e-mail addresses, phone numbers, and postal addresses | Users ||
 || **user.userfield** | [User custom fields](../user/userfields/index.md) | Custom fields ||
 || **userfieldconfig** | [Custom field settings](../crm/universal/userfieldconfig/index.md) | Custom field settings ||
 || **userconsent** | [Working with agreements](../user-consent/index.md) | Working with agreements ||
@@ -101,7 +110,3 @@ Versions:
 ## Service Scopes
 
 `rest.developer` — a service scope of Alaio Vibecode. It is granted to the system webhooks that Vibecode creates to synchronize apps and AI agents with the Bitrix24 catalog.
-
-[*key_task]: Additionally, three deprecated scopes are available — tasks, tasks_extended, tasksmobile. They should not be used.
-
-[*key_sonet]: The socialnetwork scope is used by the socialnetwork.api.workgroup.* methods. For the sonet_group.* methods, specify sonet_group.

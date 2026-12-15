@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+Development of the `imbot.app.*` methods has been halted. The methods only work in the old version of the messenger. Integrate applications through [Chat Widgets](../../../widgets/im/index.md).
+
+{% endnote %}
+
 Applications are divided into two types: [JS Command](../chat-apps.md#js-command) and [IFRAME Application](../chat-apps.md#iframe-app).
 
 This section describes the API methods for working with them.

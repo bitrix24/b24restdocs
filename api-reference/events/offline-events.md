@@ -13,9 +13,13 @@ Offline events are a mechanism for receiving events where Bitrix24 does not call
 
 This mechanism is suitable for applications that cannot accept incoming calls: they operate behind a firewall, on an internal network, or are temporarily unavailable.
 
+This article explains how the queue works, how to process it, how to prevent cycles, and what the mechanism's limitations are. Parameters, responses, and errors of the methods are described on their pages.
+
 {% note info "" %}
 
-Offline events are available only to applications: registration with `event_type = offline` and the `event.offline.*` methods work in the context of an [application](../../settings/app-installation/index.md) and require administrator permissions
+Offline events are available only to applications: registration with `event_type = offline` and the `event.offline.*` methods work in the context of an [application](../../settings/app-installation/index.md) and require administrator permissions. A call via a webhook returns the `WRONG_AUTH_TYPE` error.
+
+The `event.bind` and `event.offline.*` methods belong to the [basic scope](../scopes/permissions.md), but the event itself must be within the application's scopes: `ONCRMDEALUPDATE` requires the `crm` scope, otherwise `event.bind` returns the `ERROR_EVENT_NOT_FOUND` error.
 
 {% endnote %}
 
@@ -23,7 +27,7 @@ Offline events are available only to applications: registration with `event_type
 
 A regular event triggers an external application handler via a URL. An offline event, instead of triggering, records the change in a queue on the Bitrix24 side.
 
-The queue does not store the history of all changes but rather the current state of the object. If the same deal is modified 1000 times, only one record with the timestamp of the last change will remain in the queue. This record contains the event name and the identifiers of the modified object—the application retrieves the current data using object retrieval methods.
+The queue does not store the history of all changes but rather the current state of the object. If the same deal is modified 1000 times before its record is reserved via `event.offline.get` with `clear = 0`, only one record with the timestamp of the last change will remain in the queue. A change made after the reservation creates a new record. This record contains the event name and the identifiers of the modified object—the application retrieves the current data using object retrieval methods.
 
 ## Queue Record
 
@@ -43,7 +47,7 @@ The method [event.offline.get](./event-offline-get.md) returns queue records in 
 || **EVENT_ADDITIONAL**
 [`object`](../data-types.md) or [`boolean`](../data-types.md) | Event authorization data. If the change was made by a user, their identifier is passed in the `user_id` field; otherwise the field is `false` ||
 || **MESSAGE_ID**
-[`string`](../data-types.md) | Record key — a hash of the event name and data. A repeated event with the same key updates the record instead of adding a new one, so the queue keeps one record per object. The value is passed in `message_id` of the methods [event.offline.clear](./event-offline-clear.md) and [event.offline.error](./event-offline-error.md) ||
+[`string`](../data-types.md) | Record key — a hash of the event name and data. A repeated event with the same key updates an unreserved record instead of adding a new one, so the queue keeps one record per object. If the record is already reserved by a batch, the repeated event creates a new record. The value is passed in `message_id` of the methods [event.offline.clear](./event-offline-clear.md) and [event.offline.error](./event-offline-error.md) ||
 || **PROCESS_ID**
 [`string`](../data-types.md) | Only in the `event.offline.list` response. Identifier of the batch that reserved the record via `event.offline.get` with `clear = 0`; empty until the record is reserved ||
 || **ERROR**
@@ -93,6 +97,13 @@ Offline events are used for synchronizing Bitrix24 data with an external system 
 
 For synchronization, it is important to know which objects have changed since the last request, rather than every individual change. Therefore, the queue only retains the latest state of the object.
 
+#|
+|| **Task** | **Approach** ||
+|| The handler is not reachable from the external network, and retrieving changes in batches is sufficient | Offline events ||
+|| You need to react to every change immediately, and the application has an externally reachable handler | [Regular events](./index.md) with a handler URL ||
+|| You need batch synchronization without polling the queue on a timer | Offline events plus the [onOfflineEvent notification](#notification) about new records. The notification requires an externally reachable handler ||
+|#
+
 ## Working with Offline Events
 
 ![How to Build Work with Offline Events](./_images/how_to_build_work_with_offline_events.png "How to Build Work with Offline Events")
@@ -107,7 +118,7 @@ In the main scenario, the queue is controlled by six parameters. Filters, sortin
 #|
 || **Parameter** | **Method** | **What it does** ||
 || `limit` | [event.offline.get](./event-offline-get.md) | Size of the record batch. Default `50` ||
-|| `clear` | [event.offline.get](./event-offline-get.md) | `1` — delete the records right after they are returned, the default. `0` — only mark the batch and return `process_id`; works only in the extended mode ||
+|| `clear` | [event.offline.get](./event-offline-get.md) | `1` — delete the records right after they are returned, the default. `0` — only mark the batch and return `process_id`; works only in the extended mode, otherwise the method returns the `WRONG_LICENSE` error ||
 || `process_id` | [event.offline.get](./event-offline-get.md), [event.offline.clear](./event-offline-clear.md), [event.offline.error](./event-offline-error.md) | Identifier of the reserved batch: retrieve it again, confirm it, or mark it as erroneous ||
 || `message_id` | [event.offline.clear](./event-offline-clear.md), [event.offline.error](./event-offline-error.md) | Array of `MESSAGE_ID` keys to process part of the batch rather than the whole batch ||
 || `auth_connector` | [event.bind](./event-bind.md), [event.offline.get](./event-offline-get.md), [event.offline.list](./event-offline-list.md) | Source key — a separate queue that does not receive changes made by the application itself ||
@@ -116,7 +127,7 @@ In the main scenario, the queue is controlled by six parameters. Filters, sortin
 
 ### Availability Check
 
-In cloud Bitrix24, the confirmation processing mode depends on the plan: check its availability using the [feature.get](../common/system/feature-get.md) method with the code `rest_offline_extended`. In on-premise Bitrix24, the mode is always available, and `feature.get` returns the string `<language>_selfhosted` instead of `Y`, for example, `en_selfhosted`.
+In cloud Bitrix24, the confirmation processing mode depends on the plan: check its availability using the [feature.get](../common/system/feature-get.md) method with the code `rest_offline_extended`: the mode is available if `result.value` contains `Y`. In on-premise Bitrix24, the mode is always available, and `feature.get` returns the string `<language>_selfhosted` in `result.value` instead of `Y`, for example, `en_selfhosted`.
 
 {% include [Examples Note](../../_includes/examples.md) %}
 
@@ -142,8 +153,13 @@ In cloud Bitrix24, the confirmation processing mode depends on the plan: check i
 
     declare const $b24: B24Frame
 
+    // Shape of the payload returned in result (see the feature.get page)
+    type FeatureGetResult = {
+      value: string // 'Y' | 'N'
+    }
+
     try {
-      const response = await $b24.actions.v2.call.make<boolean>({
+      const response = await $b24.actions.v2.call.make<FeatureGetResult>({
         method: 'feature.get',
         params: {
           CODE: 'rest_offline_extended',
@@ -156,7 +172,7 @@ In cloud Bitrix24, the confirmation processing mode depends on the plan: check i
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Feature available:', result)
+        console.info('Feature availability:', result.value)
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -190,7 +206,7 @@ In cloud Bitrix24, the confirmation processing mode depends on the plan: check i
           }
 
           const result = response.getData().result
-          console.info('Feature available:', result)
+          console.info('Feature availability:', result.value)
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -1645,7 +1661,7 @@ To retrieve events from this queue, pass the same `auth_connector` in the [event
 
 The `auth_connector` parameter is available on the Professional plan and above.
 
-## Notification Instead of Periodic Polling
+## Notification Instead of Periodic Polling {#notification}
 
 To avoid polling the queue on a timer, subscribe to the [onOfflineEvent](./on-offline-event.md) event in the usual way—by specifying the handler URL. Bitrix24 will call the handler when new records appear in the queue.
 
@@ -1653,9 +1669,10 @@ The event itself does not pass data—it is a signal to retrieve events from the
 
 ## Mechanism Limitations
 
-- The application polls Bitrix24 at a specified frequency. For [mass-market applications](../../market/index.md) installed on multiple Bitrix24 instances, this is a separate engineering task.
-- Requests to the queue are subject to [limits](../../limits.md) on the number of requests per second and total execution time.
-- Retrieving events via REST takes longer than calling a handler for a regular event.
+- The application polls Bitrix24 at a specified frequency. For [mass-market applications](../../market/index.md) installed on multiple Bitrix24 instances, this is a separate engineering task
+- Requests to the queue are subject to [limits](../../limits.md) on the number of requests per second and total execution time
+- Retrieving events via REST takes longer than calling a handler for a regular event
+- Not every event can be received offline: for example, for `ONOFFLINEEVENT`, the `event.bind` method with `event_type = offline` returns the `ERROR_ARGUMENT` error
 
 ## Continue Learning
 

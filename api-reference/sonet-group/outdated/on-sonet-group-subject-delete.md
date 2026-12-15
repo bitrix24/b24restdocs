@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-> Scope: [`sonet`](../../scopes/permissions.md)
+> Scope: [`sonet_group`](../../scopes/permissions.md)
 >
 > Who can subscribe: any user
 

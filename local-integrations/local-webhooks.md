@@ -48,7 +48,16 @@ Create webhooks in *Developer resources*. If a ready-made scenario fits your cas
 2. Go to *Common use cases > Other > Inbound webhook*
 3. In the request builder, select a method and fill in parameters if required
 4. Click *Execute* to test the call
-5. In the *Assign permissions* section, select the required permissions and click *Create*
+5. Copy the URL from the *Webhook to call REST API* field. If you copy the URL from the request builder, remove the method name at the end, for example `profile.json`. To call any method, you need the part of the address up to and including `/rest/<ID>/<code>/`
+
+   ```text
+   Correct:   https://example.bitrix24.com/rest/1/xxxxxxxx/
+   Incorrect: https://example.bitrix24.com/rest/1/xxxxxxxx/profile.json
+   ```
+
+   If you leave the method name, the address of the next call will be invalid, for example `.../profile.json/crm.deal.list`
+
+6. In the *Assign permissions* block, select the permissions and click *Create*
 
 In the request builder, you can select a method, view the method and parameter descriptions, fill in parameters, execute the request, and download a ready-made PHP code example.
 

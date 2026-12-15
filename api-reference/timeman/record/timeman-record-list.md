@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`timeman`](../../scopes/permissions.md)
 >
-> Who can execute the method: a company employee with the "Subordination Controlled Read" or "Read All Records" access permission, [more about access](../index.md#access)
+> Who can execute the method: any company employee — their own records. Other employees' records — a user with the "Subordination Controlled Read" or "Read All Records" access permission, [more about access](../index.md#access)
 
 {% note info "" %}
 
@@ -39,9 +39,9 @@ Available fields:
 - `userId` — employee identifier
 - `startTime` — start time of the work interval
 
-For `startTime`, the following operators are supported: `=`, `>`, `>=`, `<`, `<=`, `between`. Pass the value in ISO 8601 format, for example, `2026-06-01T00:00:00+01:00`. With `between`, both boundaries are included in the period. Conditions with other operators, such as `!=`, are not applied by the method, and no error is returned.
+For `startTime`, the following operators are supported: `=`, `!=`, `>`, `>=`, `<`, `<=`, `between`. Pass the value in ISO 8601 format, for example, `2026-06-01T00:00:00+01:00`. With `between`, both boundaries are included in the period.
 
-Conditions are combined only with `AND`. If you pass a group with `logic`, the method also combines its conditions with `AND`.
+Top-level conditions are combined with `AND`. To combine conditions on `startTime` with `OR`, put them in a `{"logic": "or", "conditions": [...]}` group. A group with `"negative": true` excludes the records that match its conditions. Pass the condition on `userId` at the top level, outside any group.
 
 [More about filtering in REST 3.0](../../rest-v3.md#filter) ||
 || **select**
@@ -146,7 +146,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
         params: {
           filter: [
             ['userId', 1],
-            ['startTime', 'between', ['2026-06-01T00:00:00+03:00', '2026-06-30T23:59:59+03:00']],
+            ['startTime', 'between', ['2026-05-31T22:00:00+01:00', '2026-06-30T21:59:59+01:00']],
           ],
           select: [
             'id',
@@ -194,7 +194,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
             params: {
               filter: [
                 ['userId', 1],
-                ['startTime', 'between', ['2026-06-01T00:00:00+03:00', '2026-06-30T23:59:59+03:00']],
+                ['startTime', 'between', ['2026-05-31T22:00:00+01:00', '2026-06-30T21:59:59+01:00']],
               ],
               select: [
                 'id',
@@ -246,8 +246,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
             "startTime",
             "between",
             [
-                "2026-06-01T00:00:00+03:00",
-                "2026-06-30T23:59:59+03:00",
+                "2026-05-31T22:00:00+01:00",
+                "2026-06-30T21:59:59+01:00",
             ],
         ],
     ]
@@ -416,7 +416,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     		[]any{
     			"startTime",
     			"between",
-    			[]string{"2026-06-01T00:00:00+03:00", "2026-06-30T23:59:59+03:00"},
+    			[]string{"2026-05-31T22:00:00+01:00", "2026-06-30T21:59:59+01:00"},
     		},
     	},
     	"select": []string{"id", "startTime", "endTime", "duration"},
@@ -596,7 +596,7 @@ HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| — | Access denied | The user does not have permission to read this employee's records. Check the time tracking permissions ||
+|| — | Access denied | The user requested another employee's records but does not have permission to read them. Own records are available without a separate permission. Check the time tracking permissions ||
 |#
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`

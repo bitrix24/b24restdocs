@@ -18,7 +18,13 @@ Installing an application means registering it on a specific Bitrix24 instance, 
 Installing a Local or mass-market application consists of three stages:
 
 1. **Adding the Application** — A developer creates a Local application in the *Developer resources* section of their Bitrix24, whereas a mass-market application is added in the [developer console](../../market/preparing-to-publish/how-to-add-app.md) and, after testing and moderation, published to the Bitrix24 Market.
-2. **Installing on Bitrix24** — The server registers the application and issues OAuth 2.0 tokens. The installation is started by a Bitrix24 administrator or by an employee whom the administrator has allowed to install applications. A developer installs a Local application on their own Bitrix24. A mass-market application is installed by an administrator from the Bitrix24 Market or by a developer from the developer console on any Bitrix24 where the developer has administrative access.
+2. **Installing on Bitrix24** — Bitrix24 registers the application and issues OAuth 2.0 tokens to it:
+
+    - without a wizard — the application receives the tokens in a POST request of the `ONAPPINSTALL` event sent to its handler. For details, see the articles about the installation callback of a [Local](./local-apps/installation-callback.md) and a [mass-market](./mass-market-apps/installation-callback.md) application
+    - with a wizard — the tokens are available on the installation page that Bitrix24 opens in a frame, and the [BX24.getAuth()](../../sdk/bx24-js-sdk/system-functions/bx24-get-auth.md) function returns them. For details, see the articles about the installation wizard of a [Local](./local-apps/installation-master.md) and a [mass-market](./mass-market-apps/installation-master.md) application
+
+    The installation is started by a Bitrix24 administrator or by an employee whom the administrator has allowed to install applications. A developer installs a Local application on their own Bitrix24. A mass-market application is installed by an administrator from the Bitrix24 Market or by a developer from the developer console on any Bitrix24 where the developer has administrative access.
+
 3. **Completing Installation** — An application with an installation wizard calls the JS SDK function [BX24.installFinish()](../../sdk/bx24-js-sdk/system-functions/bx24-install-finish.md). Bitrix24 considers all other applications installed right away. Whether an application has a wizard is defined in its settings. Details can be found in the [Completing Application Installation](./installation-finish.md) article.
 
 After installation, new versions of the application are released, and the application may be removed from Bitrix24. What happens in these cases is described in [{#T}](../app-update.md) and [{#T}](../app-uninstallation.md).
@@ -38,10 +44,17 @@ The solution types and the articles about their installation are listed in the t
 
 [BI Builder templates](../../market/preparing-to-publish/requirements-superset.md) and other types of solutions that do not use the REST API are also published as configuration solutions.
 
-**How to choose between a Local and a mass-market application.** A Local application fits when only one Bitrix24 needs the integration, for example your own company's or a single client's. It is created directly in that Bitrix24, without the developer console or moderation. Choose a mass-market application when the solution needs to be installed on different Bitrix24 instances and distributed through the Bitrix24 Market. It is created in the developer console and goes through moderation before publication.
+## How to Choose a Solution Type
+
+First, determine whether the solution needs its own code:
+
+- **Code and REST API calls are needed** — choose an application. A Local application fits when only one Bitrix24 needs the integration, for example your own company's or a single client's. It is created directly in that Bitrix24, without the developer console or moderation. Choose a mass-market application when the solution needs to be installed on different Bitrix24 instances and distributed through the Bitrix24 Market. It is created in the developer console and goes through moderation before publication
+- **The solution is assembled from Bitrix24 settings without code** — choose a configuration solution. CRM settings with pipelines, stages, fields, automation rules, and workflows are published as an industry CRM. Automation based on ready-made automation rules for selected leads, deals, companies, and contacts outside pipelines is published as Smart scripts. A ready-made website is published as a website template
+
+A configuration solution and an application can be combined. If the settings use applications from the Bitrix24 Market, for example non-standard automation rules, the list of these applications is retained during export, and Bitrix24 installs them automatically when the solution is installed.
 
 {% note info "" %}
 
-If you are planning a mass-market application, conduct your development directly in the developer console. The installation procedure for a mass-market application may differ from that of a Local application. In that case, you will need to rework the installation procedure you debugged on the Local application.
+If you are planning a mass-market application, conduct your development directly in the developer console. The installation of a mass-market application is configured by different fields. For a Local application, these are the *Initial installation path* field and the *Application completes the installation itself* option; for a mass-market application, these are the *Application installer URL* and *Installation event handler URL* fields and the *Add your page and item to the main menu* option. Therefore, you will need to reconfigure the installation you debugged on the Local application. The installation options for a mass-market application are compared in the [{#T}](./mass-market-apps/index.md) article.
 
 {% endnote %}

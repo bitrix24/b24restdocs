@@ -32,7 +32,7 @@ An example of a handler for the event is described in the article [How to Test Y
 
 ## Overview of Events {#all-events}
 
-> Scope: [`sonet`](../../scopes/permissions.md)
+> Scope: [`sonet_group`](../../scopes/permissions.md)
 >
 > Who can subscribe: any user
 

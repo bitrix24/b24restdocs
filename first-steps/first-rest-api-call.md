@@ -18,7 +18,15 @@ You can check the webhook with the [profile](../api-reference/common/users/profi
 1. In the Bitrix24 left menu, open the *Developer resources* section
 2. Go to the *Common use cases > Other > Inbound webhook* tab. A slider will appear containing the pre-generated webhook code
 3. In the *Assign permissions* block, select scopes — groups of methods the webhook will have access to. For the [first check](#check) with the [profile](../api-reference/common/users/profile.md) method, no scope is needed
-4. Copy the URL from the *Webhook to call REST API* field
+4. Copy the URL from the *Webhook to call REST API* field. If you copy the URL from the request builder, remove the method name at the end, for example `profile.json`. To call any method, you need the part of the address up to and including `/rest/<ID>/<code>/`
+
+   ```text
+   Correct:   https://your-company.bitrix24.com/rest/1/8v5m0dmbxs2ky7wq/
+   Incorrect: https://your-company.bitrix24.com/rest/1/8v5m0dmbxs2ky7wq/profile.json
+   ```
+
+   If you leave the method name, the address of the next call will be invalid, for example `.../profile.json/crm.deal.list`
+
 5. Click *Create*. Bitrix24 saves the webhook and opens the *Integrations* list, where you can find it later
 
 If the *Inbound webhook* item is missing, ask the administrator to [enable access to webhook creation](#webhook-app-access). If a plan upgrade window opens instead of the slider, [enable REST API access](./access-to-rest-api.md).
@@ -44,7 +52,7 @@ Below the webhook code is the *Request builder* block. You can use it to select 
 
 ## Webhook URL Structure
 
-An external system calls methods using the webhook URL. You can copy it from the *Webhook to call REST API* field or from the request builder.
+An external system calls methods using the webhook URL. You can copy it from the *Webhook to call REST API* field or from the request builder. The builder shows the URL together with the selected method: before calling other methods, remove the method name at the end of the address.
 
 Example URL:
 

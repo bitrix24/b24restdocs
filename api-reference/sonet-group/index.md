@@ -90,7 +90,7 @@ To link a Flow to a group, use the identifier `groupId`. To obtain the identifie
 
 ## Overview of Methods and Events {#all-methods}
 
-> Scope: [`sonet`](../scopes/permissions.md)
+> Scope: [`sonet_group`](../scopes/permissions.md)
 >
 > Who can execute the methods: any user
 

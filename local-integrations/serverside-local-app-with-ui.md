@@ -84,7 +84,15 @@ The archive consists of three parts:
 
 [Download archive](https://helpdesk.bitrix24.com/examples/local-server-ui-index.zip)
 
-The subclass takes the tokens directly from the request with which Bitrix24 opened the page. That is why `user.current` returns the data of the current user. The `index.php` code:
+The subclass takes the tokens directly from the request with which Bitrix24 opened the page. That is why `user.current` returns the data of the current user.
+
+{% note warning "" %}
+
+The training `index.php` does not verify the request source and prints the tokens on the page to demonstrate only the method call. In a production application, do not output tokens, and add the `APPLICATION_TOKEN` verification described in [How to Verify the Request Source](#check-source).
+
+{% endnote %}
+
+The `index.php` code from the archive:
 
 ```php
 <?php
@@ -101,6 +109,20 @@ echo '<pre>';
     print_r($result);
 echo '</pre>';
 ```
+
+If the call fails, CRest returns an array with the `error` and `error_description` keys instead of `result`. To handle the error, replace the output of the result with a check:
+
+```php
+$result = CRestCurrent::call('user.current');
+
+if (isset($result['error'])) {
+    echo 'Error: ' . htmlspecialchars($result['error']) . ' — ' . htmlspecialchars($result['error_description'] ?? '');
+} else {
+    echo 'The application was opened by: ' . htmlspecialchars($result['result']['NAME'] . ' ' . $result['result']['LAST_NAME']);
+}
+```
+
+Error codes are covered in the section [What to Do If Errors Occur](#errors).
 
 The example is built on CRest, but the application type itself is tied neither to this library nor to PHP. For PHP there is also [B24PhpSDK](../sdk/b24phpsdk/index.md). It wraps calls as PHP classes and methods but requires Composer and PHP 8.2 or newer. CRest is connected with files from the archive. The remaining libraries are listed in the [SDK overview](../sdk/index.md).
 
@@ -254,9 +276,35 @@ In the CRest distribution, `install.php` does not retain the reference value, an
 1. Retain the `APPLICATION_TOKEN` from the request in `install.php` — in your own table or in a file next to the application, for example.
 2. On the application page, compare the retained value with the `APPLICATION_TOKEN` from the incoming request and respond with code `403` if they do not match.
 
+A verification fragment. The `getStoredApplicationToken` and `saveApplicationToken` functions are your storage, and the key in it is `member_id`:
+
+```php
+// install.php: retain the reference value if it does not exist yet
+$memberId = $_REQUEST['member_id'] ?? '';
+$applicationToken = $_REQUEST['APPLICATION_TOKEN'] ?? '';
+
+if ($memberId !== '' && $applicationToken !== '' && getStoredApplicationToken($memberId) === '') {
+    saveApplicationToken($memberId, $applicationToken);
+}
+
+// index.php: compare with the reference value before working with the tokens
+$memberId = $_REQUEST['member_id'] ?? '';
+$storedApplicationToken = getStoredApplicationToken($memberId);
+$incomingApplicationToken = $_REQUEST['APPLICATION_TOKEN'] ?? '';
+
+if ($storedApplicationToken === '' || $incomingApplicationToken !== $storedApplicationToken) {
+    http_response_code(403);
+    exit;
+}
+```
+
 The `install.php` address is available from the external network as well. Keep the reference value in a place that is not reachable from outside and do not overwrite the retained value on every request to the installation page.
 
 The application event handlers verify the source in the same way but take the value from the `auth.application_token` parameter and look up the retained reference value by `auth.member_id` — the Bitrix24 identifier. The token storage rules are described in the article [{#T}](../api-reference/events/safe-event-handlers.md).
+
+## How to Add Widgets and Events
+
+To embed the application in a CRM card or another place in the interface, register a widget with the [placement.bind](../api-reference/widgets/placement-bind.md) method. To receive Bitrix24 events, register a handler with the [event.bind](../api-reference/events/event-bind.md) method.
 
 ## Continue Learning
 

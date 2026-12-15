@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-> Scope: [`sonet`](../scopes/permissions.md)
+> Scope: [`sonet_group`](../scopes/permissions.md)
 >
 > Who can execute the method: a user with the right to create a group or project
 

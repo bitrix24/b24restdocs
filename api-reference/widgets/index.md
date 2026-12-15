@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-> Scope: [`placement`, `depends on the placement`](../scopes/permissions.md)
+> Scope: [`placement`](../scopes/permissions.md) and the tool scope, depending on the placement
 
 A widget is an application interface embedded into a Bitrix24 page. The user opens a tab in a deal card, selects a menu item, or clicks a button in a chat and sees the application in a frame without leaving the working interface. Along with the frame, Bitrix24 passes the user authorization and the call context to the application — for example, the identifier of the deal whose card the widget was opened from.
 
@@ -53,13 +53,13 @@ A main menu item can also open a registered handler with a call context. To do t
 
 {% note warning "" %}
 
-The handler opens in the employee's browser: Bitrix24 submits a form with the call data to the widget frame. The handler URL must therefore be accessible to everyone who uses the widget. The `placement.bind` method does not accept a URL without a dot in the server name, such as `localhost`, and returns the `ERROR_WRONG_HANDLER_URL` error.
+The handler opens in the employee's browser: Bitrix24 submits a form with the call data to the widget frame. The handler URL must therefore be accessible to everyone who uses the widget. The URLs that `placement.bind` does not accept are described in the [Common Mistakes](#errors) section.
 
 {% endnote %}
 
 {% note info "" %}
 
-Widgets are not displayed in the interface until the application installation is complete, even if `placement.bind` returned success. [Check the application installation](../../settings/app-installation/installation-finish.md)
+A widget appears in the interface only after the application installation is complete, see the [Common Mistakes](#errors) section for details
 
 {% endnote %}
 
@@ -122,24 +122,34 @@ Data is sent in a POST request: some parameters come in the handler URL query st
 
 The example is shown for a tab in a deal card. Other placements receive the same set of data: only the `PLACEMENT` value and the call context in `PLACEMENT_OPTIONS` change. The exception is [BI_ANALYTICS_MENU](./crm/bi-analytics-menu.md): this placement opens the handler URL with a regular GET request and passes nothing to it.
 
-```php
-Array
-(
-    [DOMAIN] => xxx.bitrix24.com
-    [PROTOCOL] => 1
-    [LANG] => en
-    [APP_SID] => 5552d735db7b7b4d5c16dd9c272bfe7d
-    [AUTH_ID] => 9d4c7166007e9c94001e30ba00000001f0f107e28b5a4310c7f6d9b3025ea814
-    [AUTH_EXPIRES] => 3600
-    [REFRESH_ID] => 8c3b9966007e9c94001e30ba00000001f0f107f19c6b3e04d182ac5b73f9052d
-    [SERVER_ENDPOINT] => https://oauth.bitrix.info/rest/
-    [APPLICATION_TOKEN] => ec1b2074a9d3f5c81b6e40d27a95cf38
-    [APPLICATION_SCOPE] => crm,placement
-    [member_id] => d897063e1ce7c5eb9f04b9751eef5915
-    [status] => L
-    [PLACEMENT] => CRM_DEAL_DETAIL_TAB
-    [PLACEMENT_OPTIONS] => {"ID":"8061","URI":"\/crm\/deal\/details\/8061\/?any=details%2F8061%2F&IFRAME=Y&IFRAME_TYPE=SIDE_SLIDER"}
-)
+Bitrix24 sends the data as a form, so all values arrive as strings: in PHP, query string parameters are read from `$_GET` and body parameters from `$_POST`. The examples below show the same data in JSON format.
+
+Handler URL query string:
+
+```json
+{
+    "DOMAIN": "xxx.bitrix24.com",
+    "PROTOCOL": "1",
+    "LANG": "en",
+    "APP_SID": "5552d735db7b7b4d5c16dd9c272bfe7d"
+}
+```
+
+POST request body:
+
+```json
+{
+    "AUTH_ID": "9d4c7166007e9c94001e30ba00000001f0f107e28b5a4310c7f6d9b3025ea814",
+    "AUTH_EXPIRES": "3600",
+    "REFRESH_ID": "8c3b9966007e9c94001e30ba00000001f0f107f19c6b3e04d182ac5b73f9052d",
+    "SERVER_ENDPOINT": "https://oauth.bitrix.info/rest/",
+    "APPLICATION_TOKEN": "ec1b2074a9d3f5c81b6e40d27a95cf38",
+    "APPLICATION_SCOPE": "crm,placement",
+    "member_id": "d897063e1ce7c5eb9f04b9751eef5915",
+    "status": "L",
+    "PLACEMENT": "CRM_DEAL_DETAIL_TAB",
+    "PLACEMENT_OPTIONS": "{\"ID\":\"8061\",\"URI\":\"\\/crm\\/deal\\/details\\/8061\\/?any=details%2F8061%2F&IFRAME=Y&IFRAME_TYPE=SIDE_SLIDER\"}"
+}
 ```
 
 {% include [Note on required parameters](../../_includes/required.md) %}
@@ -156,6 +166,24 @@ The call context comes as a JSON string in the `PLACEMENT_OPTIONS` parameter. Th
 - in a chat — the dialog identifier, and for the message menu placement also the message identifier
 - for universal placements — the placement code or the arbitrary parameters the application passed in the link itself
 - for placements without a context of their own — only the universal `URI` key
+
+The `PLACEMENT_OPTIONS` value from the example above after parsing the JSON string:
+
+```json
+{
+    "ID": "8061",
+    "URI": "/crm/deal/details/8061/?any=details%2F8061%2F&IFRAME=Y&IFRAME_TYPE=SIDE_SLIDER"
+}
+```
+
+#|
+|| **Key**
+`type` | **Description** ||
+|| **ID**
+[`string`](../data-types.md) | Identifier of the deal whose card the widget was opened from. A key of the `CRM_DEAL_DETAIL_TAB` placement ||
+|| **URI**
+[`string`](../data-types.md) | Path with the query string of the page the widget was opened from. A universal key of any placement, not passed without the `Referer` header ||
+|#
 
 The full set of keys is described on the page of each placement.
 
@@ -185,11 +213,11 @@ The widget interface is limited by the frame size: a popup wider than this area 
 
 Handlers are removed together with the application, there is no need to remove the registration separately. What else Bitrix24 clears when an application is removed is described in the [Application Removal](../../settings/app-uninstallation.md) article. Updating an application does not remove handler registrations — see the [Application Updates](../../settings/app-update.md) article for details.
 
-## Common Mistakes
+## Common Mistakes {#errors}
 
 #|
 || **Mistake** | **Solution** ||
-|| The widget did not appear in the interface, although `placement.bind` returned success | Complete the application installation — until then the widget is displayed to no one ||
+|| The widget did not appear in the interface, although `placement.bind` returned success | [Complete the application installation](../../settings/app-installation/installation-finish.md) — until then the widget is displayed to no one ||
 || Not all employees see the widget | Check who has access to the application: without access, the widget is not displayed ||
 || The `placement.bind` call returns `ERROR_PLACEMENT_NOT_FOUND` | Check the placement code and the application scopes: a placement is unknown if the code is specified incorrectly or the application has not been granted the tool scope ||
 || An empty frame in place of the widget | Check that the URL from `HANDLER` opens from an external network and returns a page. If the URL opens in a browser but not in a frame, the application server prohibits embedding with the `X-Frame-Options` or `Content-Security-Policy` headers, see the [{#T}](../../local-integrations/site-does-not-allow-connection.md) article ||
@@ -198,6 +226,17 @@ Handlers are removed together with the application, there is no need to remove t
 || A repeated registration returns `ERROR_PLACEMENT_MAX_COUNT` | The `REST_APP_URI` and `PAGE_BACKGROUND_WORKER` placements are registered in a single instance ||
 || The call returns `WRONG_AUTH_TYPE` | Call the method from an application, it is not available with a webhook ||
 |#
+
+The error is returned in the `error` and `error_description` fields. The `placement.bind` response when called via a webhook:
+
+```json
+{
+    "error": "WRONG_AUTH_TYPE",
+    "error_description": "Current authorization type is denied for this method Application context required"
+}
+```
+
+All error codes and HTTP statuses are described in the [Error Handling](./placement-bind.md#error-handling) section of the `placement.bind` method.
 
 ## Continue Learning
 

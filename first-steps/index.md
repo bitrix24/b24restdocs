@@ -17,11 +17,11 @@ To get started with the REST API, follow three steps:
 
 1. [Get Access to the REST API](#access)
 2. [Make Your First Request](#first-call) and check the Bitrix24 response
-3. [Choose the Next Path](#how-to-choose-a-path) for your task
+3. [Choose the Next Path](#route) for your task
 
 ## Access to the REST API {#access}
 
-In Bitrix24 Cloud, the first request on this page requires a Vibe+ plan or a trial. To enable either, see [How to Access the REST API](./access-to-rest-api.md). In the self-hosted version, inbound webhooks do not require a Market subscription. The same article explains how partners developing mass-market applications can get an NFR key, which enables the REST API in a test Bitrix24 environment.
+In Bitrix24 Cloud, calling methods via webhooks and local applications requires REST API access: a Vibe+ plan or a trial. To enable either, see [How to Access the REST API](./access-to-rest-api.md). In the self-hosted version, inbound webhooks do not require a Market subscription. The same article explains how partners developing mass-market applications can get an NFR key, which enables the REST API in a test Bitrix24 environment.
 
 Once you have access, go to the [Your First API Request](#first-call) section.
 
@@ -36,6 +36,18 @@ Copy your webhook URL: it already contains the Bitrix24 address, the user ID, an
 ```text
 https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/profile.json
 ```
+
+The same request from the command line via cURL:
+
+```bash
+curl -X POST \
+-H "Content-Type: application/json" \
+-H "Accept: application/json" \
+-d '{}' \
+https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/profile
+```
+
+JavaScript, PHP, and Python examples are on the [profile](../api-reference/common/users/profile.md) method page.
 
 After the check, delete this address from your browser history: it contains the secret webhook code. Do not publish the code in repositories, on web pages, or in logs.
 
@@ -54,7 +66,7 @@ The `result` field contains the data returned by the method, and the `time` fiel
 }
 ```
 
-This response means the webhook works. Next, call methods for your task, for example [crm.item.add](../api-reference/crm/universal/crm-item-add.md) to create a deal. This method requires the `crm` scope; the scopes required by other methods are listed on their pages.
+This response means the webhook works. Next, call methods for your task, for example [crm.item.add](../api-reference/crm/universal/crm-item-add.md) with `entityTypeId: 2` to create a deal. This method requires the `crm` scope; the scopes required by other methods are listed on their pages.
 
 If the response contains the `error` and `error_description` fields instead of `result`, the request failed. For example, if the URL contains an error in the secret webhook code or the user ID, Bitrix24 returns:
 
@@ -67,7 +79,7 @@ If the response contains the `error` and `error_description` fields instead of `
 
 In this case, check the user ID and secret code against the webhook URL in Bitrix24. For other errors, see [Error Codes](../error-codes.md).
 
-## How to Choose a Path
+## How to Choose a Path {#route}
 
 After your first request, choose what to do next:
 
@@ -92,9 +104,7 @@ The [Configuring and Using the REST API](../settings/index.md) section answers q
 
 ### What to Prepare Before You Start
 
-Choose a [connection method](#local-integrations): an inbound webhook or an application. In its settings, specify the required [scopes](../api-reference/scopes/permissions.md), for example `crm` to work with the CRM. A scope does not extend user permissions: if the user cannot see other employees' deals, an integration acting on their behalf cannot see them either.
-
-The secret webhook code, tokens, and application keys must not end up in public repositories, on web pages, or in logs.
+Choose a [connection method](#local-integrations): an inbound webhook or an application. In its settings, specify the required [scopes](../api-reference/scopes/permissions.md), for example `crm` to work with the CRM. A scope does not extend user permissions: if the user cannot see other employees' deals, an integration acting on their behalf cannot see them either. Store application tokens and keys the same way as the secret webhook code: do not publish them in repositories, on web pages, or in logs.
 
 In Bitrix24 Cloud, take the [REST API limits](../settings/performance/limits.md) into account: if you send requests too often, Bitrix24 temporarily rejects them. In the self-hosted version, the load is configured on the server side.
 

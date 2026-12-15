@@ -9,13 +9,18 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-You can access the Bitrix24 REST API in three ways:
+To call methods via webhooks and local applications in Bitrix24 Cloud, REST API access must be enabled: a Vibe+ plan or the trial. This article describes how to enable access and what affects request execution afterwards. Creating a webhook and calling your first method are described in [{#T}](./first-rest-api-call.md).
 
-- choose a Vibe+ plan for ongoing work with the REST API
-- enable the 15-day trial to test the REST API before purchasing
-- request an NFR key if you are developing mass-market applications for the Bitrix24 Market
+Choose how to get access:
 
-## Permanent Access
+#|
+|| **Method** | **When to use** ||
+|| [Vibe+ plan](#permanent) | Ongoing work with the REST API on a paid plan ||
+|| [15-day trial](#trial) | You need to test the REST API before purchasing a plan ||
+|| [NFR key](#nfr) | You are developing mass-market applications for the Bitrix24 Market ||
+|#
+
+## Permanent Access {#permanent}
 
 For ongoing REST API access in Bitrix24 Cloud, choose a paid plan in the Vibe+ lineup. The Essentials lineup does not include REST API access. If you already have a paid subscription, your existing REST API access may continue during the transition period; the end date depends on your subscription terms.
 
@@ -32,7 +37,7 @@ For ongoing REST API access in Bitrix24 Cloud, choose a paid plan in the Vibe+ l
 
 {% endnote %}
 
-## Trial Access
+## Trial Access {#trial}
 
 You can activate a free 15-day trial of the Professional Vibe+ plan. It includes REST API access for testing and development. The trial can be activated only once; it does not pause an existing commercial subscription.
 
@@ -54,13 +59,13 @@ In the Bitrix24 Self-Hosted version, you can only activate the Market trial peri
 
 {% endnote %}
 
-## Access for Technology Partners
+## Access for Technology Partners {#nfr}
 
 If you are developing mass-market applications to be listed in the Bitrix24 Market, request a special NFR key for a test Bitrix24 environment with REST API access.
 
 To obtain an NFR key:
 
-1. Register as a technology partner. Fill out the application form on the [Developer's area website](https://vendors.bitrix24.com/technology-partnership/) and click the Become a Partner button.
+1. Register as a technology partner. Fill out the application form on the [Developer's area website](https://vendors.bitrix24.com/technology-partnership/) and click the *Become a Partner* button.
 2. After gaining access to the Developer's area, submit an NFR key request via the internal Helpdesk chat.
 
 {% note tip "" %}
@@ -72,17 +77,17 @@ To obtain an NFR key:
 
 ## Factors Affecting Request Execution
 
-After activating access, the request result depends on user permissions, `scope`, and Bitrix24 network settings.
+After activating access, the request result depends on user permissions, scopes, and Bitrix24 network settings.
 
 ### User Permissions
 
 The REST API executes requests on behalf of the user who sends them. The API does not extend access permissions: through the API, you can only perform actions that the user can perform within the interface. For example, if a user cannot see a task in the task list, they will not be able to retrieve it via a REST API method.
 
-To obtain maximum access, use an `administrator` account.
+An administrator can see all Bitrix24 data, so a webhook or an application acting on their behalf gets access to all data. For an integration, use the account of a user with the permissions the task requires, not the maximum ones.
 
 ### Restrictions via Scopes
 
-Permissions to execute REST API methods are additionally regulated via `scope`. Bitrix24 scopes determine which methods an application or webhook can access. If a user has access to the data, but the application or webhook does not have the necessary `scope`, the method will not execute.
+Permissions to execute REST API methods are additionally regulated by scopes (`scope`). Bitrix24 scopes determine which methods an application or webhook can access. If a user has access to the data, but the application or webhook does not have the necessary scope, the method will not execute.
 
 {% note tip "" %}
 
@@ -104,8 +109,6 @@ In the self-hosted version of Bitrix24, the necessary network connections must b
 
 Once REST API access is active on your plan or during the trial, you can proceed to making your first request to the REST API.
 
-{% note tip "" %}
+To check access, create an inbound webhook and call the [profile](../api-reference/common/users/profile.md) method: it works without parameters and does not require a separate scope. If access is enabled, the response contains the `result` field with the user data. How to create a webhook and make a request is described in [{#T}](./first-rest-api-call.md).
 
-- [How to Make Your First API Request](./first-rest-api-call.md)
-
-{% endnote %}
+If there is no access, the request returns the `ACCESS_DENIED` error with the `401` status and the description `REST is available only by subscription.` Check that your Vibe+ plan or trial is active. Other errors are described in [{#T}](../error-codes.md).
