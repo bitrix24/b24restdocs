@@ -56,7 +56,7 @@ To allow an external system to report the order status, configure transport requ
 
 ### Delivery Service Handlers
 
-> Scope: [`sale`](../../scopes/permissions.md)
+> Scope: [`delivery`](../../scopes/permissions.md)
 >
 > Who can execute methods: administrator
 
@@ -70,7 +70,7 @@ To allow an external system to report the order status, configure transport requ
 
 ### Delivery Services
 
-> Scope: [`sale`](../../scopes/permissions.md)
+> Scope: [`delivery`](../../scopes/permissions.md)
 >
 > Who can execute methods: administrator
 

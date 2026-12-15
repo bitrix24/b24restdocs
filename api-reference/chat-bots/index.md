@@ -1,4 +1,4 @@
-# Automation Rule Platform: Overview of the Section
+# Bot Platform: Overview of the Section
 
 {% note tip "" %}
 
@@ -28,7 +28,7 @@ Chatbots can:
 
 [Chatbots 2.0](./chat-bots-v2/index.md) is the main section for new development. It includes:
 
-- the Automation Rule platform `imbot.v2` for registering and managing bots
+- the bot platform `imbot.v2` for registering and managing bots
 - the `im.v2` methods for reading events and working with a chat on behalf of a user, without registering a bot
 - new methods for working with chats, messages, files, commands, and the interface
 

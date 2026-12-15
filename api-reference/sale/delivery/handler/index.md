@@ -36,7 +36,7 @@ When creating a delivery service handler, specify the URLs:
 
 ## Overview of Methods {#all-methods}
 
-> Scope: [`sale`](../../../scopes/permissions.md)
+> Scope: [`delivery`](../../../scopes/permissions.md)
 >
 > Who can perform the methods: administrator
 
