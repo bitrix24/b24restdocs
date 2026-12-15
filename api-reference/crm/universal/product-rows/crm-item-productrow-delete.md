@@ -284,6 +284,7 @@ HTTP status: **400**
 || `ENTITY_TYPE_NOT_SUPPORTED` | This type of CRM object does not support product rows ||
 || `ACCESS_DENIED` | The user has no permission to modify the CRM object that the product row belongs to ||
 || `NOT_FOUND` | Product row not found. The same error is returned when an already deleted row is deleted again ||
+|| `CRM_ORDER_DEAL_NEGATIVE_DEAL_TOTAL` | `The total of a deal with a linked order cannot be less than zero. Change the products` — an order is linked to the deal, and deleting the row would make the deal total less than zero, for example if a row with a negative price remains ||
 || `100` | Required parameters not provided ||
 || `0` | Other errors (e.g., fatal errors) ||
 |#

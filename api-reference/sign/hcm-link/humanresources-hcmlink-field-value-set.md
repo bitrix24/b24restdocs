@@ -35,7 +35,9 @@ You can get the CRM company ID using [crm.item.list](../../crm/universal/crm-ite
 || **job**
 [`object`](../../data-types.md) | Data for updating the synchronization job [(detailed description)](#job).
 
-Pass the parameter if the method is executed in response to the `OnHumanResourcesHcmLinkFieldValueRequested`, `OnHumanResourcesHcmLinkPinRequested`, or `OnHumanResourcesHcmLinkSalaryVacationRequested` event. The job ID is passed in the event in the `jobId` field ||
+Pass the parameter if the method is executed in response to the `OnHumanResourcesHcmLinkFieldValueRequested`, `OnHumanResourcesHcmLinkPinRequested`, or `OnHumanResourcesHcmLinkSalaryVacationRequested` event. The job ID is passed in the event in the `jobId` field.
+
+For a payroll or vacation balance request job, the first response is retained: a repeated call with the same job does not replace it ||
 |#
 
 ### data Array Element {#data}
@@ -442,6 +444,8 @@ HTTP status: **200**, **403**
 || `-` | Item #... does not match PIN request job '...' | The value does not match the PIN request job ||
 || `-` | Item #... does not match salary/vacation request job '...' | The value does not match the payroll or vacation balance request job ||
 || `-` | Job '...' result is incomplete | The `DONE` status was passed for the job, but the response does not contain all requested values ||
+|| `-` | Payroll job is no longer active | The PIN, payroll, or vacation balance request job is no longer active: it was canceled or has expired. The method returns the same error if the `CANCELED` status is passed for a completed payroll or vacation balance request job. The values are not stored ||
+|| `-` | Job '...' result exceeds the storage limit | The payroll slip does not fit into the job storage even after compression. The values are not stored ||
 || `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
 || `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
 |#

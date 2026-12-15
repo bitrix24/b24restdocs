@@ -277,6 +277,7 @@ HTTP status: **400**
 || `1008` | `Resource not found` | Resource with such `id` not found ||
 || `1008` | `The resource can not be deleted. There are future bookings with that resource.` | The resource has future bookings ||
 || `1008` | `Failed removing resource` | The resource could not be removed ||
+|| `1063` | `Failed locking resource schedule for writing` | Another request is changing the resource schedule at this moment. Retry the call later ||
 || `0` | `Booking tool is disabled. Please contact your administrator.` | The Booking tool is disabled in the Bitrix24 settings ||
 |#
 

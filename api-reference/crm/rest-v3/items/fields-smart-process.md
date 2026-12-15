@@ -152,6 +152,18 @@ Available if stages are enabled in the type settings: `isStagesEnabled` ||
 Read-only. Requested in `select`.
 
 Available if stages are enabled in the type settings: `isStagesEnabled` ||
+|| **previousStageId**
+[`string`](../../../data-types.md) | Identifier of the stage the item was at before the current one, for example, `DT174_3:NEW`. If the stage has not changed — an empty string.
+
+Read-only. Can be filtered and sorted.
+
+Available if stages are enabled in the type settings: `isStagesEnabled` ||
+|| **previousStage**
+[```object | null```](#stage) | Previous stage. An object of type [stage](#stage). If the stage has not changed — `null`.
+
+Read-only. Requested in `select`.
+
+Available if stages are enabled in the type settings: `isStagesEnabled` ||
 || **movedTime**
 [`datetime`](../../../data-types.md) | Date and time of the last stage change.
 
@@ -299,6 +311,12 @@ Available if the source field is enabled in the type settings: `isSourceEnabled`
 Can be edited, filtered, and sorted.
 
 Available if product linking is enabled in the type settings: `isLinkWithProductsEnabled` ||
+|| **opportunityInReportCurrency**
+[```double | null```](../../../data-types.md) | Item amount in the accounting currency. If the user is not allowed to view amounts at the item stage — `null`. The total amount across several items is calculated by the [crm.smartprocess&lt;entityTypeId&gt;.aggregate](./crm-entity-aggregate-rest-v3.md) method.
+
+Read-only. Can be filtered and sorted.
+
+Available if stages `isStagesEnabled` and product linking `isLinkWithProductsEnabled` are enabled in the type settings ||
 || **taxValue**
 [`double`](../../../data-types.md) | Tax amount. Calculated from the product rows.
 
@@ -424,7 +442,7 @@ Fields `contact`, `contacts`, `company`, `myCompany`, `related<type code>`.
 
 ### Stage Object {#stage}
 
-Field `stage`.
+Fields `stage` and `previousStage`.
 
 #|
 || **Name**

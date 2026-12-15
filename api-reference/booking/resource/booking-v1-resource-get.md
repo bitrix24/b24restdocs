@@ -90,6 +90,8 @@ Can be obtained from the methods [booking.v1.resource.add](./booking-v1-resource
         name: string | null,
         reminderNotificationDelay: number | null,
         senderCode: string,
+        skuIds: number[] | null,
+        slotSize: number,
         templateTypeConfirmation: string,
         templateTypeDelayed: string,
         templateTypeFeedback: string,
@@ -303,6 +305,8 @@ HTTP status: **200**
             "name": "Name",
             "reminderNotificationDelay": -1,
             "senderCode": "bitrix24",
+            "skuIds": null,
+            "slotSize": 60,
             "templateTypeConfirmation": "animate",
             "templateTypeDelayed": "animate",
             "templateTypeFeedback": "animate",
@@ -418,6 +422,10 @@ The value `-1` means the reminder arrives on the morning of the booking day ||
 [`string`](../../data-types.md) | Code of the service that sends messages to the client. Possible values:
 - `bitrix24` — Bitrix24 notifications
 - `ai_call` — AI agent call ||
+|| **skuIds**
+[`array`](../../data-types.md) | Identifiers of the catalog services the resource provides. `null` means no services are linked ||
+|| **slotSize**
+[`integer`](../../data-types.md) | Booking duration in minutes — the step at which Bitrix24 offers booking times in the resource schedule ||
 || **templateTypeConfirmation**
 [`string`](../../data-types.md) | Message template type for booking confirmation. Possible values:
 - `inanimate` — template for booking equipment and rooms

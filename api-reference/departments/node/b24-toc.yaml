@@ -19,6 +19,14 @@ items:
     href: humanresources-node-count.md  
   - name: Move Department  
     href: humanresources-node-move.md  
+  - name: Change Department Order  
+    href: humanresources-node-changeorder.md  
+  - name: Delete Department  
+    href: humanresources-node-delete.md  
+  - name: Get Department Settings  
+    href: humanresources-node-settings-get.md  
+  - name: Update Department Settings  
+    href: humanresources-node-settings-update.md  
   - name: Get List of Department Fields  
     href: humanresources-node-field-list.md  
   - name: Get Department Field  

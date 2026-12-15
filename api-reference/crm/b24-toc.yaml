@@ -25,6 +25,10 @@ items:
     include:
       path: rest-v3/product-rows/b24-toc.yaml
       mode: link
+  - name: Recurring Items
+    include:
+      path: rest-v3/recurring/b24-toc.yaml
+      mode: link
   - name: Requisites
     include:
       path: rest-v3/requisites/b24-toc.yaml
@@ -72,6 +76,10 @@ items:
   - name: CRM Settings
     include:
       path: rest-v3/settings/b24-toc.yaml
+      mode: link
+  - name: Document Template Numerators
+    include:
+      path: rest-v3/document-template-numerators/b24-toc.yaml
       mode: link
   - name: CRM Forms
     include:

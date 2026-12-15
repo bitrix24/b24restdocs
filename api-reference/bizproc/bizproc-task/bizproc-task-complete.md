@@ -99,6 +99,8 @@ To pass a value in a File type field, specify:
 
 More about working with files can be found in the article [{#T}](../../files/how-to-upload-files.md)
 
+If `FIELDS` is not passed as an object, for example as a string or a number, the method returns the `incorrect FIELDS` error, and the task remains incomplete
+
 ||
 |#
 
@@ -337,6 +339,7 @@ HTTP status: **400**
 || **Code** | **Error message** | **Description** ||
 || `ERROR_TASK_VALIDATION` | empty TASK_ID | `ID` of the task is not specified. ||
 || `ERROR_TASK_VALIDATION` | incorrect STATUS | An incorrect task status is specified. ||
+|| `ERROR_TASK_VALIDATION` | incorrect FIELDS | The `FIELDS` parameter is not passed as an object. Pass the task fields as an object `{"field_1": "value_1"}` ||
 || `ERROR_TASK_NOT_FOUND` | Task not found | No task found with the specified `ID`. ||
 || `ERROR_TASK_COMPLETED` | Task already completed | The task has already been completed. ||
 || `ERROR_TASK_TYPE` | Incorrect task type | Incorrect task type. This task cannot be completed via REST. ||

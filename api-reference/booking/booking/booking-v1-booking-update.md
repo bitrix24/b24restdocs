@@ -42,7 +42,24 @@ Resource IDs can be obtained using the method [booking.v1.resource.list](../reso
 [`string`](../../data-types.md) | Booking description ||
 || **datePeriod**
 [`object`](../../data-types.md#standart-types) | Object containing the booking time [(detailed description)](#datePeriod) ||
+|| **visitStatus**
+[`string`](../../data-types.md) | Visit status. Possible values:
+- `unknown` — it is unknown whether the client came
+- `visited` — the client came
+- `notVisited` — the client did not come ||
+|| **isConfirmed**
+[`string`](../../data-types.md) | Whether the booking is confirmed. Possible values:
+- `Y` — confirmed
+- `N` — not confirmed
+
+Pass the value as a string: the method does not accept `true` or other values.
+
+You can pass the field together with other fields: the method applies all changes in a single update. The exception is a change of `datePeriod`, described below ||
 |#
+
+If the request changes the `datePeriod` time, the method ignores `isConfirmed`: Bitrix24 recalculates the confirmation itself, as when a booking is rescheduled in the interface. To confirm a rescheduled booking, call the method again with only `isConfirmed`.
+
+For a group session booking — one with `groupId` set — you cannot change `visitStatus` and `isConfirmed`. You can change the time, name, and description.
 
 ### Parameter datePeriod {#datePeriod}
 
@@ -433,6 +450,10 @@ Example response if the booking overlaps another booking of a resource that has 
 || `0` | `Required fields:` | Required parameter not passed within `fields` ||
 || `100` | `Could not find value for parameter ` | Required parameter not passed ||
 || `422` | `Invalid date period` | Incorrect time period ||
+|| `422` | `Invalid value of the visitStatus field` | The value passed in `visitStatus` is not in the list ||
+|| `422` | `Invalid value of the isConfirmed field` | The value passed in `isConfirmed` is not the string `Y` or `N` ||
+|| `GROUP_BOOKING_VISIT_REQUIRES_GROUP_API` | `Group booking visits require the group booking API` | `visitStatus` is passed for a group session booking ||
+|| `1019` | `Failed updating booking` | `isConfirmed` is passed and changes the confirmation of a group session booking. Passing the current value does not cause the error ||
 || `1026` | `The “Room 1” resource is already booked for this time. Select a different time.` | The booking overlaps another booking of a resource that has overbooking disabled. The message is returned in the user's language and includes the resource name ||
 || `1026` | `Booking intersects with existing bookings: 15, 16` | The booking overlaps existing bookings: the resource already has two bookings for this time, or overbooking is not available on the plan. The message includes the IDs of the overlapping bookings ||
 |#

@@ -279,6 +279,10 @@ Can be edited and filtered, cannot be sorted ||
 [`double`](../../../data-types.md) | Lead amount, not less than `0`. The way the amount is calculated is set by the `isManualOpportunity` field.
 
 Can be edited, filtered, and sorted ||
+|| **opportunityInReportCurrency**
+[```double | null```](../../../data-types.md) | Lead amount in the accounting currency. If the user is not allowed to view amounts at the lead stage — `null`. The total amount across several leads is calculated by the [crm.lead.aggregate](./crm-entity-aggregate-rest-v3.md) method.
+
+Read-only. Can be filtered and sorted ||
 || **taxValue**
 [`double`](../../../data-types.md) | Tax amount.
 

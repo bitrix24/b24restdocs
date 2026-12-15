@@ -77,13 +77,17 @@ Pass the value as a string. Values of other types, such as `true`, are ignored b
 [`integer`](../../data-types.md) \| [`array`](../../data-types.md) | Resource type identifier or an array of identifiers. For an array, the method returns the resources of all listed types.
 
 The list of available types can be retrieved using the [booking.v1.resourceType.list](./resource-type/booking-v1-resourcetype-list.md) method ||
+|| **skuId**
+[`integer`](../../data-types.md) \| [`array`](../../data-types.md) | Catalog service identifier or an array of identifiers, no more than 50. For an array, the method returns the resources that provide every listed service.
+
+Service identifiers are returned by the [catalog.product.service.list](../../catalog/product/service/catalog-product-service-list.md) method ||
 || **name**
 [`string`](../../data-types.md) | Resource name. The method searches for an exact match ||
 || **description**
 [`string`](../../data-types.md) | Resource description. The method searches for an exact match ||
 |#
 
-The method does not support comparison operators, such as `%name` or `>id`. The other filter fields accept a single value.
+The method does not support comparison operators, such as `%name` or `>id`. Only the `typeId` and `skuId` fields accept an array, the other filter fields accept a single value.
 
 ### Order Parameters {#order}
 
@@ -428,6 +432,8 @@ HTTP status: **200**
                 "isReminderNotificationOn": "Y",
                 "name": "Sedan 1",
                 "reminderNotificationDelay": -1,
+                "skuIds": null,
+                "slotSize": 60,
                 "templateTypeConfirmation": "inanimate",
                 "templateTypeDelayed": "inanimate",
                 "templateTypeFeedback": "inanimate",
@@ -458,6 +464,8 @@ HTTP status: **200**
                 "isReminderNotificationOn": "Y",
                 "name": "Sedan 2",
                 "reminderNotificationDelay": -1,
+                "skuIds": null,
+                "slotSize": 60,
                 "templateTypeConfirmation": "inanimate",
                 "templateTypeDelayed": "inanimate",
                 "templateTypeFeedback": "inanimate",
@@ -578,6 +586,10 @@ The value `-1` means the reminder arrives on the morning of the booking day ||
 [`string`](../../data-types.md) | Code of the service that sends messages to the client. Possible values:
 - `bitrix24` — Bitrix24 notifications
 - `ai_call` — AI agent call ||
+|| **skuIds**
+[`array`](../../data-types.md) | Identifiers of the catalog services the resource provides. `null` means no services are linked ||
+|| **slotSize**
+[`integer`](../../data-types.md) | Booking duration in minutes — the step at which Bitrix24 offers booking times in the resource schedule ||
 || **templateTypeConfirmation**
 [`string`](../../data-types.md) | Message template type for booking confirmation. Possible values:
 - `inanimate` — template for booking equipment and rooms
@@ -632,6 +644,7 @@ HTTP status: **400**
 || `100` | `Invalid value {value} to match with parameter {order}. Should be value of type array.` | The `order` parameter is not an object ||
 || `100` | `Invalid value {value} to match with parameter {filter}. Should be value of type array.` | The `filter` parameter is not an object ||
 || `100` | `Invalid order "XXX"` | A sort direction other than `asc` or `desc` is passed in the `order` parameter ||
+|| `422` | `Invalid value of the skuId field` | More than 50 identifiers are passed in the `skuId` filter ||
 || `0` | `Booking tool is disabled. Please contact your administrator.` | The Booking tool is disabled in the Bitrix24 settings ||
 |#
 

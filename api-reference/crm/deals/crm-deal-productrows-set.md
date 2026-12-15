@@ -537,6 +537,7 @@ HTTP Status: **400**
 || Discount Sum (`DISCOUNT_SUM`) is required if Monetary Discount Type (`DISCOUNT_TYPE_ID`) is defined | `DISCOUNT_TYPE_ID = 1` was passed without `DISCOUNT_SUM` ||
 || The value of "Tax" is incorrect | `TAX_RATE` contains a rate that is not among the catalog VAT rates ||
 || Could not reserve Test product: the warehouse no longer exists. Select another warehouse | `STORE_ID` contains the ID of a warehouse that does not exist. The error text lists the product names. If there are several products, the text reads "Could not reserve … : the warehouse does not exist. Please select a different warehouse" ||
+|| The total of a deal with a linked order cannot be less than zero. Change the products | An order is linked to the deal, and the total of the passed rows is less than zero, for example because of a row with a negative price. The error code is `ERROR_CORE`. The deal products are not changed ||
 |#
 
 {% include [system errors](./../../../_includes/system-errors.md) %}

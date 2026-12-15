@@ -303,6 +303,10 @@ Can be edited and filtered, cannot be sorted ||
 [`double`](../../../data-types.md) | Deal amount, not less than `0`. The way the amount is calculated is set by the `isManualOpportunity` field.
 
 Can be edited, filtered, and sorted ||
+|| **opportunityInReportCurrency**
+[```double | null```](../../../data-types.md) | Deal amount in the accounting currency: for example, for a deal of 1,000 USD with the accounting currency EUR, the field contains the amount in euros. If the user is not allowed to view amounts at the deal stage — `null`. The total and average amount across several deals are calculated by the [crm.deal.aggregate](./crm-entity-aggregate-rest-v3.md) method.
+
+Read-only. Can be filtered and sorted ||
 || **taxValue**
 [`double`](../../../data-types.md) | Tax amount. Calculated from the product rows.
 

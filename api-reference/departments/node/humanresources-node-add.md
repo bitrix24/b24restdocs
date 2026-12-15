@@ -109,7 +109,9 @@ Default: `false` ||
 
 Collaboration identifiers can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md) method. ||
 || **settings**
-[`object`](../../data-types.md) | Additional settings for the department or team. [Description of the object structure](#settings) ||
+[`object`](../../data-types.md) | Additional settings for the department or team. [Description of the object structure](#settings).
+
+It is more reliable to set department or team settings using the [humanresources.node.settings.update](./humanresources-node-settings-update.md) method: it validates roles and returns an error if a value is not suitable ||
 |#
 
 ### Parameter userIds {#userids}
@@ -133,11 +135,13 @@ Collaboration identifiers can be obtained using the [socialnetwork.api.workgroup
 
 ### Parameter settings {#settings}
 
+The object accepts only two keys — `BUSINESS_PROC_AUTHORITY` and `REPORTS_AUTHORITY`. Other keys, such as `AI_REPORTS` or `AUTO_CHECKIN`, cause the `Invalid setting type.` error, and the department or team is not created.
+
 #|
 || **Name**
 `type` | **Description** ||
 || **BUSINESS_PROC_AUTHORITY**
-[`array`](../../data-types.md) | Roles allowed to work with the department or team workflows.
+[`array`](../../data-types.md) | Roles that approve workflow results of the department or team.
 
 Possible values:
 
@@ -149,7 +153,7 @@ Possible values:
 - `TEAM_DEPUTY` — deputy team leader
 - `TEAM_EMPLOYEE` — team member ||
 || **REPORTS_AUTHORITY**
-[`array`](../../data-types.md) | Roles allowed to work with the department or team reports.
+[`array`](../../data-types.md) | Roles that receive work reports from employees of the department or team.
 
 Possible values:
 
@@ -656,6 +660,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 `parentId` | Required field `#FIELD#` is not specified | Add the specified field to the request body ||
 || `#FIELD#` | Field `#FIELD#` requires data type `#TYPE#` for this request | Ensure the value passed is of the correct type ||
 || `type` | An invalid value for the structure element type was provided | Use `DEPARTMENT` for a department or `TEAM` for a team ||
+|| `settings` | Invalid setting type. | Pass only the `BUSINESS_PROC_AUTHORITY` and `REPORTS_AUTHORITY` keys in `settings` ||
 || `-` | Default company structure not found | Ensure the company structure is created and accessible ||
 |#
 

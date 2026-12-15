@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Activities are calls, meetings, emails, tasks, and other actions employees perform with a client. An activity is bound to one or more CRM items and is shown in their cards. REST 3.0 methods read activities, complete and reopen them, delete them, change their bindings to items, and work with CRM emails: read the text and the thread, send an email and a reply. Separate methods read an item's telephony calls and Open Channel chats together with call and session data, and send and read an item's SMS messages.
+Activities are calls, meetings, emails, tasks, and other actions employees perform with a client. An activity is bound to one or more CRM items and is shown in their cards. REST 3.0 methods read activities, complete and reopen them, delete them, and change their bindings to items. Separate methods create and update universal To-do activities and return the activity counters above the item list. Methods for CRM emails read the text and the thread, send an email and a reply. Separate methods read an item's telephony calls and Open Channel chats together with call and session data, and send and read an item's SMS messages.
 
 > Quick navigation: [all methods](#all-methods)
 >
@@ -17,7 +17,7 @@ Activities are calls, meetings, emails, tasks, and other actions employees perfo
 
 {% note warning "" %}
 
-REST 3.0 methods create only emails and SMS messages: an email is sent by [crm.&lt;type&gt;.activity.email.send](./crm-entity-activity-email-send-rest-v3.md), an SMS by [crm.&lt;type&gt;.activity.sms.send](./crm-entity-activity-sms-send-rest-v3.md) and [crm.&lt;type&gt;.activity.sms.add](./crm-entity-activity-sms-add-rest-v3.md). REST 3.0 methods cannot update activities. For activities of other types, use the previous version methods: [crm.activity.todo.add](../../timeline/activities/todo/crm-activity-todo-add.md) for a universal activity and [crm.activity.add](../../timeline/activities/activity-base/crm-activity-add.md) for the rest.
+REST 3.0 methods create universal To-do activities, emails, and SMS messages: a To-do activity is created by [crm.&lt;type&gt;.activity.todo.add](./crm-entity-activity-todo-add-rest-v3.md), an email is sent by [crm.&lt;type&gt;.activity.email.send](./crm-entity-activity-email-send-rest-v3.md), an SMS by [crm.&lt;type&gt;.activity.sms.send](./crm-entity-activity-sms-send-rest-v3.md) and [crm.&lt;type&gt;.activity.sms.add](./crm-entity-activity-sms-add-rest-v3.md). In REST 3.0, only a To-do activity can be updated, with the [crm.&lt;type&gt;.activity.todo.update](./crm-entity-activity-todo-update-rest-v3.md) method. For activities of other types, use the previous version method [crm.activity.add](../../timeline/activities/activity-base/crm-activity-add.md).
 
 {% endnote %}
 
@@ -57,6 +57,10 @@ An activity is linked to CRM items, employees, mail, SMS, telephony, and Open Ch
 
 **Mail.** CRM emails are activities with `providerId` equal to `CRM_EMAIL`. An email is returned by [crm.activity.email.get](./crm-activity-email-get-rest-v3.md), the conversation by [crm.activity.email.getthread](./crm-activity-email-get-thread-rest-v3.md), and a reply is sent by [crm.activity.email.reply](./crm-activity-email-reply-rest-v3.md). The legacy [crm.activity.mail.reply](./crm-activity-mail-reply-rest-v3.md) method also replies to an email, but its development has been halted. You can retrieve and send an email on behalf of an item with the `crm.<type>.activity.email.*` methods.
 
+**To-do activities.** Universal To-do activities are activities with `providerId` equal to `CRM_TODO`. In addition to activity fields, they have a card color, reminders, clients, an address, a link, and a calendar event. The [crm.&lt;type&gt;.activity.todo.add](./crm-entity-activity-todo-add-rest-v3.md), [update](./crm-entity-activity-todo-update-rest-v3.md), [get](./crm-entity-activity-todo-get-rest-v3.md), and [list](./crm-entity-activity-todo-list-rest-v3.md) methods create, update, and return these activities. Estimates, CRM documents, my company, and B2E documents have no To-do activity methods.
+
+**Activity counters.** The [crm.&lt;type&gt;.activitycounter.list](./crm-entity-activity-counter-list-rest-v3.md) method returns the counters above the item list: how many incoming, planned, and other activities the user has.
+
 **SMS.** SMS messages are activities with `providerId` equal to `CRM_SMS`. Channels, sender numbers, and recipient numbers for an item are returned by the [crm.&lt;type&gt;.activity.sms.sendconfig](./crm-entity-activity-sms-send-config-rest-v3.md) method. The [crm.&lt;type&gt;.activity.sms.send](./crm-entity-activity-sms-send-rest-v3.md) method sends a message through the selected channel and saves it as an activity, while [crm.&lt;type&gt;.activity.sms.add](./crm-entity-activity-sms-add-rest-v3.md) only saves as an activity an SMS sent by other means. The [crm.&lt;type&gt;.activity.sms.get](./crm-entity-activity-sms-get-rest-v3.md) and [crm.&lt;type&gt;.activity.sms.list](./crm-entity-activity-sms-list-rest-v3.md) methods return SMS messages with the channel, sender, and delivery status. My company and B2E documents have no SMS methods.
 
 **Telephony.** Calls are activities with `providerId` equal to `VOXIMPLANT_CALL`. In addition to activity fields, the [crm.&lt;type&gt;.activity.call.get](./crm-entity-activity-call-get-rest-v3.md) and [crm.&lt;type&gt;.activity.call.list](./crm-entity-activity-call-list-rest-v3.md) methods return the call direction, duration, outcome, recording, comment, rating, line, and number. The methods are read-only. My company and B2E documents do not have them.
@@ -65,7 +69,7 @@ An activity is linked to CRM items, employees, mail, SMS, telephony, and Open Ch
 
 ## Activity Fields {#fields}
 
-The `get` and `list` methods without `select` return all fields from the table. To retrieve some of the fields, list them in `select`. The fields are read-only: REST 3.0 methods do not change activity fields.
+The `get` and `list` methods without `select` return all fields from the table. To retrieve some of the fields, list them in `select`. The fields in the table are read-only: the read, complete, and binding methods do not change them. To-do activity fields are changed by the [crm.&lt;type&gt;.activity.todo.update](./crm-entity-activity-todo-update-rest-v3.md) method; they are described on the page of the [crm.&lt;type&gt;.activity.todo.get](./crm-entity-activity-todo-get-rest-v3.md#item) method.
 
 #|
 || **Field**
@@ -133,7 +137,7 @@ Empty `bindings`, `communications`, and `files` are returned as an empty array `
 
 To find activities without a deadline, use the `["deadlineTime","=",null]` condition. When sorting by `deadlineTime`, activities without a deadline may appear both at the beginning and at the end of the list.
 
-The descriptions of fields with the `filterable` and `sortable` attributes are returned by the `crm.<type>.activity.field.list` and `crm.<type>.activity.field.get` methods, and for methods without a type, by `crm.activity.field.list` and `crm.activity.field.get`. They work like the other REST 3.0 field methods: `field.list` accepts `select` with a list of attributes, and `field.get` also accepts `name` with the field name, for example, `{"name":"deadlineTime"}`. The binding field descriptions are returned by `crm.activity.binding.field.list` and `crm.activity.binding.field.get`.
+The descriptions of fields with the `filterable` and `sortable` attributes are returned by the `crm.<type>.activity.field.list` and `crm.<type>.activity.field.get` methods, and for methods without a type, by `crm.activity.field.list` and `crm.activity.field.get`. They work like the other REST 3.0 field methods: `field.list` accepts `select` with a list of attributes, and `field.get` also accepts `name` with the field name, for example, `{"name":"deadlineTime"}`. The binding field descriptions are returned by `crm.activity.binding.field.list` and `crm.activity.binding.field.get`, the To-do activity field descriptions by `crm.<type>.activity.todo.field.list` and `crm.<type>.activity.todo.field.get`, and the counter field descriptions by `crm.<type>.activitycounter.field.list` and `crm.<type>.activitycounter.field.get`.
 
 ## Overview of Methods {#all-methods}
 
@@ -152,6 +156,27 @@ The descriptions of fields with the `filterable` and `sortable` attributes are r
 || [crm.&lt;type&gt;.activity.uncomplete](./crm-entity-activity-uncomplete-rest-v3.md) | Reopens an activity ||
 || `crm.<type>.activity.field.list` | Returns the description of activity fields ||
 || `crm.<type>.activity.field.get` | Returns the description of an activity field by name ||
+|#
+
+### Item To-do Activities
+
+#|
+|| **Method** | **Description** ||
+|| [crm.&lt;type&gt;.activity.todo.add](./crm-entity-activity-todo-add-rest-v3.md) | Creates a To-do activity in an item ||
+|| [crm.&lt;type&gt;.activity.todo.update](./crm-entity-activity-todo-update-rest-v3.md) | Updates an incomplete To-do activity ||
+|| [crm.&lt;type&gt;.activity.todo.get](./crm-entity-activity-todo-get-rest-v3.md) | Returns a To-do activity with its color, reminders, and calendar event ||
+|| [crm.&lt;type&gt;.activity.todo.list](./crm-entity-activity-todo-list-rest-v3.md) | Returns the To-do activities of a single item ||
+|| `crm.<type>.activity.todo.field.list` | Returns the description of To-do activity fields ||
+|| `crm.<type>.activity.todo.field.get` | Returns the description of a To-do activity field by name ||
+|#
+
+### Activity Counters
+
+#|
+|| **Method** | **Description** ||
+|| [crm.&lt;type&gt;.activitycounter.list](./crm-entity-activity-counter-list-rest-v3.md) | Returns the current user's activity counters above the item list ||
+|| `crm.<type>.activitycounter.field.list` | Returns the description of counter fields ||
+|| `crm.<type>.activitycounter.field.get` | Returns the description of a counter field by name ||
 |#
 
 ### Item Calls and Open Channel Chats

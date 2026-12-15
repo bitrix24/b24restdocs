@@ -15,6 +15,20 @@ items:
         href: crm-entity-activity-complete-rest-v3.md
       - name: Reopen an Activity
         href: crm-entity-activity-uncomplete-rest-v3.md
+  - name: Item To-do Activities
+    items:
+      - name: Create a To-do Activity
+        href: crm-entity-activity-todo-add-rest-v3.md
+      - name: Update a To-do Activity
+        href: crm-entity-activity-todo-update-rest-v3.md
+      - name: Get a To-do Activity
+        href: crm-entity-activity-todo-get-rest-v3.md
+      - name: Get a List of Item To-do Activities
+        href: crm-entity-activity-todo-list-rest-v3.md
+  - name: Activity Counters
+    items:
+      - name: Get Activity Counters
+        href: crm-entity-activity-counter-list-rest-v3.md
   - name: Item Calls
     items:
       - name: Get a Call

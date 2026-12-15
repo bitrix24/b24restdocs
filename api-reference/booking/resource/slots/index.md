@@ -20,7 +20,7 @@ Slots are time intervals during which a resource can be reserved.
 1. Retrieve the resource `id` using [booking.v1.resource.list](../booking-v1-resource-list.md)
 2. Set the resource slots using [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md)
 3. Check the slot settings using [booking.v1.resource.slots.list](./booking-v1-resource-slots-list.md)
-4. Delete the slot settings using [booking.v1.resource.slots.unset](./booking-v1-resource-slots-unset.md) if the resource no longer needs to be bookable
+4. Set a schedule for specific dates using [booking.v1.resource.dateslots.set](./booking-v1-resource-dateslots-set.md) if the resource works different hours or is closed on certain days
 
 ## Relationship with Other Objects
 
@@ -30,7 +30,7 @@ Slots are time intervals during which a resource can be reserved.
 
 ## Features of Slots
 
-A slot has five mandatory settings: the availability period `from` and `to`, the booking duration `slotSize`, the time zone `timezone`, and the days of the week `weekDays`. The first three accept and return values in minutes, counted in the specified time zone.
+A slot has four mandatory settings: the availability period `from` and `to`, the time zone `timezone`, and the days of the week `weekDays`. The `from` and `to` fields accept and return values in minutes, counted in the specified time zone. The booking duration is set by the `slotSize` resource field, which is changed by the [booking.v1.resource.update](../booking-v1-resource-update.md) method.
 
 Count the time from the start of the day, 0:00. To convert hours to minutes, use the formula `hours × 60 = minutes`. For example, 14:00 = 14 × 60 = 840 minutes.
 
@@ -38,13 +38,17 @@ Count the time from the start of the day, 0:00. To convert hours to minutes, use
 
 - `to: 1080` — time available for booking until 18:00
 
-- `slotSize: 60` — booking duration is one hour
+Slots repeat weekly on the days of the week listed in the `weekDays` field — this is the weekly template of the resource. A new resource gets a template based on the company schedule.
 
-Slots repeat weekly on the days of the week listed in the `weekDays` field. A slot has no start or end date and no exceptions.
-
-The [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method replaces the entire set of resource slots rather than adding a new slot to the existing ones.
+The [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method replaces the entire template rather than adding a new slot to the existing ones. A resource cannot be left without a template: an empty `slots` array and the [booking.v1.resource.slots.unset](./booking-v1-resource-slots-unset.md) method return error `1060`.
 
 A resource can have one or several intervals per day: morning and evening, for example. Configure each interval separately so that the client can choose only an available time slot.
+
+## Schedule for Specific Dates
+
+If a resource works differently on a particular day — a shortened day, a day off, a holiday — set a schedule for that date using the [booking.v1.resource.dateslots.set](./booking-v1-resource-dateslots-set.md) method. The schedule for a date replaces the weekly template. An empty slots array closes the day. You can retrieve such dates using the [booking.v1.resource.dateslots.list](./booking-v1-resource-dateslots-list.md) method and return a date to the weekly template using the [booking.v1.resource.dateslots.unset](./booking-v1-resource-dateslots-unset.md) method.
+
+Available time that takes into account the template, the date-specific schedule, and bookings is returned by the [booking.v1.availability.slots](../../booking-v1-availability-slots.md) method.
 
 ## Overview of Methods {#all-methods}
 
@@ -56,5 +60,8 @@ A resource can have one or several intervals per day: morning and evening, for e
 || **Method** | **Description** ||
 || [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) | Sets slots for the resource ||
 || [booking.v1.resource.slots.list](./booking-v1-resource-slots-list.md) | Retrieves slot settings for the resource ||
-|| [booking.v1.resource.slots.unset](./booking-v1-resource-slots-unset.md) | Removes slots for the resource ||
+|| [booking.v1.resource.slots.unset](./booking-v1-resource-slots-unset.md) | Does not remove slots: returns error `1060` for an existing resource ||
+|| [booking.v1.resource.dateslots.set](./booking-v1-resource-dateslots-set.md) | Sets the date-specific schedule of the resource ||
+|| [booking.v1.resource.dateslots.list](./booking-v1-resource-dateslots-list.md) | Retrieves the date-specific schedule of the resource ||
+|| [booking.v1.resource.dateslots.unset](./booking-v1-resource-dateslots-unset.md) | Removes the date-specific schedule of the resource ||
 |#

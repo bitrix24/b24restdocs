@@ -73,6 +73,7 @@ The examples retrieve the clients of entry `13`. Replace the identifier with a v
           code: string
           module: string
         }
+        visitStatus: 'unknown' | 'visited' | 'notVisited'
       }>
     }
 
@@ -261,14 +262,16 @@ HTTP status: **200**
                 "type": {
                     "code": "CONTACT",
                     "module": "crm"
-                }
+                },
+                "visitStatus": "unknown"
             },
             {
                 "id": 3063,
                 "type": {
                     "code": "COMPANY",
                     "module": "crm"
-                }
+                },
+                "visitStatus": "unknown"
             }
         ]
     },
@@ -317,6 +320,11 @@ HTTP status: **200**
 [`integer`](../../../data-types.md) | Identifier of a CRM contact or company. To retrieve its data using [crm.item.get](../../../crm/universal/crm-item-get.md), pass `entityTypeId: 3` for a contact or `entityTypeId: 4` for a company ||
 || **type**
 [`object`](../../../data-types.md) | Client type [(detailed description)](#client-type) ||
+|| **visitStatus**
+[`string`](../../../data-types.md) | Client visit status. Possible values:
+- `unknown` — it is unknown whether the client came
+- `visited` — the client came
+- `notVisited` — the client did not come ||
 |#
 
 #### type Object {#client-type}

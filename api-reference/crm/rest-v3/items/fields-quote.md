@@ -259,6 +259,10 @@ Read-only. Requested in `select` ||
 [`double`](../../../data-types.md) | Estimate amount, not less than `0`. The way the amount is calculated is set by the `isManualOpportunity` field.
 
 Can be edited, filtered, and sorted ||
+|| **opportunityInReportCurrency**
+[```double | null```](../../../data-types.md) | Estimate amount in the accounting currency. If the user is not allowed to view amounts at the estimate stage — `null`. The total amount across several estimates is calculated by the [crm.quote.aggregate](./crm-entity-aggregate-rest-v3.md) method.
+
+Read-only. Can be filtered and sorted ||
 || **taxValue**
 [`double`](../../../data-types.md) | Tax amount. Calculated from the product rows.
 

@@ -42,7 +42,16 @@ Default value is an empty string ||
 Default value is an empty string ||
 || **datePeriod***
 [`object`](../../data-types.md#standart-types) | An object containing the booking time [(detailed description)](#datePeriod) ||
+|| **visitStatus**
+[`string`](../../data-types.md) | Visit status. Possible values:
+- `unknown` — it is unknown whether the client came
+- `visited` — the client came
+- `notVisited` — the client did not come
+
+Default value is `unknown` ||
 |#
+
+The method ignores the `isConfirmed` field and creates the booking as unconfirmed. You can confirm it using the [booking.v1.booking.update](./booking-v1-booking-update.md) method.
 
 ### Parameter datePeriod {#datePeriod}
 
@@ -438,6 +447,7 @@ Example response if the booking overlaps another booking of a resource that has 
 || `0` | `Required fields:` | A required parameter inside `fields` was not provided ||
 || `100` | `Could not find value for parameter ` | A required parameter was not provided ||
 || `422` | `Invalid date period` | Incorrect time period ||
+|| `422` | `Invalid value of the visitStatus field` | The value passed in `visitStatus` is not in the list ||
 || `1026` | `The “Room 1” resource is already booked for this time. Select a different time.` | The booking overlaps another booking of a resource that has overbooking disabled. The message is returned in the user's language and includes the resource name ||
 || `1026` | `Booking intersects with existing bookings: 15, 16` | The booking overlaps existing bookings: the resource already has two bookings for this time, or overbooking is not available on the plan. The message includes the IDs of the overlapping bookings ||
 |#

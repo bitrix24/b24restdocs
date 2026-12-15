@@ -429,6 +429,7 @@ HTTP Status: **400**
 || `100` | `Invalid value {abc} to match with parameter {clients}. Should be value of type array.` | `clients` is not an array ||
 || `0` | `Required fields: id, type` | An element of `clients` is missing `id`, `type`, `type.module`, or `type.code`, or the keys are passed in uppercase. The error text lists the missing fields ||
 || `1021` | `Booking not found` | Booking with the specified `bookingId` not found ||
+|| `422` | `client not found` | The CRM contact or company is not found or the user has no read access to it. The method does not distinguish between these cases and does not change the booking clients ||
 || `1025` | `Client type not found` | `type` contains an unknown `module` and `code` pair, for example `"code": "LEAD"` ||
 |#
 

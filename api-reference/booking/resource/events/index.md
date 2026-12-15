@@ -43,6 +43,6 @@ An example of a handler code for the event is described in the article [How to T
 #|
 || **Event** | **Triggered By** ||
 || [onBookingResourceAdd](./on-booking-resource-add.md) | When a resource is created manually or by the method [booking.v1.resource.add](../booking-v1-resource-add.md) ||
-|| [onBookingResourceUpdate](./on-booking-resource-update.md) | When a resource is updated manually or by the methods [booking.v1.resource.update](../booking-v1-resource-update.md), [booking.v1.resource.slots.set](../slots/booking-v1-resource-slots-set.md), [booking.v1.resource.slots.unset](../slots/booking-v1-resource-slots-unset.md) ||
+|| [onBookingResourceUpdate](./on-booking-resource-update.md) | When a resource is updated manually or by the methods [booking.v1.resource.update](../booking-v1-resource-update.md) and [booking.v1.resource.slots.set](../slots/booking-v1-resource-slots-set.md) ||
 || [onBookingResourceDelete](./on-booking-resource-delete.md) | When a resource is deleted manually or by the method [booking.v1.resource.delete](../booking-v1-resource-delete.md) ||
 |#

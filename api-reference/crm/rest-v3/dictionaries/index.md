@@ -43,6 +43,8 @@ The directory is part of the method name: [crm.dictionary.dealtype.list](./crm-d
 || Stage groups | `stagesemantic` | No ||
 || Activity providers | `activityprovider` | No ||
 || Custom field types | `customfieldtype` | No ||
+|| Activity types for the item filter | `activitytypecode` | No ||
+|| Customer journey channels | `trackingpathchannel` | No ||
 |#
 
 The method name is written in lowercase: `crm.dictionary.dealtype.list`, not `crm.dictionary.dealType.list`.
@@ -75,6 +77,8 @@ Directories are linked to CRM items and their phones, emails, websites, and mess
 
 **Object types.** The [`entitytype`](./crm-dictionary-list-rest-v3.md#entity-types) directory stores the `entityTypeId` of system types: lead, deal, contact, company, and others. It contains no SPAs. Their `entityTypeId` is returned by the [crm.smartprocess.list](../smart-process-types/crm-smart-process-list-rest-v3.md) method.
 
+**Item filter by activities and end-to-end analytics.** The [`activitytypecode`](./crm-dictionary-list-rest-v3.md#activity-type-codes) directory contains activity types for the `activity.typeCode` condition, and the [`trackingpathchannel`](./crm-dictionary-list-rest-v3.md#tracking-path-channels) directory contains customer journey channels for the `trackingTrace.channelCode` condition. Both conditions are passed in the filter of the [crm.&lt;type&gt;.list](../items/crm-entity-list-rest-v3.md) method.
+
 **Custom fields.** The [`customfieldtype`](./crm-dictionary-list-rest-v3.md#custom-field-types) directory lists the field types that can be created with the [crm.&lt;type&gt;.field.custom.add](../fields/crm-entity-field-custom-add-rest-v3.md) method: string, number, date, money, links to CRM, and others. The type ID is passed in the `userTypeId` field.
 
 ## Methods of the Previous Version
@@ -100,7 +104,7 @@ These methods are available for the `dealtype`, `contacttype`, `companytype`, `h
 
 ### Reading
 
-These methods are available for all 16 directories. They can be called by a user with permission to view leads, deals, or other CRM objects. The `customfieldtype` directory is available to any user.
+These methods are available for all 18 directories. They can be called by a user with permission to view leads, deals, or other CRM objects. The `customfieldtype` directory is available to any user.
 
 #|
 || **Method** | **Description** ||
