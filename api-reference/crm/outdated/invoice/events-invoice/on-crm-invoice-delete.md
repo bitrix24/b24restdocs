@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of this event has been halted. Use [onCrmDynamicItemDelete](../../../universal/events/on-crm-dynamic-item-delete.md): it also fires when [new invoices](../../../universal/invoice.md) are deleted.
+
+{% endnote %}
+
 This event is triggered when an invoice is deleted.
 
 ## Parameters

@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of chat applications has been halted. They only work in the old version of the messenger. Integrate applications through [Chat Widgets](../../widgets/im/index.md).
+
+{% endnote %}
+
 You can read about what contextual applications are [here](./chat-apps.md#context-apps).
 
 To work with the context, follow these steps:

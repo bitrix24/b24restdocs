@@ -152,5 +152,20 @@ No parameters
 ## Result:
 
 ```json
-{ID: 0, NAME: "Default"}
+{
+    "result": {
+        "ID": 0,
+        "NAME": "Default"
+    },
+    "time": {
+        "start": 1797408077.691353,
+        "finish": 1797408078.473938,
+        "duration": 0.7825849056243896,
+        "processing": 0.0012869834899902344,
+        "date_start": "2026-12-16T09:01:17+01:00",
+        "date_finish": "2026-12-16T09:01:18+01:00",
+        "operating_reset_at": 1797408660,
+        "operating": 0
+    }
+}
 ```

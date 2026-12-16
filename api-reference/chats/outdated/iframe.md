@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of chat applications has been halted. They only work in the old version of the messenger. Integrate applications through [Chat Widgets](../../widgets/im/index.md).
+
+{% endnote %}
+
 After registering the chat application, you need to create an **IFRAME handler**.
 
 {% note warning %}

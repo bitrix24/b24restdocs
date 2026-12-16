@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of the [imbot.dialog.get](imbot-dialog-get.md) method has been halted. Chat data is returned by [imbot.v2.Chat.get](../../chat-bots-v2/imbot.v2/chats/chat-get.md).
+
+{% endnote %}
+
 Chat data that can be retrieved using the method [imbot.dialog.get](./imbot-dialog-get.md).
 
 #|

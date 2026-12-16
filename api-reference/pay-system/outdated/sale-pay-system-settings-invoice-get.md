@@ -13,6 +13,12 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with permissions to create and edit CRM invoices (legacy version)
 
+{% note warning "DEPRECATED" %}
+
+The development of this method has been halted. Use [sale.paysystem.settings.payment.get](../sale-pay-system-settings-payment-get.md).
+
+{% endnote %}
+
 This method returns the payment system settings for a specific invoice (legacy version).
 
 ## Method Parameters

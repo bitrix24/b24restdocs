@@ -122,12 +122,12 @@ HTTP Status: **200**
             "users": {
                 "1": {
                     "id": "1",
-                    "name": "Anton",
+                    "name": "Klaus",
                     "secondName": "",
-                    "lastName": "Gorbylev",
+                    "lastName": "Weber",
                     "title": null,
                     "workPosition": "",
-                    "fullName": "Anton Gorbylev",
+                    "fullName": "Klaus Weber",
                     "link": "/company/personal/user/1/"
                 }
             }

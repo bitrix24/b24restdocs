@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of this event has been halted. Use [CATALOG.PRODUCT.ON.UPDATE](../../../../catalog/product/events/catalog-product-on-update.md).
+
+{% endnote %}
+
 {% note warning "Event development has been halted" %}
 
 The event `onCrmProductUpdate` is still operational, but there is a more relevant alternative [CATALOG.PRODUCT.ON.UPDATE](../../../../catalog/product/events/catalog-product-on-update.md).

@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of chat applications has been halted. They only work in the old version of the messenger. Integrate applications through [Chat Widgets](../../widgets/im/index.md).
+
+{% endnote %}
+
 {% note warning %}
 
 The embedding format for chat applications described in this chapter currently works correctly; however, for the New chat, applications need to be embedded in the [Rest Placement](../../widgets/im/index.md) format.

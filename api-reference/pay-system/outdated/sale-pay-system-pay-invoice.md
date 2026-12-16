@@ -13,6 +13,12 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: a user with permissions to create and edit CRM invoices (legacy version)
 
+{% note warning "DEPRECATED" %}
+
+The development of this method has been halted. Use [sale.paysystem.pay.payment](../sale-pay-system-pay-payment.md).
+
+{% endnote %}
+
 This method is used to pay an invoice (legacy version) through a specific payment system. It is called after processing the response from the payment system.
 
 ## Method Parameters

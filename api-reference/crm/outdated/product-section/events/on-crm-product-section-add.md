@@ -13,6 +13,12 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
+{% note warning "DEPRECATED" %}
+
+The development of this event has been halted, but it still works. There is no replacement event in the REST API.
+
+{% endnote %}
+
 The event `onCrmProductSectionAdd` is triggered after a section is added.
 
 ## Handling the Response

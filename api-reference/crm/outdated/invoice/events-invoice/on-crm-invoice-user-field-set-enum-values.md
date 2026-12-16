@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of this event has been halted, but it still works. There is no replacement event in the REST API.
+
+{% endnote %}
+
 The event is triggered when the set of values for a custom list field is changed.
 
 ## Parameters

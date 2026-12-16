@@ -13,6 +13,12 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: `any user`
 
+{% note warning "DEPRECATED" %}
+
+The development of this event has been halted. Use [CATALOG.MEASURE.ON.ADD](../../../../catalog/measure/events/catalog-measure-on-add.md).
+
+{% endnote %}
+
 The event `onCrmMeasureAdd` is triggered after a new unit of measurement is added to the account.
 
 ## Response Handling

@@ -180,17 +180,17 @@ HTTP Status: **200**
             ]
         },
         "createdTimestamp": 1585317659000,
-        "htmlDescription": "Mention of user with id 1 <a class=\"blog-p-user-name\" id=\"bp_K6r6vvp7\" href=\"/company/personal/user/1/\" bx-tooltip-user-id=\"1\">Anton Gorbylev</a> ",
-        "textDescription": "Mention of user with id 1 Anton",
+        "htmlDescription": "Mention of user with id 1 <a class=\"blog-p-user-name\" id=\"bp_K6r6vvp7\" href=\"/company/personal/user/1/\" bx-tooltip-user-id=\"1\">Klaus Weber</a> ",
+        "textDescription": "Mention of user with id 1 Klaus Weber",
         "users": {
             "1": {
                 "id": "1",
-                "name": "Anton",
+                "name": "Klaus",
                 "secondName": "",
-                "lastName": "",
+                "lastName": "Weber",
                 "title": null,
                 "workPosition": "",
-                "fullName": "Anton",
+                "fullName": "Klaus Weber",
                 "link": "/company/personal/user/1/"
             }
         }

@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of this event has been halted. Use [onCrmDynamicItemAdd](../../../universal/events/on-crm-dynamic-item-add.md): it also fires when [new invoices](../../../universal/invoice.md) are created.
+
+{% endnote %}
+
 The event is triggered when an invoice is created.
 
 ## Parameters

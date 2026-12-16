@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of chat applications has been halted. They only work in the old version of the messenger. Integrate applications through [Chat Widgets](../../widgets/im/index.md).
+
+{% endnote %}
+
 When creating an **Application Icon for Chat**, follow these guidelines:
 
 1. The icon must be in .PNG format and have a transparent background

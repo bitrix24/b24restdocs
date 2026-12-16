@@ -9,6 +9,12 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
+{% note warning "DEPRECATED" %}
+
+The development of this event has been halted. Use [onCrmDynamicItemUpdate](../../../universal/events/on-crm-dynamic-item-update.md): it also fires when the stage of [new invoices](../../../universal/invoice.md) changes.
+
+{% endnote %}
+
 This event is triggered when the status of an invoice is changed.
 
 ## Parameters
