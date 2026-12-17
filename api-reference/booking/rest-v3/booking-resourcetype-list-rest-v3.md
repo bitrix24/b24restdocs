@@ -23,6 +23,8 @@ The `booking.resourcetype.list` method returns a list of Online Booking resource
 
 ## Method Parameters
 
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
 #|
 || **Name**
 `type` | **Description** ||

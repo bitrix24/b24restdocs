@@ -15,8 +15,6 @@ Choose a tool for working with an AI agent:
 
 The method `booking.v1.availability.slots` finds available booking time by resources or by catalog services. For example, an application can show a client a specialist's available time for the coming week and then create a booking for the selected slot using the [booking.v1.booking.add](./booking/booking-v1-booking-add.md) method.
 
-To first find the days that have at least one available slot, use the [booking.v1.availability.dates](./booking-v1-availability-dates.md) method: it accepts a period of up to 62 days.
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../_includes/required.md) %}
@@ -29,7 +27,9 @@ To first find the days that have at least one available slot, use the [booking.v
 || **dateTo***
 [`string`](../data-types.md) | The last date of the period, inclusive, in the `YYYY-MM-DD` format. Not earlier than `dateFrom`.
 
-The period is from 1 to 7 calendar days. To search for a single day, pass the same date in `dateFrom` and `dateTo` ||
+The period is from 1 to 7 calendar days. To search for a single day, pass the same date in `dateFrom` and `dateTo`.
+
+To first find the days that have at least one available slot, use the [booking.v1.availability.dates](./booking-v1-availability-dates.md) method: it accepts a period of up to 62 days ||
 || **timezone***
 [`string`](../data-types.md) | Time zone in the IANA format, for example `Europe/Berlin` or `UTC`. The method uses this time zone to calculate day boundaries and to return slot times.
 

@@ -4,6 +4,8 @@ A numbering rule defines the number template and counter settings for CRM docume
 
 The numbering rule is a preliminary step: it is created once and linked to the document template via `numeratorId`. Multiple templates can use a single numbering rule, sharing one counter.
 
+Numbering rules can also be managed with the REST 3.0 methods [crm.document.template.numerator.*](../../rest-v3/document-template-numerators/index.md).
+
 {% note tip "" %}
 
 Choose a tool for working with an AI agent:

@@ -23,6 +23,8 @@ The `booking.booking.list` method returns a list of online bookings. You can sel
 
 ## Method Parameters
 
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
 #|
 || **Name**
 `type` | **Description** ||

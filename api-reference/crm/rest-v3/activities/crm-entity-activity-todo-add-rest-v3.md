@@ -472,16 +472,6 @@ HTTP status: **400**
 
 ### Possible Error Codes
 
-#### Object Validation Errors
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`, HTTP status: **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `deadlineTime` | Required field "deadlineTime" is empty | Pass the deadline in `fields.deadlineTime` ||
-|| `ownerId` | Required field "ownerId" is empty | Pass the item ID in `fields.ownerId` ||
-|#
-
 #### Request Validation Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP status: **400**
@@ -496,13 +486,14 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HT
 || `calendar.startTime` | Calendar event start time does not match the activity deadline | Pass the same time in `calendar.startTime` as in `deadlineTime`, or do not pass it ||
 |#
 
-#### Access Error
+#### Object Validation Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP status: **403**
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`, HTTP status: **400**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | Check `ownerId`: this object type has no item with this ID, or you do not have permission to edit it ||
+|| `deadlineTime` | Required field "deadlineTime" is empty | Pass the deadline in `fields.deadlineTime` ||
+|| `ownerId` | Required field "ownerId" is empty | Pass the item ID in `fields.ownerId` ||
 |#
 
 #### Unknown Field Error
@@ -512,6 +503,15 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`, HTTP status:
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Unknown field `foo` found in entity `TodoActivityDto` | Pass only fields from the [parameter description](#fields) in `fields` ||
+|#
+
+#### Access Error
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP status: **403**
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Access denied | Check `ownerId`: this object type has no item with this ID, or you do not have permission to edit it ||
 |#
 
 #### Method Not Found {#method-not-found}

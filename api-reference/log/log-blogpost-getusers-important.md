@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `log.blogpost.getusers.important` returns an array of user IDs who have read an important message.
+The method `log.blogpost.getusers.important` returns the IDs of users who have marked an important message as read.
 
 ## Method Parameters
 
@@ -25,14 +25,8 @@ The method `log.blogpost.getusers.important` returns an array of user IDs who ha
 || **POST_ID***
 [`integer`](../data-types.md) | The identifier of the important message in the News Feed.
 
-You can obtain the identifier using the method [log.blogpost.get](./log-blogpost-get.md) ||
+You can retrieve the identifier with the [log.blogpost.get](./log-blogpost-get.md) method ||
 |#
-
-{% note info "" %}
-
-The method returns no more than 500 user IDs who have read the important message.
-
-{% endnote %}
 
 ## Code Examples
 
@@ -264,9 +258,15 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../data-types.md) | An array of user IDs who have read the important message. A maximum of 500 entries.
+[`string[]`](../data-types.md) | IDs of users who have marked the important message as read, for example, `["1269", "1271"]`. The author is added to the list as soon as the message is published. Only active users are included in the list.
 
-An empty array indicates that the user does not have permission to view the message. ||
+An empty array may be returned if:
+
+- no users have marked the message as read, for example, because the message is not marked as important
+- there is no message with this `POST_ID`
+- the user does not have permission to view the message
+
+To check that the message exists and is marked as important, use the [log.blogpost.get](./log-blogpost-get.md) method: for an important message, `UF_BLOG_POST_IMPRTNT.VALUE` equals `1` ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time. ||
 |#
@@ -287,8 +287,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| — | `Wrong post ID` | Invalid `POST_ID` ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | Wrong post ID | `POST_ID` is not passed or is not greater than zero ||
 |#
 
 {% include [System Errors](../../_includes/system-errors.md) %}

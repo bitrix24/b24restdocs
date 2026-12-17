@@ -139,12 +139,12 @@ The list is returned in `result.items`; the response has no `total` field. The e
 || [humanresources.node.edit](./node/humanresources-node-edit.md) | Updates department or team fields ||
 || [humanresources.node.get](./node/humanresources-node-get.md) | Returns a department or team by identifier ||
 || [humanresources.node.list](./node/humanresources-node-list.md) | Returns a list of departments and teams ||
+|| [humanresources.node.delete](./node/humanresources-node-delete.md) | Deletes a department or team ||
 || [humanresources.node.search](./node/humanresources-node-search.md) | Searches departments and teams by name ||
 || [humanresources.node.children](./node/humanresources-node-children.md) | Returns child departments and teams ||
 || [humanresources.node.count](./node/humanresources-node-count.md) | Returns the number of departments and teams ||
 || [humanresources.node.move](./node/humanresources-node-move.md) | Moves a department or team to a new parent ||
 || [humanresources.node.changeorder](./node/humanresources-node-changeorder.md) | Changes the position of a department or team among its siblings ||
-|| [humanresources.node.delete](./node/humanresources-node-delete.md) | Deletes a department or team ||
 || [humanresources.node.settings.get](./node/humanresources-node-settings-get.md) | Returns the head authorities of a department or team ||
 || [humanresources.node.settings.update](./node/humanresources-node-settings-update.md) | Updates the head authorities of a department or team ||
 || [humanresources.node.field.list](./node/humanresources-node-field-list.md) | Returns a list of department or team fields ||
@@ -155,9 +155,9 @@ The list is returned in `result.items`; the response has no `total` field. The e
 
 #|
 || **Method** | **Description** ||
-|| [humanresources.node.member.list](./node-member/humanresources-node-member-list.md) | Returns participants of a department or team ||
 || [humanresources.node.member.add](./node-member/humanresources-node-member-add.md) | Adds users to a department or team ||
 || [humanresources.node.member.set](./node-member/humanresources-node-member-set.md) | Updates department or team participants by role ||
+|| [humanresources.node.member.list](./node-member/humanresources-node-member-list.md) | Returns participants of a department or team ||
 || [humanresources.node.member.move](./node-member/humanresources-node-member-move.md) | Moves users to another department or team ||
 || [humanresources.node.member.remove](./node-member/humanresources-node-member-remove.md) | Removes users from a department or team ||
 || [humanresources.node.member.field.list](./node-member/humanresources-node-member-field-list.md) | Returns a list of department or team participant fields ||

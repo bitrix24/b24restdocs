@@ -660,7 +660,15 @@ HTTP status: **400**
 || **Field** | **Error description** | **How to Fix** ||
 || `-` | The task name is not specified | Pass a non-empty `title` or omit the field to take the title from the template ||
 || `-` | `User specified as assignee was not found` | Check `responsibleId` with the [user.get](../../user/user-get.md) method ||
-|| `TASK_CREATE_LIMIT_EXCEEDED` | Cannot create task from template. You can create up to 200 tasks at a time. Select fewer assignees, remove some subtasks from the template or create the task without subtasks | With `withSubTasks: true`, the template produces more than 200 tasks, including subtasks and separate tasks for each assignee. Reduce the number of assignees or child templates, or pass `withSubTasks: false` ||
+|#
+
+#### Task Limit Exceeded
+
+Error Code: `TASK_CREATE_LIMIT_EXCEEDED`
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `-` | Cannot create task from template. You can create up to 200 tasks at a time. Select fewer assignees, remove some subtasks from the template or create the task without subtasks | With `withSubTasks: true`, the template produces more than 200 tasks, including subtasks and separate tasks for each assignee. Reduce the number of assignees or child templates, or pass `withSubTasks: false` ||
 |#
 
 #### Unknown Field

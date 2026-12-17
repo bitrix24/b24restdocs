@@ -31,7 +31,7 @@ The `crm.document.template.numerator.list` method returns document template nume
 
 If the parameter is not passed, the method returns only `id` ||
 || **filter**
-[`array`](../../../data-types.md) | Filter conditions in the REST 3.0 format, for example, `[["template","=","{NUMBER}"]]`. You can filter by the `id`, `name`, `template`, `createdTime`, `updatedTime`, `createdById`, and `updatedById` fields. Operators and condition groups are described in the [REST 3.0 Overview](../../../rest-v3.md#filter). There is no `like` operator: the name is matched only as a whole ||
+[`array`](../../../data-types.md) | Filter conditions in the REST 3.0 format, for example, `[["template","=","{NUMBER}"]]`. [Parameter Description](#filter) ||
 || **order**
 [`object`](../../../data-types.md) | Sorting in the `{"field": "direction"}` format, for example, `{"id": "DESC"}`. You can sort by the same fields as you filter by.
 
@@ -42,6 +42,31 @@ Possible direction values:
 || **pagination**
 [`object`](../../../data-types.md) | Pagination parameters. [Parameter Description](#pagination) ||
 |#
+
+### Parameter filter {#filter}
+
+You can filter only by the fields in the table. Operators and condition groups are described in the [REST 3.0 Overview](../../../rest-v3.md#filter). There is no `like` operator: the name is matched only as a whole.
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../../data-types.md) | Numerator ID ||
+|| **name**
+[`string`](../../../data-types.md) | Numerator name ||
+|| **template**
+[`string`](../../../data-types.md) | Number template with placeholders, for example, `{NUMBER}` ||
+|| **createdTime**
+[`datetime`](../../../data-types.md) | Creation date and time ||
+|| **updatedTime**
+[`datetime`](../../../data-types.md) | Date and time of the last modification ||
+|| **createdById**
+[`integer`](../../../data-types.md) | ID of the user who created the numerator ||
+|| **updatedById**
+[`integer`](../../../data-types.md) | ID of the user who last modified the numerator ||
+|#
+
+The `settings`, `createdBy`, and `updatedBy` fields are not available in the filter.
 
 ### Parameter pagination {#pagination}
 

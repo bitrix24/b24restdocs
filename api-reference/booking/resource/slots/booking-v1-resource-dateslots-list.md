@@ -13,9 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.resource.dateslots.list` returns the schedule of a resource for specific dates within a period. For example, an application can show an administrator which holiday days are shortened or closed.
-
-The method returns only dates with their own schedule set by the [booking.v1.resource.dateslots.set](./booking-v1-resource-dateslots-set.md) method. On other dates, the weekly template applies — it is returned by the [booking.v1.resource.slots.list](./booking-v1-resource-slots-list.md) method.
+The method `booking.v1.resource.dateslots.list` returns the schedule of a resource for specific dates within a period, as set by the [booking.v1.resource.dateslots.set](./booking-v1-resource-dateslots-set.md) method. For example, an application can show an administrator which dates during the holidays have reduced working hours or are unavailable for booking.
 
 ## Method Parameters
 
@@ -315,7 +313,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | Root element of the response. Contains the `dateSlots` field — an array of dates with their own schedule [(detailed description)](#dateSlots). If there are no such dates in the period, the array is empty ||
+[`object`](../../../data-types.md) | Root element of the response. Contains the `dateSlots` field — an array of dates with their own schedule [(detailed description)](#dateSlots). If there are no such dates in the period, the array is empty. The method does not return dates without their own schedule: on those dates, the weekly template applies — it is returned by the [booking.v1.resource.slots.list](./booking-v1-resource-slots-list.md) method ||
 || **total**
 [`integer`](../../../data-types.md) | Number of dates in the response ||
 || **time**

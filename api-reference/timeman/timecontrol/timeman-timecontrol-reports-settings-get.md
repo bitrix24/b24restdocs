@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `timeman.timecontrol.reports.settings.get` retrieves report settings for building the report interface of the time control tool.
+The `timeman.timecontrol.reports.settings.get` method returns the current user's time control report settings: whether time control is enabled, which reports are available, and for which departments.
 
 ## Method Parameters
 
@@ -162,7 +162,7 @@ No parameters.
                 'timeman.timecontrol.reports.settings.get',
                 []
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
@@ -268,40 +268,53 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Root element of the response ||
-|| **active**
-[`boolean`](../../data-types.md) | Is the time control module active? ||
-|| **user_id**
-[`integer`](../../data-types.md) | Identifier of the current user ||
-|| **user_admin**
-[`boolean`](../../data-types.md) | Is the user an administrator? ||
-|| **user_head**
-[`boolean`](../../data-types.md) | Is the user a manager? ||
-|| **departments**
-[`array`](../../data-types.md) | List of objects with information about [departments](#departments). The content of the array depends on the user's role:
-- Administrator — description of all departments,
-- Manager — description of their department,
-- Regular employee — empty array ||
-|| **minimum_idle_for_report**
-[`integer`](../../data-types.md) | Minimum idle time in minutes after which a report is required ||
-|| **report_view_type**
-[`string`](../../data-types.md) | Type of report view. Possible values:
-- `none` — no access to reports
-- `head` — manager
-- `full` — full access
-- `simple` — simplified access ||
+[`object`](../../data-types.md) | Report settings of the current user [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
-#### Departments Object {#departments}
+#### result Object {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **active**
+[`boolean`](../../data-types.md) | Whether time control is enabled ||
+|| **user_id**
+[`integer`](../../data-types.md) | Identifier of the current user ||
+|| **user_admin**
+[`boolean`](../../data-types.md) | Whether the user is an administrator. In cloud Bitrix24, this value is also `true` for an integrator ||
+|| **user_head**
+[`boolean`](../../data-types.md) | Whether the user can view reports as a department head. The value is `true` for a department head and for an administrator, even if the administrator does not head any department ||
+|| **departments**
+[`array`](../../data-types.md) | Departments for which the user views reports as a department head [(detailed description)](#departments). The content depends on the role:
+
+- administrator — all departments
+- department head — the departments they head and the departments nested in them
+- other users — an empty array
+
+An empty array does not mean that reports are unavailable: the reports available to the user are shown in `report_view_type` ||
+|| **minimum_idle_for_report**
+[`integer`](../../data-types.md) | Minimum absence time in minutes after which Bitrix24 asks the employee to specify the reason ||
+|| **report_view_type**
+[`string`](../../data-types.md) | Which reports are available to the user in the [timeman.timecontrol.reports.get](./timeman-timecontrol-reports-get.md) method. Possible values:
+
+- `head` — a department head receives reports on employees of their departments, an administrator receives reports on any employee. If a department head also has access to the full report, the value is `head`, not `full`, but they can request the report of any employee
+- `full` — reports on any employee: the user has access to the full report in the time control settings
+- `simple` — only their own report: the user has access to the simple report in the time control settings
+- `none` — reports are unavailable
+
+If time control is disabled, `none` is returned instead of `full` and `simple`. A department head and an administrator receive `head` even when time control is disabled ||
+|#
+
+#### departments Array Element {#departments}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **id**
-[`string`](../../data-types.md) | Identifier of the department ||
-- || **name**
+[`string`](../../data-types.md) | Department identifier, for example `"9"`. You can pass it to the `DEPARTMENT_ID` parameter of the [timeman.timecontrol.reports.users.get](./timeman-timecontrol-reports-users-get.md) method as is ||
+|| **name**
 [`string`](../../data-types.md) | Name of the department ||
 |#
 
@@ -321,15 +334,15 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `TIMEMAN_TOOL_DISABLED` | Time management is disabled. | The time tracking tool is disabled ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `TIMEMAN_TOOL_DISABLED` | Time management is disabled. | The Time Tracking tool is disabled in Bitrix24 ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
-- [{#T}](./timeman-timecontrol-report-add.md)
-- [{#T}](./timeman-timecontrol-reports-get.md)
 - [{#T}](./timeman-timecontrol-reports-users-get.md)
+- [{#T}](./timeman-timecontrol-reports-get.md)
+- [{#T}](./timeman-timecontrol-report-add.md)

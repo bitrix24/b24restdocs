@@ -15,8 +15,6 @@ Choose a tool for working with an AI agent:
 
 The method `booking.v1.resource.dateslots.unset` removes the schedule of a resource for specific dates. For example, if a holiday day off is canceled, an application can return the date to the regular working hours. On these dates, the weekly template set by the [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method applies again.
 
-If a date has no schedule of its own, the method skips it without an error.
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
@@ -29,7 +27,7 @@ If a date has no schedule of its own, the method skips it without an error.
 
 Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resource-add.md) and [booking.v1.resource.list](../booking-v1-resource-list.md) ||
 || **dates***
-[`array`](../../../data-types.md) | Array of dates in the `YYYY-MM-DD` format, from 1 to 62 elements. Each date appears once.
+[`array`](../../../data-types.md) | Array of dates in the `YYYY-MM-DD` format, from 1 to 62 elements. Each date appears once. If a date has no schedule of its own, the method skips it without an error.
 
 Dates with a schedule are returned by the [booking.v1.resource.dateslots.list](./booking-v1-resource-dateslots-list.md) method ||
 |#

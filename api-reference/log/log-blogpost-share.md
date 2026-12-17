@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`log`](../scopes/permissions.md)
 >
-> Who can execute the method: administrator or message author
+> Who can execute the method: the message author, its recipients, or an administrator. If the message reached the user through a workgroup, the user needs permission to write posts in that group. In the on-premise version, a user with the "full access" permission to the "Blog" module can also add recipients
 
 The method `log.blogpost.share` adds new recipients to a news feed message.
 
@@ -25,9 +25,9 @@ The method `log.blogpost.share` adds new recipients to a news feed message.
 || **POST_ID***
 [`integer`](../data-types.md) | Identifier of the message.
 
-You can obtain the identifier using the [log.blogpost.get](./log-blogpost-get.md) method ||
+You can retrieve the identifier with the [log.blogpost.get](./log-blogpost-get.md) method ||
 || **DEST***
-[`array`](../data-types.md) | List of new recipients who will be granted access to view the message. 
+[`array`](../data-types.md) \| [`string`](../data-types.md) | New message recipients — an array of codes or a single code as a string. Existing recipients keep their access. The method skips recipients in an unsupported format without an error.
 
 Possible values:
 
@@ -35,13 +35,23 @@ Possible values:
 - `U<X>` — users with the identifier `X`. You can retrieve the identifier using the [user.get](../user/user-get.md) method
 - `UA` — all authorized users
 - `DR<X>` — company departments with the identifier `X`. You can retrieve the identifier using the [department.get](../departments/department-get.md) method
+
+The `UA` code works only if sending messages to all users is allowed in Bitrix24. The method skips `DR<X>` codes if it is called by an extranet user
 ||
 || **USER_ID**
-[`integer`](../data-types.md) | Identifier of the user on behalf of whom the message is edited. Available only to administrators.
+[`integer`](../data-types.md) | Identifier of the user on behalf of whom the recipients are added. Available only to administrators.
 
 The identifier can be obtained using the [user.get](../user/user-get.md) method.
 
-By default, it is the current user who initiated the method call.
+By default, it is the user who calls the method ||
+|| **SITE_ID**
+[`string`](../data-types.md) | Site identifier, for example, `s1`.
+
+By default, it is the current site ||
+|| **BLOG_ID**
+[`integer`](../data-types.md) | Identifier of the blog where the message is published. The identifier is specified in the `BLOG_ID` field of a result element of the [log.blogpost.get](./log-blogpost-get.md) method.
+
+By default, it is the blog of the message from `POST_ID` ||
 |#
 
 ## Code Examples
@@ -284,7 +294,11 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | `true` if recipients were added ||
+[`boolean`](../data-types.md) | `true` if the request completed without an error.
+
+If all recipients from `DEST` already receive the message, the method adds no one but still returns `true`. An administrator receives `true` even for a nonexistent `POST_ID`.
+
+To check that a recipient was added, call the [log.blogpost.get](./log-blogpost-get.md) method without `POST_ID`: pass the recipient code in the `LOG_RIGHTS` parameter, for example, `["U1"]`, and the message should appear in the list. For `UA`, pass `G2` instead of `UA` ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -305,12 +319,12 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| — | `Wrong post ID` | Invalid `POST_ID` ||
-|| — | `Blog module not installed` | `blog` module is not installed ||
-|| — | `Wrong destinations` | Invalid list of recipients `DEST` ||
-|| — | `No read perms` | Insufficient permissions to read the message ||
-|| — | `Access to one or more message recipients was denied` | `DEST` contains an external user who is not accessible to the current user. The error can occur if the `extranet` module is installed. Portal administrators and department employees are always valid recipients ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | Wrong post ID | `POST_ID` is not passed or is not greater than zero ||
+|| `400` | Empty value | Wrong destinations | `DEST` is not passed or contains no recipients in a supported format ||
+|| `400` | Empty value | No read perms | The user is neither the author nor a recipient of the message, or received it through a workgroup without permission to write posts there ||
+|| `400` | Empty value | No permissions to share by this user (ID =`<ID>`) | `DEST` contains exactly one workgroup, and the user's posts in it are published only after moderator approval ||
+|| `400` | Empty value | Access to one or more message recipients was denied | The user has no permission to post in a workgroup from `DEST`, or `DEST` contains an inaccessible extranet user — an external user, such as a client or partner of the company. The error text is returned in the language of the Bitrix24 account ||
 |#
 
 {% include [System Errors](../../_includes/system-errors.md) %}

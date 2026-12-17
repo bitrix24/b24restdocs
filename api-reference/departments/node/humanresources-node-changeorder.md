@@ -322,16 +322,16 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Object with the result ||
-|| **result.result**
-[`boolean`](../../data-types.md) | `true` if the request is completed, including when the order has not changed ||
+[`object`](../../data-types.md) | Root element of the response.
+
+Contains an object with the `result` key and the value `true` if the request is completed, including when the order has not changed ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
@@ -348,7 +348,7 @@ HTTP Status: **400**, **403**
 
 #### Request Validation Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP Status **400**
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 For some errors, the `field` key of the `validation` object contains a reason code, not a parameter name.
 
@@ -365,29 +365,29 @@ For some errors, the `field` key of the `validation` object contains a reason co
 || `NODE_ORDER_FAILED` | Could not change the node order. | The order has not been changed. Repeat the request later ||
 |#
 
-#### Department Not Found
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`, HTTP Status **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `id`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method ||
-|#
-
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status **403**
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Access denied | The user does not have permission to edit the department or team ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status **403**
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Insufficient access permissions: required scope is missing | Check the `humanresources` scope ||
+|#
+
+#### Data Not Found Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `id`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

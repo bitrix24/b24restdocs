@@ -13,11 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.booking.createDeal` creates a CRM deal and links it to a booking. For example, after a client books a consultation, an application can create a deal so that a manager handles the sale in CRM.
-
-A resource can create deals automatically — this is controlled by the `isDealCreationEnabled` field of the [booking.v1.resource.update](../resource/booking-v1-resource-update.md) method. In this case, a deal is already linked to the booking, and the method returns error `1062`. You can check the link using the [booking.v1.booking.externalData.list](./external-data/booking-v1-booking-externaldata-list.md) method.
-
-To link an existing deal to a booking, use the [booking.v1.booking.externalData.set](./external-data/booking-v1-booking-externaldata-set.md) method.
+The method `booking.v1.booking.createDeal` creates a CRM deal and links it to a booking. For example, after a client books a consultation, an application can create a deal so that a manager handles the sale in CRM. To link an existing deal to a booking, use the [booking.v1.booking.externalData.set](./external-data/booking-v1-booking-externaldata-set.md) method.
 
 ## Method Parameters
 
@@ -299,7 +295,7 @@ HTTP status: **400**
 || `422` | `Invalid value of the categoryId field` | `categoryId` is not an integer ||
 || `1021` | `Booking not found` | Booking with the specified `bookingId` not found ||
 || `1061` | `Deal category not found` | The pipeline with the specified `categoryId` is not found. The method does not create a deal ||
-|| `1062` | `Deal is already linked to the booking` | A deal is already linked to the booking. The method does not create a second deal ||
+|| `1062` | `Deal is already linked to the booking` | A deal is already linked to the booking. The method does not create a second deal. The deal is linked automatically if the resource creates deals on its own — this is controlled by the `isDealCreationEnabled` field of the [booking.v1.resource.update](../resource/booking-v1-resource-update.md) method. You can check the link using the [booking.v1.booking.externalData.list](./external-data/booking-v1-booking-externaldata-list.md) method ||
 || `403` | `can not create deal` | The user does not have permission to create deals or access to the selected pipeline ||
 |#
 

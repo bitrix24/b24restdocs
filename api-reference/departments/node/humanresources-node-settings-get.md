@@ -320,25 +320,32 @@ HTTP Status: **200**
 `type` | **Description** ||
 || **result**
 [`object`](../../data-types.md) | Object containing the response data ||
-|| **result.item**
-[`object`](../../data-types.md) | Settings of the department or team ||
-|| **result.item.id**
-[`integer`](../../data-types.md) | Identifier of the department or team ||
-|| **result.item.businessProcAuthority**
-[`array`](../../data-types.md) | Roles that approve workflow results of the department or team. For the values, see [Roles in Settings](./humanresources-node-settings-update.md#roles) ||
-|| **result.item.reportsAuthority**
-[`array`](../../data-types.md) | Roles that receive work reports from employees of the department or team. For the values, see [Roles in Settings](./humanresources-node-settings-update.md#roles) ||
-|| **result.item.teamReportExceptions**
-[`array`](../../data-types.md) | Identifiers of team participants who do not submit work reports. The field is present only for a team ||
+|| **item**
+[`object`](../../data-types.md) | Settings of the department or team [(detailed description)](#item) ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Item Object {#item}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../data-types.md) | Identifier of the department or team ||
+|| **businessProcAuthority**
+[`array`](../../data-types.md) | Roles that approve workflow results of the department or team. For the values, see [Roles in Settings](./humanresources-node-settings-update.md#roles) ||
+|| **reportsAuthority**
+[`array`](../../data-types.md) | Roles that receive work reports from employees of the department or team. For the values, see [Roles in Settings](./humanresources-node-settings-update.md#roles) ||
+|| **teamReportExceptions**
+[`array`](../../data-types.md) | Identifiers of team participants who do not submit work reports. The field is present only for a team ||
 |#
 
 An empty array means that the setting is not saved for this department or team. The method does not return which authorities apply by default.
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
@@ -355,7 +362,7 @@ HTTP Status: **400**, **403**
 
 #### Request Validation Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP Status **400**
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
@@ -364,38 +371,38 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HT
 || `-` | Only id and select are allowed. | Remove other parameters from the request ||
 |#
 
-#### Unknown Field Error
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`, HTTP Status **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Unknown field `#FIELD#` for entity `NodeSettingsDto` | Pass only `businessProcAuthority`, `reportsAuthority`, or `teamReportExceptions` in `select` ||
-|#
-
-#### Department Not Found
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`, HTTP Status **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `id`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method ||
-|#
-
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status **403**
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Access denied | The user does not have permission to view the department or team ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status **403**
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Insufficient access permissions: required scope is missing | Check the `humanresources` scope ||
+|#
+
+#### Data Not Found Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `id`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method ||
+|#
+
+#### Errors in the `select` Parameter
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `select` | Unknown field `#FIELD#` found in entity `NodeSettingsDto` | Pass only `businessProcAuthority`, `reportsAuthority`, or `teamReportExceptions` in `select` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

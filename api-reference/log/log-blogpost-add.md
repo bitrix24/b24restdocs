@@ -25,9 +25,11 @@ The method `log.blogpost.add` adds a message to the News Feed.
 || **POST_MESSAGE***
 [`string`](../data-types.md) | Message text ||
 || **POST_TITLE**
-[`string`](../data-types.md) | Message title ||
+[`string`](../data-types.md) | Message title.
+
+If the parameter is not passed, the title is the message text without BB codes and line breaks ||
 || **DEST**
-[`array`](../data-types.md) | List of recipients who will have permission to view the message. Each recipient must be a string. Nested arrays are not supported: the method returns the `Wrong destinations` error.
+[`array`](../data-types.md) | List of recipients who will have permission to view the message. Each recipient is a separate string in the array, for example, `["UA"]`.
 
 Possible values:
 
@@ -36,7 +38,7 @@ Possible values:
 - `UA` — all authorized users
 - `DR<X>` — company departments with the identifier `X`. You can retrieve the identifier using the [department.get](../departments/department-get.md) method
 
-Default — `UA`
+Default — `UA` if the method is called by a company employee and sending messages to all users is allowed in Bitrix24. In other cases, `DEST` is required
 ||
 || **SPERM**
 [`array`](../data-types.md) | Deprecated equivalent of `DEST` ||
@@ -49,12 +51,12 @@ Files will be uploaded to the author's Drive and linked to the message ||
 
 Possible values:
 
-- `Y` — message is important
-- `N` — message is not important
+- `Y` — important message
+- `N` — regular message
 
 Default — `N` ||
 || **IMPORTANT_DATE_END**
-[`string`](../data-types.md) | Date and time in ISO 8601 format until which the message will be considered important ||
+[`string`](../data-types.md) | Date and time in ISO 8601 format until which the message is considered important. The date is stored only if `IMPORTANT` = `Y` ||
 || **SITE_ID**
 [`string`](../data-types.md) | Site identifier.
 
@@ -64,21 +66,32 @@ Default — current site ||
 
 The identifier can be obtained using the [user.get](../user/user-get.md) method.
 
-Default — current user who initiated the method call ||
+Default — the user who calls the method ||
 || **TAGS**
-[`string`](../data-types.md) | Message tags ||
+[`string`](../data-types.md) | Comma-separated message tags, for example, `regulation,approval` ||
 || **BACKGROUND_CODE**
 [`string`](../data-types.md) | Background code of the message ||
 || **PARSE_PREVIEW**
 [`string`](../data-types.md) | Automatic addition of a link preview from the message text.
 
 Possible values:
+
 - `Y` — attempt to generate a link preview from `POST_MESSAGE`
 - `N` — do not generate a preview
 
 Default — `N` ||
+|| **GRATITUDE_MEDAL**
+[`string`](../data-types.md) | Code of the medal the author uses to show appreciation to employees in the message.
+
+Possible values: `thumbsup`, `gift`, `cup`, `money`, `crown`, `drink`, `cake`, `thefirst`, `flag`, `star`, `heart`, `beer`, `flowers`, `smile`.
+
+Without `GRATITUDE_EMPLOYEES`, the appreciation is not added. If you pass a code that is not in the list, the message is published without an appreciation ||
+|| **GRATITUDE_EMPLOYEES**
+[`integer[]`](../data-types.md) | IDs of the employees who receive the appreciation in the message.
+
+You can retrieve the identifier with the [user.get](../user/user-get.md) method ||
 || **UF_\***
-[`any`](../data-types.md) | Custom fields. A specific [set of fields](#uf-fields) is supported, depending on the account settings ||
+[`any`](../data-types.md) | Custom fields from the [list](#uf-fields). Which fields are available depends on the Bitrix24 settings ||
 |#
 
 ### Custom Fields {#uf-fields}
@@ -95,50 +108,87 @@ The identifier can be obtained using the [disk.storage.getchildren](../disk/stor
 
 {% note info "" %}
 
-When specifying `FILES`, the `UF_BLOG_POST_FILE` parameter is ignored.
+If `FILES` is passed, even as an empty array, the method does not attach files from `UF_BLOG_POST_FILE`
 
-{% endnote %}  ||
+{% endnote %} ||
 || **UF_BLOG_POST_IMPRTNT**
 [`integer`](../data-types.md) | Indicator of an important message.
 
-Automatically filled when `IMPORTANT = 'Y'` ||
+Filled automatically if `IMPORTANT` = `Y` ||
 || **UF_IMPRTANT_DATE_END**
 [`datetime`](../data-types.md#standart-types) | Expiration date of the important message.
 
-Automatically filled when `IMPORTANT_DATE_END` is provided ||
+Filled automatically if `IMPORTANT` = `Y` and `IMPORTANT_DATE_END` is passed ||
 || **UF_BLOG_POST_URL_PRV**
 [`integer`](../data-types.md) | Link preview from the message text.
 
-Automatically filled when `PARSE_PREVIEW = 'Y'`, if the preview was successfully generated ||
+Filled automatically if `PARSE_PREVIEW` = `Y` and the preview was generated ||
 || **UF_GRATITUDE**
-[`integer`](../data-types.md) | Data for the Gratitude functionality in the format:
+[`integer`](../data-types.md) | Appreciation ID.
 
-```js
- GRATITUDE_MEDAL: '<XML_ID_medal>',
- GRATITUDE_EMPLOYEES: [<user_ID>]
-```
-||
+Filled automatically if `GRATITUDE_MEDAL` and `GRATITUDE_EMPLOYEES` are passed. The method does not store a value passed in `UF_GRATITUDE` ||
 || **UF_BLOG_POST_VOTE**
-[`integer`](../data-types.md) | Survey data in the format:
+[`string`](../data-types.md) | ID of the new poll — any string with the `n` prefix, for example, `n1`.
 
-```js
-UF_BLOG_POST_VOTE: 'n<ID_survey>',
-'UF_BLOG_POST_VOTE_n<ID_survey>_DATA': {
-    QUESTIONS: [
-        {
-            QUESTION: 'Question',
-            FIELD_TYPE: 0, // Selection type: 0 — one option, 1 — multiple options
-            ANSWERS: [
-                { MESSAGE: 'Answer 1' },
-                { MESSAGE: 'Answer 2' }
-            ]
-        }
-    ],
-    ANONYMITY: 0, // Voting anonymity: 0 — no, 1 — yes
-    OPTIONS: 0 // Re-voting: 0 — prohibited, 1 — allowed
-}
-```
-When creating a new survey, use a random identifier with the prefix `n` ||
+Pass the questions and answer options in a separate parameter with the poll ID in its name, for example, `UF_BLOG_POST_VOTE_n1_DATA` for `n1`. Without this parameter, the poll is not created ||
+|| **UF_BLOG_POST_VOTE_&lt;poll_ID&gt;_DATA**
+[`object`](../data-types.md) | Poll data [(detailed description)](#vote-data) ||
+|#
+
+### Parameter UF_BLOG_POST_VOTE_&lt;poll_ID&gt;_DATA {#vote-data}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **QUESTIONS***
+[`object[]`](../data-types.md) | Poll questions [(detailed description)](#vote-question).
+
+The method skips answer options without text and questions that have neither text nor options. If a remaining question has no text or no answer options, the message is not saved: the method returns the `Blog post hasn't been added` error ||
+|| **ANONYMITY**
+[`integer`](../data-types.md) | Vote visibility.
+
+Possible values:
+
+- `1` — votes are visible to everyone
+- `2` — anonymous voting
+- `0` — not set, votes are visible as with `1` ||
+|| **OPTIONS**
+[`integer`](../data-types.md) | Poll settings. To enable several settings, pass the sum of their values.
+
+Possible values:
+
+- `0` — no settings
+- `1` — voters can change their vote
+- `2` — only the poll author can see the results
+
+For example, `3` means voters can change their vote, and only the author can see the results ||
+|#
+
+#### QUESTIONS Array Element {#vote-question}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **QUESTION***
+[`string`](../data-types.md) | Question text ||
+|| **FIELD_TYPE**
+[`integer`](../data-types.md) | How many options can be selected.
+
+Possible values:
+
+- `0` — one option
+- `1` — multiple options ||
+|| **ANSWERS***
+[`object[]`](../data-types.md) | Answer options [(detailed description)](#vote-answer) ||
+|#
+
+#### ANSWERS Array Element {#vote-answer}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **MESSAGE***
+[`string`](../data-types.md) | Answer option text ||
 |#
 
 ## Code Examples
@@ -456,14 +506,11 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_ADD_ERROR` | `Blog post hasn't been added` | General error saving the message, for example, when `POST_MESSAGE` is empty ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_ADD_ERROR` | `No destination specified` | Failed to determine the message recipients ||
-|| — | `Access to one or more message recipients was denied` | `DEST` contains an external user who is not accessible to the current user. The error can occur if the `extranet` module is installed. Portal administrators and department employees are always valid recipients ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_MODULE_BLOG_NOT_INSTALLED` | `Blog module is not installed` | The `blog` module is not installed ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOG_NOT_FOUND` | `Blog not found` | Failed to retrieve the blog to which the message belongs ||
-|| `ERROR_ARGUMENT` | `Wrong destinations` | `DEST` contains a nested array instead of a string with a recipient code ||
-|| — | `Cannot add blog post` | Internal error when creating the message ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `SONET_CONTROLLER_LIVEFEED_BLOGPOST_ADD_ERROR` | Blog post hasn't been added | The message was not saved, for example, `POST_MESSAGE` was not passed ||
+|| `400` | `SONET_CONTROLLER_LIVEFEED_BLOGPOST_ADD_ERROR` | No destination specified | The message recipients could not be determined. Pass them in `DEST` ||
+|| `400` | `ERROR_ARGUMENT` | Wrong destinations | `DEST` contains a nested array instead of a string with a recipient code ||
+|| `400` | `ERROR_CORE` | Access to one or more message recipients was denied | The user has no permission to post in a workgroup from `DEST`, or `DEST` contains an inaccessible extranet user — an external user, such as a client or partner of the company. The error text is returned in the language of the Bitrix24 account ||
 |#
 
 {% include [System Errors](../../_includes/system-errors.md) %}
@@ -475,3 +522,4 @@ HTTP Status: **400**
 - [{#T}](./log-blogpost-delete.md)
 - [{#T}](./log-blogpost-share.md)
 - [{#T}](./log-blogpost-getusers-important.md)
+- [{#T}](./events/on-live-feed-post-add.md)

@@ -3,12 +3,12 @@ href: index.md
 items:  
   - name: Overview of Methods  
     href: index.md  
-  - name: Get Participants  
-    href: humanresources-node-member-list.md  
   - name: Add Participants  
     href: humanresources-node-member-add.md  
   - name: Update Participant Composition  
     href: humanresources-node-member-set.md  
+  - name: Get Participants  
+    href: humanresources-node-member-list.md  
   - name: Move Participants  
     href: humanresources-node-member-move.md  
   - name: Remove Participants  

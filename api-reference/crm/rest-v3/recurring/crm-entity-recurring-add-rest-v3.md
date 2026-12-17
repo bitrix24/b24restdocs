@@ -501,15 +501,6 @@ HTTP status: **400**
 
 ### Possible Error Codes
 
-#### Object Validation Errors
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`, HTTP status: **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `schedule` | Required field "schedule" is empty | Pass the schedule in `fields.schedule` ||
-|#
-
 #### Request Validation Errors {#validation}
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP status: **400**
@@ -528,6 +519,15 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HT
 |#
 
 If there are several violations, the method returns all of them in the `validation` array.
+
+#### Object Validation Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`, HTTP status: **400**
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `schedule` | Required field "schedule" is empty | Pass the schedule in `fields.schedule` ||
+|#
 
 #### Unknown Field Error
 

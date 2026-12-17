@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`log`](../scopes/permissions.md)
 >
-> Who can execute the method: administrator or message author
+> Who can execute the method: the message author or an administrator. If the message was sent to a workgroup, a user with permission to moderate the group's posts can also edit it. In the on-premise version, a user with the "full access" permission to the "Blog" module can also edit the message
 
 The method `log.blogpost.update` updates a message in the News Feed.
 
@@ -25,19 +25,19 @@ The method `log.blogpost.update` updates a message in the News Feed.
 || **POST_ID***
 [`integer`](../data-types.md) | Identifier of the message.
 
-You can obtain the identifier using the [log.blogpost.get](./log-blogpost-get.md) method. ||
+You can retrieve the identifier with the [log.blogpost.get](./log-blogpost-get.md) method. ||
 || **POST_MESSAGE**
-[`string`](../data-types.md) | New text of the message. ||
+[`string`](../data-types.md) | New text of the message. An empty string does not clear the text ||
 || **POST_TITLE**
 [`string`](../data-types.md) | New title of the message.
 
 {% note info "" %}
 
-If neither `POST_TITLE` nor `POST_MESSAGE` is provided, the method will return an error `EMPTY_TITLE`. If only `POST_MESSAGE` is provided, the title from the original message will not be retained.
+To retain the title, pass `POST_TITLE` in every call, even if you change only the text, files, or recipients. If you pass only `POST_MESSAGE`, the previous title is lost. If neither `POST_TITLE` nor `POST_MESSAGE` is passed, the method returns the `EMPTY_TITLE` error
 
 {% endnote %} ||
 || **DEST**
-[`array`](../data-types.md) | New list of recipients who will have the right to view the message.
+[`array`](../data-types.md) | New list of recipients who will have the right to view the message. It replaces the previous list: recipients not included in the new list lose access to the message. To add recipients and keep the existing ones, use the [log.blogpost.share](./log-blogpost-share.md) method. An empty array does not change the recipients.
 
 Possible values:
 
@@ -47,22 +47,22 @@ Possible values:
 - `DR<X>` — company departments with the identifier `X`. You can retrieve the identifier using the [department.get](../departments/department-get.md) method
 ||
 || **SPERM**
-[`array`](../data-types.md) | Deprecated equivalent of `DEST`. ||
+[`array`](../data-types.md) | Deprecated equivalent of `DEST`. The method skips it when editing a message. To change the recipients, pass `DEST` ||
 || **FILES**
-[`array`](../data-types.md) | Array of files in the format described in [working with files](../files/how-to-upload-files.md).
+[`array`](../data-types.md) \| [`object`](../data-types.md) | Array of files in the format described in [working with files](../files/how-to-upload-files.md).
 
-To delete a file, use the format `{ ID: 'del' }`, where `ID` is the identifier of the file attachment in the message.
+To delete a file, pass the object `{"<ID>": "del"}`, where `<ID>` is the file attachment ID, for example, `{"505": "del"}`.
 
-You can obtain the identifier using the [log.blogpost.get](./log-blogpost-get.md) method. ||
+The [log.blogpost.get](./log-blogpost-get.md) method returns attachment IDs in the `UF_BLOG_POST_FILE.VALUE` field ||
 || **IMPORTANT**
 [`string`](../data-types.md) | Indicator of an important message.
 
 Possible values:
 
-- `Y` — message is important
-- `N` — message is not important ||
+- `Y` — important message
+- `N` — regular message ||
 || **IMPORTANT_DATE_END**
-[`string`](../data-types.md) | Date and time in ISO 8601 format until which the message will be considered important. ||
+[`string`](../data-types.md) | Date and time in ISO 8601 format until which the message is considered important. The date is stored only if `IMPORTANT` = `Y` ||
 || **SITE_ID**
 [`string`](../data-types.md) | Identifier of the site. ||
 || **USER_ID**
@@ -70,9 +70,30 @@ Possible values:
 
 The identifier can be obtained using the [user.get](../user/user-get.md) method.
 
-By default, it is the current user who initiated the method call. ||
+By default, it is the user who calls the method ||
+|| **TAGS**
+[`string`](../data-types.md) | Comma-separated message tags, for example, `regulation,approval`. The passed tags replace the current ones.
+
+The method adds hashtags from the previous text to the tags: hashtags from the new `POST_MESSAGE` become tags on the next edit. If `TAGS` is not passed, the tags change only if the previous text contains hashtags ||
+|| **PARSE_PREVIEW**
+[`string`](../data-types.md) | Automatic addition of a link preview from the message text.
+
+Possible values:
+
+- `Y` — attempt to generate a link preview from `POST_MESSAGE`
+- `N` — do not generate a preview ||
+|| **GRATITUDE_MEDAL**
+[`string`](../data-types.md) | Code of the medal the author uses to show appreciation to employees in the message.
+
+Possible values: `thumbsup`, `gift`, `cup`, `money`, `crown`, `drink`, `cake`, `thefirst`, `flag`, `star`, `heart`, `beer`, `flowers`, `smile`.
+
+A medal together with `GRATITUDE_EMPLOYEES` replaces the previous appreciation. To remove the appreciation, pass `GRATITUDE_MEDAL` as an empty string. A medal without `GRATITUDE_EMPLOYEES` also removes the appreciation ||
+|| **GRATITUDE_EMPLOYEES**
+[`integer[]`](../data-types.md) | IDs of the employees who receive the appreciation in the message.
+
+You can retrieve the identifier with the [user.get](../user/user-get.md) method ||
 || **UF_\***
-[`any`](../data-types.md) | Custom fields. A specific [set of fields](#uf-fields) is supported, depending on the account settings. ||
+[`any`](../data-types.md) | Custom fields from the [list](#uf-fields). Which fields are available depends on the Bitrix24 settings ||
 |#
 
 ### Custom Fields {#uf-fields}
@@ -87,54 +108,95 @@ Pass a list of Drive file identifiers in the format `['n<ID_drive_file>']`.
 
 You can obtain the identifier using the [disk.storage.getchildren](../disk/storage/disk-storage-get-children.md) and [disk.folder.getchildren](../disk/folder/disk-folder-get-children.md) methods.
 
-To clear the list of files from the message, pass `['empty']`. The files will not be physically deleted from the Drive; only the attachment to the message will be removed.
+The passed files are added to the already attached ones. To clear the list of files from the message, pass `['empty']`. The files will not be physically deleted from the Drive; only the attachment to the message will be removed.
 
 {% note info "" %}
 
-When specifying `FILES`, the `UF_BLOG_POST_FILE` parameter is ignored.
+If a non-empty `FILES` is passed, the method does not attach files from `UF_BLOG_POST_FILE`
 
 {% endnote %} ||
 || **UF_BLOG_POST_IMPRTNT**
 [`integer`](../data-types.md) | Indicator of an important message.
 
-Automatically filled when `IMPORTANT = 'Y'`. ||
+Filled automatically if `IMPORTANT` = `Y` ||
 || **UF_IMPRTANT_DATE_END**
 [`datetime`](../data-types.md#standart-types) | Expiration date of the important message.
 
-Automatically filled when `IMPORTANT_DATE_END` is provided. ||
+Filled automatically if `IMPORTANT` = `Y` and `IMPORTANT_DATE_END` is passed ||
 || **UF_BLOG_POST_URL_PRV**
 [`integer`](../data-types.md) | Preview link from the message text.
 
-Automatically filled when `PARSE_PREVIEW = 'Y'`, if the preview was successfully generated. ||
+Filled automatically if `PARSE_PREVIEW` = `Y` and the preview was generated ||
 || **UF_GRATITUDE**
-[`integer`](../data-types.md) | Data for the Gratitude functionality in the format:
+[`integer`](../data-types.md) | Appreciation ID.
 
-```js
- GRATITUDE_MEDAL: '<XML_ID_medal>',
- GRATITUDE_EMPLOYEES: [<user_ID>]
-```
-||
+Filled automatically if `GRATITUDE_MEDAL` and `GRATITUDE_EMPLOYEES` are passed. The method does not store a value passed in `UF_GRATITUDE` ||
 || **UF_BLOG_POST_VOTE**
-[`integer`](../data-types.md) | Survey data in the format:
+[`string`](../data-types.md) | ID of the new poll — any string with the `n` prefix, for example, `n1`. The new poll replaces the previous one.
 
-```js
-UF_BLOG_POST_VOTE: 'n<ID_survey>',
-'UF_BLOG_POST_VOTE_n<ID_survey>_DATA': {
-    QUESTIONS: [
-        {
-            QUESTION: 'Question',
-            FIELD_TYPE: 0, // Selection type: 0 — single option, 1 — multiple options
-            ANSWERS: [
-                { MESSAGE: 'Answer 1' },
-                { MESSAGE: 'Answer 2' }
-            ]
-        }
-    ],
-    ANONYMITY: 0, // Voting anonymity: 0 — no, 1 — yes
-    OPTIONS: 0 // Re-voting: 0 — prohibited, 1 — allowed
-}
-```
-You can obtain the identifier of an existing survey using the [log.blogpost.get](./log-blogpost-get.md) method. ||
+Pass the questions and answer options in a separate parameter with the poll ID in its name, for example, `UF_BLOG_POST_VOTE_n1_DATA` for `n1`.
+
+You cannot change the questions of an existing poll with this method: with its ID from `UF_BLOG_POST_VOTE.VALUE`, the method returns the `100` error.
+
+To remove the poll, pass `UF_BLOG_POST_VOTE` as an empty string. A poll ID without `UF_BLOG_POST_VOTE_<poll_ID>_DATA` also removes the poll ||
+|| **UF_BLOG_POST_VOTE_&lt;poll_ID&gt;_DATA**
+[`object`](../data-types.md) | Poll data [(detailed description)](#vote-data) ||
+|#
+
+### Parameter UF_BLOG_POST_VOTE_&lt;poll_ID&gt;_DATA {#vote-data}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **QUESTIONS***
+[`object[]`](../data-types.md) | Poll questions [(detailed description)](#vote-question).
+
+The method skips answer options without text and questions that have neither text nor options. If a remaining question has no text or no answer options, the method returns the `ERROR_CORE` error ||
+|| **ANONYMITY**
+[`integer`](../data-types.md) | Vote visibility.
+
+Possible values:
+
+- `1` — votes are visible to everyone
+- `2` — anonymous voting
+- `0` — not set, votes are visible as with `1` ||
+|| **OPTIONS**
+[`integer`](../data-types.md) | Poll settings. To enable several settings, pass the sum of their values.
+
+Possible values:
+
+- `0` — no settings
+- `1` — voters can change their vote
+- `2` — only the poll author can see the results
+
+For example, `3` means voters can change their vote, and only the author can see the results ||
+|#
+
+#### QUESTIONS Array Element {#vote-question}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **QUESTION***
+[`string`](../data-types.md) | Question text ||
+|| **FIELD_TYPE**
+[`integer`](../data-types.md) | How many options can be selected.
+
+Possible values:
+
+- `0` — one option
+- `1` — multiple options ||
+|| **ANSWERS***
+[`object[]`](../data-types.md) | Answer options [(detailed description)](#vote-answer) ||
+|#
+
+#### ANSWERS Array Element {#vote-answer}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **MESSAGE***
+[`string`](../data-types.md) | Answer option text ||
 |#
 
 ## Code Examples
@@ -406,8 +468,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "EMPTY_TITLE",
-    "error_description": "Message title is not specified."
+    "error": "SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR",
+    "error_description": "No post found"
 }
 ```
 
@@ -416,15 +478,12 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | `Wrong post ID` | Invalid `POST_ID`. ||
-|| `EMPTY_TITLE` | `Message title is not specified.` | Neither `POST_TITLE` nor `POST_MESSAGE` is specified. ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | `Blog module is not installed.` | The `blog` module is not installed. ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | `No write perms` | Insufficient permissions to modify the message. ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | `No post found` | Message not found. ||
-|| `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | `No blog found` | Unable to retrieve the author's blog. ||
-|| — | `Access to one or more message recipients was denied` | `DEST` contains an external user who is not accessible to the current user. The error can occur if the `extranet` module is installed. Portal administrators and department employees are always valid recipients. ||
-|| — | `Cannot update blog post` | Internal error while updating the message. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | Wrong post ID | `POST_ID` is not passed or is not greater than zero ||
+|| `400` | `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | No post found | There is no message with this `POST_ID` ||
+|| `400` | `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | No write perms | The user is not the message author and has no permission to edit it ||
+|| `400` | `EMPTY_TITLE` | The message title is not specified | Neither `POST_TITLE` nor `POST_MESSAGE` is passed. The error text is returned in the language of the Bitrix24 account ||
+|| `400` | `SONET_CONTROLLER_LIVEFEED_BLOGPOST_UPDATE_ERROR` | Access to one or more message recipients was denied | The user has no permission to post in a workgroup from `DEST`, or `DEST` contains an inaccessible extranet user — an external user, such as a client or partner of the company. The error text is returned in the language of the Bitrix24 account ||
 |#
 
 {% include [System Errors](../../_includes/system-errors.md) %}
@@ -436,3 +495,4 @@ HTTP Status: **400**
 - [{#T}](./log-blogpost-delete.md)
 - [{#T}](./log-blogpost-share.md)
 - [{#T}](./log-blogpost-getusers-important.md)
+- [{#T}](./events/on-live-feed-post-update.md)

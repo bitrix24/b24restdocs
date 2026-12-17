@@ -46,7 +46,7 @@ The method name is written in lowercase: `crm.smartinvoice.recurring.list`, not 
 
 If the parameter is not passed, the method returns all fields ||
 || **filter**
-[`array`](../../../data-types.md) | Filter conditions in the REST 3.0 format, for example, `[["isActive","=",true]]`. You can filter only by the `id`, `isActive`, `nextExecutionDate`, `createdCount`, `startDate`, `limitDate`, and `repeatLimit` fields. Operators and condition groups are described in the [REST 3.0 Overview](../../../rest-v3.md#filter). You can pass no more than 1000 values in all `in` conditions combined ||
+[`array`](../../../data-types.md) | Filter conditions in the REST 3.0 format, for example, `[["isActive","=",true]]`. [Parameter description](#filter) ||
 || **order**
 [`object`](../../../data-types.md) | Sorting in the `{"field": "direction"}` format, for example, `{"nextExecutionDate": "ASC"}`. You can sort by the same fields as you filter by.
 
@@ -56,6 +56,29 @@ Possible direction values:
 - `DESC` — descending ||
 || **pagination**
 [`object`](../../../data-types.md) | Pagination parameters. [Parameter description](#pagination) ||
+|#
+
+### Parameter filter {#filter}
+
+You can filter only by the fields in the table. Operators and condition groups are described in the [REST 3.0 Overview](../../../rest-v3.md#filter). You can pass no more than 1000 values in all `in` conditions combined.
+
+#|
+|| **Field**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../../data-types.md) | Template ID ||
+|| **isActive**
+[`boolean`](../../../data-types.md) | `true` — the schedule is running, `false` — the template is paused ||
+|| **nextExecutionDate**
+[`date`](../../../data-types.md) | Date when Bitrix24 creates the next item ||
+|| **createdCount**
+[`integer`](../../../data-types.md) | Number of items created from the template ||
+|| **startDate**
+[`date`](../../../data-types.md) | Start date of the recurrence or the reference date of a one-time creation ||
+|| **limitDate**
+[`date`](../../../data-types.md) | End date of the recurrence or the calculated date of a one-time creation ||
+|| **repeatLimit**
+[`integer`](../../../data-types.md) | Number of items to create if the schedule is limited by count ||
 |#
 
 ### Parameter pagination {#pagination}

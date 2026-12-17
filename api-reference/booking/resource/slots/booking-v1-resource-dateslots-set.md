@@ -13,9 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.resource.dateslots.set` sets a schedule for specific dates of a resource: a shortened day, a day off, or different working hours. For example, before the holidays, an application can shorten December 31 and close booking on January 1.
-
-On these dates, the schedule for the date replaces the weekly template set by the [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method. On other dates, the template applies. The method does not change dates that are not in the request. To return a date to the weekly template, call the [booking.v1.resource.dateslots.unset](./booking-v1-resource-dateslots-unset.md) method.
+The method `booking.v1.resource.dateslots.set` sets a resource's schedule for specific dates: a shortened day, a day off, or different working hours. On these dates, the schedule replaces the weekly template set by the [booking.v1.resource.slots.set](./booking-v1-resource-slots-set.md) method. For example, before the holidays, an application can reduce working hours on December 31 and disable booking for January 1.
 
 ## Method Parameters
 
@@ -29,7 +27,9 @@ On these dates, the schedule for the date replaces the weekly template set by th
 
 Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resource-add.md) and [booking.v1.resource.list](../booking-v1-resource-list.md) ||
 || **dates***
-[`array`](../../../data-types.md) | Array of dates with a schedule, from 1 to 62 elements [(detailed description)](#dates) ||
+[`array`](../../../data-types.md) | Array of dates with a schedule, from 1 to 62 elements [(detailed description)](#dates).
+
+The method does not change dates that are not in the request. To return a date to the weekly template, call the [booking.v1.resource.dateslots.unset](./booking-v1-resource-dateslots-unset.md) method ||
 |#
 
 ### Parameter dates {#dates}

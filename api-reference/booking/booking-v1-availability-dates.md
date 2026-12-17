@@ -15,8 +15,6 @@ Choose a tool for working with an AI agent:
 
 The method `booking.v1.availability.dates` finds dates that have at least one available booking slot by resources or by catalog services. For example, an application can highlight available days in a calendar a month ahead and retrieve the time for the selected day using the [booking.v1.availability.slots](./booking-v1-availability-slots.md) method.
 
-The method calculates available time the same way as [booking.v1.availability.slots](./booking-v1-availability-slots.md), but accepts a period of up to 62 days.
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../_includes/required.md) %}
@@ -45,6 +43,8 @@ Service identifiers are returned by the [catalog.product.service.list](../catalo
 |#
 
 Pass exactly one of the parameters: `resourceIds` or `skuIds`.
+
+The method calculates available time the same way as [booking.v1.availability.slots](./booking-v1-availability-slots.md), but accepts a period of up to 62 days.
 
 The method takes into account:
 

@@ -11,6 +11,8 @@ Choose a tool for working with an AI agent:
 
 Online booking is a tool for automating the reservation of resources: rooms, equipment, specialist services, and more. You can move clients between the waitlist and bookings, manage occupancy, and synchronize resources with external systems.
 
+You can also manage resources, bookings, and the waitlist with [REST 3.0 methods](./rest-v3/index.md). Use them for a new integration: the `booking.v1.*` methods continue to work.
+
 > Quick navigation: [all methods and events](#all-methods)
 > 
 > User documentation: [Booking: Getting Started](https://helpdesk.bitrix24.com/open/23873394/)
@@ -20,12 +22,6 @@ Online booking has three groups of methods: resources, waitlist, and booking. Th
 - resources define what can be booked
 - the waitlist handles overload
 - booking methods record occupancy
-
-{% note info "" %}
-
-For a new integration, use the [REST 3.0](./rest-v3/index.md) methods: they work with the same resources, bookings, and waitlist. The `booking.v1.*` methods continue to work.
-
-{% endnote %}
 
 {% note info "" %}
 

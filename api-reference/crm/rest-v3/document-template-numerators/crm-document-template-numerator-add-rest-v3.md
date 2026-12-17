@@ -412,6 +412,17 @@ HTTP status: **400**
 
 ### Possible Error Codes
 
+#### Request Validation Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP status: **400**
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `fields` | Required field `fields` is missing | Pass the numerator fields in `fields` ||
+|| `settings.sequence.periodicBy` | This request requires data type `NumeratorPeriod` in field `settings.sequence.periodicBy` | Pass `none`, `day`, `month`, or `year` ||
+|| `fields` | Error validating request object | Check the `settings` sections: each one must match a placeholder in `template`. Check the values: the `step` must not be `0`, and a `length` greater than `0` requires the `padString` padding character ||
+|#
+
 #### Object Validation Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`, HTTP status: **400**
@@ -424,17 +435,6 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`, HTTP s
 || `settings.sequence.length` | Field value must not exceed 255 | Pass a number length from `0` to `255` ||
 || `settings.random.length` | Field value must be 1 or greater | Pass a random part length from `1` to `255` ||
 || `settings.sequence.timezone` | Field value is not one of the possible values | Pass a time zone in the `Europe/Berlin` format ||
-|#
-
-#### Request Validation Errors
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP status: **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `fields` | Required field `fields` is missing | Pass the numerator fields in `fields` ||
-|| `settings.sequence.periodicBy` | This request requires data type `NumeratorPeriod` in field `settings.sequence.periodicBy` | Pass `none`, `day`, `month`, or `year` ||
-|| `fields` | Error validating request object | Check the `settings` sections: each one must match a placeholder in `template`. Check the values: the `step` must not be `0`, and a `length` greater than `0` requires the `padString` padding character ||
 |#
 
 #### Unknown Field Error

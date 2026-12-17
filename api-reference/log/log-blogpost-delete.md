@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`log`](../scopes/permissions.md)
 >
-> Who can execute the method: administrator or message author
+> Who can execute the method: the message author or an administrator. If the message was sent to a workgroup, a user with full access to the group's posts can also delete it. In the on-premise version, a user with the "full access" permission to the "Blog" module can also delete the message
 
 The method `log.blogpost.delete` removes a message from the News Feed.
 
@@ -23,9 +23,9 @@ The method `log.blogpost.delete` removes a message from the News Feed.
 || **Name**
 `type` | **Description** ||
 || **POST_ID***
-[`integer`](../data-types.md) | Identifier of the message.
+[`integer`](../data-types.md) | Identifier of the message, greater than zero.
 
-You can obtain the identifier using the [log.blogpost.get](./log-blogpost-get.md) method ||
+You can retrieve the identifier with the [log.blogpost.get](./log-blogpost-get.md) method ||
 |#
 
 ## Code Examples
@@ -279,11 +279,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `100` | `Wrong post ID` | Invalid `POST_ID` ||
-|| `0` | `Blog module is not installed.` | The `blog` module is not installed ||
-|| `403` | `You do not have permission to delete this message` | Insufficient permissions to delete the message ||
-|| `0` | `Error deleting message` | Internal error while deleting the message ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Wrong post ID | `POST_ID` is not passed or is not greater than zero ||
+|| `400` | `403` | You do not have permission to delete this message | The user is not the message author and has no permission to delete it. The error text is returned in the language of the Bitrix24 account ||
+|| `400` | `0` | Error deleting message | The message was not deleted, for example, there is no message with this `POST_ID`. The error text is returned in the language of the Bitrix24 account ||
 |#
 
 {% include [System Errors](../../_includes/system-errors.md) %}
@@ -295,3 +294,4 @@ HTTP Status: **400**
 - [{#T}](./log-blogpost-get.md)
 - [{#T}](./log-blogpost-share.md)
 - [{#T}](./log-blogpost-getusers-important.md)
+- [{#T}](./events/on-live-feed-post-delete.md)

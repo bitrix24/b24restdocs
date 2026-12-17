@@ -23,6 +23,8 @@ The `booking.clienttype.list` method returns the directory of Online Booking cli
 
 ## Method Parameters
 
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
 #|
 || **Name**
 `type` | **Description** ||

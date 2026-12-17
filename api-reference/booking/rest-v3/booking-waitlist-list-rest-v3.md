@@ -23,6 +23,8 @@ The `booking.waitlist.list` method returns waitlist entries with selection by cr
 
 ## Method Parameters
 
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
 #|
 || **Name**
 `type` | **Description** ||

@@ -78,9 +78,9 @@ Example of `role` in the `add` method: `"role": "MEMBER_EMPLOYEE"`. Example of `
 
 #| 
 || **Method** | **Description** ||
-|| [humanresources.node.member.list](./humanresources-node-member-list.md) | Returns participants of a department or team ||
 || [humanresources.node.member.add](./humanresources-node-member-add.md) | Adds users to a department or team ||
 || [humanresources.node.member.set](./humanresources-node-member-set.md) | Updates the composition of participants in a department or team by roles ||
+|| [humanresources.node.member.list](./humanresources-node-member-list.md) | Returns participants of a department or team ||
 || [humanresources.node.member.move](./humanresources-node-member-move.md) | Transfers users to another department or team ||
 || [humanresources.node.member.remove](./humanresources-node-member-remove.md) | Removes users from a department or team ||
 || [humanresources.node.member.field.list](./humanresources-node-member-field-list.md) | Returns a list of fields for a department or team member ||

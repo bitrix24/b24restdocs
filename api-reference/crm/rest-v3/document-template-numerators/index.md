@@ -46,7 +46,9 @@ A settings section applies only if its placeholder is in the template. For examp
 
 **Templates and documents.** A document template uses a numerator through the `numeratorId` parameter. Several templates can use one numerator — then they share a counter. Templates and documents are created by the methods of the previous-version [CRM document generator](../../document-generator/index.md).
 
-**Previous-version numerators.** The [crm.documentgenerator.numerator.*](../../document-generator/numerator/index.md) methods at `/rest/` work with the same numerators. In REST 3.0, fields are written in camelCase, and counter settings are grouped in the `settings` object by template placeholder.
+## Methods of the Previous Version
+
+The [crm.documentgenerator.numerator.*](../../document-generator/numerator/index.md) methods at `/rest/` work with the same numerators. In REST 3.0, fields are written in camelCase, and counter settings are grouped in the `settings` object by template placeholder.
 
 ## Overview of Methods {#all-methods}
 

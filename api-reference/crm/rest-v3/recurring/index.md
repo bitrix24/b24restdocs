@@ -59,6 +59,10 @@ Bitrix24 automatically creates items on the schedule of an active template. The 
 
 **Invoice emails.** An invoice template can send the client an email with each new invoice: the `onCreate.email` setting is described on the [crm.&lt;type&gt;.recurring.get](./crm-entity-recurring-get-rest-v3.md#email) method page.
 
+## Methods of the Previous Version
+
+At the `/rest/` address, recurring deals are handled by the [crm.deal.recurring.*](../../deals/recurring-deals/index.md) methods. The method names are the same; only the call address differs: `/rest/` for the previous version and `/rest/api/` for REST 3.0. In the previous version, fields are written in uppercase, for example, `NEXT_EXECUTION` and `COUNTER_REPEAT`, and the methods work only with deals. In REST 3.0, the object type is part of the method name, fields are written in camelCase, for example, `nextExecutionDate` and `createdCount`, and the schedule is set by the `schedule` object.
+
 ## Overview of Methods {#all-methods}
 
 > Scope: [`crm`](../../../scopes/permissions.md)

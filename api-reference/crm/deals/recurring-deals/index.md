@@ -11,6 +11,8 @@ Choose a tool for working with an AI agent:
 
 A recurring deal is created automatically from a template with a defined period and number of repetitions. The template retains the field values of future deals, and the repetition settings define how often and until when new deals are created in the selected Sales Funnel.
 
+You can also create, update, retrieve, and delete recurring item templates with the REST 3.0 methods [crm.&lt;type&gt;.recurring.*](../../rest-v3/recurring/index.md): they work not only with deals but also with invoices and SPAs.
+
 {% note warning "" %}
 
 Recurring deals are not available on every Bitrix24 plan. If the tool is unavailable, the methods [crm.deal.recurring.get](./crm-deal-recurring-get.md), [crm.deal.recurring.update](./crm-deal-recurring-update.md), and [crm.deal.recurring.delete](./crm-deal-recurring-delete.md) return the error `Recurring is not allowed`.

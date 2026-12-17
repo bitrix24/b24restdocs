@@ -11,14 +11,12 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`timeman`](../../scopes/permissions.md)
 >
-> Who can execute the method: any user
+> Who can execute the method: any user. What the method returns depends on the role:
+> - administrator — employees of any department
+> - department head — employees of any of their departments or a department nested in one
+> - employee without subordinates — only themselves, [more about access](../index.md#access)
 
-The method `timeman.timecontrol.reports.users.get` retrieves the list of users in the department.
-
-The data returned by the method depends on the role:
-- an employee will receive only their own data,
-- a manager will receive data for their department,
-- an administrator will receive data for any department.
+The `timeman.timecontrol.reports.users.get` method returns a department's employees for time control reports. The report of an employee from the list may still be unavailable: report permissions are checked by the [timeman.timecontrol.reports.get](./timeman-timecontrol-reports-get.md) method.
 
 ## Method Parameters
 
@@ -26,10 +24,18 @@ The data returned by the method depends on the role:
 || **Name**
 `type` | **Description** ||
 || **DEPARTMENT_ID**
-[`integer`](../../data-types.md) | The identifier of the department. This parameter should only be specified by a manager or administrator.
+[`integer`](../../data-types.md) | Department ID. The method returns only active employees of this department, without nested departments.
 
-The department identifier can be obtained using the [get department list](../../departments/department-get.md) method. ||
+The departments available to the current user are returned by the [timeman.timecontrol.reports.settings.get](./timeman-timecontrol-reports-settings-get.md) method in the `departments` field. The IDs of all departments are returned by the [department.get](../../departments/department-get.md) method.
+
+If the parameter is not passed, an administrator receives only themselves ||
 |#
+
+{% note info "" %}
+
+The method does not return an access error. If a department head does not pass `DEPARTMENT_ID` or passes a department that is neither theirs nor nested in theirs, the method returns an empty array `[]`.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -70,11 +76,12 @@ The department identifier can be obtained using the [get department list](../../
     // Shape of each UserItem returned in result[]
     type UserItem = {
       id: number
+      active?: boolean
       name: string
       first_name: string
       last_name: string
-      work_position: string
-      avatar: string
+      work_position: string | null
+      avatar: string | null
       personal_gender: string
       last_activity_date: ISODate | null
     }
@@ -174,15 +181,15 @@ The department identifier can be obtained using the [get department list](../../
                     'DEPARTMENT_ID' => 15
                 ]
             );
-    
+
         $result = $response
             ->getResponseData()
             ->getResult();
-    
+
         echo 'Success: ' . print_r($result, true);
         // Your logic for processing data
         processData($result);
-    
+
     } catch (Throwable $e) {
         error_log($e->getMessage());
         echo 'Error getting time control reports: ' . $e->getMessage();
@@ -266,9 +273,19 @@ HTTP Status: **200**
             "first_name": "Natalie",
             "last_name": "Brooks",
             "work_position": "IT Specialist",
-            "avatar": "http://test.bitrix24.com/upload/resize_cache/45749/7acf4ca766af5d8/main/c89/c89c6b73470635c/4R5A1256.png",
+            "avatar": "https://example.bitrix24.com/upload/resize_cache/45749/7acf4ca766af5d8/main/c89/c89c6b73470635c/photo.png",
             "personal_gender": "F",
             "last_activity_date": "2025-05-29T16:41:00+02:00"
+        },
+        {
+            "id": 17,
+            "name": "Lukas Becker",
+            "first_name": "Lukas",
+            "last_name": "Becker",
+            "work_position": null,
+            "avatar": null,
+            "personal_gender": "M",
+            "last_activity_date": null
         }
     ],
     "time": {
@@ -290,27 +307,39 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../data-types.md) | Array of users ||
-|| **id**
-[`integer`](../../data-types.md) | User identifier ||
-|| **name**
-[`string`](../../data-types.md) | Full name of the user ||
-|| **first_name**
-[`string`](../../data-types.md) | First name ||
-|| **last_name**
-[`string`](../../data-types.md) | Last name ||
-|| **work_position**
-[`string`](../../data-types.md) | Job title ||
-|| **avatar**
-[`string`](../../data-types.md) | URL of the user's avatar.
-
-If the value is empty, the user does not have an avatar. ||
-|| **personal_gender**
-[`string`](../../data-types.md) | Gender ||
-|| **last_activity_date**
-[`string`](../../data-types.md) | Date of the user's last activity in [ATOM](https://www.php.net/manual/en/class.datetimeinterface.php#datetimeinterface.constants.atom) format ||
+[`array`](../../data-types.md) | List of employees [(detailed description)](#result). If there are no active employees, an empty array `[]` is returned ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### result Array Element {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../data-types.md) | User identifier ||
+|| **active**
+[`boolean`](../../data-types.md) | Whether the user is active.
+
+The field is present only when the method returns the current user alone, for example to an administrator without `DEPARTMENT_ID`. A list of department employees does not include this field, even if the current user is on it ||
+|| **name**
+[`string`](../../data-types.md) | Full name in the format from the Bitrix24 settings, for example `Natalie Brooks` ||
+|| **first_name**
+[`string`](../../data-types.md) | User's first name ||
+|| **last_name**
+[`string`](../../data-types.md) | User's last name ||
+|| **work_position**
+[`string`](../../data-types.md) | Job title. If no job title is specified, `null` or an empty string is returned ||
+|| **avatar**
+[`string`](../../data-types.md) | URL of the user's avatar. If the user has no avatar, `null` is returned ||
+|| **personal_gender**
+[`string`](../../data-types.md) | User's gender. Possible values:
+
+- `M` — male
+- `F` — female or not specified ||
+|| **last_activity_date**
+[`datetime`](../../data-types.md) | Date and time of the user's last activity in Bitrix24. If there is no activity data, `null` is returned ||
 |#
 
 ## Error Handling
@@ -329,14 +358,15 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `TIMEMAN_TOOL_DISABLED` | Time management is disabled. | The time tracking tool is disabled ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `TIMEMAN_TOOL_DISABLED` | Time management is disabled. | The Time Tracking tool is disabled in Bitrix24 ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
-- [{#T}](./timeman-timecontrol-report-add.md)
+- [{#T}](./timeman-timecontrol-reports-settings-get.md)
 - [{#T}](./timeman-timecontrol-reports-get.md)
+- [{#T}](./timeman-timecontrol-report-add.md)

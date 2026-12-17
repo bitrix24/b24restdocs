@@ -387,22 +387,31 @@ HTTP Status: **200**
 }
 ```
 
-### Returned Data {#items}
+### Returned Data
 
 #|
 || **Name**
 `type` | **Description** ||
 || **result**
 [`object`](../../data-types.md) | Object containing the response data ||
-|| **result.items**
-[`array`](../../data-types.md) | Participants of the department or team. If there are no participants or the page is empty — `[]`. The response does not contain the total number of participants ||
-|| **result.items[].userId**
+|| **items**
+[`array`](../../data-types.md) | Participants of the department or team [(detailed description)](#items). If there are no participants or the page is empty — `[]`. The response does not contain the total number of participants ||
+|| **time**
+[`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Items Array Element {#items}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **userId**
 [`integer`](../../data-types.md) | User identifier ||
-|| **result.items[].name**
+|| **name**
 [`string`](../../data-types.md) | User's first and last name ||
-|| **result.items[].workPosition**
+|| **workPosition**
 [`string`](../../data-types.md) | Position. If not filled in — `null` ||
-|| **result.items[].role**
+|| **role**
 [`string`](../../data-types.md) | Participant's role. For a participant with several roles, the highest one is returned: head, then deputy head, then employee.
 
 Department roles:
@@ -416,17 +425,15 @@ Team roles:
 - `MEMBER_TEAM_HEAD` — team leader
 - `MEMBER_TEAM_DEPUTY_HEAD` — deputy team leader
 - `MEMBER_TEAM_EMPLOYEE` — team member ||
-|| **result.items[].avatar**
+|| **avatar**
 [`string`](../../data-types.md) | Link to the user's photo or to the default avatar ||
-|| **result.items[].url**
+|| **url**
 [`string`](../../data-types.md) | Relative link to the user's profile, for example `/company/personal/user/7/` ||
-|| **time**
-[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
@@ -443,7 +450,7 @@ HTTP Status: **400**, **403**
 
 #### Request Validation Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP Status **400**
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
@@ -452,38 +459,38 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HT
 || `-` | Only nodeId, pagination and select are allowed. | Remove other parameters from the request, for example `filter` or `order` ||
 |#
 
-#### Department Not Found
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`, HTTP Status **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `nodeId`. Check the identifier using the [humanresources.node.list](../node/humanresources-node-list.md) method ||
-|#
-
-#### Unknown Field Error
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`, HTTP Status **400**
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Unknown field `#FIELD#` for entity `NodeMemberDto` | Provide only the `userId`, `name`, `workPosition`, `role`, `avatar`, `url` fields in `select` ||
-|#
-
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status **403**
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Access denied | The user does not have permission to view the department or team ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status **403**
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Insufficient access permissions: required scope is missing | Check the `humanresources` scope ||
+|#
+
+#### Data Not Found Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `nodeId`. Check the identifier using the [humanresources.node.list](../node/humanresources-node-list.md) method ||
+|#
+
+#### Errors in the `select` Parameter
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `select` | Unknown field `#FIELD#` found in entity `NodeMemberDto` | Provide only the `userId`, `name`, `workPosition`, `role`, `avatar`, `url` fields in `select` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

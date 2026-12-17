@@ -49,6 +49,7 @@ Data is transmitted as a POST request {.b24-info}
     }
 }
 ```
+
 #|
 || **parameter**
 `type` | **Description** ||
@@ -69,7 +70,7 @@ The structure is described [below](#fields) ||
 || **ts**
 [`timestamp`](../../data-types.md) | Date and time of the event sent from the [event queue](../../events/index.md) ||
 || **auth**
-[`object`](../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
+[`object`](../../data-types.md) | Object containing authorization parameters and information about the Bitrix24 account where the event occurred.
 
 The structure is described [below](#auth) ||
 |#
@@ -80,8 +81,10 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **POST_ID**
-[`integer`](../../data-types.md) | Identifier of the modified message in the News Feed ||
+[`integer`](../../data-types.md) | Identifier of the modified message in the News Feed. In the POST request example, it is passed as a string ||
 |#
+
+The event does not indicate what changed. The [log.blogpost.get](../log-blogpost-get.md) method returns the current version of the message by `POST_ID`.
 
 ### Parameter auth {#auth}
 
@@ -93,3 +96,4 @@ The structure is described [below](#auth) ||
 - [{#T}](../../events/event-bind.md)
 - [{#T}](./on-live-feed-post-add.md)
 - [{#T}](./on-live-feed-post-delete.md)
+- [{#T}](../log-blogpost-get.md)

@@ -70,7 +70,7 @@ The structure is described [below](#fields) ||
 || **ts**
 [`timestamp`](../../data-types.md) | Date and time of the event sent from the [event queue](../../events/index.md) ||
 || **auth**
-[`object`](../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
+[`object`](../../data-types.md) | Object containing authorization parameters and information about the Bitrix24 account where the event occurred.
 
 The structure is described [below](#auth) ||
 |#
@@ -81,8 +81,10 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **POST_ID**
-[`integer`](../../data-types.md) | Identifier of the message deleted from the News Feed ||
+[`integer`](../../data-types.md) | Identifier of the message deleted from the News Feed. In the POST request example, it is passed as a string ||
 |#
+
+The event arrives after the deletion: the [log.blogpost.get](../log-blogpost-get.md) method with this `POST_ID` returns an empty array. If you need the message data, request it with this method on the [OnLiveFeedPostAdd](./on-live-feed-post-add.md) and [OnLiveFeedPostUpdate](./on-live-feed-post-update.md) events and store it.
 
 ### Parameter auth {#auth}
 
@@ -94,3 +96,4 @@ The structure is described [below](#auth) ||
 - [{#T}](../../events/event-bind.md)
 - [{#T}](./on-live-feed-post-add.md)
 - [{#T}](./on-live-feed-post-update.md)
+- [{#T}](../log-blogpost-get.md)

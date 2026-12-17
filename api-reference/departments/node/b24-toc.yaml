@@ -11,6 +11,8 @@ items:
     href: humanresources-node-get.md  
   - name: Get List of Departments  
     href: humanresources-node-list.md  
+  - name: Delete Department  
+    href: humanresources-node-delete.md  
   - name: Find Departments  
     href: humanresources-node-search.md  
   - name: Get Child Departments  
@@ -21,8 +23,6 @@ items:
     href: humanresources-node-move.md  
   - name: Change Department Order  
     href: humanresources-node-changeorder.md  
-  - name: Delete Department  
-    href: humanresources-node-delete.md  
   - name: Get Department Settings  
     href: humanresources-node-settings-get.md  
   - name: Update Department Settings  

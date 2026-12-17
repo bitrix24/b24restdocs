@@ -43,6 +43,8 @@ The method name is written in lowercase: `booking.resourcetype.field.list`, not 
 
 ## Method Parameters
 
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
 #|
 || **Name**
 `type` | **Description** ||

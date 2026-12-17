@@ -35,11 +35,8 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 3. Select the required `id` and request details through [humanresources.node.get](./humanresources-node-get.md). If you need to find a department or team by part of the name, use [humanresources.node.search](./humanresources-node-search.md).
 4. If working with a hierarchy, get the `parentId` of the parent department or team through [humanresources.node.list](./humanresources-node-list.md) or [humanresources.node.get](./humanresources-node-get.md), and then request child departments and teams through [humanresources.node.children](./humanresources-node-children.md).
 5. Create a new department or team using the method [humanresources.node.add](./humanresources-node-add.md). When creating, you can immediately pass a list of future participants, as well as create or link chats, channels, and collabs.
-6. Change the properties of a department or team using the method [humanresources.node.edit](./humanresources-node-edit.md) or move them to a new parent using the method [humanresources.node.move](./humanresources-node-move.md).
-7. Move a department or team among its siblings using the method [humanresources.node.changeorder](./humanresources-node-changeorder.md) if the order in the list matters.
-8. Check the head authorities — who approves workflow results and who receives work reports — using the method [humanresources.node.settings.get](./humanresources-node-settings-get.md) and change them using the method [humanresources.node.settings.update](./humanresources-node-settings-update.md).
-9. Delete a department or team using the method [humanresources.node.delete](./humanresources-node-delete.md). Child departments and teams, as well as the department employees, move to the parent.
-10. Use [humanresources.node.count](./humanresources-node-count.md) when you need to quickly find out the number of departments and teams without loading the full list.
+6. Change the properties of a department or team using the method [humanresources.node.edit](./humanresources-node-edit.md), move them to a new parent using the method [humanresources.node.move](./humanresources-node-move.md), reposition them among their siblings using the method [humanresources.node.changeorder](./humanresources-node-changeorder.md), or delete them using the method [humanresources.node.delete](./humanresources-node-delete.md). The head authorities are returned by the method [humanresources.node.settings.get](./humanresources-node-settings-get.md) and updated by [humanresources.node.settings.update](./humanresources-node-settings-update.md).
+7. Use [humanresources.node.count](./humanresources-node-count.md) when you need to quickly find out the number of departments and teams without loading the full list.
 
 
 ## Section Limitations
@@ -77,12 +74,12 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 || [humanresources.node.edit](./humanresources-node-edit.md) | Updates fields of a department or team ||
 || [humanresources.node.get](./humanresources-node-get.md) | Returns a department or team by identifier ||
 || [humanresources.node.list](./humanresources-node-list.md) | Returns a list of departments and teams ||
+|| [humanresources.node.delete](./humanresources-node-delete.md) | Deletes a department or team ||
 || [humanresources.node.search](./humanresources-node-search.md) | Searches for departments and teams by name ||
 || [humanresources.node.children](./humanresources-node-children.md) | Returns child departments and teams ||
 || [humanresources.node.count](./humanresources-node-count.md) | Returns the number of departments and teams ||
 || [humanresources.node.move](./humanresources-node-move.md) | Moves a department or team to a new parent ||
 || [humanresources.node.changeorder](./humanresources-node-changeorder.md) | Changes the position of a department or team among its siblings ||
-|| [humanresources.node.delete](./humanresources-node-delete.md) | Deletes a department or team ||
 || [humanresources.node.settings.get](./humanresources-node-settings-get.md) | Returns the head authorities of a department or team ||
 || [humanresources.node.settings.update](./humanresources-node-settings-update.md) | Updates the head authorities of a department or team ||
 || [humanresources.node.field.list](./humanresources-node-field-list.md) | Returns a list of fields of a department or team ||
