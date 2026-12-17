@@ -81,6 +81,10 @@ items:
     include:
       path: rest-v3/document-template-numerators/b24-toc.yaml
       mode: link
+  - name: CRM Exceptions
+    include:
+      path: rest-v3/blacklist/b24-toc.yaml
+      mode: link
   - name: CRM Forms
     include:
       path: form/b24-toc.yaml

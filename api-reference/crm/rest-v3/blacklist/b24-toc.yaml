@@ -1,0 +1,17 @@
+title: CRM Exceptions
+href: index.md
+items:
+  - name: Overview of Methods
+    href: index.md
+  - name: Add a Phone Number or Email Address to the Exceptions List
+    href: crm-blacklist-add-rest-v3.md
+  - name: Get a List of Entries in the Exceptions List
+    href: crm-blacklist-list-rest-v3.md
+  - name: Delete an Entry from the Exceptions List
+    href: crm-blacklist-delete-rest-v3.md
+  - name: Add the Phone Numbers and Email Addresses of an Item to the Exceptions List
+    href: crm-blacklist-exclude-entity-rest-v3.md
+  - name: Get a List of Fields of an Exceptions List Entry
+    href: crm-blacklist-field-list-rest-v3.md
+  - name: Get a Field Description of an Exceptions List Entry
+    href: crm-blacklist-field-get-rest-v3.md

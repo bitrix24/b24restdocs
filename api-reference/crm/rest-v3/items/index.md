@@ -49,6 +49,7 @@ The set of methods available for an SPA depends on the settings of its type. For
 3. Retrieve an item with the [crm.&lt;type&gt;.get](./crm-entity-get-rest-v3.md) method or a list of items with the [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) method. Without the `select` parameter, these methods return only `id`: list the fields you need in `select`
 4. Update an item with the [crm.&lt;type&gt;.update](./crm-entity-update-rest-v3.md) method. To add or remove a single value of a multiple field, such as a phone number or a contact, use [crm.&lt;type&gt;.addfieldvalue](./crm-entity-add-field-value-rest-v3.md) and [crm.&lt;type&gt;.deletefieldvalue](./crm-entity-delete-field-value-rest-v3.md). To check in advance whether the user can update and delete the item and which stages they can move it to, use the [crm.&lt;type&gt;.permissions.get](./crm-entity-permissions-get-rest-v3.md) method
 5. Delete an item with the [crm.&lt;type&gt;.delete](./crm-entity-delete-rest-v3.md) method
+6. If several CRM items refer to the same client or the same deal, merge them with the [crm.&lt;type&gt;.duplicate.merge](./crm-entity-duplicate-merge-rest-v3.md) method
 
 ## My Company
 
@@ -123,6 +124,7 @@ A CRM item is linked to pipelines, custom fields, contacts and companies, other 
 || [crm.&lt;type&gt;.list](./crm-entity-list-rest-v3.md) | Returns a list of items with filtering, sorting, and pagination ||
 || [crm.&lt;type&gt;.copy](./crm-entity-copy-rest-v3.md) | Creates a copy of an item, values of fields can be overridden in `fields` ||
 || [crm.&lt;type&gt;.delete](./crm-entity-delete-rest-v3.md) | Deletes an item ||
+|| [crm.&lt;type&gt;.duplicate.merge](./crm-entity-duplicate-merge-rest-v3.md) | Merges duplicates into the primary item and deletes them. If field values conflict, returns a list of conflicts ||
 || [crm.&lt;type&gt;.aggregate](./crm-entity-aggregate-rest-v3.md) | Counts items by filter ||
 || [crm.&lt;type&gt;.permissions.get](./crm-entity-permissions-get-rest-v3.md) | Returns the current user's permissions for an item: update, deletion, and available stages ||
 || [crm.&lt;type&gt;.permissions.field.list](./crm-entity-permissions-field-list-rest-v3.md) | Returns a list of item permission fields ||

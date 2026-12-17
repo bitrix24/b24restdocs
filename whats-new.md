@@ -2,6 +2,11 @@
 
 ## 2026
 
+### December 17, 2026
+
+- Added CRM methods in REST 3.0: the [CRM exceptions list](./api-reference/crm/rest-v3/blacklist/index.md) `crm.blacklist.*` — adding a phone number or email address [crm.blacklist.add](./api-reference/crm/rest-v3/blacklist/crm-blacklist-add-rest-v3.md), a list of entries [crm.blacklist.list](./api-reference/crm/rest-v3/blacklist/crm-blacklist-list-rest-v3.md), deleting an entry [crm.blacklist.delete](./api-reference/crm/rest-v3/blacklist/crm-blacklist-delete-rest-v3.md), and adding the phone numbers and email addresses of a CRM item to the exceptions list [crm.blacklist.excludeEntity](./api-reference/crm/rest-v3/blacklist/crm-blacklist-exclude-entity-rest-v3.md), including the `field.list` and `field.get` methods for retrieving the field schema
+- Added CRM methods in REST 3.0: merging duplicate leads, deals, contacts, companies, estimates, invoices, and SPA items [crm.&lt;type&gt;.duplicate.merge](./api-reference/crm/rest-v3/items/crm-entity-duplicate-merge-rest-v3.md)
+
 ### December 15, 2026
 
 - Added the [Online Booking in REST 3.0](./api-reference/booking/rest-v3/index.md) section `booking.*`: bookings and their clients, resources and resource types, work schedules and free time, and the waitlist

@@ -23,6 +23,7 @@ Choose a tool for working with an AI agent:
 || **If You Need To** | **Use** ||
 || Check, before creating a lead, contact, or company, whether such a phone number or email address is already in the database | [crm.duplicate.findbycomm](./crm-duplicate-find-by-comm.md) ||
 || Merge several elements of the same type into one | [crm.entity.mergeBatch](./crm-entity-merge-batch.md) ||
+|| Merge elements and decide yourself which values to keep when fields conflict | [crm.&lt;type&gt;.duplicate.merge](../rest-v3/items/crm-entity-duplicate-merge-rest-v3.md) in REST 3.0 ||
 || Add a new field to the duplicate search in the interface, for example a Tax ID or a custom field | The methods of the [Duplicate Search Settings for Additional Fields](./volatile-type/index.md) section ||
 |#
 
@@ -39,6 +40,8 @@ The method [crm.duplicate.findbycomm](./crm-duplicate-find-by-comm.md) searches 
 ## Merging Duplicates
 
 The method [crm.entity.mergeBatch](./crm-entity-merge-batch.md) merges elements of the same type. The first existing element in the `entityIds` array becomes the main one. The data of the other elements found is transferred into it. How identifiers are handled and the merge conditions are described on the method page.
+
+In REST 3.0, elements are merged by the [crm.&lt;type&gt;.duplicate.merge](../rest-v3/items/crm-entity-duplicate-merge-rest-v3.md) method. You choose the main element yourself. If the elements have different field values, the method returns a list of conflicts and changes nothing until you choose which values to keep.
 
 ## Setting Up Duplicate Search in the Interface
 
