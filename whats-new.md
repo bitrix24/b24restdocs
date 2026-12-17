@@ -6,6 +6,7 @@
 
 - Added CRM methods in REST 3.0: the [CRM exceptions list](./api-reference/crm/rest-v3/blacklist/index.md) `crm.blacklist.*` — adding a phone number or email address [crm.blacklist.add](./api-reference/crm/rest-v3/blacklist/crm-blacklist-add-rest-v3.md), a list of entries [crm.blacklist.list](./api-reference/crm/rest-v3/blacklist/crm-blacklist-list-rest-v3.md), deleting an entry [crm.blacklist.delete](./api-reference/crm/rest-v3/blacklist/crm-blacklist-delete-rest-v3.md), and adding the phone numbers and email addresses of a CRM item to the exceptions list [crm.blacklist.excludeEntity](./api-reference/crm/rest-v3/blacklist/crm-blacklist-exclude-entity-rest-v3.md), including the `field.list` and `field.get` methods for retrieving the field schema
 - Added CRM methods in REST 3.0: merging duplicate leads, deals, contacts, companies, estimates, invoices, and SPA items [crm.&lt;type&gt;.duplicate.merge](./api-reference/crm/rest-v3/items/crm-entity-duplicate-merge-rest-v3.md)
+- Updated the [open channel connector](./api-reference/imopenlines/imconnector/index.md) methods `imconnector.*`: only the application that registered a connector can enable it, change its settings, get its status, and send messages. Other applications get the `WRONG_APP_ID` error. To find the cause of the error, see [Connector Owner](./api-reference/imopenlines/imconnector/index.md#connector-owner)
 
 ### December 15, 2026
 

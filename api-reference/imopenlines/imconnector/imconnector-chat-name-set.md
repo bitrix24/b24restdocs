@@ -21,7 +21,7 @@ For connectors with `CHAT_GROUP: false`, `USER_ID` also takes part in the search
 
 {% note info "" %}
 
-The method works only in the context of the [application](../../../settings/app-installation/index.md).
+The method works only in the context of the [application](../../../settings/app-installation/index.md) that registered the connector. For details, see [Connector Owner](./index.md#connector-owner).
 
 {% endnote %}
 
@@ -333,8 +333,9 @@ HTTP Status: **400**, **403**
 || **Status** | **Code** | **Description** | **Value** ||
 || `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called outside the application OAuth context ||
 || `400` | `ERROR_ARGUMENT` | Argument 'NAME' is null or empty | One of the parameters is missing or empty: `CONNECTOR`, `LINE`, `CHAT_ID`, `NAME`, or the conditionally required `USER_ID`. The parameter name comes in the message and in a separate `argument` field ||
+|| `400` | `WRONG_APP_ID` | Wrong app! | The `CONNECTOR` connector was registered by another application, no connector with this code is registered, or the code of a built-in connector was passed. For details, see [Connector Owner](./index.md#connector-owner) ||
 || `400` | `NOT_ACTIVE_LINE` | The line with this ID is inactive or does not exist | The connector is not enabled on this line, or there is no line with this `LINE`. Enable the connector using the [imconnector.activate](./imconnector-activate.md) method ||
-|| `400` | `IMCONNECTOR_NO_CORRECT_PROVIDER` | Unable to find a suitable provider for the connector | A connector with this code is not registered in Bitrix24 ||
+|| `400` | `IMCONNECTOR_NO_CORRECT_PROVIDER` | Unable to find a suitable provider for the connector | Unable to initialize the provider for the connector ||
 || `400` | `CHAT_RENAMING_FAILED` | Chat renaming failed | There is no open session for the combination of parameters passed, or the chat could not be renamed ||
 |#
 

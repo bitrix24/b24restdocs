@@ -17,7 +17,7 @@ The method `imconnector.status` returns the current status of the connector for 
 
 {% note info "" %}
 
-The method works only in the context of the [application](../../../settings/app-installation/index.md).
+The method works only in the context of the [application](../../../settings/app-installation/index.md) that registered the connector. For details, see [Connector Owner](./index.md#connector-owner).
 
 {% endnote %}
 
@@ -36,7 +36,7 @@ The method works only in the context of the [application](../../../settings/app-
 The identifier can be obtained using the methods [imopenlines.config.get](../openlines/imopenlines-config-get.md) and [imopenlines.config.list.get](../openlines/imopenlines-config-list-get.md) ||
 |#
 
-The method does not check whether the connector is registered or whether the line exists. For an unknown connector-line pair, it returns not an error but a status with the values `ERROR: false`, `CONFIGURED: false`, and `STATUS: false`.
+The method does not check whether the line exists. For a line where the connector is not enabled, it returns not an error but a status with the values `ERROR: false`, `CONFIGURED: false`, and `STATUS: false`. An unregistered connector code results in the `WRONG_APP_ID` error.
 
 A call without `LINE` is a special case of such a pair: the method substitutes the value `0`, there is usually no status for this pair, and all three flags are returned as `false`, even if the connector is running on other lines. To obtain an accurate status, always specify the identifier of the open line.
 
@@ -303,6 +303,7 @@ HTTP Status: **400**, **403**
 || **Status** | **Code** | **Description** | **Value** ||
 || `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method. Application context required | The method was called outside the application context of OAuth ||
 || `400` | `ERROR_ARGUMENT` | Argument 'CONNECTOR' is null or empty | The connector code `CONNECTOR` was not provided ||
+|| `400` | `WRONG_APP_ID` | Wrong app! | The `CONNECTOR` connector was registered by another application, no connector with this code is registered, or the code of a built-in connector was passed. For details, see [Connector Owner](./index.md#connector-owner) ||
 |#
 
 The body of the `ERROR_ARGUMENT` error contains an additional `argument` field with the parameter name — there is no need to parse the message text.

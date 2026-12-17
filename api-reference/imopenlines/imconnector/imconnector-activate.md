@@ -17,7 +17,7 @@ The method `imconnector.activate` enables or disables the connector on the speci
 
 {% note info "" %}
 
-The method works only in the context of the [application](../../../settings/app-installation/index.md).
+The method works only in the context of the [application](../../../settings/app-installation/index.md) that registered the connector. For details, see [Connector Owner](./index.md#connector-owner).
 
 {% endnote %}
 
@@ -288,6 +288,7 @@ HTTP Status: **400**, **403**
 || `400` | `ERROR_ARGUMENT` | Argument 'CONNECTOR' is null or empty | `CONNECTOR` not provided ||
 || `400` | `ERROR_ARGUMENT` | Argument 'LINE' is null or empty | `LINE` not provided ||
 || `400` | `ERROR_ARGUMENT` | Argument 'ACTIVE' is null or empty | The `ACTIVE` key is not provided or its value is `null` ||
+|| `400` | `WRONG_APP_ID` | Wrong app! | The `CONNECTOR` connector was registered by another application, no connector with this code is registered, or the code of a built-in connector was passed. For details, see [Connector Owner](./index.md#connector-owner) ||
 |#
 
 The body of the `ERROR_ARGUMENT` error contains an additional `argument` field with the parameter name — there is no need to parse the message text.

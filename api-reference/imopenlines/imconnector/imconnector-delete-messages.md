@@ -17,7 +17,7 @@ The method `imconnector.delete.messages` removes messages from an open line that
 
 {% note info "" %}
 
-The method works only in the context of an [application](../../../settings/app-installation/index.md).
+The method works only in the context of the [application](../../../settings/app-installation/index.md) that registered the connector. For details, see [Connector Owner](./index.md#connector-owner).
 
 {% endnote %} 
 
@@ -479,6 +479,7 @@ HTTP Status: **400**, **403**
 || `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | Method called outside of the application context OAuth ||
 || `400` | `ERROR_ARGUMENT` | Argument 'CONNECTOR' is null or empty | `CONNECTOR` not provided ||
 || `400` | `ERROR_ARGUMENT` | Argument 'LINE' is null or empty | `LINE` not provided ||
+|| `400` | `WRONG_APP_ID` | Wrong app! | The `CONNECTOR` connector was registered by another application, no connector with this code is registered, or the code of a built-in connector was passed. For details, see [Connector Owner](./index.md#connector-owner) ||
 || `400` | `ERROR_ARGUMENT` | Argument 'MESSAGES' is null or empty | `MESSAGES` not provided ||
 || `400` | `NOT_ACTIVE_LINE` | Line with such ID is inactive or does not exist | Inactive `LINE` provided ||
 || `400` | `IMCONNECTOR_NO_CORRECT_PROVIDER` | Could not find a suitable provider for the connector | Failed to initialize provider for the connector ||

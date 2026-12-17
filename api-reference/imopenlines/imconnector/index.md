@@ -44,6 +44,26 @@ A connector does not work on its own: it is attached to an open channel, and the
 5. Check channel readiness using the [imconnector.status](./imconnector-status.md) method
 6. Subscribe to the [connector events](./events/index.md) to receive open channel messages and pass them to the external channel
 
+## Connector Owner {#connector-owner}
+
+A connector belongs to the application that registered it with the [imconnector.register](./imconnector-register.md) method. Only that application can enable the connector on lines, change its settings, get its status, and send messages.
+
+The [imconnector.activate](./imconnector-activate.md), [imconnector.status](./imconnector-status.md), [imconnector.connector.data.set](./imconnector-connector-data-set.md), [imconnector.send.messages](./imconnector-send-messages.md), [imconnector.update.messages](./imconnector-update-messages.md), [imconnector.delete.messages](./imconnector-delete-messages.md), [imconnector.send.status.delivery](./imconnector-send-status-delivery.md), and [imconnector.chat.name.set](./imconnector-chat-name-set.md) methods return the `WRONG_APP_ID` error in three cases:
+
+- the connector with the `CONNECTOR` code was registered by another application
+- no connector with this code is registered
+- `CONNECTOR` contains the code of a built-in Bitrix24 connector, such as `telegrambot` or `livechat`
+
+You cannot unregister a connector of another application either: the [imconnector.unregister](./imconnector-unregister.md) method returns the `APPLICATION_UNREGISTRATION_ERROR` error.
+
+The link between a connector and an application is stored by the application identifier on the Bitrix24 account. When an application is deleted or disabled, Bitrix24 unregisters its connectors. After reinstallation, the application gets a new identifier, so the connector has to be registered again and re-enabled on the lines.
+
+If the methods return `WRONG_APP_ID`:
+
+1. Check which application's token is used for the call. The error often occurs when several applications with the same connector code are installed on the Bitrix24 account, for example a test one and a production one
+2. Call [imconnector.register](./imconnector-register.md) with the same `ID` on behalf of the application that sends the messages. The `CONNECTOR_ANOTHER_APPLICATION` error means that the code is taken by another application
+3. Send messages with the owner application's token, or move the connector: call [imconnector.unregister](./imconnector-unregister.md) on behalf of the owner, then call [imconnector.register](./imconnector-register.md) and [imconnector.activate](./imconnector-activate.md) for each line on behalf of the required application. The `imconnector.unregister` method disables the connector on all lines
+
 ## Identifiers and Codes
 
 **Connector code.** It is set in the `ID` parameter of the [imconnector.register](./imconnector-register.md) method and is retained in lowercase: `MyConnector` becomes `myconnector`. The same value is passed in the `CONNECTOR` parameter of the other methods and is returned in the keys of the [imconnector.list](./imconnector-list.md) response and in event data. A dot in the connector code is not allowed.
