@@ -25,11 +25,13 @@ The method can only be executed in the context of authorization of the [applicat
 || **limit**
 [`integer`](../../data-types.md) | Number of records per page.
 
-Allowed values: 1 to 1000. Default value: 100 ||
+Allowed values: 1 to 1000. Default value: 100. If the value is out of range or is not a number, the method does not return an error and applies 100 ||
 || **offset**
 [`integer`](../../data-types.md) | Offset for page navigation.
 
-Default value: 0 ||
+Default value: 0. The method replaces a negative value or a non-numeric value with 0.
+
+The method does not return `total` or `next`. If the response contains fewer records than `limit`, this is the last page ||
 |#
 
 ## Code Examples
@@ -207,7 +209,7 @@ Default value: 0 ||
     res, err := client.Core().Call(ctx, "humanresources.hcmlink.company.user.list", b24.Params{
     	"limit":  50,
     	"offset": 0,
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("humanresources.hcmlink.company.user.list: %w", err)
     }
@@ -253,8 +255,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -284,7 +286,7 @@ HTTP status: **200**
 || **title**
 [`string`](../../data-types.md) | Company name ||
 || **data**
-[`object`](../../data-types.md) | Additional company data ||
+[`object`](../../data-types.md) | Additional company data: the `fields.data` object as it was passed to [humanresources.hcmlink.company.add](./humanresources-hcmlink-company-add.md) or [humanresources.hcmlink.company.update](./humanresources-hcmlink-company-update.md). If no data was passed, an empty array `[]` ||
 || **person**
 [`string`](../../data-types.md) | Individual code in the HR system ||
 |#
@@ -296,7 +298,7 @@ HTTP status: **200**, **403**
 ```json
 {
     "error": "WRONG_AUTH_TYPE",
-    "error_description": "Application context required"
+    "error_description": "Current authorization type is denied for this method Application context required"
 }
 ```
 
@@ -305,14 +307,18 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `ACCESS_DENIED` | User authorization required. | The user is not authorized ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `0` | Operation failed | An internal error occurred while reading the company list. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}` ||
+|| `403` | `ACCESS_DENIED` | Access denied! User authorization required | The request is not associated with a Bitrix24 user, for example, the token was issued without a user context. Unlike other methods of this section, this method does not require administrator permissions, so it never returns the `Access denied! Access denied.` error ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
+
+Invalid `limit` and `offset` values do not cause an error: the method applies the default values. If the user is not mapped to any individual, the method returns an empty array `[]`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-company-list.md)
 - [{#T}](./humanresources-hcmlink-employee-list.md)

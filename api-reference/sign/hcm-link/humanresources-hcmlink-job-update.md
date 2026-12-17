@@ -301,8 +301,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -336,15 +336,22 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `0` | Operation failed | The job was not found or an outdated status was passed ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `0` | Operation failed | Possible causes:
+
+- the job with the passed `id` was not found
+- `fields.status` is not passed or is not `IN_PROGRESS`, `DONE`, or `CANCELED`
+- the PIN, payroll, or vacation balance request job has already been canceled, has expired, or is no longer linked to the employee mapping ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
+
+The execution error with code `0` is returned inside `result` with HTTP status 200, not at the root of the response. Check that `result` equals `true`, rather than only checking for the absence of the `error` field at the root.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-job-status-get.md)
 - [{#T}](./humanresources-hcmlink-field-value-set.md)

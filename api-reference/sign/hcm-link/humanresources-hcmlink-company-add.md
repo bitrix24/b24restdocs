@@ -34,7 +34,9 @@ The method can only be executed in the context of authorization of the [applicat
 || **Name**
 `type` | **Description** ||
 || **company***
-[`string`](../../data-types.md) | Company code in the HR system ||
+[`string`](../../data-types.md) | Company code in the HR system, for example, a GUID from an ERP system.
+
+The code is unique within the integration. If a company with this code has already been added, the method does not create a new one: it overwrites the data of the existing company and returns its ID ||
 || **crmCompanyId***
 [`integer`](../../data-types.md) | CRM company ID.
 
@@ -42,9 +44,13 @@ You can get the ID using [crm.item.list](../../crm/universal/crm-item-list.md) w
 || **title***
 [`string`](../../data-types.md) | Company name ||
 || **data**
-[`object`](../../data-types.md) | Additional company data ||
+[`object`](../../data-types.md) | Additional company data in any format, for example, `{"taxId": "1234567890"}`. The method saves the object as is, without validating keys, and returns it in [humanresources.hcmlink.company.list](./humanresources-hcmlink-company-list.md).
+
+Bitrix24 reads the `config` key as a JSON string with an array of `{"title": "...", "value": "..."}` objects — the company connection parameters.
+
+If `data` is not passed or is not an object, an empty array is saved, and the list methods return `"data": []` ||
 || **fields***
-[`array`](../../data-types.md) | List of HR system fields [(detailed description)](#field) ||
+[`array`](../../data-types.md) | List of HR system fields. The array must not be empty [(detailed description)](#field) ||
 |#
 
 ### fields.fields Array Element {#field}
@@ -358,7 +364,7 @@ Default value: 86400 ||
     			},
     		},
     	},
-    }, b24.WithIdempotent())
+    })
     if err != nil {
     	return fmt.Errorf("humanresources.hcmlink.company.add: %w", err)
     }
@@ -384,8 +390,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -407,8 +413,10 @@ HTTP status: **200**, **403**
 
 ```json
 {
-    "error": 0,
-    "error_description": "Operation failed"
+    "result": {
+        "error": 0,
+        "error_description": "Operation failed"
+    }
 }
 ```
 
@@ -417,17 +425,18 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `0` | Operation failed | `crmCompanyId`, `company`, `title`, or `fields` is not passed; a save error occurred ||
-|| `510` | Operation failed | CRM company was not found ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `0` | Operation failed | `crmCompanyId`, `company`, `title`, or `fields` is not passed or is empty, or a save error occurred. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}` ||
+|| `200` | `510` | Operation failed | The CRM company with the `crmCompanyId` ID was not found. The error is returned at the root of the response: `{"error": 510, "error_description": "Operation failed"}` ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-company-update.md)
 - [{#T}](./humanresources-hcmlink-company-list.md)
 - [{#T}](./humanresources-hcmlink-employee-set.md)

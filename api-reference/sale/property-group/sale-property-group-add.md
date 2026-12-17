@@ -361,7 +361,7 @@ HTTP status: **400**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `ERROR_NO_PERSON_TYPE` | Cannot find the payer type #`ID` | The payer type with the passed `personTypeId` does not exist ||
-|| `400` | `200950000006` | Empty value | `personTypeId` is `0`, a negative or non-numeric value, or `name` is an empty string or a string of spaces only ||
+|| `400` | `200950000006` | Empty string `""` | There is no error text: `error_description` is returned as an empty string. The cause: `personTypeId` is `0`, a negative or non-numeric value, or `name` is an empty string or a string of spaces only ||
 || `400` | `0` | Required fields: `field list` | `fields` does not contain `personTypeId` or `name`, and the text lists the missing fields. The error also occurs when field names are passed in uppercase, for example `PERSON_TYPE_ID` ||
 || `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
 || `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store module ||

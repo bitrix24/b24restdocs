@@ -27,9 +27,13 @@ The method can only be executed in the context of authorization of the [applicat
 || **id***
 [`integer`](../../data-types.md) | HCM Link company ID.
 
-You can get the ID using [humanresources.hcmlink.company.list](./humanresources-hcmlink-company-list.md) ||
+You can get the ID using [humanresources.hcmlink.company.list](./humanresources-hcmlink-company-list.md).
+
+If there is no company with this `id`, the method does not return an error: it looks up the company by the `fields.company` code and updates it, and if no company is found, it creates a new one. In both cases, `result` is `true`. Check the `id` before calling the method.
+
+If the company with the `id` is found but `fields.company` differs from the saved code, the method updates the company by `id` and replaces its code with the passed one ||
 || **fields***
-[`object`](../../data-types.md) | New company data from the HR system [(detailed description)](#fields) ||
+[`object`](../../data-types.md) | New company data from the HR system. The method fully replaces the company data, so pass all fields, not only the changed ones [(detailed description)](#fields) ||
 |#
 
 ### fields Parameter {#fields}
@@ -46,9 +50,21 @@ You can get the ID using [crm.item.list](../../crm/universal/crm-item-list.md) w
 || **title***
 [`string`](../../data-types.md) | Company name ||
 || **data**
-[`object`](../../data-types.md) | Additional company data ||
+[`object`](../../data-types.md) | Additional company data in any format, for example, `{"taxId": "1234567890"}`. The method saves the object as is, without validating keys.
+
+Bitrix24 reads the `config` key as a JSON string with an array of `{"title": "...", "value": "..."}` objects — the company connection parameters.
+
+The previous value is replaced entirely. If `data` is not passed, the saved data is erased ||
 || **fields***
-[`array`](../../data-types.md) | New list of HR system fields [(detailed description)](#field) ||
+[`array`](../../data-types.md) | New list of HR system fields. The array must not be empty.
+
+The list replaces the previous set of company fields:
+
+- a field with a `field` code that the company already has is updated
+- a field with a new code is added
+- a field that is not in the list is deleted
+
+[(detailed description)](#field) ||
 |#
 
 ### fields.fields Array Element {#field}
@@ -370,8 +386,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -403,16 +419,18 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `510` | Operation failed | Required fields are not passed, the CRM company was not found, or a save error occurred ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `0` | Operation failed | `crmCompanyId`, `company`, `title`, or `fields` is not passed or is empty, or a save error occurred. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}` ||
+|| `200` | `510` | Operation failed | The CRM company with the `crmCompanyId` ID was not found. The error is returned at the root of the response ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-company-add.md)
 - [{#T}](./humanresources-hcmlink-company-list.md)
 - [{#T}](./humanresources-hcmlink-company-delete.md)

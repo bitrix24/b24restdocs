@@ -40,13 +40,13 @@ The method `sale.shipment.add` adds a shipment to an order.
 - `Y` — delivery is allowed
 - `N` — delivery is not allowed
 
-With `Y`, Bitrix24 fills in `dateAllowDelivery` and `empAllowDeliveryId`. Any other value is saved as `N` ||
+A new shipment is created with the value `N`, so with `Y` the value changes and Bitrix24 fills in `dateAllowDelivery` and `empAllowDeliveryId`. With `N`, these fields remain `null`. Any other value is saved as `N` ||
 || **deducted***
 [`string`](../../data-types.md) | Shipped flag. Possible values:
 - `Y` — shipped
 - `N` — not shipped
 
-With `Y`, Bitrix24 fills in `dateDeducted` and `empDeductedId` ||
+A new shipment is created with the value `N`, so with `Y` the value changes and Bitrix24 fills in `dateDeducted` and `empDeductedId`. With `N`, these fields remain `null` ||
 || **deliveryId***
 [`sale_delivery_service.id`](../data-types.md#sale_delivery_service) | Delivery service identifier. You can get delivery service identifiers using the method [sale.delivery.getlist](../delivery/delivery/sale-delivery-get-list.md) ||
 || **statusId**
@@ -144,18 +144,18 @@ The method silently skips fields not listed in the table. Add products to the sh
         companyId?: number
         currency: string
         customPriceDelivery: string
-        dateAllowDelivery: ISODate | null
-        dateDeducted: ISODate | null
+        dateAllowDelivery?: ISODate
+        dateDeducted?: ISODate
         dateInsert: ISODate | null
         dateResponsibleId: ISODate | null
         deducted: string
-        deliveryDocDate: ISODate | null
+        deliveryDocDate?: ISODate
         deliveryDocNum: string
         deliveryId: number
         deliveryName: string
         deliveryXmlId: string
-        empAllowDeliveryId: number
-        empDeductedId: number
+        empAllowDeliveryId?: number
+        empDeductedId?: number
         empResponsibleId: number
         id: number
         marked: string
@@ -541,6 +541,8 @@ HTTP status: **400**
 || `400` | `OB_DELIVERY_NOT_FOUND` | Delivery service was not found | `0` is passed in `deliveryId` ||
 || `400` | `200040300020` | Access Denied | No permission to modify Online Store data ||
 |#
+
+Three errors have the code `0`. Distinguish them by the text in `error_description`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

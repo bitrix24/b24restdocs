@@ -198,7 +198,7 @@ The ID is passed in the `jobId` field of the `OnHumanResourcesHcmLinkEmployeeLis
     // client and ctx are already created — see section "SDK for Go"
     res, err := client.Core().Call(ctx, "humanresources.hcmlink.job.status.get", b24.Params{
     	"id": 101,
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("humanresources.hcmlink.job.status.get: %w", err)
     }
@@ -228,8 +228,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -240,18 +240,21 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Job state information ||
+[`object`](../../data-types.md) | Job state information [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
 
-#### result Object Fields
+#### result Object {#result}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **alive**
-[`boolean`](../../data-types.md) | Active job flag. Returns `true` if the job is not completed ||
+[`boolean`](../../data-types.md) | Active job flag.
+
+- `true` — the job has the `STARTED` or `IN_PROGRESS` status, and a response to it is still expected
+- `false` — the job is completed: `DONE`, `CANCELED`, or `EXPIRED`. There is no need to pass data for it ||
 |#
 
 ## Error Handling
@@ -260,8 +263,10 @@ HTTP status: **200**, **403**
 
 ```json
 {
-    "error": 0,
-    "error_description": "Operation failed"
+    "result": {
+        "error": 0,
+        "error_description": "Operation failed"
+    }
 }
 ```
 
@@ -270,15 +275,18 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `0` | Operation failed | The job was not found ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `0` | Operation failed | The job with the passed `id` was not found. The method returns the same error if `id` is not passed or equals `0` ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
+
+The execution error with code `0` is returned inside `result` with HTTP status 200, not at the root of the response. Check that the `alive` field is present in `result`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-job-update.md)
 - [{#T}](./humanresources-hcmlink-field-value-set.md)

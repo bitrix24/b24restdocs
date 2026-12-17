@@ -25,7 +25,7 @@ The method `sale.shipmentpropertyvalue.delete` deletes a shipment property value
 || **id***
 [`sale_shipment_property_value.id`](../data-types.md#sale_shipment_property_value) | Identifier of the shipment property value, an integer.
 
-You can retrieve the identifiers using the [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) method with a filter by `shipmentId` ||
+You can retrieve the identifiers using the [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) method with the filter `{"@shipmentId": [4120]}`, where `4120` is the shipment ID ||
 |#
 
 {% note tip "" %}

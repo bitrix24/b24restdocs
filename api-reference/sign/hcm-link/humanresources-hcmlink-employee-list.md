@@ -31,14 +31,16 @@ You can get the code using [humanresources.hcmlink.company.list](./humanresource
 || **limit**
 [`integer`](../../data-types.md) | Number of records per page.
 
-Allowed values: 1 to 1000. Default value: 100 ||
+Allowed values: 1 to 1000. Default value: 100. If the value is out of range or is not a number, the method does not return an error and applies 100 ||
 || **offset**
 [`integer`](../../data-types.md) | Offset for page navigation.
 
-Default value: 0 ||
+Default value: 0. The method replaces a negative value or a non-numeric value with 0 ||
 || **updatedAt**
-[`string`](../../data-types.md) | Modification date in ISO 8601 format. If passed, the method returns records changed after this date ||
+[`string`](../../data-types.md) | Modification date in ISO 8601 format, for example, `2026-08-06T17:51:02+01:00`. If passed, the method returns records whose `updatedAt` is greater than or equal to this date. If the value cannot be parsed as a date, the filter is not applied ||
 |#
+
+Records are sorted by `updatedAt` in ascending order. To retrieve only changes, store the `updatedAt` of the last received record and pass it in the next request. The filter includes the boundary, so the record with this `updatedAt` is returned again: discard it by `id`. The method does not return `total` or `next`: if the response contains fewer records than `limit`, this is the last page.
 
 ## Code Examples
 
@@ -222,7 +224,7 @@ Default value: 0 ||
     	"company": "hr-company-001",
     	"limit":   50,
     	"offset":  0,
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("humanresources.hcmlink.employee.list: %w", err)
     }
@@ -268,15 +270,18 @@ HTTP status: **200**
                     "id": 21,
                     "employee": "employee-001",
                     "data": {
+                        "firstName": "Klaus",
+                        "lastName": "Weber",
+                        "patronymicName": "Klaus",
                         "position": "Manager"
                     },
-                    "createdAt": "2026-08-06T19:51:02+03:00"
+                    "createdAt": "2026-08-06T17:51:02+01:00"
                 }
             ],
             "userId": 25,
             "title": "Klaus Weber",
-            "createdAt": "2026-08-06T19:51:02+03:00",
-            "updatedAt": "2026-08-06T19:51:02+03:00"
+            "createdAt": "2026-08-06T17:51:02+01:00",
+            "updatedAt": "2026-08-06T17:51:02+01:00"
         }
     ],
     "time": {
@@ -284,8 +289,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -303,6 +308,8 @@ HTTP status: **200**
 
 #### result Array Element {#result}
 
+Each element is an individual `person` with the list of their employees `employees`: one person can have several employment records in a company, for example, in different positions. For more details, see [Employee IDs](./index.md#employee-ids).
+
 #|
 || **Name**
 `type` | **Description** ||
@@ -315,9 +322,9 @@ HTTP status: **200**
 || **employees**
 [`array`](../../data-types.md) | List of HR system employees linked to the individual [(detailed description)](#employees) ||
 || **userId**
-[`integer`](../../data-types.md) | Bitrix24 user ID ||
+[`integer`](../../data-types.md) | ID of the Bitrix24 user to whom the individual is mapped. The method also returns individuals without a mapping, and their `userId` equals `0`: the individual was added by [humanresources.hcmlink.employee.set](./humanresources-hcmlink-employee-set.md) without `userId`, or the mapping was removed in the interface or by `employee.set` with `userId` = `0` ||
 || **title**
-[`string`](../../data-types.md) | Employee name ||
+[`string`](../../data-types.md) | Name of the individual, built from `firstName`, `lastName`, and `patronymicName` according to the Bitrix24 name format ||
 || **createdAt**
 [`string`](../../data-types.md) | Creation date in ISO 8601 format ||
 || **updatedAt**
@@ -334,7 +341,20 @@ HTTP status: **200**
 || **employee**
 [`string`](../../data-types.md) | Employee code in the HR system ||
 || **data**
-[`object`](../../data-types.md) | Employee data ||
+[`object`](../../data-types.md) | Employee data passed in `data[].data` of the [humanresources.hcmlink.employee.set](./humanresources-hcmlink-employee-set.md#employee-data) method. All values are strings; empty values are not saved.
+
+Standard keys:
+
+- `lastName` — last name
+- `firstName` — first name
+- `patronymicName` — middle name
+- `snils` — social insurance number
+- `position` — position
+- `employeeNumber` — personnel number
+- `birthDate` — date of birth
+- `gender` — gender
+
+Other keys are returned as is ||
 || **createdAt**
 [`string`](../../data-types.md) | Creation date in ISO 8601 format ||
 |#
@@ -355,15 +375,17 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `510` | Operation failed | The company was not found or the `company` parameter is not passed ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `510` | Operation failed | The company with the `company` code was not found, or the `company` parameter is not passed. The error is returned at the root of the response ||
+|| `200` | `0` | Operation failed | An internal error occurred while reading the list. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}` ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-employee-set.md)
 - [{#T}](./humanresources-hcmlink-field-value-set.md)

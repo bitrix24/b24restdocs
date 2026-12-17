@@ -545,6 +545,8 @@ Each value in `shipment` is a [rest_field_description](../data-types.md#rest_fie
 
 ## Error Handling
 
+The method has no errors of its own: it accepts no parameters and does not check Online Store permissions. Only system errors are possible, for example when the `sale` scope is unavailable.
+
 {% include notitle [error handling](../../../_includes/error-info.md) %}
 
 {% include [system errors](../../../_includes/system-errors.md) %}

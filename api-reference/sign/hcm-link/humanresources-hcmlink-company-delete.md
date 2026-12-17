@@ -30,6 +30,12 @@ The method can only be executed in the context of authorization of the [applicat
 You can get the ID using [humanresources.hcmlink.company.list](./humanresources-hcmlink-company-list.md) ||
 |#
 
+{% note warning "" %}
+
+In a single transaction, the method deletes the company, its fields, and the users excluded from mapping. Mapped employees, saved field values, and synchronization jobs remain in the database, but the methods of this section no longer return them because they look up data by company. If you connect the company again, it gets a new `id`, and you need to transfer the employees again using [humanresources.hcmlink.employee.set](./humanresources-hcmlink-employee-set.md).
+
+{% endnote %}
+
 ## Code Examples
 
 {% include [Examples note](../../../_includes/examples.md) %}
@@ -224,8 +230,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -257,15 +263,17 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `510` | Operation failed | The company was not found or a deletion error occurred ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `0` | Operation failed | An error occurred while deleting the company or its fields. The changes are rolled back, and the company remains in the integration. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}` ||
+|| `200` | `510` | Operation failed | The company with the passed `id` was not found. The method returns the same error if `id` is not passed or equals `0`. The error is returned at the root of the response ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-company-add.md)
 - [{#T}](./humanresources-hcmlink-company-list.md)

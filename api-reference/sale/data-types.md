@@ -522,9 +522,9 @@ Possible values:
 - `Y` — yes (delivery allowed)
 - `N` — no (delivery not allowed) ||
 || **dateAllowDelivery**
-[`datetime`](../data-types.md) | Date of changing the delivery permission flag. If delivery has not been allowed, `null` ||
+[`datetime`](../data-types.md) | Date of the last change of the `allowDelivery` value, both to `Y` and to `N`. A new shipment is created with the value `N`, so the field is also filled in when a shipment is created with `Y`. If the shipment was created with `N` and the value has not changed, `null` ||
 || **empAllowDeliveryId**
-[`user`](../data-types.md#standart-objects) | User who changed the delivery permission flag ||
+[`user`](../data-types.md#standart-objects) | User who last changed the `allowDelivery` value. Filled in in the same cases as `dateAllowDelivery`, otherwise `null` ||
 || **deducted**
 [`string`](../data-types.md) | Indicates whether the shipment has been shipped.
 
@@ -532,9 +532,9 @@ Possible values:
 - `Y` — yes (shipped)
 - `N` — no (not shipped) ||
 || **dateDeducted**
-[`datetime`](../data-types.md) | Date of changing the shipment shipped flag ||
+[`datetime`](../data-types.md) | Date of the last change of the `deducted` value, both to `Y` and to `N`, including when a shipment is canceled. A new shipment is created with the value `N`, so the field is also filled in when a shipment is created with `Y`. If the shipment was created with `N` and the value has not changed, `null` ||
 || **empDeductedId**
-[`user`](../data-types.md#standart-objects) | User who changed the shipped flag ||
+[`user`](../data-types.md#standart-objects) | User who last changed the `deducted` value. Filled in in the same cases as `dateDeducted`, otherwise `null` ||
 || **reasonUndoDeducted**
 [`string`](../data-types.md) | Reason for canceling the shipment deduction. Deprecated field, not used ||
 || **system**
@@ -552,7 +552,7 @@ REST methods do not return system shipments, so the value is always `N` ||
 || **statusXmlId**
 [`string`](../data-types.md) | External identifier of the delivery status. If there is no value, an empty string ||
 || **canceled**
-[`string`](../data-types.md) | Indicates a canceled shipment. Deprecated field, not used.
+[`string`](../data-types.md) | Indicates a canceled shipment. Deprecated field, not used: it is read-only, a new shipment receives the value `N`, and REST methods do not change it.
 
 Possible values:
 - `Y` — yes
@@ -568,13 +568,13 @@ Possible values:
 - `Y` — yes
 - `N` — no ||
 || **dateMarked**
-[`datetime`](../data-types.md) | Date of changing the marking flag ||
+[`datetime`](../data-types.md) | Date when the shipment was marked as problematic, that is, when the `marked` flag was set to `Y`. The value is retained when the flag is cleared. If the shipment has not been marked, `null` ||
 || **reasonMarked**
-[`string`](../data-types.md) | Reason for marking the shipment ||
+[`string`](../data-types.md) | Reason for marking the shipment. If there is no reason, an empty string ||
 || **empMarkedId**
-[`user`](../data-types.md#standart-objects) | User who set the marking flag to `Y` ||
+[`user`](../data-types.md#standart-objects) | User who set the marking flag to `Y`. If the shipment has not been marked, `null` ||
 || **deliveryDocDate**
-[`datetime`](../data-types.md) | Date of the shipment document ||
+[`datetime`](../data-types.md) | Date of the shipment document. If the date has not been set, `null` ||
 || **deliveryDocNum**
 [`string`](../data-types.md) | Number of the shipment document ||
 || **trackingNumber**
@@ -582,7 +582,7 @@ Possible values:
 || **trackingDescription**
 [`string`](../data-types.md) | Description of the shipment status ||
 || **trackingLastCheck**
-[`string`](../data-types.md) | Time of the last status check ||
+[`string`](../data-types.md) | Time of the last status check. The method returns the field as a string. If the status has not been checked, an empty string ||
 || **trackingStatus**
 [`string`](../data-types.md) | Status of the shipment ||
 || **currency**
@@ -598,7 +598,7 @@ Possible values:
 || **priceDelivery**
 [`double`](../data-types.md) | Delivery cost ||
 || **discountPrice**
-[`double`](../data-types.md) | Discount on delivery ||
+[`double`](../data-types.md) | Discount on delivery. If there is no discount, `0`. The field is not returned in the [sale.shipment.add](./shipment/sale-shipment-add.md) response ||
 || **comments**
 [`string`](../data-types.md) | Manager's comment ||
 || **companyId**
@@ -608,9 +608,9 @@ Defaults to the order's company; if the order has no company, `null` ||
 || **responsibleId**
 [`user`](../data-types.md#standart-objects) | Identifier of the user responsible for the shipment ||
 || **dateResponsibleId**
-[`datetime`](../data-types.md) | Date of changing the responsible person for the shipment ||
+[`datetime`](../data-types.md) | Date of the last change of `responsibleId`. Filled in already when the shipment is created, including when the responsible person is taken from the order ||
 || **empResponsibleId**
-[`user`](../data-types.md#standart-objects) | User who assigned the responsible person ||
+[`user`](../data-types.md#standart-objects) | User who assigned the responsible person. For a shipment created via REST, the user on whose behalf the create method was called ||
 || **xmlId**
 [`string`](../data-types.md) | External identifier of the shipment.
 
@@ -975,7 +975,7 @@ Relevant only for order properties of type `ADDRESS` ||
 || **personTypeId**
 [`sale_person_type.id`](#sale_person_type) | Identifier of the payer type the group belongs to. It cannot be changed after the group is created ||
 || **sort**
-[`integer`](../data-types.md) | Display order of the group among the groups of the payer type. Default is `100`. The value `0` is saved, but the response returns `null` ||
+[`integer`](../data-types.md) | Display order of the group among the groups of the payer type. Default is `100`. The value `0` and a non-numeric value are saved as `0`, and method responses return `null` ||
 |#
 
 ### sale_order_property_variant

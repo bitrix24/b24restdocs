@@ -18,29 +18,33 @@ With Bitrix24 e-Signature and HR system integration, you can:
 - transfer HR system field values to fill e-Signature documents
 - update synchronization jobs and track their status
 
-The methods can only be executed in the context of authorization of the [application](../../../settings/app-installation/index.md). For most methods, the user must be an administrator.
+The methods can only be executed in the context of authorization of the [application](../../../settings/app-installation/index.md). All methods except [humanresources.hcmlink.company.user.list](./humanresources-hcmlink-company-user-list.md) are available only to an administrator. Any user can call `company.user.list`: the method returns that user's own companies.
 
 > Quick navigation: [all methods](#all-methods)
 
 ## How sign.b2e and humanresources.hcmlink Are Related
 
-`sign.b2e` manages e-Signature documents: it sends a document for signing, retrieves a document, returns signing providers, and returns lists of signed documents.
-
-`humanresources.hcmlink` supports e-Signature integration with an HR system. These methods create a link to a company in the HR system, upload employees, return mapped employees, and transfer field values that are later used to fill e-Signature documents.
+The e-Signature integration with an HR system is configured in the Bitrix24 interface. The `humanresources.hcmlink.*` methods transfer integration data, while the `sign.b2e.*` methods work with the e-Signature documents themselves: they send documents for signing and return documents, signing providers, and signed files.
 
 ## Main Data Exchange Scenario
 
 **Connecting a company.** The application adds a company from an HR system using [humanresources.hcmlink.company.add](./humanresources-hcmlink-company-add.md). The `fields.crmCompanyId` parameter passes the CRM company ID, and `fields.fields` passes HR system fields that will be available for filling e-Signature documents.
 
-**Synchronizing employees.** When synchronization starts in the interface, the application receives the `OnHumanResourcesHcmLinkEmployeeListRequested` event with the job ID `jobId`, company code `company`, and request date. After that, the application transfers the employee list using [humanresources.hcmlink.employee.set](./humanresources-hcmlink-employee-set.md) and completes the job using [humanresources.hcmlink.job.update](./humanresources-hcmlink-job-update.md).
+**Synchronizing employees.** When synchronization starts in the interface, the application receives the `OnHumanResourcesHcmLinkEmployeeListRequested` event with the job ID `jobId`, company code `company`, and request date. After that, the application transfers the employee list using [humanresources.hcmlink.employee.set](./humanresources-hcmlink-employee-set.md) and completes the job either in the `job` parameter of the same method or separately using [humanresources.hcmlink.job.update](./humanresources-hcmlink-job-update.md).
 
 **Mapping users.** After Bitrix24 users are mapped to individuals from the HR system, the application receives the `OnHumanResourcesHcmLinkEmployeeListMapped` event. Use this event to request changed mappings with [humanresources.hcmlink.employee.list](./humanresources-hcmlink-employee-list.md). Pass the `updatedAt` parameter to retrieve only changes, not the entire employee list.
 
-**Requesting values for documents.** When an e-Signature document is sent, Bitrix24 requests HR system field values using the `OnHumanResourcesHcmLinkFieldValueRequested` event. The event contains `jobId`, the company code, the employee list, and the field list. The application transfers values using [humanresources.hcmlink.field.value.set](./humanresources-hcmlink-field-value-set.md), then updates the job using [humanresources.hcmlink.job.update](./humanresources-hcmlink-job-update.md).
+**Requesting values for documents.** When an e-Signature document is sent, Bitrix24 requests HR system field values using the `OnHumanResourcesHcmLinkFieldValueRequested` event. The event contains `jobId`, the company code, the employee list, and the field list. The application transfers values using [humanresources.hcmlink.field.value.set](./humanresources-hcmlink-field-value-set.md) and completes the job either in the `job` parameter of the same method or separately using [humanresources.hcmlink.job.update](./humanresources-hcmlink-job-update.md).
 
 **Retrieving a signed document.** After a document linked to HCM Link is signed, the application receives the [OnSignHcmLinkB2eDocumentSigned](../events/on-sign-hcm-link-b2e-document-signed.md) event. The event contains the signing participant identifier `data.id`. Use this identifier to retrieve signed file data with the [sign.b2e.hcmlink.document.get](../sign-b2e-hcmlink-document-get.md) method.
 
-## Employee IDs
+## How Methods Report Errors
+
+Permission errors are returned with HTTP status 403. Execution errors are returned with HTTP status 200 in one of three forms: code `510` at the root of the response, code `0` inside `result`, or strings in the `result.errors` array.
+
+The error tables on the method pages specify which form each error takes.
+
+## Employee IDs {#employee-ids}
 
 The exchange uses two employee identifiers from the HR system:
 
@@ -76,8 +80,8 @@ One individual can be linked to multiple employees in one company, for example i
 || [humanresources.hcmlink.company.add](./humanresources-hcmlink-company-add.md) | Adds a company from an HR system ||
 || [humanresources.hcmlink.company.update](./humanresources-hcmlink-company-update.md) | Updates a company from an HR system and the list of its fields ||
 || [humanresources.hcmlink.company.list](./humanresources-hcmlink-company-list.md) | Retrieves a list of companies from an HR system ||
-|| [humanresources.hcmlink.company.user.list](./humanresources-hcmlink-company-user-list.md) | Retrieves companies from an HR system linked to the current user ||
 || [humanresources.hcmlink.company.delete](./humanresources-hcmlink-company-delete.md) | Deletes a company from the HCM Link integration ||
+|| [humanresources.hcmlink.company.user.list](./humanresources-hcmlink-company-user-list.md) | Retrieves companies from an HR system linked to the current user ||
 |#
 
 ### Employees

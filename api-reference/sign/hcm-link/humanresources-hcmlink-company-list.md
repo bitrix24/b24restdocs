@@ -25,11 +25,13 @@ The method can only be executed in the context of authorization of the [applicat
 || **limit**
 [`integer`](../../data-types.md) | Number of records per page.
 
-Allowed values: 1 to 1000. Default value: 100 ||
+Allowed values: 1 to 1000. Default value: 100. If the value is out of range or is not a number, the method does not return an error and applies 100 ||
 || **offset**
 [`integer`](../../data-types.md) | Offset for page navigation.
 
-Default value: 0 ||
+Default value: 0. The method replaces a negative value or a non-numeric value with 0.
+
+The method does not return `total` or `next`. If the response contains fewer records than `limit`, this is the last page ||
 || **userId**
 [`integer`](../../data-types.md) | Bitrix24 user ID. If passed, the method returns companies linked to this user ||
 |#
@@ -210,7 +212,7 @@ Default value: 0 ||
     res, err := client.Core().Call(ctx, "humanresources.hcmlink.company.list", b24.Params{
     	"limit":  50,
     	"offset": 0,
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("humanresources.hcmlink.company.list: %w", err)
     }
@@ -249,7 +251,7 @@ HTTP status: **200**
             "data": {
                 "taxId": "1234567890"
             },
-            "createdAt": "2026-08-06T19:51:02+03:00",
+            "createdAt": "2026-08-06T17:51:02+01:00",
             "fields": [
                 {
                     "field": "personal_number",
@@ -265,8 +267,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -296,7 +298,7 @@ HTTP status: **200**
 || **title**
 [`string`](../../data-types.md) | Company name ||
 || **data**
-[`object`](../../data-types.md) | Additional company data ||
+[`object`](../../data-types.md) | Additional company data: the `fields.data` object as it was passed to [humanresources.hcmlink.company.add](./humanresources-hcmlink-company-add.md) or [humanresources.hcmlink.company.update](./humanresources-hcmlink-company-update.md). If no data was passed, an empty array `[]` ||
 || **createdAt**
 [`string`](../../data-types.md) | Creation date in ISO 8601 format ||
 || **fields**
@@ -306,6 +308,8 @@ HTTP status: **200**
 |#
 
 #### fields Array Element {#fields}
+
+The method returns four field properties. The `entityType` object type, which is passed to [humanresources.hcmlink.company.add](./humanresources-hcmlink-company-add.md#field), is not included in the response.
 
 #|
 || **Name**
@@ -331,9 +335,10 @@ Possible values:
 - `DEPARTMENT` — department
 - `DOCUMENT_REGISTRATION_NUMBER` — document registration number
 - `DOCUMENT_UID` — unique document identifier
-- `DOCUMENT_DATE` — document date ||
+- `DOCUMENT_DATE` — document date
+- `UNKNOWN` — the type is not passed or not recognized ||
 || **ttl**
-[`integer`](../../data-types.md) | Field value lifetime in seconds ||
+[`integer`](../../data-types.md) | Field value storage time in seconds ||
 |#
 
 ## Error Handling
@@ -352,16 +357,19 @@ HTTP status: **200**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `0` | Operation failed | An error occurred while retrieving the company list ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | `0` | Operation failed | An internal error occurred while reading the company list. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}` ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
+
+Invalid `limit` and `offset` values do not cause an error: the method applies the default values. If `userId` is not a number, is less than 1, or is not passed, the method ignores it and returns all companies without the `person` field. If the user with `userId` is not mapped to any individual, the method returns an empty array `[]`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-company-add.md)
 - [{#T}](./humanresources-hcmlink-company-user-list.md)
 - [{#T}](./humanresources-hcmlink-employee-list.md)

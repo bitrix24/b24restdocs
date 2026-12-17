@@ -15,9 +15,11 @@ The `tasks.template.checklist.*` methods work with a task template checklist. Th
 
 Two API versions work with template checklists. Methods of the previous version are called at `/rest/`, and REST 3.0 methods are called at `/rest/api/`: their fields are in camelCase, and a separate `tasks.template.checklist.item.*` group works with a single item. Some method names are the same in both versions, but the behavior differs: `tasks.template.checklist.get` returns one item in the previous version and the entire checklist in REST 3.0. The `complete` and `renew` methods change one item in the previous version and all items at once in REST 3.0.
 
+For new development, choose REST 3.0 methods: only they let you retain the entire checklist in a single call, collapse items, and assign participants and observers to an item. Methods of the previous version continue to work and are suitable for maintaining existing integrations.
+
 For checklists of existing tasks, use the [task.checklistitem.*](../../checklist-item/index.md) method group.
 
-> Quick navigation: [all methods](#all-methods) | [REST 3.0 methods](#rest-v3)
+> Quick navigation: [previous-version methods](#all-methods) | [REST 3.0 methods](#rest-v3)
 >
 > User documentation:
 > - [Task templates](https://helpdesk.bitrix24.com/open/20883624/)
@@ -38,19 +40,7 @@ The order, status, and attachments of items are changed by separate methods, lis
 
 **Participants.** In REST 3.0, you can specify participants and observers of a checklist item in the `accomplices` and `auditors` fields. These users are also added to the template participants. User identifiers can be obtained using the [user.get](../../../user/user-get.md) and [user.search](../../../user/user-search.md) methods.
 
-**Files.** You can attach files from Drive to the task template checklist item. In the previous version, use the [tasks.template.checklist.addAttachmentsFromDisk](./tasks-template-checklist-add-attachments-from-disk.md) method: in the `filesIds` parameter, pass an array with the identifiers of the Drive files and precede each identifier with the prefix `n`, for example: `["n428", "n345"]`. In REST 3.0, use the [tasks.template.checklist.item.attachment.attach](./tasks-template-checklist-item-attachment-attach-rest-v3.md) v 3.0 method: in `fileIds`, pass the file identifiers without a prefix. You can obtain file identifiers in two ways.
-
-Use one of the file upload methods:
-
-- [disk.storage.uploadfile](../../../disk/storage/disk-storage-upload-file.md)
-- [disk.folder.uploadfile](../../../disk/folder/disk-folder-upload-file.md)
-
-Use one of the methods to get the list of files:
-
-- [disk.storage.getchildren](../../../disk/storage/disk-storage-get-children.md)
-- [disk.folder.getchildren](../../../disk/folder/disk-folder-get-children.md)
-
-To upload a file directly to an item, use the [tasks.template.checklist.addAttachmentByContent](./tasks-template-checklist-add-attachment-by-content.md) or [tasks.template.checklist.item.attachment.upload](./tasks-template-checklist-item-attachment-upload-rest-v3.md) v 3.0 method.
+**Files.** You can attach files from Drive to a checklist item using the [tasks.template.checklist.addAttachmentsFromDisk](./tasks-template-checklist-add-attachments-from-disk.md) or [tasks.template.checklist.item.attachment.attach](./tasks-template-checklist-item-attachment-attach-rest-v3.md) v 3.0 method. File identifiers are returned by the [disk.folder.getchildren](../../../disk/folder/disk-folder-get-children.md) and [disk.folder.uploadfile](../../../disk/folder/disk-folder-upload-file.md) methods: in the previous version, pass them with the `n` prefix, and in REST 3.0, without a prefix. To upload a new file directly to an item, use the [tasks.template.checklist.addAttachmentByContent](./tasks-template-checklist-add-attachment-by-content.md) or [tasks.template.checklist.item.attachment.upload](./tasks-template-checklist-item-attachment-upload-rest-v3.md) v 3.0 method.
 
 ## Method Specifics
 

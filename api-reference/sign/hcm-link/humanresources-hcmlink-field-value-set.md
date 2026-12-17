@@ -383,8 +383,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -395,12 +395,12 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Field value processing result ||
+[`object`](../../data-types.md) | Field value processing result [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
 
-#### result Object Fields
+#### result Object {#result}
 
 #|
 || **Name**
@@ -413,7 +413,9 @@ Possible values:
 - `ok` — values were processed without errors
 - `error` — errors occurred during processing ||
 || **errors**
-[`array`](../../data-types.md) | List of item processing errors ||
+[`array`](../../data-types.md) | Array of strings with error texts. If there are no errors, an empty array `[]`.
+
+An item error contains the item's zero-based index in the `data` array, for example, `Item #0 employee 'employee-001' not found for company '3'`. An item with an error is skipped, and the other items are saved. Possible texts are listed in the [Possible Error Codes](#error-codes) table ||
 |#
 
 ## Error Handling
@@ -425,7 +427,7 @@ HTTP status: **200**, **403**
     "result": {
         "status": "error",
         "errors": [
-            "Parameter 'data' must be a non empty array "
+            "Item #0 employee 'employee-001' not found for company '3'"
         ]
     }
 }
@@ -433,27 +435,35 @@ HTTP status: **200**, **403**
 
 {% include notitle [Error handling](../../../_includes/error-info.md) %}
 
-### Possible Error Codes
+### Possible Error Codes {#error-codes}
+
+The method returns value processing errors with HTTP status 200 in the `result.errors` array, with `result.status` = `error`. These errors have no code. In the texts, `#N` is the zero-based index of the item in the `data` array, and the value in quotes is the passed code or an internal ID.
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `0` | Operation failed | Failed to update the synchronization job passed in the `job` parameter ||
-|| `-` | Parameter 'data' must be a non empty array | The field value list is not passed ||
-|| `-` | Item #... field '...' not found for company '...' | The field was not found in the company ||
-|| `-` | Item #... employee '...' not found for company '...' | The employee was not found in the company ||
-|| `-` | Item #... does not match PIN request job '...' | The value does not match the PIN request job ||
-|| `-` | Item #... does not match salary/vacation request job '...' | The value does not match the payroll or vacation balance request job ||
-|| `-` | Job '...' result is incomplete | The `DONE` status was passed for the job, but the response does not contain all requested values ||
-|| `-` | Payroll job is no longer active | The PIN, payroll, or vacation balance request job is no longer active: it was canceled or has expired. The method returns the same error if the `CANCELED` status is passed for a completed payroll or vacation balance request job. The values are not stored ||
-|| `-` | Job '...' result exceeds the storage limit | The payroll slip does not fit into the job storage even after compression. The values are not stored ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | Empty value | Parameter 'data' must be a non empty array | The `data` parameter is not passed, is empty, or is not an array. The error text ends with a space ||
+|| `200` | Empty value | Item #N field '...' not found for company '...' | The company has no field with the `field` code. The text contains the internal `id` of the HCM Link company. The item is skipped ||
+|| `200` | Empty value | Item #N employee '...' not found for company '...' | The company has no employee with the `employee` code. The item is skipped ||
+|| `200` | Empty value | Item #N does not match PIN request job '...' | For a PIN request job, an employee that was not requested or a field other than the PIN field was passed. The item is skipped ||
+|| `200` | Empty value | Item #N does not match salary/vacation request job '...' | For a payroll or vacation balance request job, an employee or field that was not requested was passed. The item is skipped ||
+|| `200` | Empty value | Item #N PIN for job '...' is invalid or expired | For a PIN request job, an empty value was passed or the PIN has already expired. The item is skipped ||
+|| `200` | Empty value | Job '...' result is incomplete | The `DONE` status was passed for a PIN, payroll, or vacation balance request job, but the response does not contain all requested values. The job status does not change ||
+|| `200` | Empty value | Job not found | The job with the `job.id` ID was not found. The values are not stored ||
+|| `200` | Empty value | Company not found | The company was not found by the code, by the CRM company ID, or by the job. The values are not stored ||
+|| `200` | Empty value | Job does not belong to the specified company | The `job.id` job belongs to a company other than `company`. The values are not stored ||
+|| `200` | Empty value | Payroll job is no longer active | The PIN, payroll, or vacation balance request job is no longer active: it was canceled or has expired. The method returns the same error if the `CANCELED` status is passed for a completed payroll or vacation balance request job. The values are not stored ||
+|| `200` | Empty value | Job '...' result exceeds the storage limit | The payroll slip does not fit into the job storage even after compression. The values are not stored ||
+|| `200` | Empty value | Payroll job has no current mapping | The employee from the PIN, payroll, or vacation balance request job is no longer mapped to a user. The values are not stored ||
+|| `200` | `0` | Operation failed | Failed to update the job from the `job` parameter, for example, an invalid `job.fields.status` was passed. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}` ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-employee-list.md)
 - [{#T}](./humanresources-hcmlink-job-update.md)
 - [{#T}](./humanresources-hcmlink-job-status-get.md)

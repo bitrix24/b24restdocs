@@ -29,15 +29,71 @@ The method `tasks.task.update` updates a task.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`integer`](../data-types.md)  | Task identifier.
+[`integer`](../data-types.md) | Task identifier.
 
 The task identifier can be obtained when [creating a new task](./tasks-task-add-rest-v3.md) or by using the old method of [getting the task list](./tasks-task-list-rest-v3.md) ||
 || **fields***
-[`object`](../data-types.md) | Values of the task fields to be updated.
-[Description of all task fields](./fields-rest-v3.md).
-
-The `mark` field accepts `N`, `P`, `positive`, `negative`, `none`, or `null` ||
+[`object`](../data-types.md) | Values of the task fields to be updated. Pass only the fields you are changing. The main fields are described [below](#fields) ||
 |#
+
+### Parameter fields {#fields}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **title**
+[`string`](../data-types.md) | Task title ||
+|| **description**
+[`string`](../data-types.md) | Task description ||
+|| **responsibleId**
+[`integer`](../data-types.md) | Assignee identifier. You can retrieve the employee identifier using the [user.get](../user/user-get.md) method ||
+|| **deadline**
+[```datetime | null```](../data-types.md) | Deadline in ISO 8601 format, for example, `2025-12-31T23:59:59+02:00` ||
+|| **startPlan**
+[```datetime | null```](../data-types.md) | Planned start date in ISO 8601 format ||
+|| **endPlan**
+[```datetime | null```](../data-types.md) | Planned end date in ISO 8601 format. Must be later than `startPlan` ||
+|| **priority**
+[`string`](../data-types.md) | Task priority. Possible values:
+- `high` — high
+- `average` — average
+- `low` — low ||
+|| **status**
+[`string`](../data-types.md) | Task status. Possible values:
+- `pending` — waiting for execution
+- `in_progress` — in progress
+- `supposedly_completed` — awaiting control
+- `completed` — completed
+- `deferred` — deferred
+- `declined` — declined ||
+|| **needsControl**
+[`boolean`](../data-types.md) | Task control by the creator:
+- `true` — after the assignee completes the task, it waits for the creator's review
+- `false` — the task is completed without review ||
+|| **groupId**
+[`integer`](../data-types.md) | Group/project identifier. `0` means the task has no group. You can retrieve the identifier using the [sonet_group.get](../sonet-group/sonet-group-get.md) method ||
+|| **stageId**
+[`integer`](../data-types.md) | Identifier of a Kanban stage of the task's group. The stage must belong to the task's group; otherwise, the method returns a [stage error](#stage-errors) ||
+|| **parentId**
+[```integer | null```](../data-types.md) | Parent task identifier. Cannot be the same as `id` ||
+|| **crmItemIds**
+[`array<string>`](../data-types.md) | Identifiers of related CRM objects, for example, `["L_1000959"]`. Element format:
+- `L_XX` — lead
+- `D_XX` — deal
+- `C_XX` — contact
+- `CO_XX` — company
+- `SI_XX` — invoice
+- `TXX_XX` — SPA ||
+|| **mark**
+[```string | null```](../data-types.md) | Task rating. Possible values:
+- `P` or `positive` — positive
+- `N` or `negative` — negative
+- `none` or `null` — unrated
+
+Without permission to rate the task, the method returns an [access error](#access-error) ||
+|#
+
+The `creatorId`, `accomplices`, and `auditors` fields cannot be changed with this method: the method returns an error. For the full list of task fields, see the [task fields description](./fields-rest-v3.md).
 
 ## Code Examples
 
@@ -59,7 +115,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":11,"fields":{"title":"Task Title","deadline":"2025-12-31T23:59:59+02:00","creatorId":29,"responsibleId":1,"crmItemIds":["L_1000959"]}}' \
+    -d '{"id":11,"fields":{"title":"Task Title","deadline":"2025-12-31T23:59:59+02:00","responsibleId":1,"crmItemIds":["L_1000959"]}}' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/tasks.task.update
     ```
 
@@ -69,7 +125,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":11,"fields":{"title":"Task Title","deadline":"2025-12-31T23:59:59+02:00","creatorId":29,"responsibleId":1,"crmItemIds":["L_1000959"]},"auth":"**put_access_token_here**"}' \
+    -d '{"id":11,"fields":{"title":"Task Title","deadline":"2025-12-31T23:59:59+02:00","responsibleId":1,"crmItemIds":["L_1000959"]},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/api/tasks.task.update
     ```
 
@@ -96,7 +152,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
           fields: {
             title: 'Task title',
             deadline: '2025-12-31T23:59:59+02:00',
-            creatorId: 29,
             responsibleId: 1,
             crmItemIds: ['L_1000959'],
           },
@@ -134,7 +189,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
               fields: {
                 title: 'Task title',
                 deadline: '2025-12-31T23:59:59+02:00',
-                creatorId: 29,
                 responsibleId: 1,
                 crmItemIds: ['L_1000959'],
               },
@@ -165,10 +219,12 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
+    # client = Client(bitrix_token, prefer_version=3)
+    # without prefer_version=3, the call goes to the previous-version method
+
     fields = {
         "title": "Task title",
         "deadline": "2025-12-31T23:59:59+02:00",
-        "creatorId": 29,
         "responsibleId": 1,
         "crmItemIds": [
             "L_1000959",
@@ -194,6 +250,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -209,7 +266,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
                     'fields' => [
                         'title' => 'Task Title',
                         'deadline' => '2025-12-31T23:59:59+02:00',
-                        'creatorId' => 29,
                         'responsibleId' => 1,
                         'crmItemIds' => ['L_1000959'],
                     ]
@@ -231,7 +287,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -241,21 +297,22 @@ The new API call differs by adding the `/api/` segment to the request URL:
             fields: {
                 title: 'Task Title',
                 deadline: '2025-12-31T23:59:59+02:00',
-                creatorId: 29,
                 responsibleId: 1,
-                crmItemIds: ['L_1000959']
-            }
+                crmItemIds: ['L_1000959'],
+            },
         },
-        function(result){
-            console.info(result.data());
-            console.log(result);
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
         }
     );
     ```
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -267,7 +324,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
             'fields' => [
                 'title' => 'Task Title',
                 'deadline' => '2025-12-31T23:59:59+02:00',
-                'creatorId' => 29,
                 'responsibleId' => 1,
                 'crmItemIds' => ['L_1000959']
             ]
@@ -288,7 +344,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
     	"fields": b24.Params{
     		"title":         "Task Title",
     		"deadline":      "2025-12-31T23:59:59+02:00",
-    		"creatorId":     29,
     		"responsibleId": 1,
     		"crmItemIds":    []string{"L_1000959"},
     	},
@@ -336,11 +391,18 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | Root element of the response.
-
-Contains an object with the key `result` and the value `true` if the task was successfully updated ||
+[`object`](../data-types.md) | Object with the operation result. The structure is described [below](#result) ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **result**
+[`boolean`](../data-types.md) | `true` if the task was updated. On error, the method returns an `error` object instead of `result` ||
 |#
 
 ## Error Handling
@@ -350,11 +412,11 @@ HTTP Status: **400**
 ```json
 {
     "error": {
-        "code": "BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION",
-        "message": "Error during request object validation",
+        "code": "BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION",
+        "message": "Error validating object.",
         "validation": [
             {
-                "message": "In DTO `TaskDto`, the field `creatorId` requires the presence of the `Editable` attribute for such a request",
+                "message": "Field \"creatorId\" is read-only.",
                 "field": "creatorId"
             }
         ]
@@ -366,34 +428,63 @@ HTTP Status: **400**
 
 ### Possible Error Codes
 
-#### Request Validation Errors  
+#### Request Validation Errors
+
+HTTP Status: **400**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id`
-`fields` | Required field `#FIELD#` is missing | Add the specified field to the request body ||
+|| `id` | Required field "id" is missing | Pass the task identifier in the `id` parameter ||
+|| `fields` | Required field "fields" is missing | Pass the `fields` object with the fields to change ||
 || `mark` | This request requires data type "string" in field "mark" | Pass a string or `null` ||
-|| `#FIELD#` | The field `#FIELD#` requires data type `#TYPE#` for such a request | Ensure the provided value is of the correct type ||
-|| `responsibleId` | The user specified in the "Responsible" field was not found | Specify the identifier of an existing user in the `responsibleId` field ||
-|| `parentId` | The task specified in the "Parent Task" field was not found | Specify the identifier of an existing task in the `parentId` field ||
-|| `parentId` | Cannot bind a node to itself | Specify a task identifier in the `parentId` field that is different from the `id` field ||
-|| `endPlan` | The specified end date is earlier than the start date in the planning | Specify an `endPlan` date that is later than `startPlan` ||
-|| `endPlan` | The specified duration of the task is too long | Reduce the date in the `endPlan` field ||
-|| `creatorId` | In DTO `TaskDto`, the field `creatorId` requires the presence of the `Editable` attribute for such a request | Remove the `creatorId` field from the request, it cannot be modified ||
+|| `deadline`
+`startPlan`
+`endPlan` | This request requires data type "DateTime" in field "deadline" | Pass the date in ISO 8601 format, for example, `2025-12-31T23:59:59+02:00` ||
+|| `title` | This request requires data type "string" in field "title" | Pass the task title as a string ||
+|| `responsibleId` | This request requires data type "int" in field "responsibleId" | Pass the user identifier as a number ||
+|| `needsControl` and other flags | This request requires data type "bool" in field "needsControl" | Pass `true` or `false` ||
+|| `crmItemIds` | This request requires data type "array" in field "crmItemIds" | Pass an array, for example, `["L_1000959"]` ||
 |#
 
-#### mark Value Validation Error
+If `id` is not passed, Bitrix24 returns two messages without the `field` key: `At least one of the required fields must be not empty: id, filter` and `Only one of the following values must be provided: id, filter`. The method does not support the `filter` parameter — pass `id`.
+
+#### Field Value Errors
+
+HTTP Status: **400**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `mark` | The mark must be one of: N, P, positive, negative, none or null. | Pass `N`, `P`, `positive`, `negative`, `none`, or `null` ||
+|| `creatorId` | Field "creatorId" is read-only | Remove `creatorId` from `fields`: the creator cannot be changed with this method ||
+|| `accomplices`
+`auditors` | Field "accomplices" is read-only | Remove `accomplices` and `auditors` from `fields`: participants and observers cannot be changed with this method ||
+|| `responsibleId` | `User specified as assignee was not found` | Specify the identifier of an existing user in the `responsibleId` field ||
+|| `parentId` | `A task specified in the field &quot;Subtask&quot; was not found` | Specify the identifier of an existing task in the `parentId` field ||
+|| `parentId` | Cannot link node to itself | Specify the identifier of another task in `parentId`, different from `id` ||
+|| `startPlan`
+`endPlan` | The planned end date is earlier than the start date | Specify an `endPlan` date that is later than `startPlan` ||
+|| `startPlan`
+`endPlan` | The planned task duration period is too long | Reduce the date in the `endPlan` field ||
+|| `mark` | `The mark must be one of: N, P, positive, negative, none or null.` | Pass `N`, `P`, `positive`, `negative`, `none`, or `null` ||
 |#
 
-#### Access Error
+Errors about the assignee, parent task, and planned dates have no `field` key in the response. The parent task message contains the HTML entity `&quot;` instead of quotation marks. In [tasks.task.add](./tasks-task-add-rest-v3.md), the same errors are returned with the `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` code.
+
+#### Unknown Field
+
+HTTP Status: **400**
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Error Description** | **How to Fix** ||
+|| `Unknown field "unknownField" found in entity "TaskDto"` | Check the field name against the [task fields description](./fields-rest-v3.md). Field names are written in camelCase ||
+|#
+
+#### Access Error {#access-error}
 
 HTTP Status: **403**
 
@@ -405,7 +496,9 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 || `mark` | Access denied | The user does not have permission to rate the task ||
 |#
 
-#### Stage Errors
+#### Stage Errors {#stage-errors}
+
+HTTP Status: **400**
 
 #|
 || **Code** | **Error Description** | **How to Fix** ||
@@ -417,6 +510,11 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 
 ## Continue Learning
 
-- [{#T}](./tasks-task-access-get.md)
-- [{#T}](./tasks-task-chat-message-send.md)
+- [{#T}](./tasks-task-add-rest-v3.md)
+- [{#T}](./tasks-task-get-rest-v3.md)
+- [{#T}](./tasks-task-list-rest-v3.md)
 - [{#T}](./tasks-task-delete-rest-v3.md)
+- [{#T}](./tasks-task-access-get.md)
+- [{#T}](./tasks-task-file-attach.md)
+- [{#T}](./tasks-task-chat-message-send.md)
+- [{#T}](./fields-rest-v3.md)

@@ -25,7 +25,7 @@ The method `sale.shipmentpropertyvalue.get` returns a shipment property value by
 || **id***
 [`sale_shipment_property_value.id`](../data-types.md#sale_shipment_property_value) | Identifier of the shipment property value, an integer.
 
-You can retrieve the identifiers using the [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) method with a filter by `shipmentId` or from the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) method response.
+You can retrieve the identifiers using the [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) method with the filter `{"@shipmentId": [4120]}`, where `4120` is the shipment ID, or from the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) method response.
 
 The method does not accept the identifier of an order property value and returns the error `201040400001` ||
 |#

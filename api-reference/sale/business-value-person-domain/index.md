@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-A [payer type](../person-type/index.md) can have any name, so the name does not tell you who pays — a person or a company. Who pays is defined by the mapping of the payer type to an individual or legal entity. In the REST API, this is the `businessValuePersonDomain` object. Each payer type can have one mapping. Its value is called the domain:
+A [payer type](../person-type/index.md) can have any name, so the name does not tell you who pays — a person or a company. Who pays is defined by the mapping of the payer type to an individual or legal entity. In the REST API, this is the `businessValuePersonDomain` object; its fields are described in the [sale_business_value_person_domain](../data-types.md#sale_business_value_person_domain) type. Each payer type can have one mapping. Its value is called the domain:
 
 - `I` — individual
 - `E` — legal entity
@@ -20,9 +20,11 @@ The domain is used for order export to an ERP system and for the business meanin
 >
 > User documentation: [Place an Order on the Website](https://helpdesk.bitrix24.com/open/17300484/)
 
-## Relationship of Payer Type Statuses with Other Objects
+## Relationship with Payer Types
 
-**Payer Types.** A mapping is set for a payer type: pass its ID in the `personTypeId` field. The [sale.persontype.list](../person-type/sale-person-type-list.md) method returns the IDs of payer types.
+**Payer Types.** A mapping is set for a payer type: pass its ID in the `personTypeId` field. The [sale.persontype.list](../person-type/sale-person-type-list.md) method returns the IDs of payer types. For example, a payer type with the code `CRM_CONTACT` maps to `I`, and a payer type with the code `CRM_COMPANY` maps to `E`. The type code is returned in the `code` field of the `sale.persontype.list` response.
+
+**Records Without a Payer Type.** The [sale.businessValuePersonDomain.list](./sale-business-value-person-domain-list.md) method may return mappings for `personTypeId` values that are not in the `sale.persontype.list` response. Check the IDs before using a mapping.
 
 ## How to Get Started
 
@@ -36,7 +38,7 @@ The domain is used for order export to an ERP system and for the business meanin
 
 > Scope: [`sale`](../../scopes/permissions.md)
 >
-> Who can execute the method: depends on the method
+> Who can execute the methods: `list` and `getFields` — a user with access to the Online Store, `add` and `deleteByFilter` — administrator
 
 #| 
 || **Method** | **Description** ||

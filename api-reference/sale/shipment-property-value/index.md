@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-A shipment property value is the data of a specific shipment for one [shipment property](../shipment-property/index.md), for example, a comment for the courier or the delivery floor. A property defines a field for all shipments, and a value stores what is filled in for one shipment. The `sale.shipmentpropertyvalue.*` methods retrieve, set, clear, and delete such values.
+A shipment property value is the data of a specific shipment for one [shipment property](../shipment-property/index.md), for example, a comment for the courier or the delivery floor. A property defines a field for all shipments, and a value stores what is filled in for one shipment. The `sale.shipmentpropertyvalue.*` methods retrieve, set, clear, and delete such values. A value can be created or overwritten only with the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md) method: there are no separate `add` and `update` methods.
 
 > Quick navigation: [all methods](#all-methods)
 
@@ -25,10 +25,10 @@ A value links a shipment and a shipment property. The value fields are described
 
 ## How to Get Started
 
-1. Retrieve the shipment ID using [sale.shipment.list](../shipment/sale-shipment-list.md).
-2. Retrieve the current shipment property values using [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) with the filter `{"@shipmentId": [4120]}`, where `4120` is the shipment ID. The response contains the `shipmentPropsId` of each property.
-3. Set new values using [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md): pass the shipment ID and `shipmentPropsId` + `value` pairs.
-4. Check a single value by its `id` using [sale.shipmentpropertyvalue.get](./sale-shipment-property-value-get.md).
+1. Retrieve the shipment ID using [sale.shipment.list](../shipment/sale-shipment-list.md)
+2. Retrieve the current shipment property values using [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) with the filter `{"@shipmentId": [4120]}`, where `4120` is the shipment ID. The response contains the `shipmentPropsId` of each property
+3. Set new values using [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md): pass the shipment ID and `shipmentPropsId` + `value` pairs
+4. Check a single value by its `id` using [sale.shipmentpropertyvalue.get](./sale-shipment-property-value-get.md)
 
 ## Value Format
 
@@ -36,7 +36,7 @@ The `value` format depends on the shipment property type, the `type` and `multip
 
 ## Limitations and Specifics
 
-Values are created automatically when a shipment is created, one for each property applicable to the shipment. There is no separate `add` method. The specifics of updating, deleting, and paginating are described on the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md), [sale.shipmentpropertyvalue.delete](./sale-shipment-propertyvalue-delete.md), and [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) pages.
+Values are created automatically when a shipment is created, one for each property applicable to the shipment. The specifics of updating, deleting, and paginating are described on the [sale.shipmentpropertyvalue.modify](./sale-shipment-property-value-modify.md), [sale.shipmentpropertyvalue.delete](./sale-shipment-propertyvalue-delete.md), and [sale.shipmentpropertyvalue.list](./sale-shipment-property-value-list.md) pages.
 
 ## Overview of Methods {#all-methods}
 

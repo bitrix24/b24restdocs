@@ -29,13 +29,10 @@ The method `tasks.task.add` adds a new task.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../data-types.md) | Task fields. To create a task, fill in the [required fields](#fields); without them, the creation operation will not be executed.
-||
+[`object`](../data-types.md) | Task fields. To create a task, fill in the [required fields](#fields); without them, the creation operation will not be executed ||
 |#
 
 ### Parameter fields {#fields}
-
-{% include [Note on required parameters](../../_includes/required.md) %}
 
 #|
 || **Name**
@@ -43,18 +40,49 @@ The method `tasks.task.add` adds a new task.
 || **title***
 [`string`](../data-types.md) | Task title ||
 || **creatorId***
-[`integer`](../data-types.md)  | Creator's identifier. 
+[`integer`](../data-types.md) | Creator's identifier.
 You can obtain the employee identifier using the [user.get](../user/user-get.md) method. ||
 || **responsibleId***
-[`integer`](../data-types.md)  | Executor's identifier.
+[`integer`](../data-types.md) | Assignee's identifier.
 You can obtain the employee identifier using the [user.get](../user/user-get.md) method. ||
+|| **description**
+[`string`](../data-types.md) | Task description ||
+|| **deadline**
+[```datetime | null```](../data-types.md) | Deadline in ISO 8601 format, for example, `2025-12-31T23:59:59+02:00` ||
+|| **startPlan**
+[```datetime | null```](../data-types.md) | Planned start date in ISO 8601 format ||
+|| **endPlan**
+[```datetime | null```](../data-types.md) | Planned end date in ISO 8601 format. Must be later than `startPlan` ||
+|| **priority**
+[`string`](../data-types.md) | Task priority. Possible values:
+- `high` — high
+- `average` — average
+- `low` — low
+
+Default is `average` ||
+|| **needsControl**
+[`boolean`](../data-types.md) | Task control by the creator:
+- `true` — after the assignee completes the task, it waits for the creator's review
+- `false` — the task is completed without review
+
+Default is `false` ||
+|| **groupId**
+[`integer`](../data-types.md) | Group/project identifier. `0` means the task has no group. You can retrieve the identifier using the [sonet_group.get](../sonet-group/sonet-group-get.md) method ||
+|| **stageId**
+[`integer`](../data-types.md) | Identifier of a Kanban stage of the group from `groupId`. The stage must belong to this group; otherwise, the method returns a [stage error](#stage-errors) ||
+|| **parentId**
+[```integer | null```](../data-types.md) | Parent task identifier ||
+|| **crmItemIds**
+[`array<string>`](../data-types.md) | Identifiers of related CRM objects, for example, `["L_1000959"]`. Element format:
+- `L_XX` — lead
+- `D_XX` — deal
+- `C_XX` — contact
+- `CO_XX` — company
+- `SI_XX` — invoice
+- `TXX_XX` — SPA ||
 |#
 
-{% note info "" %}
-
-[Description of all task fields](./fields-rest-v3.md)
-
-{% endnote %}
+You cannot set participants and observers with this method: the `accomplices` and `auditors` fields cause the `Field "accomplices" is read-only` error. For the full list of fields, see the [task fields description](./fields-rest-v3.md).
 
 ## Code Examples
 
@@ -189,6 +217,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
+    # client = Client(bitrix_token, prefer_version=3)
+    # without prefer_version=3, the call goes to the previous-version method
+
     fields = {
         "title": "Task title",
         "deadline": "2025-12-31T23:59:59+02:00",
@@ -217,6 +248,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -253,7 +285,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -264,19 +296,21 @@ The new API call differs by adding the `/api/` segment to the request URL:
                 deadline: '2025-12-31T23:59:59+02:00',
                 creatorId: 29,
                 responsibleId: 1,
-                crmItemIds: ['L_1000959']
-            }
+                crmItemIds: ['L_1000959'],
+            },
         },
-        function(result){
-            console.info(result.data());
-            console.log(result);
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
         }
     );
     ```
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example, via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -349,7 +383,9 @@ HTTP Status: **200**
             "id": 3839,
             "title": "Task Title",
             "description": "",
-            "deadline": "2026-01-01T00:59:59+03:00",
+            "creatorId": 29,
+            "responsibleId": 1,
+            "deadline": "2025-12-31T22:59:59+01:00",
             "needsControl": false,
             "startPlan": null,
             "endPlan": null,
@@ -375,9 +411,9 @@ HTTP Status: **200**
             "started": null,
             "estimatedTime": 0,
             "replicate": false,
-            "changed": "2025-12-11T12:25:33+03:00",
+            "changed": "2025-12-11T10:25:33+01:00",
             "closed": null,
-            "activity": "2025-12-11T12:25:33+03:00",
+            "activity": "2025-12-11T10:25:33+01:00",
             "guid": "{13d2c44c-730e-45dd-b99c-fdaad4e3c1fa}",
             "xmlId": null,
             "exchangeId": null,
@@ -467,8 +503,8 @@ HTTP Status: **200**
         "finish": 1765445134.139558,
         "duration": 1.1395580768585205,
         "processing": 1,
-        "date_start": "2025-12-11T12:25:33+03:00",
-        "date_finish": "2025-12-11T12:25:34+03:00",
+        "date_start": "2025-12-11T10:25:33+01:00",
+        "date_finish": "2025-12-11T10:25:34+01:00",
         "operating_reset_at": 1765445733,
         "operating": 0
     }
@@ -481,11 +517,18 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | Object with response data ||
-|| **item**
-[`object`](../data-types.md) | Object with task field values. [Description of task fields with related objects](./fields-rest-v3.md) ||
+[`object`](../data-types.md) | Object with response data. The structure is described [below](#result) ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Object result {#result}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **item**
+[`object`](../data-types.md) | The created task with the values of all fields, including the `id` identifier. [Description of task fields with related objects](./fields-rest-v3.md) ||
 |#
 
 ## Error Handling
@@ -511,25 +554,61 @@ HTTP Status: **400**
 
 ### Possible Error Codes
 
-#### Request Validation Errors  
+#### Request Validation Errors
+
+HTTP Status: **400**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `title`
-`responsibleId`
-`creatorId`
-`fields` | Required field `#FIELD#` is missing | Add the specified field to the request body ||
-|| `#FIELD#` | Field `#FIELD#` requires data type `#TYPE#` for this request | Ensure the provided value is of the correct type ||
-|| `responsibleId` | User specified in the "Executor" field not found | Provide the identifier of an existing user in the `responsibleId` field ||
-|| `creatorId` | "" | Provide the identifier of an existing user in the `creatorId` field ||
-|| `parentId` | Task specified in the "Parent Task" field not found | Provide the identifier of an existing task in the `parentId` field ||
-|| `endPlan` | The end date specified in the planning is earlier than the start date | Provide an `endPlan` date later than `startPlan` ||
-|| `endPlan` | The planning duration specified is too long | Reduce the date in the `endPlan` field ||
+|| `fields` | Required field "fields" is missing | Pass the `fields` object with the task fields ||
+|| `title` | This request requires data type "string" in field "title" | Pass the task title as a string ||
+|| `creatorId`
+`responsibleId` | This request requires data type "int" in field "creatorId" | Pass the user identifier as a number ||
+|| `deadline`
+`startPlan`
+`endPlan` | This request requires data type "DateTime" in field "deadline" | Pass the date in ISO 8601 format, for example, `2025-12-31T23:59:59+02:00` ||
+|| `needsControl` and other flags | This request requires data type "bool" in field "needsControl" | Pass `true` or `false` ||
+|| `crmItemIds` | This request requires data type "array" in field "crmItemIds" | Pass an array, for example, `["L_1000959"]` ||
+|| `creatorId` | `Creator not found` | Provide the identifier of an existing user in the `creatorId` field ||
+|| `responsibleId` | `User specified as assignee was not found` | Provide the identifier of an existing user in the `responsibleId` field ||
+|| `parentId` | `A task specified in the field &quot;Subtask&quot; was not found` | Provide the identifier of an existing task in the `parentId` field ||
+|| `startPlan`
+`endPlan` | The planned end date is earlier than the start date | Provide an `endPlan` date later than `startPlan` ||
+|| `startPlan`
+`endPlan` | The planned task duration period is too long | Reduce the date in the `endPlan` field ||
 |#
 
-#### Stage Errors
+Errors about a nonexistent creator, assignee, or parent task and about planned dates have no `field` key in the response. The parent task message contains the HTML entity `&quot;` instead of quotation marks. In [tasks.task.update](./tasks-task-update-rest-v3.md), the same errors are returned with the `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION` code.
+
+#### Field Value Errors
+
+HTTP Status: **400**
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_DTOVALIDATIONEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `title` | Required field "title" is empty | Add `title` to `fields` ||
+|| `creatorId` | Required field "creatorId" is empty | Add `creatorId` to `fields` ||
+|| `responsibleId` | Required field "responsibleId" is empty | Add `responsibleId` to `fields` ||
+|| `accomplices`
+`auditors` | Field "accomplices" is read-only | Remove `accomplices` and `auditors` from `fields`: you cannot set participants and observers with this method ||
+|#
+
+#### Unknown Field
+
+HTTP Status: **400**
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Error Description** | **How to Fix** ||
+|| `Unknown field "unknownField" found in entity "TaskDto"` | Check the field name against the [task fields description](./fields-rest-v3.md). Field names are written in camelCase ||
+|#
+
+#### Stage Errors {#stage-errors}
 
 HTTP status: **400**
 
@@ -544,6 +623,10 @@ HTTP status: **400**
 ## Continue Learning
 
 - [{#T}](./tasks-task-update-rest-v3.md)
-- [{#T}](./tasks-task-chat-message-send.md)
+- [{#T}](./tasks-task-get-rest-v3.md)
+- [{#T}](./tasks-task-list-rest-v3.md)
 - [{#T}](./tasks-task-delete-rest-v3.md)
+- [{#T}](./tasks-task-access-get.md)
 - [{#T}](./tasks-task-file-attach.md)
+- [{#T}](./tasks-task-chat-message-send.md)
+- [{#T}](./fields-rest-v3.md)

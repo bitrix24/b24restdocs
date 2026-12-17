@@ -40,7 +40,7 @@ The method `sale.shipment.update` modifies shipment fields.
 - `Y` — delivery is allowed
 - `N` — delivery is not allowed
 
-Any other value is saved as `N` ||
+Any other value is saved as `N`. When the value changes, Bitrix24 updates `dateAllowDelivery` and `empAllowDeliveryId` ||
 || **deducted***
 [`string`](../../data-types.md) | Shipped flag. Possible values:
 - `Y` — shipped
@@ -460,66 +460,66 @@ HTTP status: **200**
 
 ```json
 {
-   "result":{
-      "shipment":{
-         "accountNumber":"2068\/19",
-         "allowDelivery":"N",
-         "basePriceDelivery":1999.99,
-         "canceled":"N",
-         "comments":"My new comment for manager",
-         "companyId":null,
-         "currency":"USD",
-         "customPriceDelivery":"N",
-         "dateAllowDelivery":"2024-04-12T14:31:18+01:00",
-         "dateCanceled":null,
-         "dateDeducted":"2024-04-12T14:31:18+01:00",
-         "dateInsert":"2024-04-11T13:17:52+01:00",
-         "dateMarked":null,
-         "dateResponsibleId":"2024-04-12T14:31:18+01:00",
-         "deducted":"N",
-         "deliveryDocDate":"2024-02-13T13:05:49+01:00",
-         "deliveryDocNum":"MyDocumentNumber",
-         "deliveryId":3,
-         "deliveryName":"Pickup",
-         "deliveryXmlId":"",
-         "discountPrice":0,
-         "empAllowDeliveryId":1,
-         "empCanceledId":null,
-         "empDeductedId":1,
-         "empMarkedId":null,
-         "empResponsibleId":1,
-         "externalDelivery":"N",
-         "id":2452,
-         "id1c":"",
-         "marked":"N",
-         "orderId":2068,
-         "priceDelivery":1999.99,
-         "reasonMarked":"",
-         "reasonUndoDeducted":"",
-         "responsibleId":1,
-         "shipmentItems":[
-            
-         ],
-         "statusId":"DD",
-         "statusXmlId":"",
-         "system":"N",
-         "trackingDescription":"",
-         "trackingLastCheck":"",
-         "trackingNumber":"MyTrackingNumber",
-         "trackingStatus":"",
-         "updated1c":"N",
-         "version1c":"",
-         "xmlId":"myNewXmlId"
-      }
-   },
-   "time":{
-      "start":1712928678.417617,
-      "finish":1712928679.68092,
-      "duration":1.2633028030395508,
-      "processing":1.0808379650115967,
-      "date_start":"2024-04-12T14:31:18+01:00",
-      "date_finish":"2024-04-12T14:31:19+01:00"
-   }
+    "result": {
+        "shipment": {
+            "accountNumber": "2068/1",
+            "allowDelivery": "N",
+            "basePriceDelivery": 1999.99,
+            "canceled": "N",
+            "comments": "My new comment for manager",
+            "companyId": null,
+            "currency": "EUR",
+            "customPriceDelivery": "N",
+            "dateAllowDelivery": "2026-12-16T13:32:23+01:00",
+            "dateCanceled": null,
+            "dateDeducted": null,
+            "dateInsert": "2026-12-16T13:32:15+01:00",
+            "dateMarked": null,
+            "dateResponsibleId": "2026-12-16T13:32:23+01:00",
+            "deducted": "N",
+            "deliveryDocDate": "2024-02-13T13:05:49+01:00",
+            "deliveryDocNum": "MyDocumentNumber",
+            "deliveryId": 3,
+            "deliveryName": "Pickup",
+            "deliveryXmlId": "",
+            "discountPrice": 0,
+            "empAllowDeliveryId": 1,
+            "empCanceledId": null,
+            "empDeductedId": null,
+            "empMarkedId": null,
+            "empResponsibleId": 1,
+            "externalDelivery": "N",
+            "id": 2452,
+            "id1c": "",
+            "marked": "N",
+            "orderId": 2068,
+            "priceDelivery": 1999.99,
+            "reasonMarked": "",
+            "reasonUndoDeducted": "",
+            "responsibleId": 1,
+            "shipmentItems": [],
+            "statusId": "DD",
+            "statusXmlId": "",
+            "system": "N",
+            "trackingDescription": "",
+            "trackingLastCheck": "",
+            "trackingNumber": "MyTrackingNumber",
+            "trackingStatus": "",
+            "updated1c": "N",
+            "version1c": "",
+            "xmlId": "myNewXmlId"
+        }
+    },
+    "time": {
+        "start": 1797424343,
+        "finish": 1797424343.712408,
+        "duration": 0.7124080657958984,
+        "processing": 0,
+        "date_start": "2026-12-16T13:32:23+01:00",
+        "date_finish": "2026-12-16T13:32:23+01:00",
+        "operating_reset_at": 1797424943,
+        "operating": 0.41377806663513184
+    }
 }
 ```
 
@@ -539,6 +539,8 @@ All fields are described in the [sale_order_shipment](../data-types.md#sale_orde
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
+
+In the example, the request changes `allowDelivery` from `Y` to `N`, so `dateAllowDelivery` and `empAllowDeliveryId` are filled in: Bitrix24 writes the date and author of every change of the value to them, both to `Y` and to `N`. Likewise, a change of `deducted` updates `dateDeducted` and `empDeductedId`. A new shipment is created with the value `N`, so these fields are also filled in when a shipment is created with `Y`. If the shipment was created with `N` and the value has not changed, the fields return `null`, as `dateDeducted` and `empDeductedId` do in the example.
 
 ## Error Handling
 
@@ -567,6 +569,8 @@ HTTP status: **400**
 || `400` | `OB_DELIVERY_NOT_FOUND` | Delivery service was not found | `0` is passed in `deliveryId` ||
 || `400` | `200040300020` | Access Denied | No permission to modify Online Store data ||
 |#
+
+Three errors have the code `0`. Distinguish them by the text in `error_description`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

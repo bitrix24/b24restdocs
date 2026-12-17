@@ -33,8 +33,12 @@ You can get the code using [humanresources.hcmlink.company.list](./humanresource
 || **job**
 [`object`](../../data-types.md) | Data for updating the synchronization job [(detailed description)](#job).
 
-Pass the parameter if the method is executed in response to the `OnHumanResourcesHcmLinkEmployeeListRequested` event. The job ID is passed in the event in the `jobId` field ||
+Pass the parameter if the method is executed in response to the `OnHumanResourcesHcmLinkEmployeeListRequested` event. The job ID is passed in the event in the `jobId` field.
+
+The method first updates the job in the same way as [humanresources.hcmlink.job.update](./humanresources-hcmlink-job-update.md). If the job cannot be updated, the employee list is not saved ||
 |#
+
+The method processes `data` items one by one. An item with an error is skipped, the other items are saved, and the error text is added to `result.errors`.
 
 ### data Array Element {#data}
 
@@ -46,24 +50,40 @@ Pass the parameter if the method is executed in response to the `OnHumanResource
 || **person***
 [`string`](../../data-types.md) | Individual code in the HR system ||
 || **userId**
-[`integer`](../../data-types.md) | Bitrix24 user ID.
+[`integer`](../../data-types.md) | ID of the Bitrix24 user to whom the `person` individual should be mapped.
 
-You can get the ID using [user.get](../../user/user-get.md) ||
+You can get the ID using [user.get](../../user/user-get.md).
+
+If the individual already exists in the integration, the mapping changes only when a number is passed. Without `userId`, with `null`, or with a non-numeric value, the existing mapping is retained. The value `0` removes the mapping.
+
+If the user was excluded from mapping in the interface, passing their `userId` cancels the exclusion ||
 || **data***
 [`object`](../../data-types.md) | Employee data [(detailed description)](#employee-data). The object must contain at least one field with a non-empty value ||
 |#
 
 ### data.data Parameter {#employee-data}
 
+An object with employee data. The method converts all values to strings, discards empty values, and saves the object as a whole, replacing the previous employee data. Keys not listed in the table are also saved and returned as is in [humanresources.hcmlink.employee.list](./humanresources-hcmlink-employee-list.md).
+
 #|
 || **Name**
 `type` | **Description** ||
-|| **firstName**
-[`string`](../../data-types.md) | First name ||
 || **lastName**
-[`string`](../../data-types.md) | Last name ||
+[`string`](../../data-types.md) | Last name. Used in the individual's name and in search during mapping ||
+|| **firstName**
+[`string`](../../data-types.md) | First name. Used in the individual's name and in search during mapping ||
 || **patronymicName**
-[`string`](../../data-types.md) | Middle name ||
+[`string`](../../data-types.md) | Middle name. Used in the individual's name and in search during mapping ||
+|| **snils**
+[`string`](../../data-types.md) | Social insurance number, for example, `123-456-789 01`. Used in search and shown in the individual's label during mapping ||
+|| **position**
+[`string`](../../data-types.md) | Position. Shown in the individual's label during mapping ||
+|| **employeeNumber**
+[`string`](../../data-types.md) | Personnel number. Shown in the individual's label next to the position ||
+|| **birthDate**
+[`string`](../../data-types.md) | Date of birth ||
+|| **gender**
+[`string`](../../data-types.md) | Gender ||
 |#
 
 ### job Parameter {#job}
@@ -428,8 +448,8 @@ HTTP status: **200**
         "finish": 1739860000.456,
         "duration": 0.333,
         "processing": 0.111,
-        "date_start": "2026-08-06T19:51:02+03:00",
-        "date_finish": "2026-08-06T19:51:02+03:00"
+        "date_start": "2026-08-06T17:51:02+01:00",
+        "date_finish": "2026-08-06T17:51:02+01:00"
     }
 }
 ```
@@ -440,12 +460,12 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Employee list processing result ||
+[`object`](../../data-types.md) | Employee list processing result [(detailed description)](#result) ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
 
-#### result Object Fields
+#### result Object {#result}
 
 #|
 || **Name**
@@ -458,7 +478,9 @@ Possible values:
 - `ok` — the list was processed without errors
 - `error` — errors occurred during processing ||
 || **errors**
-[`array`](../../data-types.md) | List of item processing errors ||
+[`array`](../../data-types.md) | Array of strings with error texts. If there are no errors, an empty array `[]`.
+
+An item error contains the item's zero-based index in the `data` array, for example, `Item #2 should have not empty 'employee', 'person', 'data'`. Possible texts are listed in the [Possible Error Codes](#error-codes) table ||
 |#
 
 ## Error Handling
@@ -470,7 +492,7 @@ HTTP status: **200**, **403**
     "result": {
         "status": "error",
         "errors": [
-            "Parameter 'data' must be a non empty array "
+            "Item #1 should have not empty 'employee', 'person', 'data'"
         ]
     }
 }
@@ -478,21 +500,25 @@ HTTP status: **200**, **403**
 
 {% include notitle [Error handling](../../../_includes/error-info.md) %}
 
-### Possible Error Codes
+### Possible Error Codes {#error-codes}
+
+The method returns list processing errors with HTTP status 200 in the `result.errors` array, with `result.status` = `error`. These errors have no code.
 
 #|
-|| **Code** | **Description** | **When It Occurs** ||
-|| `0` | Operation failed | Failed to update the synchronization job passed in the `job` parameter ||
-|| `-` | Parameter 'data' must be a non empty array | The employee list is not passed ||
-|| `-` | Item #... should have not empty 'employee', 'person', 'data' | A list item has no required fields ||
-|| `ACCESS_DENIED` | Access denied! Access denied. | The user is not an administrator ||
-|| `WRONG_AUTH_TYPE` | Application context required | The method was not called in the application context ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `200` | Empty value | Parameter 'data' must be a non empty array | The `data` parameter is not passed, is empty, or is not an array. The error text ends with a space ||
+|| `200` | Empty value | Item #N should have not empty 'employee', 'person', 'data' | In item `N`, `employee` or `person` is not passed, or `data` contains no non-empty values. The item is skipped ||
+|| `200` | Empty value | Company ... not found | The company with the `company` code was not found; the ellipsis stands for the passed code. The list is not saved. Unlike [humanresources.hcmlink.employee.list](./humanresources-hcmlink-employee-list.md), which returns the `510` error at the root of the response in this case, here the error is returned as a string in `result.errors` ||
+|| `200` | `0` | Operation failed | Failed to update the job from the `job` parameter: the job was not found or an invalid `job.fields.status` was passed. The error is returned inside `result`: `{"result": {"error": 0, "error_description": "Operation failed"}}`, and the list is not saved ||
+|| `403` | `ACCESS_DENIED` | Access denied! Access denied. | The user on whose behalf the application runs is not an administrator ||
+|| `403` | `WRONG_AUTH_TYPE` | Current authorization type is denied for this method Application context required | The method was called not from an application with OAuth authorization, for example, through a webhook ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./humanresources-hcmlink-employee-list.md)
 - [{#T}](./humanresources-hcmlink-field-value-set.md)
 - [{#T}](./humanresources-hcmlink-job-update.md)

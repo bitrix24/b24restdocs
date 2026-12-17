@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-The online store in Bitrix24 is a ready-made solution for online sales. It is designed to quickly launch order acceptance, manage the catalog, payment, and delivery within a single system.
+Online store methods work with Bitrix24 orders and their parts: the cart, shipments, payments, properties, and statuses. An external system uses them to create orders, track payment and delivery, and configure payer types, order properties, and order statuses.
 
 The sections of the online store cover the main scenarios:
 
@@ -30,7 +30,7 @@ The sections of the online store cover the main scenarios:
 
 A typical sequence is an order with a product, a shipment, and a payment:
 
-1. Retrieve a payer type with the [sale.persontype.list](./person-type/sale-person-type-list.md) method and create an order with the [sale.order.add](./order/sale-order-add.md) method: pass `lid`, `personTypeId`, and `currency`. The method returns the order `id`
+1. Retrieve a payer type with the [sale.persontype.list](./person-type/sale-person-type-list.md) method and create an order with the [sale.order.add](./order/sale-order-add.md) method: pass `lid`, `personTypeId`, and `currency`. In `lid`, pass the site code: in cloud Bitrix24 it is `s1`, the same value that is returned in the `lid` field of existing orders in the [sale.order.list](./order/sale-order-list.md) response. The method returns the order `id`
 2. Add products to the order cart with the [sale.basketitem.add](./basket-item/sale-basket-item-add.md) method: pass `orderId`, `productId`, `currency`, and `quantity`. The method returns the cart item `id`
 3. Create a shipment with the [sale.shipment.add](./shipment/sale-shipment-add.md) method and add products to it with the [sale.shipmentitem.add](./shipment-item/sale-shipment-item-add.md) method: pass the shipment `id` in `orderDeliveryId` and the cart item `id` in `basketId`
 4. Create a payment with the [sale.payment.add](./payment/sale-payment-add.md) method: pass `orderId`, `paySystemId` from [sale.paysystem.list](../pay-system/sale-pay-system-list.md), and `sum`. A new payment is automatically linked to the shipments already created for the order
@@ -42,6 +42,7 @@ General format rules:
 - list methods, such as [sale.order.list](./order/sale-order-list.md), return up to 50 records per call. Request the next page with the `start` parameter; its value for the next call is returned in the `next` field of the response
 - fields of most objects are written in camelCase: `orderId`, `paySystemId`. Delivery services and payment systems have uppercase fields: `ID`, `NAME`, `PERSON_TYPE_ID`
 - flags are passed as the string `Y` or `N`
+- on error, a method returns the HTTP status `400` and the `error` and `error_description` fields. Some errors have the code `0`; distinguish them by the `error_description` text. Error codes are listed on the method pages
 
 Fields and types of all objects are described on the page [Data Types and Object Structure in the Online Store REST API](./data-types.md).
 
