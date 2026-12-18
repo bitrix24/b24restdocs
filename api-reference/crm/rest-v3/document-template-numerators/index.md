@@ -64,8 +64,6 @@ The [crm.documentgenerator.numerator.*](../../document-generator/numerator/index
 || [crm.document.template.numerator.list](./crm-document-template-numerator-list-rest-v3.md) | Returns a list of numerators with filtering, sorting, and pagination ||
 || [crm.document.template.numerator.aggregate](./crm-document-template-numerator-aggregate-rest-v3.md) | Counts numerators by filter ||
 || [crm.document.template.numerator.delete](./crm-document-template-numerator-delete-rest-v3.md) | Deletes a numerator ||
-|| `crm.document.template.numerator.field.list` | Returns descriptions of numerator fields ||
-|| `crm.document.template.numerator.field.get` | Returns the description of a numerator field by name ||
+|| [crm.document.template.numerator.field.list](./crm-document-template-numerator-field-list-rest-v3.md) | Returns descriptions of numerator fields ||
+|| [crm.document.template.numerator.field.get](./crm-document-template-numerator-field-get-rest-v3.md) | Returns the description of a numerator field by name ||
 |#
-
-The `field.list` and `field.get` methods work like other REST 3.0 field methods: each field description contains the `filterable`, `sortable`, and `editable` flags. The `field.get` method accepts the field name in the `name` parameter, for example, `{"name":"template"}`.

@@ -15,3 +15,7 @@ items:
     href: crm-document-template-numerator-aggregate-rest-v3.md
   - name: Delete a Numerator
     href: crm-document-template-numerator-delete-rest-v3.md
+  - name: Get a List of Fields of a Numerator
+    href: crm-document-template-numerator-field-list-rest-v3.md
+  - name: Get a Field Description of a Numerator
+    href: crm-document-template-numerator-field-get-rest-v3.md

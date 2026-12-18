@@ -5,18 +5,36 @@ items:
     href: index.md
   - name: Add booking
     href: booking-v1-booking-add.md
+  - name: Add booking v 3.0
+    href: booking-booking-add-rest-v3.md
   - name: Create deal for booking
     href: booking-v1-booking-createdeal.md
+  - name: Create deal for booking v 3.0
+    href: booking-booking-createdeal-rest-v3.md
   - name: Create booking from waitlist
-    href: booking-v1-booking-createfromwaitlist.md      
-  - name: Update booking 
+    href: booking-v1-booking-createfromwaitlist.md
+  - name: Create booking from waitlist v 3.0
+    href: booking-booking-createfromwaitlist-rest-v3.md
+  - name: Update booking
     href: booking-v1-booking-update.md
+  - name: Update booking v 3.0
+    href: booking-booking-update-rest-v3.md
   - name: Get booking information
     href: booking-v1-booking-get.md
-  - name: Get list of bookings 
+  - name: Get booking information v 3.0
+    href: booking-booking-get-rest-v3.md
+  - name: Get list of bookings
     href: booking-v1-booking-list.md
-  - name: Delete booking 
-    href: booking-v1-booking-delete.md  
+  - name: Get list of bookings v 3.0
+    href: booking-booking-list-rest-v3.md
+  - name: Delete booking
+    href: booking-v1-booking-delete.md
+  - name: Delete booking v 3.0
+    href: booking-booking-delete-rest-v3.md
+  - name: Get a List of Fields of a Booking v 3.0
+    href: booking-booking-field-list-rest-v3.md
+  - name: Get a Field Description of a Booking v 3.0
+    href: booking-booking-field-get-rest-v3.md
   - name: Events
     include:
       path: events/b24-toc.yaml

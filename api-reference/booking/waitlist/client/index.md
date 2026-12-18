@@ -11,16 +11,16 @@ Choose a tool for working with an AI agent:
 
 Clients of a waitlist entry are CRM contacts and companies. The manager uses them to contact the client when a time slot becomes available, and when a booking is created from the entry, the clients are carried over to the booking.
 
-> Quick navigation: [all methods](#all-methods)
+> Quick navigation: [all methods](#all-methods), [REST 3.0 methods](#rest-v3)
 >
 > User documentation: [Bitrix24 Booking: put a client on the waiting list](https://helpdesk.bitrix24.com/open/24948238/)
 
 ## How to Start
 
-1. Create a waitlist entry using the [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) method or find an existing one using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method
+1. Create a waitlist entry using the [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) method or find an existing one using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method, in REST 3.0 — [booking.waitlist.add](../booking-waitlist-add-rest-v3.md) v 3.0 or [booking.waitlist.list](../booking-waitlist-list-rest-v3.md) v 3.0
 2. Find the clients in the CRM using the [crm.item.list](../../../crm/universal/crm-item-list.md) method. If the client is new, create it using the [crm.item.add](../../../crm/universal/crm-item-add.md) method
-3. Pass `waitListId` and the `clients` array to the [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) method
-4. Check the links using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) method
+3. Pass `waitListId` and the `clients` array to the [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) or [booking.waitlist.client.set](./booking-waitlist-client-set-rest-v3.md) v 3.0 method
+4. Check the links using the [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) or [booking.waitlist.client.list](./booking-waitlist-client-list-rest-v3.md) v 3.0 method
 
 ## Relationships with Other Objects
 
@@ -49,4 +49,21 @@ Clients of a waitlist entry are CRM contacts and companies. The manager uses the
 || [booking.v1.waitlist.client.set](./booking-v1-waitlist-client-set.md) | Replaces the list of clients for a waitlist entry ||
 || [booking.v1.waitlist.client.list](./booking-v1-waitlist-client-list.md) | Retrieves the clients of a waitlist entry ||
 || [booking.v1.waitlist.client.unset](./booking-v1-waitlist-client-unset.md) | Removes all client links from a waitlist entry ||
+|#
+
+## Methods in REST 3.0 {#rest-v3}
+
+> Scope: [`booking`](../../../scopes/permissions.md)
+>
+> Who can execute the methods: any user
+
+The methods are called at an address with `/rest/api/`. The call specifics and response format are described in the [REST 3.0 overview](../../../rest-v3.md).
+
+#|
+|| **Method** | **Description** ||
+|| [booking.waitlist.client.list](./booking-waitlist-client-list-rest-v3.md) | Returns the entry clients ||
+|| [booking.waitlist.client.set](./booking-waitlist-client-set-rest-v3.md) | Replaces the entry clients ||
+|| [booking.waitlist.client.unset](./booking-waitlist-client-unset-rest-v3.md) | Unlinks all entry clients ||
+|| [booking.waitlist.client.field.list](./booking-waitlist-client-field-list-rest-v3.md) | Returns the list of waitlist entry client fields ||
+|| [booking.waitlist.client.field.get](./booking-waitlist-client-field-get-rest-v3.md) | Returns the description of a waitlist entry client field by its name ||
 |#

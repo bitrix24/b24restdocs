@@ -3,13 +3,3 @@ href: index.md
 items:
   - name: Overview of methods
     href: index.md
-  - name: Upload a sticker file
-    href: im-v2-sticker-upload.md
-  - name: Create a sticker pack
-    href: im-v2-sticker-pack-add.md
-  - name: Add stickers to a pack
-    href: im-v2-sticker-add.md
-  - name: Get a sticker pack
-    href: im-v2-sticker-pack-get.md
-  - name: Delete a sticker pack
-    href: im-v2-sticker-pack-delete.md

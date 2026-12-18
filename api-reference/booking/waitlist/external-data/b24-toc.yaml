@@ -5,7 +5,17 @@ items:
     href: index.md
   - name: Set Connections for Waitlist Entry
     href: booking-v1-waitlist-externaldata-set.md
+  - name: Set Connections for Waitlist Entry v 3.0
+    href: booking-waitlist-externaldata-set-rest-v3.md
   - name: Remove Connections for Waitlist Entry
-    href: booking-v1-waitlist-externaldata-unset.md      
+    href: booking-v1-waitlist-externaldata-unset.md
+  - name: Remove Connections for Waitlist Entry v 3.0
+    href: booking-waitlist-externaldata-unset-rest-v3.md
   - name: Get Connections for Waitlist Entry
     href: booking-v1-waitlist-externaldata-list.md
+  - name: Get Connections for Waitlist Entry v 3.0
+    href: booking-waitlist-externaldata-list-rest-v3.md
+  - name: Get a List of Fields of a Waitlist Entry Related Object v 3.0
+    href: booking-waitlist-externaldata-field-list-rest-v3.md
+  - name: Get a Field Description of a Waitlist Entry Related Object v 3.0
+    href: booking-waitlist-externaldata-field-get-rest-v3.md

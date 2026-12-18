@@ -448,6 +448,17 @@ A separate reference for event formats: [imbot.v2/events/events.md](./imbot.v2/e
 || [im.v2.File.download](./im.v2/files/file-download.md) | Returns a link to download the file ||
 |#
 
+**Stickers**
+
+#|
+|| **Method** | **Description** ||
+|| [im.v2.Sticker.upload](./im.v2/stickers/sticker-upload.md) | Uploads a sticker file and returns its token ||
+|| [im.v2.Sticker.Pack.add](./im.v2/stickers/sticker-pack-add.md) | Creates a custom sticker pack from uploaded files ||
+|| [im.v2.Sticker.add](./im.v2/stickers/sticker-add.md) | Adds stickers to a custom pack ||
+|| [im.v2.Sticker.Pack.get](./im.v2/stickers/sticker-pack-get.md) | Returns a sticker pack with all its stickers ||
+|| [im.v2.Sticker.Pack.delete](./im.v2/stickers/sticker-pack-delete.md) | Deletes a custom sticker pack ||
+|#
+
 ## Continue Learning
 
 - [Change Log for API imbot.v2](./change-log.md)

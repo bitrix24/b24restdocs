@@ -1,0 +1,15 @@
+title: Stickers
+href: index.md
+items:
+  - name: Overview of methods
+    href: index.md
+  - name: Upload a sticker file
+    href: sticker-upload.md
+  - name: Create a sticker pack
+    href: sticker-pack-add.md
+  - name: Add stickers to a pack
+    href: sticker-add.md
+  - name: Get a sticker pack
+    href: sticker-pack-get.md
+  - name: Delete a sticker pack
+    href: sticker-pack-delete.md

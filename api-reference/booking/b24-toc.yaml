@@ -5,10 +5,24 @@ items:
     href: index.md  
   - name: Get Client Type List  
     href: booking-v1-clienttype-list.md  
+  - name: Get Client Type List v 3.0
+    href: booking-clienttype-list-rest-v3.md
+  - name: Get a List of Fields of a Client Type v 3.0
+    href: booking-clienttype-field-list-rest-v3.md
+  - name: Get a Field Description of a Client Type v 3.0
+    href: booking-clienttype-field-get-rest-v3.md
   - name: Find Available Booking Time
     href: booking-v1-availability-slots.md
+  - name: Find Available Booking Time v 3.0
+    href: booking-availability-slots-rest-v3.md
   - name: Find Dates with Available Time
     href: booking-v1-availability-dates.md
+  - name: Find Dates with Available Time v 3.0
+    href: booking-availability-dates-rest-v3.md
+  - name: Get a List of Fields of an Available Interval v 3.0
+    href: booking-availability-field-list-rest-v3.md
+  - name: Get a Field Description of an Available Interval v 3.0
+    href: booking-availability-field-get-rest-v3.md
   - name: Resource  
     include:  
       path: resource/b24-toc.yaml  
@@ -20,8 +34,4 @@ items:
   - name: Booking  
     include:  
       path: booking/b24-toc.yaml  
-      mode: link
-  - name: REST 3.0
-    include:
-      path: rest-v3/b24-toc.yaml
       mode: link

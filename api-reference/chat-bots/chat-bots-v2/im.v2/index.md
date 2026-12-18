@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-The `im.v2` methods allow you to receive user events while working with chats and manage files in chats without registering a separate chat bot.
+The `im.v2` methods allow you to receive user events while working with chats, manage files in chats, and manage sticker packs without registering a separate chat bot.
 
 {% note info "" %}
 
@@ -68,6 +68,15 @@ The event types that arrive in `result.events[].type` are `ONIMV2MESSAGEADD`, `O
 
 The recipient is set by the `dialogId` parameter: for group chats — `chat{chatId}`, for private chats — the ID of the other participant. More details — [Format of dialogId](../index.md#dialog-id).
 
+## Working with Stickers {#stickers}
+
+- Upload the file of each sticker via [im.v2.Sticker.upload](./stickers/sticker-upload.md).
+- Create a pack from the uploaded files via [im.v2.Sticker.Pack.add](./stickers/sticker-pack-add.md) or add stickers to your own pack via [im.v2.Sticker.add](./stickers/sticker-add.md).
+- Retrieve a pack with all its stickers via [im.v2.Sticker.Pack.get](./stickers/sticker-pack-get.md).
+- Delete a custom pack via [im.v2.Sticker.Pack.delete](./stickers/sticker-pack-delete.md).
+
+The sticker file requirements and the procedure — [Stickers: Overview of Methods](./stickers/index.md).
+
 ## Limits and Restrictions {#limits}
 
 #|
@@ -76,6 +85,8 @@ The recipient is set by the `dialogId` parameter: for group chats — `chat{chat
 || Storage period of recorded events | 24 hours ||
 || Number of event recipients | The events of a single user can be received by only one application ||
 || Maximum file size in `im.v2.File.upload` | 100 MB ||
+|| Stickers in a pack | Up to 50 ||
+|| Sticker packs per user | Up to 50 ||
 |#
 
 The general REST API limits also apply to the methods of this section — [REST API Limits](../../../../limits.md).
@@ -104,11 +115,23 @@ The general REST API limits also apply to the methods of this section — [REST 
 || [im.v2.File.download](./files/file-download.md) | Returns a link to download the file ||
 |#
 
+### Stickers
+
+#|
+|| **Method** | **Description** ||
+|| [im.v2.Sticker.upload](./stickers/sticker-upload.md) | Uploads a sticker file and returns its token ||
+|| [im.v2.Sticker.Pack.add](./stickers/sticker-pack-add.md) | Creates a custom sticker pack from uploaded files ||
+|| [im.v2.Sticker.add](./stickers/sticker-add.md) | Adds stickers to a custom pack ||
+|| [im.v2.Sticker.Pack.get](./stickers/sticker-pack-get.md) | Returns a sticker pack with all its stickers ||
+|| [im.v2.Sticker.Pack.delete](./stickers/sticker-pack-delete.md) | Deletes a custom sticker pack ||
+|#
+
 ## Continue Your Study
 
 - [API imbot.v2 Change Log](../change-log.md)
 - [im.v2 Events](./events/index.md)
 - [im.v2 Files](./files/index.md)
+- [im.v2 Stickers](./stickers/index.md)
 - [Event Formats for im.v2](./events/events.md)
 - [{#T}](../index.md)
 - [{#T}](../entities.md)

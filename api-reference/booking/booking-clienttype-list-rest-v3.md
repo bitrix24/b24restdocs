@@ -1,0 +1,357 @@
+# Get Client Types v 3.0 booking.clienttype.list
+
+{% note tip "" %}
+
+Choose a tool for working with an AI agent:
+
+- use [Alaio Vibecode](../../ai-tools/vibecode.md) to build an app for Bitrix24 from a task description without knowing any programming language. The agent writes the code and deploys the app to a server, with no manual hosting setup
+- use the [MCP server](../../ai-tools/mcp.md) and the [AI agent rules](../../ai-tools/agent-rules.md) to have the agent write integration code or work with Bitrix24 data on your behalf. The agent refers to the official REST documentation, confirms actions with consequences, and verifies the result
+
+{% endnote %}
+
+> Scope: [`booking`](../scopes/permissions.md)
+>
+> Who can execute the method: any user
+
+{% note info "" %}
+
+This method belongs to REST 3.0. The call specifics and response format of the new API version are described in the [REST 3.0 overview](../rest-v3.md).
+
+{% endnote %}
+
+The `booking.clienttype.list` method returns the directory of Online Booking client types — pairs of `module` and `code`. The type is passed in the `clients` parameter of booking and waitlist methods.
+
+## Method Parameters
+
+{% include [Note on required parameters](../../_includes/required.md) %}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **select**
+[`array`](../data-types.md) | List of fields to return: `code`, `module`.
+
+By default, the method returns all fields ||
+|#
+
+The method returns the entire directory. It does not accept the `filter`, `order`, `pagination`, and `count` parameters.
+
+You can create a booking with a client using the [booking.booking.add](./booking/booking-booking-add-rest-v3.md) method only with the `crm` / `CONTACT` and `crm` / `COMPANY` types.
+
+## Code Examples
+
+{% include [Note on examples](../../_includes/examples.md) %}
+
+{% note info "" %}
+
+The new API call differs by adding the `/api/` segment to the request URL:
+
+`https://{installation_address}/rest/api/{user_id}/{webhook_token}/booking.clienttype.list`
+
+{% endnote %}
+
+The examples retrieve all client types.
+
+{% list tabs %}
+
+- cURL (Webhook)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{}' \
+    https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/booking.clienttype.list
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -d '{"auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/api/booking.clienttype.list
+    ```
+
+- JS (TS)
+
+    ```ts
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    type Result = {
+      items: Array<{
+        code: string
+        module: string
+      }>
+    }
+
+    try {
+      const response = await $b24.actions.v3.call.make<Result>({
+        method: 'booking.clienttype.list',
+        params: {},
+        requestId: Text.getUuidRfc4122()
+      })
+
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const { items } = response.getData()!.result
+        console.info(items)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@3/dist/umd/index.min.js"></script>
+    <script>
+      async function callClienttypeList() {
+        try {
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v3.call.make({
+            method: 'booking.clienttype.list',
+            params: {},
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const { items } = response.getData().result
+          console.info(items)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', callClienttypeList)
+    </script>
+    ```
+
+- Python
+
+    The method has no ready-made wrapper in `b24pysdk` that calls it in REST 3.0: the SDK sends to REST 3.0 only the methods from the `Config().api_v3_methods` list. Add the method to this list and call it via `bitrix_token.call_method` with `prefer_version=3`.
+
+    ```python
+    from b24pysdk import Config
+    from b24pysdk.errors import BitrixSDKException
+    from b24pysdk.errors.v3 import BitrixAPIError
+
+    method = "booking.clienttype.list"
+    Config().configure(api_v3_methods=Config().api_v3_methods | {method})
+    bitrix_token = client.get_token()
+
+    try:
+        response = bitrix_token.call_method(
+            api_method=method,
+            params={},
+            prefer_version=3,
+        )
+        print(response["result"]["items"])
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"code: {error.code}",
+            f"message: {error.error.message}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
+- PHP
+
+    ```php
+    use Bitrix24\SDK\Core\Contracts\ApiVersion;
+
+    try {
+        $response = $b24Service
+            ->core
+            ->call(
+                'booking.clienttype.list',
+                [],
+                ApiVersion::v3
+            );
+
+        $result = $response
+            ->getResponseData()
+            ->getResult();
+
+        print_r($result);
+    } catch (Throwable $e) {
+        echo $e->getMessage();
+    }
+    ```
+
+- BX24.js
+
+    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
+
+    ```js
+    BX24.callMethod(
+        'booking.clienttype.list',
+        {},
+        result => {
+            if (result.error())
+                console.error(result.error());
+            else
+                console.dir(result.data());
+        }
+    );
+    ```
+
+- PHP CRest
+
+    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via cURL or fetch.
+
+    ```php
+    require_once('crest.php');
+
+    $result = CRest::call(
+        'booking.clienttype.list',
+        []
+    );
+
+    echo '<PRE>';
+    print_r($result);
+    echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created; the client's base URL contains /rest/api/
+    res, err := client.Core().Call(ctx, "booking.clienttype.list", b24.Params{}, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("booking.clienttype.list: %w", err)
+    }
+
+    raw, ok := b24.Unwrap(res.Result, "items")
+    if !ok {
+    	return fmt.Errorf("the response has no items key")
+    }
+
+    var items []struct {
+    	Code   string `json:"code"`
+    	Module string `json:"module"`
+    }
+    if err := json.Unmarshal(raw, &items); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    for _, it := range items {
+    	fmt.Printf("%+v\n", it)
+    }
+    ```
+
+{% endlist %}
+
+## Response Handling
+
+HTTP status: **200**
+
+```json
+{
+    "result": {
+        "items": [
+            {
+                "code": "COMPANY",
+                "module": "crm"
+            },
+            {
+                "code": "CONTACT",
+                "module": "crm"
+            }
+        ]
+    },
+    "time": {
+        "start": 1797329159.052071,
+        "finish": 1797329159.085233,
+        "duration": 0.03316187858581543,
+        "processing": 0.006963968276977539,
+        "date_start": "2026-12-15T13:05:59+01:00",
+        "date_finish": "2026-12-15T13:05:59+01:00",
+        "operating_reset_at": 1797329700,
+        "operating": 0
+    }
+}
+```
+
+### Returned Data
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **result**
+[`object`](../data-types.md) | Object with response data ||
+|| **result.items**
+[`array`](../data-types.md) | Client types ||
+|| **result.items[].code**
+[`string`](../data-types.md) | Type code, for example, `CONTACT` ||
+|| **result.items[].module**
+[`string`](../data-types.md) | Type module, for example, `crm` ||
+|| **time**
+[`time`](../data-types.md#time) | Information about the request execution time ||
+|#
+
+## Error Handling
+
+HTTP status: **400**
+
+```json
+{
+    "error": {
+        "code": "BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION",
+        "message": "Error validating request object.",
+        "validation": [
+            {
+                "message": "Unsupported request parameter.",
+                "field": "filter"
+            }
+        ]
+    }
+}
+```
+
+{% include notitle [Error handling](../../_includes/error-info-v3.md) %}
+
+### Possible Error Codes
+
+#### Request Validation Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`, HTTP status: **400**
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `filter` | Unsupported request parameter. | Remove `filter` from the request: the method accepts only `select` ||
+|#
+
+#### Method Not Found {#method-not-found}
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION`, HTTP status: **404**
+
+#|
+|| **Field** | **Error description** | **How to Fix** ||
+|| `-` | Method `booking.clienttype.List` was not found | Write the method name in lowercase: `booking.clienttype.list` ||
+|#
+
+{% include [System errors](../../_includes/system-errors.md) %}
+
+## Continue Learning
+
+- [{#T}](./booking/client/booking-booking-client-set-rest-v3.md)
+- [{#T}](./booking/booking-booking-add-rest-v3.md)
+- [{#T}](./index.md)

@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 You can add a customer to a resource booking: either a contact or a company. Messages regarding the appointment, such as confirmations, reminders, and feedback requests, are sent to the customer's phone number.
 
-> Quick navigation: [All Methods](#all-methods)
+> Quick navigation: [All Methods](#all-methods), [REST 3.0 Methods](#rest-v3)
 >
 > User documentation: [Booking in CRM](https://helpdesk.bitrix24.com/open/24948162/)
 
@@ -33,12 +33,12 @@ If the client is new, first add them to the CRM using the [crm.item.add](../../.
 
 ## Getting Started
 
-1. Retrieve the `ID` of the booking using the [booking.v1.booking.add](../booking-v1-booking-add.md) or [booking.v1.booking.list](../booking-v1-booking-list.md) method
+1. Retrieve the `ID` of the booking using the [booking.v1.booking.add](../booking-v1-booking-add.md) or [booking.v1.booking.list](../booking-v1-booking-list.md) method, in REST 3.0 — [booking.booking.add](../booking-booking-add-rest-v3.md) v 3.0 or [booking.booking.list](../booking-booking-list-rest-v3.md) v 3.0
 2. Find a contact or company in the CRM using the [crm.item.list](../../../crm/universal/crm-item-list.md) method
 3. If the customer does not exist in the CRM, create a contact or company using the [crm.item.add](../../../crm/universal/crm-item-add.md) method
-4. Pass the `ID` of the booking and the full list of customers to the [booking.v1.booking.client.set](./booking-v1-booking-client-set.md) method. The method replaces the current list, so to add a customer, pass it together with those already linked
-5. Verify the link using the [booking.v1.booking.client.list](./booking-v1-booking-client-list.md) method
-6. To unlink all customers, call [booking.v1.booking.client.unset](./booking-v1-booking-client-unset.md). To unlink one customer, pass a list without it to `set`
+4. Pass the `ID` of the booking and the full list of customers to the [booking.v1.booking.client.set](./booking-v1-booking-client-set.md) or [booking.booking.client.set](./booking-booking-client-set-rest-v3.md) v 3.0 method. The method replaces the current list, so to add a customer, pass it together with those already linked
+5. Verify the link using the [booking.v1.booking.client.list](./booking-v1-booking-client-list.md) or [booking.booking.client.list](./booking-booking-client-list-rest-v3.md) v 3.0 method
+6. To unlink all customers, call [booking.v1.booking.client.unset](./booking-v1-booking-client-unset.md) or [booking.booking.client.unset](./booking-booking-client-unset-rest-v3.md) v 3.0. To unlink one customer, pass a list without it to `set`
 
 ## Overview of Methods {#all-methods}
 
@@ -51,4 +51,21 @@ If the client is new, first add them to the CRM using the [crm.item.add](../../.
 || [booking.v1.booking.client.set](./booking-v1-booking-client-set.md) | Replaces the list of contacts and companies of the booking ||
 || [booking.v1.booking.client.unset](./booking-v1-booking-client-unset.md) | Unlinks all clients from the booking ||
 || [booking.v1.booking.client.list](./booking-v1-booking-client-list.md) | Returns the contacts and companies linked to the booking ||
+|#
+
+## Methods in REST 3.0 {#rest-v3}
+
+> Scope: [`booking`](../../../scopes/permissions.md)
+>
+> Who can execute the methods: any user
+
+The methods are called at an address with `/rest/api/`. The call specifics and response format are described in the [REST 3.0 overview](../../../rest-v3.md).
+
+#|
+|| **Method** | **Description** ||
+|| [booking.booking.client.list](./booking-booking-client-list-rest-v3.md) | Returns the booking clients ||
+|| [booking.booking.client.set](./booking-booking-client-set-rest-v3.md) | Replaces the booking clients ||
+|| [booking.booking.client.unset](./booking-booking-client-unset-rest-v3.md) | Unlinks all booking clients ||
+|| [booking.booking.client.field.list](./booking-booking-client-field-list-rest-v3.md) | Returns the list of booking client fields ||
+|| [booking.booking.client.field.get](./booking-booking-client-field-get-rest-v3.md) | Returns the description of a booking client field by its name ||
 |#

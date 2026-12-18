@@ -5,14 +5,28 @@ items:
     href: index.md
   - name: Add new resource
     href: booking-v1-resource-add.md
+  - name: Add new resource v 3.0
+    href: booking-resource-add-rest-v3.md
   - name: Update resource
     href: booking-v1-resource-update.md
+  - name: Update resource v 3.0
+    href: booking-resource-update-rest-v3.md
   - name: Get resource
     href: booking-v1-resource-get.md
+  - name: Get resource v 3.0
+    href: booking-resource-get-rest-v3.md
   - name: Get list of resources
     href: booking-v1-resource-list.md
+  - name: Get list of resources v 3.0
+    href: booking-resource-list-rest-v3.md
   - name: Delete resource
     href: booking-v1-resource-delete.md
+  - name: Delete resource v 3.0
+    href: booking-resource-delete-rest-v3.md
+  - name: Get a List of Fields of a Resource v 3.0
+    href: booking-resource-field-list-rest-v3.md
+  - name: Get a Field Description of a Resource v 3.0
+    href: booking-resource-field-get-rest-v3.md
   - name: Events
     include:
       path: events/b24-toc.yaml

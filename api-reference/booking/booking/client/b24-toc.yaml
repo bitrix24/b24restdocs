@@ -5,7 +5,17 @@ items:
     href: index.md  
   - name: Add Contact or Company to Booking  
     href: booking-v1-booking-client-set.md  
+  - name: Add Contact or Company to Booking v 3.0
+    href: booking-booking-client-set-rest-v3.md
   - name: Remove Contact or Company from Booking  
-    href: booking-v1-booking-client-unset.md  
+    href: booking-v1-booking-client-unset.md
+  - name: Remove Contact or Company from Booking v 3.0
+    href: booking-booking-client-unset-rest-v3.md
   - name: Get Contact and Company from Booking  
     href: booking-v1-booking-client-list.md  
+  - name: Get Contact and Company from Booking v 3.0
+    href: booking-booking-client-list-rest-v3.md
+  - name: Get a List of Fields of a Booking Client v 3.0
+    href: booking-booking-client-field-list-rest-v3.md
+  - name: Get a Field Description of a Booking Client v 3.0
+    href: booking-booking-client-field-get-rest-v3.md

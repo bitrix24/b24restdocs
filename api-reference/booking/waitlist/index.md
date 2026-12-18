@@ -11,16 +11,18 @@ Choose a tool for working with an AI agent:
 
 The waitlist stores clients who could not be booked because all suitable slots are taken. When a time slot becomes available, you can book the client from the waitlist without collecting their details again. A waitlist entry consists of a note, CRM clients, and a linked deal.
 
-> Quick navigation: [all methods and events](#all-methods)
+Clients for whom there is no suitable time yet are added to the waitlist. An entry has a comment, clients, and related objects. You can move an entry to a booking, and a booking back to the waitlist. The comment, clients, and related objects are kept during the move.
+
+> Quick navigation: [all methods and events](#all-methods), [REST 3.0 methods](#rest-v3)
 >
 > User documentation: [Bitrix24 Booking: put a client on the waiting list](https://helpdesk.bitrix24.com/open/24948238/)
 
 ## How to Start
 
-1. Create an entry using the [booking.v1.waitlist.add](./booking-v1-waitlist-add.md) method or move an existing booking to the waitlist using the [booking.v1.waitlist.createfrombooking](./booking-v1-waitlist-createfrombooking.md) method. Both methods return the entry identifier
-2. Link clients using the [booking.v1.waitlist.client.set](./client/booking-v1-waitlist-client-set.md) method and a deal using the [booking.v1.waitlist.externalData.set](./external-data/booking-v1-waitlist-externaldata-set.md) method. When a booking is moved, its clients and deal are carried over to the entry automatically
-3. Check the entries using the [booking.v1.waitlist.list](./booking-v1-waitlist-list.md) and [booking.v1.waitlist.get](./booking-v1-waitlist-get.md) methods
-4. When a time slot becomes available, create a booking from the entry using the [booking.v1.booking.createfromwaitlist](../booking/booking-v1-booking-createfromwaitlist.md) method. The entry is then removed from the waitlist
+1. Create an entry using the [booking.v1.waitlist.add](./booking-v1-waitlist-add.md) or [booking.waitlist.add](./booking-waitlist-add-rest-v3.md) v 3.0 method, or move an existing booking to the waitlist using the [booking.v1.waitlist.createfrombooking](./booking-v1-waitlist-createfrombooking.md) or [booking.waitlist.createfrombooking](./booking-waitlist-createfrombooking-rest-v3.md) v 3.0 method. Both methods return the entry identifier
+2. Link clients using the [booking.v1.waitlist.client.set](./client/booking-v1-waitlist-client-set.md) or [booking.waitlist.client.set](./client/booking-waitlist-client-set-rest-v3.md) v 3.0 method and a deal using the [booking.v1.waitlist.externalData.set](./external-data/booking-v1-waitlist-externaldata-set.md) or [booking.waitlist.externaldata.set](./external-data/booking-waitlist-externaldata-set-rest-v3.md) v 3.0 method. When a booking is moved, its clients and deal are carried over to the entry automatically
+3. Check the entries using the [booking.v1.waitlist.list](./booking-v1-waitlist-list.md) and [booking.v1.waitlist.get](./booking-v1-waitlist-get.md) or [booking.waitlist.list](./booking-waitlist-list-rest-v3.md) and [booking.waitlist.get](./booking-waitlist-get-rest-v3.md) v 3.0 methods
+4. When a time slot becomes available, create a booking from the entry using the [booking.v1.booking.createfromwaitlist](../booking/booking-v1-booking-createfromwaitlist.md) or [booking.booking.createfromwaitlist](../booking/booking-booking-createfromwaitlist-rest-v3.md) v 3.0 method. The entry is then removed from the waitlist
 5. To track waitlist changes without polling, subscribe to [waitlist events](./events/index.md)
 
 ## Relationship with Other Objects
@@ -83,4 +85,24 @@ A waitlist entry is linked to bookings, CRM clients, and deals.
 || [onBookingWaitListItemAdd](./events/on-booking-waitlistitem-add.md) | When a waitlist entry is created ||
 || [onBookingWaitListItemUpdate](./events/on-booking-waitlistitem-update.md) | When a waitlist entry is changed ||
 || [onBookingWaitListItemDelete](./events/on-booking-waitlistitem-delete.md) | When an entry is deleted from the waitlist ||
+|#
+
+## Methods in REST 3.0 {#rest-v3}
+
+> Scope: [`booking`](../../scopes/permissions.md)
+>
+> Who can execute the methods: any user
+
+The methods are called at an address with `/rest/api/`. The call specifics and response format are described in the [REST 3.0 overview](../../rest-v3.md).
+
+#|
+|| **Method** | **Description** ||
+|| [booking.waitlist.add](./booking-waitlist-add-rest-v3.md) | Adds an entry to the waitlist ||
+|| [booking.waitlist.update](./booking-waitlist-update-rest-v3.md) | Updates the entry comment ||
+|| [booking.waitlist.get](./booking-waitlist-get-rest-v3.md) | Returns an entry by its identifier ||
+|| [booking.waitlist.list](./booking-waitlist-list-rest-v3.md) | Returns a list of entries ||
+|| [booking.waitlist.delete](./booking-waitlist-delete-rest-v3.md) | Deletes an entry ||
+|| [booking.waitlist.createfrombooking](./booking-waitlist-createfrombooking-rest-v3.md) | Moves a booking to the waitlist ||
+|| [booking.waitlist.field.list](./booking-waitlist-field-list-rest-v3.md) | Returns the list of waitlist entry fields ||
+|| [booking.waitlist.field.get](./booking-waitlist-field-get-rest-v3.md) | Returns the description of a waitlist entry field by its name ||
 |#

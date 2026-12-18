@@ -5,7 +5,17 @@ items:
     href: index.md
   - name: Set Connections for Booking
     href: booking-v1-booking-externaldata-set.md
+  - name: Set Connections for Booking v 3.0
+    href: booking-booking-externaldata-set-rest-v3.md
   - name: Remove Connections for Booking
-    href: booking-v1-booking-externaldata-unset.md      
+    href: booking-v1-booking-externaldata-unset.md
+  - name: Remove Connections for Booking v 3.0
+    href: booking-booking-externaldata-unset-rest-v3.md
   - name: Get Record Connections for Booking
     href: booking-v1-booking-externaldata-list.md
+  - name: Get Record Connections for Booking v 3.0
+    href: booking-booking-externaldata-list-rest-v3.md
+  - name: Get a List of Fields of a Booking Related Object v 3.0
+    href: booking-booking-externaldata-field-list-rest-v3.md
+  - name: Get a Field Description of a Booking Related Object v 3.0
+    href: booking-booking-externaldata-field-get-rest-v3.md

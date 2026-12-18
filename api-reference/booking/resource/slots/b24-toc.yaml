@@ -5,13 +5,33 @@ items:
     href: index.md
   - name: Set slots for resource
     href: booking-v1-resource-slots-set.md
+  - name: Set slots for resource v 3.0
+    href: booking-resource-slots-set-rest-v3.md
   - name: Get slot settings for resource
     href: booking-v1-resource-slots-list.md
+  - name: Get slot settings for resource v 3.0
+    href: booking-resource-slots-list-rest-v3.md
   - name: Remove slots for resource
     href: booking-v1-resource-slots-unset.md
+  - name: Remove slots for resource v 3.0
+    href: booking-resource-slots-unset-rest-v3.md
   - name: Set date-specific schedule for resource
     href: booking-v1-resource-dateslots-set.md
+  - name: Set date-specific schedule for resource v 3.0
+    href: booking-resource-dateslots-set-rest-v3.md
   - name: Get date-specific schedule for resource
     href: booking-v1-resource-dateslots-list.md
+  - name: Get date-specific schedule for resource v 3.0
+    href: booking-resource-dateslots-list-rest-v3.md
   - name: Remove date-specific schedule for resource
     href: booking-v1-resource-dateslots-unset.md
+  - name: Remove date-specific schedule for resource v 3.0
+    href: booking-resource-dateslots-unset-rest-v3.md
+  - name: Get a List of Fields of a Resource Schedule Interval v 3.0
+    href: booking-resource-slots-field-list-rest-v3.md
+  - name: Get a Field Description of a Resource Schedule Interval v 3.0
+    href: booking-resource-slots-field-get-rest-v3.md
+  - name: Get a List of Fields of a Resource Schedule Exception v 3.0
+    href: booking-resource-dateslots-field-list-rest-v3.md
+  - name: Get a Field Description of a Resource Schedule Exception v 3.0
+    href: booking-resource-dateslots-field-get-rest-v3.md

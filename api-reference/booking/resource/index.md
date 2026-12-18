@@ -11,22 +11,26 @@ Choose a tool for working with an AI agent:
 
 Resources are objects that can be reserved: rooms, equipment, or services. The methods of this section create, modify, find, and delete resources, while the available time and types are configured in the child sections.
 
+A resource is what a client is booked for: a specialist, a room, equipment. Each resource has a type, for example, "Specialist" or "Room". A resource stores the services it provides, the booking duration, the client notification settings, and the deal creation settings.
+
+You can delete a type only when it has no resources. You can delete a resource only when it has no future bookings.
+
 {% note info "" %}
 
 The methods only work when the Booking tool is enabled in the Bitrix24 settings. Otherwise, any method of this section returns the error `Booking tool is disabled. Please contact your administrator.`
 
 {% endnote %}
 
-> Quick navigation: [all methods and events](#all-methods)
+> Quick navigation: [all methods and events](#all-methods), [REST 3.0 methods](#rest-v3)
 >
 > User documentation: [Add a resource to Booking section](https://helpdesk.bitrix24.com/open/23848816/)
 
 ## How to Start
 
-1. Create or retrieve a resource type using [booking.v1.resourceType.*](./resource-type/index.md)
-2. Create a resource using [booking.v1.resource.add](./booking-v1-resource-add.md)
-3. Configure available time using [booking.v1.resource.slots.*](./slots/index.md)
-4. Pass the resource `id` in the `resourceIds` parameter of the [booking.v1.booking.*](../booking/index.md) methods so that the resource is included in a booking
+1. Create or retrieve a resource type using [booking.v1.resourceType.*](./resource-type/index.md) or [booking.resourcetype.*](./resource-type/index.md#rest-v3) v 3.0
+2. Create a resource using [booking.v1.resource.add](./booking-v1-resource-add.md) or [booking.resource.add](./booking-resource-add-rest-v3.md) v 3.0
+3. Configure available time using [booking.v1.resource.slots.*](./slots/index.md) or [booking.resource.slots.*](./slots/index.md#rest-v3) v 3.0
+4. Pass the resource `id` in the `resourceIds` parameter of the [booking.v1.booking.*](../booking/index.md) or [booking.booking.*](../booking/index.md#rest-v3) v 3.0 methods so that the resource is included in a booking
 
 ## Relationship with Other Objects
 
@@ -96,4 +100,23 @@ How to subscribe to events — see the [Resource Events](./events/index.md) and 
 || [onBookingResourceTypeAdd](./resource-type/events/on-booking-resource-type-add.md) | When a resource type is created manually or by the [booking.v1.resourceType.add](./resource-type/booking-v1-resourcetype-add.md) method ||
 || [onBookingResourceTypeUpdate](./resource-type/events/on-booking-resource-type-update.md) | When a resource type is updated manually or by the [booking.v1.resourceType.update](./resource-type/booking-v1-resourcetype-update.md) method ||
 || [onBookingResourceTypeDelete](./resource-type/events/on-booking-resource-type-delete.md) | When a resource type is deleted by the [booking.v1.resourceType.delete](./resource-type/booking-v1-resourcetype-delete.md) method ||
+|#
+
+## Methods in REST 3.0 {#rest-v3}
+
+> Scope: [`booking`](../../scopes/permissions.md)
+>
+> Who can execute the methods: any user
+
+The methods are called at an address with `/rest/api/`. The call specifics and response format are described in the [REST 3.0 overview](../../rest-v3.md).
+
+#|
+|| **Method** | **Description** ||
+|| [booking.resource.add](./booking-resource-add-rest-v3.md) | Creates a resource ||
+|| [booking.resource.update](./booking-resource-update-rest-v3.md) | Updates a resource ||
+|| [booking.resource.get](./booking-resource-get-rest-v3.md) | Returns a resource by its identifier ||
+|| [booking.resource.list](./booking-resource-list-rest-v3.md) | Returns a list of resources with filtering and search ||
+|| [booking.resource.delete](./booking-resource-delete-rest-v3.md) | Deletes a resource ||
+|| [booking.resource.field.list](./booking-resource-field-list-rest-v3.md) | Returns the list of resource fields ||
+|| [booking.resource.field.get](./booking-resource-field-get-rest-v3.md) | Returns the description of a resource field by its name ||
 |#

@@ -17,15 +17,15 @@ With resource types, you can:
 - configure notification templates for clients
 - filter bookings
 
-> Quick navigation: [all methods and events](#all-methods)
+> Quick navigation: [all methods and events](#all-methods), [REST 3.0 methods](#rest-v3)
 >
 > User documentation: [Add a resource to Booking section](https://helpdesk.bitrix24.com/open/23848816/)
 
 ## How to Start
 
-1. Create a resource type using [booking.v1.resourceType.add](./booking-v1-resourcetype-add.md)
-2. Retrieve the type `id` using [booking.v1.resourceType.list](./booking-v1-resourcetype-list.md)
-3. Pass the type `id` in the `typeId` parameter of [booking.v1.resource.add](../booking-v1-resource-add.md)
+1. Create a resource type using [booking.v1.resourceType.add](./booking-v1-resourcetype-add.md) or [booking.resourcetype.add](./booking-resourcetype-add-rest-v3.md) v 3.0
+2. Retrieve the type `id` using [booking.v1.resourceType.list](./booking-v1-resourcetype-list.md) or [booking.resourcetype.list](./booking-resourcetype-list-rest-v3.md) v 3.0
+3. Pass the type `id` in the `typeId` parameter of [booking.v1.resource.add](../booking-v1-resource-add.md) or [booking.resource.add](../booking-resource-add-rest-v3.md) v 3.0
 
 ## Relationship with Other Objects
 
@@ -84,4 +84,23 @@ How to subscribe — see the [Resource Type Events](./events/index.md) section.
 || [onBookingResourceTypeAdd](./events/on-booking-resource-type-add.md) | When a resource type is created manually or by the [booking.v1.resourceType.add](./booking-v1-resourcetype-add.md) method ||
 || [onBookingResourceTypeUpdate](./events/on-booking-resource-type-update.md) | When a resource type is updated manually or by the [booking.v1.resourceType.update](./booking-v1-resourcetype-update.md) method ||
 || [onBookingResourceTypeDelete](./events/on-booking-resource-type-delete.md) | When a resource type is deleted by the [booking.v1.resourceType.delete](./booking-v1-resourcetype-delete.md) method ||
+|#
+
+## Methods in REST 3.0 {#rest-v3}
+
+> Scope: [`booking`](../../../scopes/permissions.md)
+>
+> Who can execute the methods: any user
+
+The methods are called at an address with `/rest/api/`. The call specifics and response format are described in the [REST 3.0 overview](../../../rest-v3.md).
+
+#|
+|| **Method** | **Description** ||
+|| [booking.resourcetype.add](./booking-resourcetype-add-rest-v3.md) | Creates a resource type ||
+|| [booking.resourcetype.update](./booking-resourcetype-update-rest-v3.md) | Updates a resource type ||
+|| [booking.resourcetype.get](./booking-resourcetype-get-rest-v3.md) | Returns a resource type by its identifier ||
+|| [booking.resourcetype.list](./booking-resourcetype-list-rest-v3.md) | Returns a list of resource types ||
+|| [booking.resourcetype.delete](./booking-resourcetype-delete-rest-v3.md) | Deletes a resource type ||
+|| [booking.resourcetype.field.list](./booking-resourcetype-field-list-rest-v3.md) | Returns the list of resource type fields ||
+|| [booking.resourcetype.field.get](./booking-resourcetype-field-get-rest-v3.md) | Returns the description of a resource type field by its name ||
 |#

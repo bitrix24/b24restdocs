@@ -3,18 +3,34 @@ href: index.md
 items:   
   - name: Overview of Methods  
     href: index.md  
-  - name: Add to Waitlist  
+  - name: Add to Waitlist
     href: booking-v1-waitlist-add.md  
+  - name: Add to Waitlist v 3.0
+    href: booking-waitlist-add-rest-v3.md
   - name: Update Waitlist Entry  
     href: booking-v1-waitlist-update.md  
-  - name: Get Entry from Waitlist  
+  - name: Update Waitlist Entry v 3.0
+    href: booking-waitlist-update-rest-v3.md
+  - name: Get Entry from Waitlist
     href: booking-v1-waitlist-get.md  
-  - name: Get List of Entries from Waitlist  
+  - name: Get Entry from Waitlist v 3.0
+    href: booking-waitlist-get-rest-v3.md
+  - name: Get List of Entries from Waitlist
     href: booking-v1-waitlist-list.md  
-  - name: Delete Entry from Waitlist  
+  - name: Get List of Entries from Waitlist v 3.0
+    href: booking-waitlist-list-rest-v3.md
+  - name: Delete Entry from Waitlist
     href: booking-v1-waitlist-delete.md  
+  - name: Delete Entry from Waitlist v 3.0
+    href: booking-waitlist-delete-rest-v3.md
   - name: Create Waitlist Entry from Booking  
     href: booking-v1-waitlist-createfrombooking.md  
+  - name: Create Waitlist Entry from Booking v 3.0
+    href: booking-waitlist-createfrombooking-rest-v3.md
+  - name: Get a List of Fields of a Waitlist Entry v 3.0
+    href: booking-waitlist-field-list-rest-v3.md
+  - name: Get a Field Description of a Waitlist Entry v 3.0
+    href: booking-waitlist-field-get-rest-v3.md
   - name: Events  
     include:  
       path: events/b24-toc.yaml  

@@ -284,11 +284,11 @@ To register an embedding point, use the method [placement.bind](../widgets/place
 
 #|
 || **Method** | **Description** ||
-|| [im.v2.Sticker.upload](./stickers/im-v2-sticker-upload.md) | Uploads a sticker file and returns its token ||
-|| [im.v2.Sticker.Pack.add](./stickers/im-v2-sticker-pack-add.md) | Creates a custom sticker pack from uploaded files ||
-|| [im.v2.Sticker.add](./stickers/im-v2-sticker-add.md) | Adds stickers to a custom pack ||
-|| [im.v2.Sticker.Pack.get](./stickers/im-v2-sticker-pack-get.md) | Returns a sticker pack with all its stickers ||
-|| [im.v2.Sticker.Pack.delete](./stickers/im-v2-sticker-pack-delete.md) | Deletes a custom sticker pack ||
+|| [im.v2.Sticker.upload](../chat-bots/chat-bots-v2/im.v2/stickers/sticker-upload.md) | Uploads a sticker file and returns its token ||
+|| [im.v2.Sticker.Pack.add](../chat-bots/chat-bots-v2/im.v2/stickers/sticker-pack-add.md) | Creates a custom sticker pack from uploaded files ||
+|| [im.v2.Sticker.add](../chat-bots/chat-bots-v2/im.v2/stickers/sticker-add.md) | Adds stickers to a custom pack ||
+|| [im.v2.Sticker.Pack.get](../chat-bots/chat-bots-v2/im.v2/stickers/sticker-pack-get.md) | Returns a sticker pack with all its stickers ||
+|| [im.v2.Sticker.Pack.delete](../chat-bots/chat-bots-v2/im.v2/stickers/sticker-pack-delete.md) | Deletes a custom sticker pack ||
 |#
 
 ### Previous Generation of Chat Applications
