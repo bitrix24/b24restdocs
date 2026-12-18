@@ -75,12 +75,12 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 #|
 || **Method** | **Description** ||
 || [booking.booking.add](./booking-booking-add-rest-v3.md) | Creates a booking, including with clients and a deal ||
+|| [booking.booking.createdeal](./booking-booking-createdeal-rest-v3.md) | Creates a CRM deal from a booking ||
+|| [booking.booking.createfromwaitlist](./booking-booking-createfromwaitlist-rest-v3.md) | Moves a waitlist entry to a booking ||
 || [booking.booking.update](./booking-booking-update-rest-v3.md) | Updates a booking ||
 || [booking.booking.get](./booking-booking-get-rest-v3.md) | Returns a booking by its identifier ||
 || [booking.booking.list](./booking-booking-list-rest-v3.md) | Returns a filtered list of bookings ||
 || [booking.booking.delete](./booking-booking-delete-rest-v3.md) | Deletes a booking ||
-|| [booking.booking.createdeal](./booking-booking-createdeal-rest-v3.md) | Creates a CRM deal from a booking ||
-|| [booking.booking.createfromwaitlist](./booking-booking-createfromwaitlist-rest-v3.md) | Moves a waitlist entry to a booking ||
 || [booking.booking.field.list](./booking-booking-field-list-rest-v3.md) | Returns the list of booking fields ||
 || [booking.booking.field.get](./booking-booking-field-get-rest-v3.md) | Returns the description of a booking field by its name ||
 |#

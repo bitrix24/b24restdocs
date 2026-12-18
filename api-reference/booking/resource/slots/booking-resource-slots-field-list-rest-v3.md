@@ -259,6 +259,8 @@ The examples retrieve descriptions of the resource schedule interval fields.
 
 HTTP status: **200**
 
+The example shows some of the fields from the `items` array.
+
 ```json
 {
     "result": {

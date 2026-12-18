@@ -80,11 +80,11 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 
 #|
 || **Method** | **Description** ||
-|| [booking.resource.slots.list](./booking-resource-slots-list-rest-v3.md) | Returns the weekly schedule of a resource ||
 || [booking.resource.slots.set](./booking-resource-slots-set-rest-v3.md) | Replaces the weekly schedule of a resource ||
+|| [booking.resource.slots.list](./booking-resource-slots-list-rest-v3.md) | Returns the weekly schedule of a resource ||
 || [booking.resource.slots.unset](./booking-resource-slots-unset-rest-v3.md) | Returns the `1060` error: the weekly schedule cannot be deleted ||
-|| [booking.resource.dateslots.list](./booking-resource-dateslots-list-rest-v3.md) | Returns schedule exceptions for a period ||
 || [booking.resource.dateslots.set](./booking-resource-dateslots-set-rest-v3.md) | Sets the schedule for individual dates ||
+|| [booking.resource.dateslots.list](./booking-resource-dateslots-list-rest-v3.md) | Returns schedule exceptions for a period ||
 || [booking.resource.dateslots.unset](./booking-resource-dateslots-unset-rest-v3.md) | Deletes exceptions for the selected dates ||
 || [booking.resource.slots.field.list](./booking-resource-slots-field-list-rest-v3.md) | Returns the list of resource schedule interval fields ||
 || [booking.resource.slots.field.get](./booking-resource-slots-field-get-rest-v3.md) | Returns the description of a resource schedule interval field by its name ||

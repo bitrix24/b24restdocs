@@ -63,9 +63,9 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 
 #|
 || **Method** | **Description** ||
-|| [booking.booking.client.list](./booking-booking-client-list-rest-v3.md) | Returns the booking clients ||
 || [booking.booking.client.set](./booking-booking-client-set-rest-v3.md) | Replaces the booking clients ||
 || [booking.booking.client.unset](./booking-booking-client-unset-rest-v3.md) | Unlinks all booking clients ||
+|| [booking.booking.client.list](./booking-booking-client-list-rest-v3.md) | Returns the booking clients ||
 || [booking.booking.client.field.list](./booking-booking-client-field-list-rest-v3.md) | Returns the list of booking client fields ||
 || [booking.booking.client.field.get](./booking-booking-client-field-get-rest-v3.md) | Returns the description of a booking client field by its name ||
 |#

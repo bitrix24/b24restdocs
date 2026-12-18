@@ -61,8 +61,8 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 
 #|
 || **Method** | **Description** ||
-|| [booking.waitlist.client.list](./booking-waitlist-client-list-rest-v3.md) | Returns the entry clients ||
 || [booking.waitlist.client.set](./booking-waitlist-client-set-rest-v3.md) | Replaces the entry clients ||
+|| [booking.waitlist.client.list](./booking-waitlist-client-list-rest-v3.md) | Returns the entry clients ||
 || [booking.waitlist.client.unset](./booking-waitlist-client-unset-rest-v3.md) | Unlinks all entry clients ||
 || [booking.waitlist.client.field.list](./booking-waitlist-client-field-list-rest-v3.md) | Returns the list of waitlist entry client fields ||
 || [booking.waitlist.client.field.get](./booking-waitlist-client-field-get-rest-v3.md) | Returns the description of a waitlist entry client field by its name ||

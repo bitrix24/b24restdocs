@@ -55,9 +55,9 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 
 #|
 || **Method** | **Description** ||
-|| [booking.booking.externaldata.list](./booking-booking-externaldata-list-rest-v3.md) | Returns the booking related objects ||
 || [booking.booking.externaldata.set](./booking-booking-externaldata-set-rest-v3.md) | Replaces the booking related objects ||
 || [booking.booking.externaldata.unset](./booking-booking-externaldata-unset-rest-v3.md) | Unlinks all booking related objects ||
+|| [booking.booking.externaldata.list](./booking-booking-externaldata-list-rest-v3.md) | Returns the booking related objects ||
 || [booking.booking.externaldata.field.list](./booking-booking-externaldata-field-list-rest-v3.md) | Returns the list of booking related object fields ||
 || [booking.booking.externaldata.field.get](./booking-booking-externaldata-field-get-rest-v3.md) | Returns the description of a booking related object field by its name ||
 |#

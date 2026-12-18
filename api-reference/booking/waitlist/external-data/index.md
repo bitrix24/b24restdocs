@@ -55,9 +55,9 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 
 #|
 || **Method** | **Description** ||
-|| [booking.waitlist.externaldata.list](./booking-waitlist-externaldata-list-rest-v3.md) | Returns the entry related objects ||
 || [booking.waitlist.externaldata.set](./booking-waitlist-externaldata-set-rest-v3.md) | Replaces the entry related objects ||
 || [booking.waitlist.externaldata.unset](./booking-waitlist-externaldata-unset-rest-v3.md) | Unlinks all entry related objects ||
+|| [booking.waitlist.externaldata.list](./booking-waitlist-externaldata-list-rest-v3.md) | Returns the entry related objects ||
 || [booking.waitlist.externaldata.field.list](./booking-waitlist-externaldata-field-list-rest-v3.md) | Returns the list of waitlist entry related object fields ||
 || [booking.waitlist.externaldata.field.get](./booking-waitlist-externaldata-field-get-rest-v3.md) | Returns the description of a waitlist entry related object field by its name ||
 |#

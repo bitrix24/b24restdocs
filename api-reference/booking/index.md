@@ -282,6 +282,15 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 - [Client on the Waitlist](./waitlist/client/index.md#rest-v3)
 - [Linking Objects to a Waitlist Entry](./waitlist/external-data/index.md#rest-v3)
 
+### Auxiliary Methods
+
+#|
+|| **Method** | **Description** ||
+|| [booking.clienttype.list](./booking-clienttype-list-rest-v3.md) | Returns the directory of client types ||
+|| [booking.clienttype.field.list](./booking-clienttype-field-list-rest-v3.md) | Returns the list of client type fields ||
+|| [booking.clienttype.field.get](./booking-clienttype-field-get-rest-v3.md) | Returns the description of a client type field by its name ||
+|#
+
 ### Available Time
 
 #|
@@ -290,13 +299,4 @@ The methods are called at an address with `/rest/api/`. The call specifics and r
 || [booking.availability.dates](./booking-availability-dates-rest-v3.md) | Searches for dates with available time over a period of up to 62 days ||
 || [booking.availability.field.list](./booking-availability-field-list-rest-v3.md) | Returns the list of available interval fields ||
 || [booking.availability.field.get](./booking-availability-field-get-rest-v3.md) | Returns the description of an available interval field by its name ||
-|#
-
-### Auxiliary Methods
-
-#|
-|| **Method** | **Description** ||
-|| [booking.clienttype.list](./booking-clienttype-list-rest-v3.md) | Returns the directory of client types ||
-|| [booking.clienttype.field.list](./booking-clienttype-field-list-rest-v3.md) | Returns the list of client type fields ||
-|| [booking.clienttype.field.get](./booking-clienttype-field-get-rest-v3.md) | Returns the description of a client type field by its name ||
 |#
