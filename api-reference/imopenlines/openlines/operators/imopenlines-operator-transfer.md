@@ -309,7 +309,7 @@ HTTP Status: **400**
 - the user does not have access to the dialog
 - the chat has no active dialog
 - the recipient is not an active employee, for example, a bot or an extranet user
-- the line is not found, is inactive, or is not available to the user
+- the line is not found or is inactive
 
 Returning a dialog to the queue of its current line is always possible ||
 || `400` | `SELF_TRANSFER_FAIL` | You can not redirect the dialog to yourself, use imopenlines.operator.answer to take it | `USER_ID` or `TRANSFER_ID` contains the identifier of the user calling the method ||
