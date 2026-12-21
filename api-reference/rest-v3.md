@@ -72,7 +72,7 @@ https://**put_your_bitrix24_address**/rest/api/tasks.task.chat.message.send
 
 - Pass the request body in JSON format with the header `Content-Type: application/json`. A body in a different format, such as `form-data`, returns the error `BITRIX_REST_V3_EXCEPTION_INVALIDJSONEXCEPTION`.
 
-- All requests with parameters should be sent only in POST format — as in the examples above. REST 3.0 does not read parameters from the query string. The method [tasks.task.get](./tasks/tasks-task-get-rest-v3.md) called as `GET .../tasks.task.get?id=51` returns the validation error `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`: the required `id` field is not specified.
+- All requests with parameters should be sent only in POST format — as in the examples above. REST 3.0 does not read parameters from the query string. The method [tasks.task.get](./tasks/tasks-task-get-rest-v3.md) called as `GET .../tasks.task.get?id=51` returns the validation error `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`: the required `id` field is not specified. The exception is the [OpenAPI documentation](#openapi) method `rest.documentation.index`: it accepts parameters only in the query string.
 
 - Requests without parameters can be sent as GET or POST, for example, the method without parameters `rest.documentation.openapi`.
 
@@ -128,7 +128,20 @@ A method of the same section can exist in both versions with different parameter
 
 In REST 3.0, automatically generated documentation in OpenAPI standard is available. The documentation describes the methods, parameters, and response schemas of your Bitrix24, so it shows which methods of the new version are available right now.
 
-To obtain the documentation, call the method `rest.documentation.openapi` without parameters. It has a short synonym `documentation` — both names return the same result. The method has no parameters, so both GET and POST work.
+You can retrieve the documentation as a whole or in parts. Three methods are available for this:
+
+#|
+|| **Method** | **What it returns** ||
+|| `rest.documentation.openapi` | The full OpenAPI document with all REST 3.0 methods ||
+|| `rest.documentation.index` | A part of the OpenAPI document: the methods of one section. Without parameters, it returns an empty document with a link to the list of parts. The short synonym of the method is `documentation` ||
+|| `rest.documentation.config` | The list of document parts with links to them ||
+|#
+
+The methods are available with any webhook or application scope.
+
+### Full document
+
+Call the `rest.documentation.openapi` method without parameters. Both GET and POST work.
 
 ```bash
 curl -X POST \
@@ -157,6 +170,77 @@ The result will be JSON in OpenAPI format. The list of available methods is in t
 ```
 
 The method can be called in Swagger, Postman, or another program that works with OpenAPI.
+
+### Document in parts
+
+The full document is large. If you need the methods of only one module, request the relevant part.
+
+1. Retrieve the list of parts with the `rest.documentation.config` method.
+
+    ```bash
+    curl -X GET \
+    https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.config
+    ```
+
+    The `urls` array lists ready-made addresses of the parts. The first element of the array points to `rest.documentation.index` without parameters, and the last one points to the full document `rest.documentation.openapi`. The `documentationModules` array lists the modules that have REST 3.0 methods.
+
+    ```json
+    {
+        "urls": [
+            {
+                "url": "https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.index",
+                "name": "rest.documentation.index"
+            },
+            {
+                "url": "https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.index?section=booking",
+                "name": "booking"
+            },
+            {
+                "url": "https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.index?section=booking.booking",
+                "name": "booking.booking"
+            },
+            {
+                "url": "https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.openapi",
+                "name": "rest.documentation.openapi"
+            }
+        ],
+        "urls.primaryName": "rest.documentation.index",
+        "documentationModules": [
+            "booking",
+            "crm",
+            "tasks"
+        ],
+        "deepLinking": true,
+        "validatorUrl": null
+    }
+    ```
+
+    The response works as a configuration file for Swagger UI: Swagger uses it to show the list of parts you can switch between.
+
+2. Request a part with the `rest.documentation.index` method at the address from the `url` field.
+
+    ```bash
+    curl -X GET \
+    "https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/rest.documentation.index?section=booking"
+    ```
+
+    The method returns an OpenAPI document in the same format as `rest.documentation.openapi`, but the `paths` object contains only the methods of the section.
+
+The `rest.documentation.index` parameters are passed in the query string, not in the request body. This is an exception to the general REST 3.0 rule: the method does not read parameters from the request body.
+
+#|
+|| **Parameter** | **Description** ||
+|| **section**
+[`string`](./data-types.md) | The documentation section: a module, for example, `booking`, or a group of module methods, for example, `booking.booking`. The methods of a group that has its own section are not included in the module section: the `booking.booking.*` methods are in the `booking.booking` part, but not in the `booking` part.
+
+Without this parameter, the method returns an empty document: the `tags` and `paths` objects are empty, and `externalDocs.url` contains the address of `rest.documentation.config` ||
+|| **page**
+[`integer`](./data-types.md) | The page number of the section. The default is `1`.
+
+A page includes no more than 50 methods. If a section has more methods, it is split into pages, and the part name in `rest.documentation.config` contains the page number and the total number of pages, for example, `crm [2/3]` ||
+|#
+
+If the section or page does not exist, the method returns the error `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` with status 400. If `page` is not a positive integer, the `validation` array of the error contains the message `This request requires data type "int" in field "page".`
 
 ## Permissions and scopes {#permissions}
 

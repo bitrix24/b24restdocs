@@ -75,7 +75,7 @@ Sections are grouped by task. The list of a section's methods is in the block wi
 - Widgets — the `placement.*` methods are located in the section root, and the catalog of embedding points is on the [Placement Catalog](./widgets/placements.md) page
 - Deprecated methods — the methods are moved to the RPA subsection
 
-Data types and parameter formats, Method scopes, and How to work with files contain no methods of their own — these are rules common to the entire API. The [REST 3.0](./rest-v3.md) section describes the rules of the new version and its two own methods: `rest.documentation.openapi` and `rest.scope.list`.
+Data types and parameter formats, Method scopes, and How to work with files contain no methods of their own — these are rules common to the entire API. The [REST 3.0](./rest-v3.md) section describes the rules of the new version and its own methods: `rest.documentation.openapi`, `rest.documentation.index`, `rest.documentation.config`, and `rest.scope.list`.
 
 ### REST API basics
 
