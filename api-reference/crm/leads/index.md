@@ -141,9 +141,9 @@ There are two embedding scenarios:
 
     #|
     || **Event** | **Triggered** ||
-    || [onCrmLeadAdd](./events/on-crm-lead-add.md) | When a lead is added manually or via the [crm.lead.add](./crm-lead-add.md) method ||
-    || [onCrmLeadUpdate](./events/on-crm-lead-update.md) | When a lead is modified manually or via the [crm.lead.update](./crm-lead-update.md) method ||
-    || [onCrmLeadDelete](./events/on-crm-lead-delete.md) | When a lead is deleted manually or via the [crm.lead.delete](./crm-lead-delete.md) method ||
+    || [onCrmLeadAdd](./events/on-crm-lead-add.md) | When a lead is created manually or via the [crm.lead.add](./crm-lead-add.md), [crm.item.add](../universal/crm-item-add.md) with `entityTypeId: 1`, and REST 3.0 [crm.lead.add](../rest-v3/items/crm-entity-add-rest-v3.md) methods ||
+    || [onCrmLeadUpdate](./events/on-crm-lead-update.md) | When a lead is modified manually or via the [crm.lead.update](./crm-lead-update.md), [crm.item.update](../universal/crm-item-update.md) with `entityTypeId: 1`, and REST 3.0 [crm.lead.update](../rest-v3/items/crm-entity-update-rest-v3.md) methods ||
+    || [onCrmLeadDelete](./events/on-crm-lead-delete.md) | When a lead is deleted manually or via the [crm.lead.delete](./crm-lead-delete.md), [crm.item.delete](../universal/crm-item-delete.md) with `entityTypeId: 1`, and REST 3.0 [crm.lead.delete](../rest-v3/items/crm-entity-delete-rest-v3.md) methods ||
     |#
 
 {% endlist %}

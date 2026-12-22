@@ -15,11 +15,11 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. For directories, please use the REST 3.0 method `crm.dictionary.<directory>.field.list` from the [Directories](../rest-v3/dictionaries/index.md) group, and for stages, use `crm.<type>.category.stage.field.list` from the [Pipelines and Stages](../rest-v3/categories/index.md) group. REST 3.0 has no stages of leads, estimates, and invoices and no call list status directory, so use this method for them.
+The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.field.list](../rest-v3/dictionaries/index.md#field-methods), for stages, use [crm.&lt;type&gt;.category.stage.field.list](../rest-v3/categories/index.md#field-methods), and for estimate stages, use [crm.quote.stage.field.list](../rest-v3/categories/index.md#field-methods). REST 3.0 has no stages of leads and invoices and no call list status directory, so use this method for them.
 
 {% endnote %}
 
-The method `crm.status.fields` returns the description of CRM reference fields.
+The method `crm.status.fields` returns the description of CRM directory fields: the field type, whether the field is required, and whether it can be changed. The set of fields is the same for all directories.
 
 ## Method Parameters
 
@@ -273,6 +273,15 @@ HTTP status: **200**
             "isDynamic": false,
             "title": "Name"
         },
+        "DESCRIPTION": {
+            "type": "string",
+            "isRequired": false,
+            "isReadOnly": false,
+            "isImmutable": false,
+            "isMultiple": false,
+            "isDynamic": false,
+            "title": "Description"
+        },
         "NAME_INIT": {
             "type": "string",
             "isRequired": false,
@@ -333,8 +342,8 @@ HTTP status: **200**
         "finish": 1752132864.366912,
         "duration": 0.03175783157348633,
         "processing": 0.002053976058959961,
-        "date_start": "2025-07-10T10:34:24+03:00",
-        "date_finish": "2025-07-10T10:34:24+03:00",
+        "date_start": "2025-07-10T08:34:24+01:00",
+        "date_finish": "2025-07-10T08:34:24+01:00",
         "operating_reset_at": 1752133464,
         "operating": 0
     }
@@ -347,7 +356,14 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) |  Object with field descriptions [(detailed description)](#result) ||
+[`object`](../../data-types.md) | Object with field descriptions [(detailed description)](#result). The key is the field code, and the value is an object with the field attributes:
+- `type` — field type. The `crm_status_extra` type denotes the `EXTRA` object
+- `isRequired` — the field is required in the [crm.status.add](./crm-status-add.md) method
+- `isReadOnly` — the value is set by the system; the add and update methods discard the field
+- `isImmutable` — the value is set only on creation; the [crm.status.update](./crm-status-update.md) method discards the field
+- `isMultiple` — the field is multiple. Always `false` for directory fields
+- `isDynamic` — custom field. Always `false` for directory fields
+- `title` — field name in the Bitrix24 language. For the `CATEGORY_ID`, `COLOR`, and `SEMANTICS` fields, the name matches the code ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -358,30 +374,32 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../data-types.md) | Status identifier, used in methods [crm.status.*](./index.md) ||
+[`integer`](../../data-types.md) | Directory item identifier, used in the [crm.status.get](./crm-status-get.md), [crm.status.update](./crm-status-update.md), and [crm.status.delete](./crm-status-delete.md) methods. Returned as a string in method responses ||
 || **ENTITY_ID**
-[`string`](../../data-types.md) | Status type identifier ||
+[`string`](../../data-types.md) | Directory code, for example `DEAL_STAGE` or `SOURCE`. The [crm.status.entity.types](./crm-status-entity-types.md) method returns the list of codes ||
 || **STATUS_ID**
 [`string`](../../data-types.md) | Status value code, used in CRM object methods ||
 || **SORT**
 [`integer`](../../data-types.md) | Sort order ||
 || **NAME**
 [`string`](../../data-types.md) | Name ||
+|| **DESCRIPTION**
+[`string`](../../data-types.md) | Value description, up to 65,535 characters ||
 || **NAME_INIT**
-[`string`](../../data-types.md) | Default name ||
+[`string`](../../data-types.md) | Default name of a system value ||
 || **SYSTEM**
-[`char`](../../data-types.md) | Flag indicating whether the status is system ||
+[`char`](../../data-types.md) | System value flag: `Y` or `N`. The [crm.status.add](./crm-status-add.md) method always saves `N` ||
 || **CATEGORY_ID**
-[`integer`](../../data-types.md) | Identifier of the funnel to which the status stage belongs ||
+[`integer`](../../data-types.md) | Identifier of the pipeline to which the stage belongs. The system determines it from `ENTITY_ID` ||
 || **COLOR**
 [`string`](../../data-types.md) | Color of the status stage for Kanban ||
 || **SEMANTICS**
 [`char`](../../data-types.md) | Group of stages:
-- `"S"` — success, 
-- `"F"` — failure, 
-- `""` — in progress ||
+- `"S"` — success
+- `"F"` — failure
+- `""` — in progress. Returned as `null` in method responses ||
 || **EXTRA**
-[`object`](../../data-types.md) | Additional fields ||
+[`object`](../../data-types.md) | Additional fields of lead, deal, and estimate stages. The object fields are described in the [crm.status.list](./crm-status-list.md#extra) method ||
 |#
 
 ## Error Handling

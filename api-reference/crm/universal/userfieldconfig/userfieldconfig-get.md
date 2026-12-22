@@ -96,7 +96,7 @@ The identifier can be obtained using the [userfieldconfig.list](./userfieldconfi
           sort: string
           xmlId: string
         }>
-      } | null
+      }
     }
 
     try {
@@ -369,7 +369,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | Root element of the response. If the field is not found, it may return `null` ||
+[`object`](../../../data-types.md) | Root element of the response with the `field` object. If the field does not exist, the method returns the error `You are not allowed to view custom field settings` ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -440,8 +440,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "",
-    "error_description": "You do not have permission to view user field settings"
+    "error": "0",
+    "error_description": "You are not allowed to view custom field settings"
 }
 ```
 
@@ -451,9 +451,11 @@ HTTP Status: **400**
 
 #| 
 || **Code** | **Description** | **Value** ||
-|| Empty value | You do not have permission to view user field settings | Insufficient rights to view the field. This same error may be returned if the field with the provided `id` has already been deleted or is unavailable in the context of `moduleId` ||
-|| Empty value | The current method required more scopes. (crm) | The application does not have the required scope for the module from `moduleId` ||
-|| Empty value | No settings for UserFieldAccess | Access to user fields is not configured for the provided `moduleId` ||
+|| `0` | `You are not allowed to view custom field settings` | No permission to view the field, there is no field with this `id`, or the field belongs to an object of a module other than `moduleId` ||
+|| `100` | `Could not find value for parameter {id}` | `id` is not passed ||
+|| `insufficient_scope` | `The current method required more scopes. (crm)` | The application or webhook does not have the scope of the module from `moduleId`. The missing scope is shown in parentheses ||
+|| `0` | `No settings for UserFieldAccess` | The module from `moduleId` does not support the `userfieldconfig.*` methods or is not installed ||
+|| `100` | `Could not find value for parameter {moduleId}` | `moduleId` is not passed ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

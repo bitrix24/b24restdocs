@@ -93,7 +93,7 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../../../data-types.md) | Identifier of the custom field whose set of values has changed.
+[`integer`](../../../../data-types.md) | Identifier of the custom field whose set of values has changed. Arrives as a string, for example `"6977"`.
 
 Pass it together with `moduleId = crm` to the [userfieldconfig.get](../userfieldconfig-get.md) method to retrieve the new list of values ||
 || **ENTITY_ID**

@@ -78,7 +78,7 @@ A Sync call Follow-up is linked not to the call but to a detailed analysis page.
 - [syncconnector.followup.*](#sync-methods) return the page identifier as is, for example `128`
 - [call.followup.*](#all-methods) add `10000000000` to it, for example `10000000128`. The offset ensures that the `callId` of a Sync call does not coincide with a Bitrix24 call identifier
 
-The parameters and response fields of [syncconnector.followup.*](#sync-methods) are the same as those of [call.followup.*](#all-methods). The Sync methods require the `syncconnector` scope, while the `call` scope is enough to retrieve Sync Follow-ups via [call.followup.*](#all-methods). Who receives which Follow-ups is described in [Data Access](#access).
+The parameters and response fields of [syncconnector.followup.*](#sync-methods) are the same as those of [call.followup.*](#all-methods), except for the limit rule for AI fields in `select` — see [Call Follow-up Fields](./fields.md#select-paths) for details. The Sync methods require the `syncconnector` scope, while the `call` scope is enough to retrieve Sync Follow-ups via [call.followup.*](#all-methods). Who receives which Follow-ups is described in [Data Access](#access).
 
 The methods are listed in [Bitrix24 Sync Methods](#sync-methods).
 

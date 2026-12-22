@@ -15,11 +15,11 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.get](../rest-v3/dictionaries/crm-dictionary-get-rest-v3.md), and for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.get](../rest-v3/categories/crm-entity-category-stage-get-rest-v3.md). REST 3.0 has no stages of leads, estimates, and invoices and no call list status directory, so use this method for them.
+The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.get](../rest-v3/dictionaries/crm-dictionary-get-rest-v3.md), for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.get](../rest-v3/categories/crm-entity-category-stage-get-rest-v3.md), and for estimate stages, use [crm.quote.stage.get](../rest-v3/categories/crm-quote-stage-get-rest-v3.md). REST 3.0 has no stages of leads and invoices and no call list status directory, so use this method for them.
 
 {% endnote %}
 
-The method `crm.status.get` returns the parameters of a directory item by its ID.
+The method `crm.status.get` returns the parameters of a directory item by its numeric identifier `ID`. To find an item by its `STATUS_ID` code, use the [crm.status.list](./crm-status-list.md) method with a filter by `ENTITY_ID` and `STATUS_ID`.
 
 ## Method Parameters
 
@@ -77,9 +77,14 @@ The method `crm.status.get` returns the parameters of a directory item by its ID
       NAME_INIT: string
       SORT: string
       SYSTEM: string
-      CATEGORY_ID: string
-      COLOR: string
-      SEMANTICS: string
+      CATEGORY_ID: string | null
+      COLOR: string | null
+      SEMANTICS: string | null
+      DESCRIPTION: string
+      EXTRA?: {
+        SEMANTICS: string
+        COLOR: string
+      }
     }
 
     try {
@@ -266,15 +271,16 @@ HTTP status: **200**
         "SYSTEM": "Y",
         "CATEGORY_ID": "37",
         "COLOR": "#00ff00",
-        "SEMANTICS": "S"
+        "SEMANTICS": "S",
+        "DESCRIPTION": ""
     },
     "time": {
         "start": 1752133970.651926,
         "finish": 1752133970.690207,
         "duration": 0.03828096389770508,
         "processing": 0.0060749053955078125,
-        "date_start": "2025-07-10T10:52:50+03:00",
-        "date_finish": "2025-07-10T10:52:50+03:00",
+        "date_start": "2025-07-10T08:52:50+01:00",
+        "date_finish": "2025-07-10T08:52:50+01:00",
         "operating_reset_at": 1752134570,
         "operating": 0
     }
@@ -287,25 +293,34 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../data-types.md) | Identifier of the directory item ||
+[`string`](../../data-types.md) | Identifier of the directory item. The number is returned as a string ||
 || **ENTITY_ID**
-[`string`](../../data-types.md) | Identifier of the object to which the directory relates ||
+[`string`](../../data-types.md) | Directory code, for example `DEAL_STAGE` or `SOURCE` ||
 || **STATUS_ID**
-[`string`](../../data-types.md) | Status value code ||
+[`string`](../../data-types.md) | Status value code. It is passed to the fields of CRM items, for example to the deal `STAGE_ID` ||
 || **NAME**
 [`string`](../../data-types.md) | Name ||
 || **NAME_INIT**
-[`string`](../../data-types.md) | Initial name ||
+[`string`](../../data-types.md) | Default name of a system value. An empty string for non-system values ||
 || **SORT**
-[`integer`](../../data-types.md) | Sorting ||
+[`string`](../../data-types.md) | Sorting. The number is returned as a string ||
 || **SYSTEM**
-[`string`](../../data-types.md) | Indicator of system value ||
+[`string`](../../data-types.md) | Indicator of system value:
+- `Y` — system value
+- `N` — custom value ||
 || **CATEGORY_ID**
-[`integer`](../../data-types.md) | Identifier of the funnel to which the status relates ||
+[`string`](../../data-types.md) | Identifier of the pipeline to which the stage belongs. For values without a pipeline, `0` or `null` is returned ||
 || **COLOR**
-[`string`](../../data-types.md) | Status color for kanban ||
+[`string`](../../data-types.md) | Stage color for kanban in HEX format. Can be an empty string or `null` ||
 || **SEMANTICS**
-[`string`](../../data-types.md) | Group of stages ||
+[`string`](../../data-types.md) | Group of stages:
+- `S` — successful stage
+- `F` — failed stage
+- `null` — stage in progress or a value of a directory without stages ||
+|| **DESCRIPTION**
+[`string`](../../data-types.md) | Value description. An empty string if there is no description ||
+|| **EXTRA**
+[`object`](../../data-types.md) | Additional stage fields. Returned only for lead, deal, and estimate stages. The object fields are described in the [crm.status.list](./crm-status-list.md#extra) method ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -316,8 +331,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": "Status is not found.",
-    "error_description": "Directory item not found."
+    "error": "",
+    "error_description": "CRM Status is not found."
 }
 ```
 
@@ -326,9 +341,10 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `400`     | `Access denied.` | No permission to perform the operation ||
-|| `400`     | `Status is not found.` | Directory item not found ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | `id` was not passed or is not a number ||
+|| `400` | Empty value | `CRM Status is not found.` | No item with this `id` exists ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to read CRM objects ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

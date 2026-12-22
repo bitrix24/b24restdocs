@@ -299,7 +299,7 @@ Each field type has its own set of keys in `settings`.
 
 {% note info "" %}
 
-Some field parameters cannot be changed after creation. If they are passed in `field`, the change will not be applied.
+The code `fieldName`, type `userTypeId`, object `entityId`, and multiplicity `multiple` cannot be changed after creation. If you pass them in `field`, the method returns the field without these changes and without an error. To change the type or code, create a new field with the [userfieldconfig.add](./userfieldconfig-add.md) method
 
 {% endnote %}
 
@@ -750,8 +750,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "",
-    "error_description": "You cannot change the settings of the user field"
+    "error": "0",
+    "error_description": "You are not allowed to edit custom field settings"
 }
 ```
 
@@ -761,10 +761,13 @@ HTTP Status: **400**
 
 #| 
 || **Code** | **Description** | **Value** ||
-|| Empty value | You cannot change the settings of the user field | Insufficient permissions to modify the field. This same error is returned if the field with the provided `id` has already been deleted or is unavailable in the context of `moduleId` ||
-|| Empty value | The current method required more scopes. (crm) | The application does not have the required scope for the module from `moduleId` ||
-|| Empty value | No settings for UserFieldAccess | Access to user fields is not configured for the provided `moduleId` ||
-|| Empty value | Error while attempting to change user field settings | General error in changing the field ||
+|| `0` | `You are not allowed to edit custom field settings` | No permission to edit the field, there is no field with this `id`, or the field belongs to an object of a module other than `moduleId` ||
+|| `0` | `Error updating custom field settings` | The field was not changed, and the system did not return a reason ||
+|| `100` | `Could not find value for parameter {field}` | `field` is not passed ||
+|| `100` | `Could not find value for parameter {id}` | `id` is not passed ||
+|| `insufficient_scope` | `The current method required more scopes. (crm)` | The application or webhook does not have the scope of the module from `moduleId`. The missing scope is shown in parentheses ||
+|| `0` | `No settings for UserFieldAccess` | The module from `moduleId` does not support the `userfieldconfig.*` methods or is not installed ||
+|| `100` | `Could not find value for parameter {moduleId}` | `moduleId` is not passed ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

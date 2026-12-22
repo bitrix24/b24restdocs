@@ -19,7 +19,7 @@ The method belongs to REST 3.0. Details regarding call specifics and the respons
 
 {% endnote %}
 
-The `call.followup.list` method returns a list of follow-up calls for the specified period. A Follow-up is the AI-generated summary of a call, such as the meeting topic and the action items that came out of it. The list includes Bitrix24 calls and [Bitrix24 Sync](./index.md#sync) calls. You can tell them apart by the `source` field if you pass it in `select`, or by `callId`: for Sync calls it is greater than `10000000000`.
+The `call.followup.list` method returns a list of follow-up calls for the specified period. A Follow-up is the AI-generated summary of a call, such as the meeting topic and the action items that came out of it. The list includes Bitrix24 calls and [Bitrix24 Sync](./index.md#sync) calls. You can tell them apart by the `source` field if you pass it in `select`, or by `callId`: for Sync calls it equals `10000000000` plus the identifier of the detailed analysis page.
 
 ## Method Parameters
 
@@ -37,7 +37,7 @@ Without `select` or with an empty array, the method returns only `callId`, `call
 
 You can pass a root Follow-up field, an AI block, or a nested path in dot notation, for example `overview.topic`. All fields and paths are listed in the article [Call Follow-up Fields](./fields.md#select-paths).
 
-Fields `transcription`, `overview`, and `insights` are heavy: if they are present in `select`, the server reduces the passed `pagination.limit` to `20` ||
+The full `transcription`, `overview`, and `insights` blocks and the `transcription.segments` path are heavy: if they are present in `select`, the server reduces the passed `pagination.limit` to `20`. Other dot-notation paths, for example `overview.topic`, do not reduce the limit ||
 || **order**
 [`object`](../../data-types.md) | Sorting parameters [(detailed description)](#order).
 
@@ -474,8 +474,8 @@ HTTP status: **200**
         "finish": 1784017027.356922,
         "duration": 0.356921911239624,
         "processing": 0,
-        "date_start": "2026-07-14T11:17:07+03:00",
-        "date_finish": "2026-07-14T11:17:07+03:00",
+        "date_start": "2026-07-14T09:17:07+01:00",
+        "date_finish": "2026-07-14T09:17:07+01:00",
         "operating_reset_at": 1784017627,
         "operating": 0
     }

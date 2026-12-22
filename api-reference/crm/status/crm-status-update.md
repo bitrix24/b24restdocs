@@ -15,11 +15,11 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.update](../rest-v3/dictionaries/crm-dictionary-update-rest-v3.md), and for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.update](../rest-v3/categories/crm-entity-category-stage-update-rest-v3.md). REST 3.0 has no stages of leads, estimates, and invoices and no call list status directory, so use this method for them.
+The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.update](../rest-v3/dictionaries/crm-dictionary-update-rest-v3.md), for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.update](../rest-v3/categories/crm-entity-category-stage-update-rest-v3.md), and for estimate stages, use [crm.quote.stage.update](../rest-v3/categories/crm-quote-stage-update-rest-v3.md). REST 3.0 has no stages of leads and invoices and no call list status directory, so use this method for them.
 
 {% endnote %}
 
-The method `crm.status.update` updates the parameters of an existing CRM status element.
+The method `crm.status.update` updates the name, sorting, color, and description of an existing CRM status element.
 
 ## Method Parameters
 
@@ -30,22 +30,34 @@ The method `crm.status.update` updates the parameters of an existing CRM status 
 `type` | **Description** ||
 || **id*** 
 [`integer`](../../data-types.md) | Identifier of the status element to be updated. You can get the list using the method [crm.status.list](./crm-status-list.md) ||
-|| **fields*** 
-[`object`](../../data-types.md) | Array of fields to update. The list of available fields is described [below](#fields)  ||
+|| **fields**
+[`object`](../../data-types.md) | Object with fields to update. The list of available fields is described [below](#fields). Fields that are not passed remain unchanged.
+
+If you pass an empty object or do not pass `fields`, the method returns `true` and changes nothing ||
 |#
 
 ### Parameter fields {#fields}
 
 #|
 || **Name**
- `type` | **Description** ||
+`type` | **Description** ||
 || **NAME**
-[`string`](../../data-types.md) | Name ||
+[`string`](../../data-types.md) | Name. The method does not accept an empty string or a string of spaces ||
 || **SORT**
-[`integer`](../../data-types.md) | Sorting ||
+[`integer`](../../data-types.md) | Sorting. If you pass `0` or a negative number, the method saves `10` ||
 || **COLOR**
-[`string`](../../data-types.md) | Hex color code, for example `#39A8EF` ||
+[`string`](../../data-types.md) | Hex color code, for example `#39A8EF`. If you pass a code without `#`, the method adds it ||
+|| **DESCRIPTION**
+[`string`](../../data-types.md) | Value description, up to 65,535 characters. To clear the description, pass an empty string ||
 |#
+
+The method silently discards all other fields. The `STATUS_ID` code, the `ENTITY_ID` directory, the `CATEGORY_ID` pipeline, and the `SEMANTICS` stage group cannot be changed. To change the code or the group, create a new element using the [crm.status.add](./crm-status-add.md) method and move the CRM items to it.
+
+{% note warning "" %}
+
+The method does not check the stage order when `SORT` is changed. If you place an "In Progress" stage after the successful stage, the group order in the directory is broken. The ordering rules are described in the [crm.status.add](./crm-status-add.md#sort) method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -284,8 +296,8 @@ HTTP status: **200**
         "finish": 1752149050.842422,
         "duration": 0.036585092544555664,
         "processing": 0.009345054626464844,
-        "date_start": "2025-07-10T15:04:10+03:00",
-        "date_finish": "2025-07-10T15:04:10+03:00",
+        "date_start": "2025-07-10T13:04:10+01:00",
+        "date_finish": "2025-07-10T13:04:10+01:00",
         "operating_reset_at": 1752149650,
         "operating": 0
     }
@@ -309,8 +321,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": "Invalid identifier.",
-    "error_description": "An incorrect identifier was passed."
+    "error": "",
+    "error_description": "Status is not found."
 }
 ```
 
@@ -319,11 +331,14 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `400`     | `Access denied.` | No permission to perform the operation ||
-|| `400`     | `Invalid identifier.` | An invalid identifier was provided ||
-|| `400`     | `Status is not found.` | Element not found ||
-|| `400`     | `Error on updating status.` | Error while updating the element ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | `id` was not passed or is not a number ||
+|| `400` | Empty value | `Status is not found.` | No element with this `id` exists ||
+|| `400` | Empty value | `Parameter 'fields' must be array.` | The `fields` parameter received a value that is not an object ||
+|| `400` | Empty value | `The field Title is required.` | `NAME` received an empty string or a string of spaces ||
+|| `400` | Empty value | `The field DESCRIPTION must be a string.` | The `DESCRIPTION` field received a value that is not a string ||
+|| `400` | `ERROR_CORE` | `Description must not exceed 65535 characters.<br>` | The `DESCRIPTION` field is longer than 65,535 characters ||
+|| `400` | Empty value | `Access denied.` | The user does not have the permission to modify CRM settings ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

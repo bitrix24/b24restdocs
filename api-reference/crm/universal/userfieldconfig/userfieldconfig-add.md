@@ -503,14 +503,6 @@ Each field type has its own set of keys in `settings`.
                     "ru": "List of characteristics",
                     "en": "List of characteristics",
                 },
-                "listColumnLabel": {
-                    "ru": "Characteristics",
-                    "en": "Characteristics",
-                },
-                "listFilterLabel": {
-                    "ru": "Characteristics",
-                    "en": "Characteristics",
-                },
                 "settings": {
                     "DISPLAY": "LIST",
                     "LIST_HEIGHT": 1,
@@ -768,8 +760,8 @@ HTTP Status: **200**
         "finish": 1724239308.567422,
         "duration": 0.6643068790435791,
         "processing": 0.20090818405151367,
-        "date_start": "2024-08-21T13:21:47+02:00",
-        "date_finish": "2024-08-21T13:21:48+02:00",
+        "date_start": "2024-08-21T12:21:47+01:00",
+        "date_finish": "2024-08-21T12:21:48+01:00",
         "operating": 0
     }
 }
@@ -848,8 +840,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "",
-    "error_description": "The 'FIELD_NAME' field is not found."
+    "error": "0",
+    "error_description": "Incorrect field ID"
 }
 ```
 
@@ -859,13 +851,15 @@ HTTP Status: **400**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| Empty value | Access denied | Insufficient permissions to create a custom field ||
-|| Empty value | You cannot create custom fields | This error may occur if `field.fieldName` does not start with `UF_{entityId}_` ||
-|| Empty value | The 'USER_TYPE_ID' field is not found | Mandatory `field.userTypeId` not provided ||
-|| Empty value | The 'FIELD_NAME' field is not found | Mandatory `field.fieldName` not provided ||
-|| Empty value | Field ... already exists | The provided `field.fieldName` is already in use for this object ||
-|| Empty value | Fail to create new user field | Error creating the field on the server side ||
-|| Empty value | Fail to save enumeration field values | Error saving list values for type `enumeration` ||
+|| `0` | `You are not allowed to create custom fields` | No permission to create fields for the object, `entityId` does not belong to the module from `moduleId` or the object does not exist, or the type from `userTypeId` cannot be created in this module ||
+|| `0` | `Incorrect field ID` | `fieldName` is not passed or the code does not start with `UF_{entityId}_`, for example `UF_CRM_19_` for `entityId` = `CRM_19` ||
+|| `0` | `The custom type is missing.` | `userTypeId` is not passed ||
+|| `100` | `Could not find value for parameter {field}` | `field` is not passed ||
+|| `0` | `The field UF_CRM_19_TEST for entity CRM_19 already exists.` | The object already has a field with this `fieldName` ||
+|| `0` | `Error updating custom field settings` | The field was not created, and the system did not return a reason ||
+|| `insufficient_scope` | `The current method required more scopes. (crm)` | The application or webhook does not have the scope of the module from `moduleId`. The missing scope is shown in parentheses ||
+|| `0` | `No settings for UserFieldAccess` | The module from `moduleId` does not support the `userfieldconfig.*` methods or is not installed ||
+|| `100` | `Could not find value for parameter {moduleId}` | `moduleId` is not passed ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

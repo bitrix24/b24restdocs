@@ -15,7 +15,7 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.add](../rest-v3/dictionaries/crm-dictionary-add-rest-v3.md), and for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.add](../rest-v3/categories/crm-entity-category-stage-add-rest-v3.md). REST 3.0 has no stages of leads, estimates, and invoices and no call list status directory, so use this method for them.
+The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.add](../rest-v3/dictionaries/crm-dictionary-add-rest-v3.md), for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.add](../rest-v3/categories/crm-entity-category-stage-add-rest-v3.md), and for estimate stages, use [crm.quote.stage.add](../rest-v3/categories/crm-quote-stage-add-rest-v3.md). REST 3.0 has no stages of leads and invoices and no call list status directory, so use this method for them.
 
 {% endnote %}
 
@@ -29,7 +29,9 @@ The method `crm.status.add` creates a new element in the specified CRM directory
 || **Name**
 `type` | **Description** ||
 || **fields*** 
-[`object`](../../data-types.md) | Object with fields of the new directory element. The list of available fields is described [below](#fields) ||
+[`object`](../../data-types.md) | Object with fields of the new directory element. The list of available fields is described [below](#fields).
+
+The method silently discards the `ID`, `SYSTEM`, and `NAME_INIT` fields and any keys not listed in the table below ||
 |#
 
 ### Parameter fields {#fields}
@@ -38,49 +40,67 @@ The method `crm.status.add` creates a new element in the specified CRM directory
 || **Name**
 `type` | **Description** ||
 || **ENTITY_ID*** 
-[`string`](../../data-types.md) | Type of directory, for example `DEAL_STAGE`, `SOURCE`. You can get the list of types using the method [crm.status.entity.types](./crm-status-entity-types.md) ||
+[`string`](../../data-types.md) | Type of directory, for example `DEAL_STAGE`, `SOURCE`. You can get the list of types using the method [crm.status.entity.types](./crm-status-entity-types.md). The value is case-sensitive: pass the code exactly as the method returned it ||
 || **STATUS_ID*** 
-[`string`](../../data-types.md) | Status value code. The code must be unique within the directory. Length and character restrictions depend on the type of directory||
+[`string`](../../data-types.md) | Status value code. The code must be unique within the directory. Length and character restrictions depend on the type of directory and are described [below](#status-id). The code cannot be changed after creation ||
 || **NAME*** 
-[`string`](../../data-types.md) | Name ||
+[`string`](../../data-types.md) | Name. A string consisting only of spaces is treated as empty ||
 || **SORT** 
-[`integer`](../../data-types.md) | Sorting. Default is 10 ||
+[`integer`](../../data-types.md) | Sorting. If the value is not passed, or if `0` or a negative number is passed, the method saves `10` ||
 || **COLOR** 
-[`string`](../../data-types.md) | Hex color code, for example `#39A8EF`. Use for status stages ||
+[`string`](../../data-types.md) | Hex color code, for example `#39A8EF`. If you pass a code without `#`, the method adds it. If the value is not passed, the color is empty. Use for status stages ||
+|| **DESCRIPTION** 
+[`string`](../../data-types.md) | Value description, up to 65,535 characters. Default is an empty string ||
 || **SEMANTICS** 
 [`string`](../../data-types.md) | Group of stages:
 - `"S"` — "Success", 
 - `"F"` — "Failure", 
-- `""` — "In Progress".
+- `""` — "In Progress"
 
-Use for status stages. Default is "In Progress" group ||
+Use for status stages. By default, the method creates a stage in the "In Progress" group. A directory can have only one successful stage, and the group order is described [below](#sort) ||
 |#
 
 ### Field Features
 
-**Restrictions for `STATUS_ID`**
+#### Restrictions for STATUS_ID {#status-id}
 
 Follow the length and character restrictions for different types of directories:
 
-- **STATUS** lead stages. Max length: 21, can contain only Latin letters, numbers, hyphens, and underscores.
-- **QUOTE_STATUS** estimate stages. Max length: 22, can contain only Latin letters, numbers, hyphens, and underscores.
-- **DEAL_STAGE** deal stages. Max length: 22, can contain only Latin letters, numbers, hyphens, and underscores.
-- **DEAL_STAGE_xx** deal stages in non-default pipelines. xx — pipeline identifier. Max length depends on the pipeline identifier. Can contain only Latin letters, numbers, hyphens, and underscores.
-- For other `ENTITY_ID`, the maximum length of `STATUS_ID` is 50 characters and can contain any characters.
+- `STATUS` — lead stages. Maximum length is 21 characters; only Latin letters, numbers, hyphens, and underscores
+- `QUOTE_STATUS` — estimate stages. Maximum length is 22 characters; only Latin letters, numbers, hyphens, and underscores
+- `DEAL_STAGE` — stages of the main deal pipeline. Maximum length is 22 characters; only Latin letters, numbers, hyphens, and underscores
+- `DEAL_STAGE_xx` — deal stages in other pipelines, where xx is the pipeline identifier. Maximum length is 22 characters minus the length of the pipeline prefix with the colon: for pipeline `9` with the prefix `C9:`, it is 19 characters. Only Latin letters, numbers, hyphens, and underscores
+- other `ENTITY_ID` values — maximum length is 50 characters minus the length of the pipeline prefix with the colon, if there is one. Any characters are allowed
 
-If a stage is added for a custom deal pipeline, the status identifier will automatically have the pipeline prefix added. This is necessary to identify the pipeline by the stage identifier.
+If a code is too long or contains invalid characters, the method does not save it and returns an `ERROR_CORE` error.
 
-For example, the value `DECISION` for a deal pipeline with identifier `1` will be saved as `C1:DECISION`. The system will automatically add the prefix `C1:` corresponding to the deal pipeline identifier.
-If a value is passed to the field with the prefix `C1:DECISION`, it will be saved as `C1:DECISION`, and no additional prefix will be added.
+#### Pipeline Prefix in STATUS_ID {#prefix}
 
-For SPAs with pipelines, a similar logic for forming `STATUS_ID` from the value and prefix applies. The pipeline prefix can be obtained using the method [crm.status.entity.types](./crm-status-entity-types.md).
+For deal stages in additional pipelines and for SPA, invoice, and document stages, the code starts with the pipeline prefix, for example `C1:` or `DT177_9:`. The system uses the prefix to determine the pipeline of the stage. The [crm.status.entity.types](./crm-status-entity-types.md) method returns the pipeline prefix in the `PREFIX` field.
 
-**Restrictions for `SORT`**
+The method adds the prefix automatically:
 
-For the correct operation of status stages, the sorting must follow this order:
+- the code `DECISION` for the `DEAL_STAGE_1` directory is saved as `C1:DECISION`
+- the code `C1:DECISION` is saved unchanged
+- a code with the prefix of another pipeline, for example `C5:DECISION`, is saved as `C1:DECISION`: the method discards everything before the colon and substitutes the prefix of the current pipeline
+
+In directories without pipelines, such as `SOURCE`, the part of the code before the colon is also discarded: the code `X:PARTNER` is saved as `PARTNER`.
+
+#### Stage Order and SORT {#sort}
+
+In a stage directory, the `SORT` field defines the order of groups:
+
 1. Stages of the "In Progress" group
 2. Stage of the "Success" group
 3. Stages of the "Failure" group
+
+The method checks the order when a stage is created:
+
+- an "In Progress" stage cannot be placed after the successful stage: its `SORT` must be less than that of the successful stage
+- a failed stage `"F"` requires a `SORT` greater than that of the successful stage
+- a second successful stage `"S"` cannot be created
+
+For example, if the successful stage has `SORT` equal to `60`, create an intermediate stage with `SORT` less than `60` and a failed stage with `SORT` greater than `60`.
 
 ## Code Examples
 
@@ -94,7 +114,7 @@ For the correct operation of status stages, the sorting must follow this order:
     curl -X POST \
          -H "Content-Type: application/json" \
          -H "Accept: application/json" \
-         -d '{"fields":{"ENTITY_ID":"DEAL_STAGE_1","STATUS_ID":"DECISION","NAME":"Decision making","SORT":70,"COLOR":"#FFA900"}}' \
+         -d '{"fields":{"ENTITY_ID":"DEAL_STAGE_1","STATUS_ID":"DECISION","NAME":"Decision making","SORT":45,"COLOR":"#FFA900"}}' \
          https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.status.add
     ```
 
@@ -104,7 +124,7 @@ For the correct operation of status stages, the sorting must follow this order:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"ENTITY_ID":"DEAL_STAGE_1","STATUS_ID":"DECISION","NAME":"Decision making","SORT":70,"COLOR":"#FFA900"},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"ENTITY_ID":"DEAL_STAGE_1","STATUS_ID":"DECISION","NAME":"Decision making","SORT":45,"COLOR":"#FFA900"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.status.add
     ```
 
@@ -125,8 +145,8 @@ For the correct operation of status stages, the sorting must follow this order:
           fields: {
             ENTITY_ID: 'DEAL_STAGE_1',
             STATUS_ID: 'DECISION',
-            NAME: 'Decision',
-            SORT: 70,
+            NAME: 'Decision making',
+            SORT: 45,
             COLOR: '#FFA900',
           },
         },
@@ -163,8 +183,8 @@ For the correct operation of status stages, the sorting must follow this order:
               fields: {
                 ENTITY_ID: 'DEAL_STAGE_1',
                 STATUS_ID: 'DECISION',
-                NAME: 'Decision',
-                SORT: 70,
+                NAME: 'Decision making',
+                SORT: 45,
                 COLOR: '#FFA900',
               },
             },
@@ -201,7 +221,7 @@ For the correct operation of status stages, the sorting must follow this order:
                 "ENTITY_ID": "DEAL_STAGE_1",
                 "STATUS_ID": "DECISION",
                 "NAME": "Decision making",
-                "SORT": 70,
+                "SORT": 45,
                 "COLOR": "#FFA900",
             },
         ).response
@@ -233,7 +253,7 @@ For the correct operation of status stages, the sorting must follow this order:
                         'ENTITY_ID' => 'DEAL_STAGE_1',
                         'STATUS_ID' => 'DECISION',
                         'NAME'     => 'Decision making',
-                        'SORT'     => 70,
+                        'SORT'     => 45,
                         'COLOR'    => '#FFA900',
                     ],
                 ]
@@ -259,7 +279,7 @@ For the correct operation of status stages, the sorting must follow this order:
                 ENTITY_ID: "DEAL_STAGE_1",
                 STATUS_ID: "DECISION",
                 NAME: "Decision making",
-                SORT: 70,
+                SORT: 45,
                 COLOR: "#FFA900"
             }
         },
@@ -284,7 +304,7 @@ For the correct operation of status stages, the sorting must follow this order:
                 'ENTITY_ID' => 'DEAL_STAGE_1',
                 'STATUS_ID' => 'DECISION',
                 'NAME' => 'Decision making',
-                'SORT' => 70,
+                'SORT' => 45,
                 'COLOR' => '#FFA900'
             ]
         ]
@@ -304,7 +324,7 @@ For the correct operation of status stages, the sorting must follow this order:
     		"ENTITY_ID": "DEAL_STAGE_1",
     		"STATUS_ID": "DECISION",
     		"NAME":      "Decision making",
-    		"SORT":      70,
+    		"SORT":      45,
     		"COLOR":     "#FFA900",
     	},
     })
@@ -333,8 +353,8 @@ HTTP status: **200**
         "finish": 1752215174.916697,
         "duration": 0.053774118423461914,
         "processing": 0.014070987701416016,
-        "date_start": "2025-07-11T09:26:14+03:00",
-        "date_finish": "2025-07-11T09:26:14+03:00",
+        "date_start": "2025-07-11T07:26:14+01:00",
+        "date_finish": "2025-07-11T07:26:14+01:00",
         "operating_reset_at": 1752215774,
         "operating": 0
     }
@@ -369,14 +389,20 @@ HTTP status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | Empty value | The field ENTITY_ID is required., The field STATUS_ID is required. | The required field `ENTITY_ID` or `STATUS_ID` was not passed. If both are missing, both messages arrive in the same response ||
-|| `400` | Empty value | Parameter 'fields' must be array. | The `fields` parameter received a value that is not an object ||
-|| `400` | Empty value | Specified entity type is not supported. | The `ENTITY_ID` field received a directory that does not exist in CRM ||
-|| `400` | Empty value | The field Title is required. | The element name `NAME` was not passed ||
-|| `400` | Empty value | Cannot create more stages after the final stage because the final successful stage already exists. Try using sort order values less than that of the final stage. | For the `DEAL_STAGE` directory, the `SORT` field received a value greater than that of the `WON` stage ||
-|| `400` | Empty value | Access denied. | The user does not have the permission to modify CRM settings ||
-|| `400` | Empty value | Error on creating status. | The directory element was not created, and the system did not return the reason ||
-|| `400` | `ERROR_CORE` | The specified status ID already exists. | The `ENTITY_ID` directory already contains an element with this `STATUS_ID` ||
+|| `400` | Empty value | `The field ENTITY_ID is required., The field STATUS_ID is required.` | The required field `ENTITY_ID` or `STATUS_ID` was not passed. If both are missing, both messages arrive in the same response, separated by a line break ||
+|| `400` | Empty value | `Parameter 'fields' must be array.` | The `fields` parameter received a value that is not an object ||
+|| `400` | Empty value | `Specified entity type is not supported.` | The `ENTITY_ID` field received a directory that does not exist in CRM ||
+|| `400` | Empty value | `The field Title is required.` | The element name `NAME` was not passed or is a string of spaces ||
+|| `400` | Empty value | `The field DESCRIPTION must be a string.` | The `DESCRIPTION` field received a value that is not a string ||
+|| `400` | `ERROR_CORE` | `Description must not exceed 65535 characters.<br>` | The `DESCRIPTION` field is longer than 65,535 characters ||
+|| `400` | Empty value | `Cannot create more stages after the final stage because the final successful stage already exists. Try using sort order values less than that of the final stage.` | An "In Progress" stage has a `SORT` greater than or equal to the `SORT` of the successful stage ||
+|| `400` | Empty value | `Cannot add semantics with the specified sort order.` | A failed stage has a `SORT` less than or equal to the `SORT` of the successful stage ||
+|| `400` | Empty value | `Only one success status can exist for any one type` | The directory already has a successful stage, and `SEMANTICS` received `"S"` ||
+|| `400` | Empty value | `This type of semantics is not supported.` | `SEMANTICS` received a value other than `"S"`, `"F"`, and `""` ||
+|| `400` | Empty value | `Access denied.` | The user does not have the permission to modify CRM settings ||
+|| `400` | `ERROR_CORE` | `The specified status ID already exists.<br>` | The `ENTITY_ID` directory already contains an element with this `STATUS_ID`. The text ends with the `<br>` tag ||
+|| `400` | `ERROR_CORE` | `Exceeded maximum length of status ID: 19.<br>` | The `STATUS_ID` code is longer than allowed. The number in the text is the maximum length for the directory ||
+|| `400` | `ERROR_CORE` | `Status ID may include Latin characters, numbers, minus and underscore characters only<br>` | The lead, deal, or estimate stage code contains invalid characters ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

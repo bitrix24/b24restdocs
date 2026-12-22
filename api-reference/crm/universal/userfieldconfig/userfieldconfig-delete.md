@@ -244,8 +244,8 @@ HTTP Status: **200**
         "finish": 1724239308.567422,
         "duration": 0.6643068790435791,
         "processing": 0.20090818405151367,
-        "date_start": "2024-08-21T13:21:47+02:00",
-        "date_finish": "2024-08-21T13:21:48+02:00",
+        "date_start": "2024-08-21T12:21:47+01:00",
+        "date_finish": "2024-08-21T12:21:48+01:00",
         "operating": 0
     }
 }
@@ -268,8 +268,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "",
-    "error_description": "You cannot delete the user field"
+    "error": "0",
+    "error_description": "You are not allowed to delete custom fields"
 }
 ```
 
@@ -279,10 +279,11 @@ HTTP Status: **400**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| Empty value | You cannot delete the user field | Insufficient permissions to delete the field. This same error is returned if the field with the provided `id` has already been deleted or is unavailable in the context of `moduleId` ||
-|| Empty value | The current method required more scopes. (crm) | The application does not have the required scope for the module from `moduleId` ||
-|| Empty value | No settings for UserFieldAccess | Access to user fields is not configured for the provided `moduleId` ||
-|| Empty value | Error while attempting to modify user field settings | General error in deleting the field ||
+|| `0` | `You are not allowed to delete custom fields` | No permission to delete the field, there is no field with this `id`, or the field belongs to an object of a module other than `moduleId` ||
+|| `100` | `Could not find value for parameter {id}` | `id` is not passed ||
+|| `insufficient_scope` | `The current method required more scopes. (crm)` | The application or webhook does not have the scope of the module from `moduleId`. The missing scope is shown in parentheses ||
+|| `0` | `No settings for UserFieldAccess` | The module from `moduleId` does not support the `userfieldconfig.*` methods or is not installed ||
+|| `100` | `Could not find value for parameter {moduleId}` | `moduleId` is not passed ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

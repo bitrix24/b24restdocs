@@ -37,8 +37,8 @@ The method `userfieldconfig.list` returns a list of user field settings based on
 }
 ```
 
-- `field_n` - the name of the field by which the selection will be sorted
-- `value_n` - a `string` value equal to:
+- `field_n` — the name of the field by which the selection will be sorted
+- `value_n` — a `string` value equal to:
   - `ASC` - ascending sort
   - `DESC` - descending sort
 
@@ -68,10 +68,10 @@ By default:
 }
 ```
 
-- `field_n` - the name of the field by which the selection of user fields will be filtered
-- `value_n` - filter value
+- `field_n` — the name of the field by which the selection of user fields will be filtered
+- `value_n` — filter value
 
-All conditions for individual fields are combined using `AND`.
+All conditions for individual fields are combined using `AND`. You can specify an operator before the field name: `>sort` — greater than, `<sort` — less than, `%fieldName` — contains a substring. Without an operator, an exact match is checked.
 
 See below [the list of available fields for filtering](#filterable)
 ||
@@ -131,6 +131,8 @@ Use the `next` parameter value from the previous response ||
 `type` | **Description** ||
 || **id**
 [`integer`](../../../data-types.md) | Identifier of the user field ||
+|| **entityId**
+[`string`](../../../data-types.md) or [`array`](../../../data-types.md) | Identifier of the object, for example `CRM_DEAL`, or an array of identifiers. The method discards objects that do not belong to the module from `moduleId`. If not passed, the method returns the fields of all available objects of the module ||
 || **fieldName**
 [`string`](../../../data-types.md) | Code of the user field ||
 || **userTypeId**
@@ -511,8 +513,8 @@ HTTP Status: **200**
         "finish": 1724239308.567422,
         "duration": 0.6643068790435791,
         "processing": 0.20090818405151367,
-        "date_start": "2024-08-21T13:21:47+02:00",
-        "date_finish": "2024-08-21T13:21:48+02:00",
+        "date_start": "2024-08-21T12:21:47+01:00",
+        "date_finish": "2024-08-21T12:21:48+01:00",
         "operating": 0
     }
 }
@@ -603,8 +605,8 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "",
-    "error_description": "You do not have permission to view user field settings"
+    "error": "0",
+    "error_description": "You are not allowed to view custom field settings"
 }
 ```
 
@@ -614,10 +616,11 @@ HTTP Status: **400**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| Empty value | You do not have permission to view user field settings | Insufficient read access permission for fields based on the provided filter ||
-|| Empty value | The current method required more scopes. (crm) | The application does not have the required scope for the module from `moduleId` ||
-|| Empty value | No settings for UserFieldAccess | Access to user fields is not configured for the provided `moduleId` ||
-|| `100` | Internal server error. | A field that is not in the [list](#select) is passed in `select`, for example `languageId` ||
+|| `0` | `You are not allowed to view custom field settings` | No permission to read the fields, or none of the `entityId` values in the filter belongs to the module from `moduleId` ||
+|| `100` | `Internal server error.` | A field that is not in the [list](#select) is passed in `select` or `order`, for example `languageId` ||
+|| `insufficient_scope` | `The current method required more scopes. (crm)` | The application or webhook does not have the scope of the module from `moduleId`. The missing scope is shown in parentheses ||
+|| `0` | `No settings for UserFieldAccess` | The module from `moduleId` does not support the `userfieldconfig.*` methods or is not installed ||
+|| `100` | `Could not find value for parameter {moduleId}` | `moduleId` is not passed ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

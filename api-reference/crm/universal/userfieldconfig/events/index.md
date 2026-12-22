@@ -59,34 +59,9 @@ For requisites, the custom field events belong to the common requisite events se
 
 ## What the Handler Receives
 
-The events pass the custom field identifier, the object it belongs to, and its code in the `data.FIELDS` object:
+All four events pass three keys in `data.FIELDS`: the field identifier `ID`, the object `ENTITY_ID` the field belongs to, and the field code `FIELD_NAME`. The values arrive as strings because the event is delivered as a POST request. The full request with key types is shown on the event pages, for example [onCrmTypeUserFieldAdd](./on-crm-type-user-field-add.md). To make sure the request came from Bitrix24, match `auth.application_token` and `auth.member_id` against the values of your application.
 
-```json
-{
-    "event": "ONCRMTYPEUSERFIELDUPDATE",
-    "data": {
-        "FIELDS": {
-            "ID": "6977",
-            "ENTITY_ID": "CRM_13",
-            "FIELD_NAME": "UF_CRM_13_1742999523"
-        }
-    }
-}
-```
-
-The example shows only the meaningful part of the request. In addition to `event` and `data`, the handler receives three more top-level keys:
-
-- `event_handler_id` — identifier of the event handler
-- `ts` — date and time the event was sent from the queue
-- `auth` — [authorization parameters](./on-crm-type-user-field-add.md#auth) and information about the account where the event occurred
-
-The full payload with all keys is shown on the event pages, for example [onCrmTypeUserFieldAdd](./on-crm-type-user-field-add.md). To make sure the request came from Bitrix24, match `auth.application_token` and `auth.member_id` against the values of your application.
-
-The event is delivered as a POST request, so the values inside `data.FIELDS` arrive as strings. Cast `ID` to a number if you compare it with identifiers from method responses.
-
-The composition of `FIELDS` is the same for all four events. The field type, its settings, and the list of values are not passed in the event — retrieve them with the [userfieldconfig.get](../userfieldconfig-get.md) method by passing the received `ID` together with `moduleId = crm`. This method requires the `userfieldconfig` scope in addition to the `crm` scope the application subscribes to the event with.
-
-After the `onCrmTypeUserFieldDelete` event, the method returns an error with an empty code and the text `You are not allowed to view custom field settings`. It returns the same error when there are not enough rights to view the field, so the error code does not let you tell a deleted field from a rights denial. The remaining errors are covered on the [userfieldconfig.get](../userfieldconfig-get.md) page.
+The field type, its settings, and the list of values are not passed in the event — retrieve them with the [userfieldconfig.get](../userfieldconfig-get.md) method by passing the received `ID` together with `moduleId = crm`. After the `onCrmTypeUserFieldDelete` event, the field is no longer available, and the method returns an error — see the [onCrmTypeUserFieldDelete](./on-crm-type-user-field-delete.md) page for details.
 
 ### Which Events Arrive Together {#pairs}
 

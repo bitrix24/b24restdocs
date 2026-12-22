@@ -13,7 +13,11 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `crm.status.entity.types` returns a list of all supported directory types and `ENTITY_ID` objects.
+The method `crm.status.entity.types` returns a list of all supported directory types. Pass the code from the `ID` field to the `ENTITY_ID` parameter of the crm.status.* methods.
+
+The set of directories depends on the Bitrix24 account: each deal pipeline and each SPA pipeline has its own stage directory, for example `DEAL_STAGE_9` or `DYNAMIC_177_STAGE_9`. Directories without stages, such as `SOURCE`, have only the `ID` and `NAME` fields in the response.
+
+The method has no REST 3.0 equivalent. In REST 3.0, deal and SPA pipelines are returned by the [crm.&lt;type&gt;.category.list](../rest-v3/categories/crm-entity-category-list-rest-v3.md) method.
 
 ## Method Parameters
 
@@ -362,8 +366,8 @@ HTTP status: **200**
     "finish": 1752142616.215683,
     "duration": 0.08722996711730957,
     "processing": 0.018637895584106445,
-    "date_start": "2025-07-10T13:16:56+03:00",
-    "date_finish": "2025-07-10T13:16:56+03:00",
+    "date_start": "2025-07-10T11:16:56+01:00",
+    "date_finish": "2025-07-10T11:16:56+01:00",
     "operating_reset_at": 1752143216,
     "operating": 0
   }
@@ -387,29 +391,35 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`string`](../../data-types.md) | Object identifier, use the value in the `ENTITY_ID` field of the [crm.status.*](./index.md) methods ||
+[`string`](../../data-types.md) | Directory code. Use the value in the `ENTITY_ID` field of the [crm.status.*](./index.md) methods ||
 || **NAME**
-[`string`](../../data-types.md) | Name ||
+[`string`](../../data-types.md) | Directory name. For SPA stages — the SPA name and the pipeline name in parentheses ||
 || **ENTITY_TYPE_ID**
-[`integer`](../../data-types.md) | [CRM object type](../data-types.md#object_type) to which the status belongs ||
+[`integer`](../../data-types.md) | [CRM object type](../data-types.md#object_type) to which the stages belong. Present only for stage directories ||
 || **SEMANTIC_INFO**
-[`object`](../../data-types.md) | Information about the semantics of status stages ||
+[`object`](../../data-types.md) | Codes of the key stages for lead, deal, and estimate stages:
+- `START_FIELD` — first stage
+- `FINAL_SUCCESS_FIELD` — successful stage
+- `FINAL_UNSUCCESS_FIELD` — main failed stage
+- `FINAL_SORT` — service field, `0` in the response
+
+For invoice, document, and SPA stages, an empty array `[]` is returned ||
 || **PREFIX**
-[`string`](../../data-types.md) | Prefix for the stage code in the funnel ||
+[`string`](../../data-types.md) | Pipeline stage code prefix without the colon, for example `C1` or `DT177_9`. In a stage code, the prefix is separated by a colon: `C1:NEW`. Absent for stages of the main deal pipeline, leads, and estimates ||
 || **FIELD_ATTRIBUTE_SCOPE**
-[`string`](../../data-types.md) | Field application area, funnel ||
+[`string`](../../data-types.md) | Service pipeline code for required field settings by stage, for example `category_1`. An empty string for the main deal pipeline ||
 || **IS_ENABLED**
-[`boolean`](../../data-types.md) | Activity ||
+[`boolean`](../../data-types.md) | Whether stages are enabled for the object type. Present for invoice, document, and SPA stages ||
 || **CATEGORY_ID**
-[`integer`](../../data-types.md) | Funnel identifier ||
+[`integer`](../../data-types.md) | Pipeline identifier. For additional deal pipelines, it is returned as a string, for example `"1"` ||
 || **PARENT_ID**
-[`string`](../../data-types.md) | ID of the parent element ||
+[`string`](../../data-types.md) | Code of the main pipeline stage directory. Present for additional deal pipelines, value `DEAL_STAGE` ||
 || **CATEGORY_NAME**
-[`string`](../../data-types.md) | Funnel name ||
+[`string`](../../data-types.md) | Pipeline name. Present for SPA stages ||
 || **CATEGORY_SORT**
-[`integer`](../../data-types.md) | Funnel sorting ||
+[`integer`](../../data-types.md) | Pipeline sort order. Present for SPA stages ||
 || **IS_DEFAULT_CATEGORY**
-[`boolean`](../../data-types.md) | Default funnel ||
+[`boolean`](../../data-types.md) | Default SPA pipeline. Present for SPA stages ||
 |#
 
 ## Error Handling
@@ -420,8 +430,9 @@ The method does not return errors.
 
 ## Continue Learning
 
-- [{#T}](./crm-status-fields.md)
+- [{#T}](./crm-status-entity-items.md)
 - [{#T}](./crm-status-list.md)
+- [{#T}](./crm-status-fields.md)
 - [{#T}](./crm-status-add.md)
 - [{#T}](./crm-status-update.md)
 - [{#T}](./crm-status-delete.md) 

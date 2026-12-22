@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`userfieldconfig`](../../../scopes/permissions.md), module scope from `moduleId` (e.g., [`crm`](../../../scopes/permissions.md))
 >
-> Who can execute the method: a user with read access to the object that owns the field in the `moduleId`
+> Who can execute the method: any Bitrix24 user except extranet users
 
 The method `userfieldconfig.getTypes` returns a set of available user field types for the module.
 
@@ -24,6 +24,8 @@ The method `userfieldconfig.getTypes` returns a set of available user field type
 `type` | **Description** ||
 || **moduleId***
 [`string`](../../../data-types.md) | Identifier of the module for which to retrieve available field types ||
+|| **entityId**
+[`string`](../../../data-types.md) | Identifier of the object, for example `CRM_DEAL` or `CRM_19`. If passed, the method excludes types that cannot be created for this object. The formats are described in the [entityId Identifiers](./index.md#entity-id) section ||
 |#
 
 ## Code Examples
@@ -352,7 +354,7 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": "",
+    "error": "insufficient_scope",
     "error_description": "The current method required more scopes. (crm)"
 }
 ```
@@ -363,8 +365,9 @@ HTTP Status: **400**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| Empty value | The current method required more scopes. (crm) | The application does not have the required scope for the module from `moduleId` ||
-|| Empty value | No settings for UserFieldAccess | Access to user fields is not configured for the provided `moduleId` ||
+|| `insufficient_scope` | `The current method required more scopes. (crm)` | The application or webhook does not have the scope of the module from `moduleId`. The missing scope is shown in parentheses ||
+|| `0` | `No settings for UserFieldAccess` | The module from `moduleId` does not support the `userfieldconfig.*` methods or is not installed ||
+|| `100` | `Could not find value for parameter {moduleId}` | `moduleId` is not passed ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}

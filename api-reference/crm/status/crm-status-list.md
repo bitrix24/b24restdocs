@@ -15,11 +15,11 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.list](../rest-v3/dictionaries/crm-dictionary-list-rest-v3.md), and for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.list](../rest-v3/categories/crm-entity-category-stage-list-rest-v3.md). REST 3.0 has no stages of leads, estimates, and invoices and no call list status directory, so use this method for them.
+The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.list](../rest-v3/dictionaries/crm-dictionary-list-rest-v3.md), for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.list](../rest-v3/categories/crm-entity-category-stage-list-rest-v3.md), and for estimate stages, use [crm.quote.stage.list](../rest-v3/categories/crm-quote-stage-list-rest-v3.md). REST 3.0 has no stages of leads and invoices and no call list status directory, so use this method for them.
 
 {% endnote %}
 
-The method `crm.status.list` returns a list of directory items based on the filter.
+The method `crm.status.list` returns a list of directory items based on the filter. All matching items are returned in a single response: the method has no pagination, ignores the `start` parameter, and `total` equals the number of items in `result`.
 
 ## Method Parameters
 
@@ -40,12 +40,12 @@ The method `crm.status.list` returns a list of directory items based on the filt
 }
 ```
 
-- `field_n` — the name of the field by which the directory items will be sorted
+- `field_n` — the name of the field by which the directory items will be sorted: `ID`, `ENTITY_ID`, `STATUS_ID`, `NAME`, `SORT`, `SYSTEM`, `CATEGORY_ID`, or `SEMANTICS`. The field name is case-insensitive
 - `value_n` — a `string` value equal to:
     - `ASC` — ascending sort
     - `DESC` — descending sort
 
-The list of fields for sorting can be found using the method [crm.status.fields](./crm-status-fields.md) ||
+The value is case-insensitive, and the method treats any value other than `ASC` as `DESC`. By default, items are sorted by `SORT` in ascending order ||
 || **filter** 
 [`object`](../../data-types.md) | Object format:
 
@@ -61,10 +61,20 @@ The list of fields for sorting can be found using the method [crm.status.fields]
 - `field_n` — the name of the field by which the selection of items will be filtered
 - `value_n` — the filter value
 
-For the `ENTITY_ID`, `STATUS_ID`, `SORT`, and `SEMANTICS` fields, pass a string. Arrays are not supported in these fields.
+Supported fields:
+- `ENTITY_ID`, `STATUS_ID`, `SORT`, `SEMANTICS`, `ID` — exact match. For the `ENTITY_ID`, `STATUS_ID`, `SORT`, and `SEMANTICS` fields, pass a string: an array causes an error
+- `NAME` — case-insensitive search by part of the name: `"call"` finds "Call" and "Callback"
+- `SYSTEM` — `Y` or `N`
+- `CATEGORY_ID` — pipeline identifier. Deal pipelines and SPA pipelines can have the same identifier, so pass it together with `ENTITY_ID`
 
-The list of fields for filtering can be found using the method [crm.status.fields](./crm-status-fields.md) ||
+The method does not support operator prefixes such as `=` or `%`. Write field names in uppercase ||
 |#
+
+{% note warning "" %}
+
+The method silently skips filter keys that are not in the list above: a lowercase key, for example `entity_id`, or a key with a prefix, for example `=ENTITY_ID`. If there are no other conditions, the method returns the items of all directories, and a Bitrix24 account can have hundreds of them. The method also ignores the `select` parameter and always returns all fields.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -112,9 +122,10 @@ The list of fields for filtering can be found using the method [crm.status.field
       SORT: string
       SYSTEM: string
       CATEGORY_ID: string | null
-      COLOR: string
+      COLOR: string | null
       SEMANTICS: string | null
-      EXTRA: {
+      DESCRIPTION: string
+      EXTRA?: {
         SEMANTICS: string
         COLOR: string
       }
@@ -139,7 +150,7 @@ The list of fields for filtering can be found using the method [crm.status.field
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Statuses on this page:', result.length, result)
+        console.info('Statuses:', result.length, result)
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -178,7 +189,7 @@ The list of fields for filtering can be found using the method [crm.status.field
           }
 
           const result = response.getData().result
-          console.info('Statuses on this page:', result.length, result)
+          console.info('Statuses:', result.length, result)
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -190,8 +201,6 @@ The list of fields for filtering can be found using the method [crm.status.field
     ```
 
 - Python
-
-    Example
 
     ```python
 
@@ -208,68 +217,6 @@ The list of fields for filtering can be found using the method [crm.status.field
         ).response
         result = bitrix_response.result
         print(result)
-    except BitrixAPIError as error:
-        print(
-            "Bitrix API Error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
-            sep="\n",
-        )
-    except BitrixSDKException as error:
-        print(f"Bitrix SDK Error: {error.message}")
-    except Exception as error:
-        print(f"Unexpected error: {error}")
-    ```
-
-    Example `as_list`
-
-    ```python
-
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
-
-    try:
-        bitrix_response = client.crm.status.list(
-            order={
-                "SORT": "ASC",
-            },
-            filter={
-                "ENTITY_ID": "DEAL_STAGE",
-            },
-        ).as_list().response
-        result = bitrix_response.result
-        for item in result:
-            print(item)
-    except BitrixAPIError as error:
-        print(
-            "Bitrix API Error",
-            f"error: {error.error}",
-            f"error_description: {error.error_description}",
-            sep="\n",
-        )
-    except BitrixSDKException as error:
-        print(f"Bitrix SDK Error: {error.message}")
-    except Exception as error:
-        print(f"Unexpected error: {error}")
-    ```
-
-    Example `as_list_fast`
-
-    ```python
-
-    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
-
-    try:
-        bitrix_response = client.crm.status.list(
-            order={
-                "SORT": "ASC",
-            },
-            filter={
-                "ENTITY_ID": "DEAL_STAGE",
-            },
-        ).as_list_fast(descending=True).response
-        result = bitrix_response.result
-        for item in result:
-            print(item)
     except BitrixAPIError as error:
         print(
             "Bitrix API Error",
@@ -382,8 +329,7 @@ The list of fields for filtering can be found using the method [crm.status.field
     	fmt.Println(it.ID, it.EntityID)
     }
 
-    // Total and Next are filled in by list methods; for a full
-    // list traversal, use client.Core().Pages and Scan.
+    // The method returns all items in a single response; Total equals their number.
     if res.Total != nil {
     	fmt.Println("total:", *res.Total)
     }
@@ -409,6 +355,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#39A8EF",
             "SEMANTICS": null,
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "process",
                 "COLOR": "#39A8EF"
@@ -425,6 +372,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#2FC6F6",
             "SEMANTICS": null,
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "process",
                 "COLOR": "#2FC6F6"
@@ -441,6 +389,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#55D0E0",
             "SEMANTICS": null,
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "process",
                 "COLOR": "#55D0E0"
@@ -457,6 +406,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#47E4C2",
             "SEMANTICS": null,
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "process",
                 "COLOR": "#47E4C2"
@@ -473,6 +423,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#FFA900",
             "SEMANTICS": null,
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "process",
                 "COLOR": "#FFA900"
@@ -489,6 +440,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#7BD500",
             "SEMANTICS": "S",
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "success",
                 "COLOR": "#7BD500"
@@ -505,6 +457,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#FF5752",
             "SEMANTICS": "F",
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "failure",
                 "COLOR": "#FF5752"
@@ -521,6 +474,7 @@ HTTP status: **200**
             "CATEGORY_ID": null,
             "COLOR": "#FF5752",
             "SEMANTICS": "F",
+            "DESCRIPTION": "",
             "EXTRA": {
                 "SEMANTICS": "apology",
                 "COLOR": "#FF5752"
@@ -533,8 +487,8 @@ HTTP status: **200**
         "finish": 1752146147.354549,
         "duration": 0.04173684120178223,
         "processing": 0.00507807731628418,
-        "date_start": "2025-07-10T14:15:47+03:00",
-        "date_finish": "2025-07-10T14:15:47+03:00",
+        "date_start": "2025-07-10T12:15:47+01:00",
+        "date_finish": "2025-07-10T12:15:47+01:00",
         "operating_reset_at": 1752146747,
         "operating": 0
     }
@@ -560,34 +514,36 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`string`](../../data-types.md) | Directory item ID ||
+[`string`](../../data-types.md) | Directory item ID. It is accepted by the [crm.status.get](./crm-status-get.md), [crm.status.update](./crm-status-update.md), and [crm.status.delete](./crm-status-delete.md) methods ||
 || **ENTITY_ID**
-[`string`](../../data-types.md) | ID of the object that the directory is linked to ||
+[`string`](../../data-types.md) | Directory code, for example `DEAL_STAGE` or `SOURCE` ||
 || **STATUS_ID**
-[`string`](../../data-types.md) | Status value code ||
+[`string`](../../data-types.md) | Status value code. It is passed to the fields of CRM items, for example to the deal `STAGE_ID` ||
 || **NAME**
 [`string`](../../data-types.md) | Name ||
 || **NAME_INIT**
-[`string`](../../data-types.md) | Initial name ||
+[`string`](../../data-types.md) | Default name of a system value. An empty string for non-system values ||
 || **SORT**
-[`string`](../../data-types.md) | Sorting ||
+[`string`](../../data-types.md) | Sorting. The number is returned as a string ||
 || **SYSTEM**
 [`string`](../../data-types.md) | System value flag:
 
 - `Y` — system value
 - `N` — custom value ||
 || **CATEGORY_ID**
-[`string`](../../data-types.md) | ID of the pipeline that the status is linked to. Returns `null` for statuses without a pipeline ||
+[`string`](../../data-types.md) | ID of the pipeline that the stage is linked to. For values without a pipeline, `0` or `null` is returned ||
 || **COLOR**
-[`string`](../../data-types.md) | Status color for Kanban in HEX format ||
+[`string`](../../data-types.md) | Stage color for Kanban in HEX format. Can be an empty string or `null` ||
 || **SEMANTICS**
 [`string`](../../data-types.md) | Stage group:
 
 - `S` — successful stage
 - `F` — failed stage
-- `null` — stage in progress ||
+- `null` — stage in progress or a value of a directory without stages ||
+|| **DESCRIPTION**
+[`string`](../../data-types.md) | Value description. An empty string if there is no description ||
 || **EXTRA**
-[`object`](../../data-types.md) | Additional status fields [(detailed description)](#extra) ||
+[`object`](../../data-types.md) | Additional stage fields [(detailed description)](#extra). Returned only for lead, deal, and estimate stages ||
 |#
 
 #### EXTRA Object {#extra}
@@ -596,7 +552,11 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **SEMANTICS**
-[`string`](../../data-types.md) | Stage semantics for the interface. Possible values: `process`, `success`, `failure`, `apology` ||
+[`string`](../../data-types.md) | Stage semantics for the interface:
+- `process` — stage in progress
+- `success` — successful stage
+- `failure` — main failed stage, for example `LOSE`
+- `apology` — additional failed stage ||
 || **COLOR**
 [`string`](../../data-types.md) | Stage color for the interface in HEX format ||
 |#
@@ -618,7 +578,9 @@ HTTP status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Meaning** ||
-|| `400` | Empty value | `Access denied.` | No permission to perform the operation ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to read CRM objects ||
+|| `400` | Empty value | `Parameter 'order' must be array.` | The `order` parameter received a value that is not an object ||
+|| `400` | Empty value | `Parameter 'filter' must be array.` | The `filter` parameter received a value that is not an object ||
 || `400` | Empty value | `Filter by ENTITY_ID must be a string` | An array was passed in the `ENTITY_ID` filter ||
 || `400` | Empty value | `Filter by STATUS_ID must be a string` | An array was passed in the `STATUS_ID` filter ||
 || `400` | Empty value | `Filter by SORT must be a string` | An array was passed in the `SORT` filter ||

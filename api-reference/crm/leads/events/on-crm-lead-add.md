@@ -11,13 +11,13 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can subscribe: any user
+> Who can subscribe: any user. Administrator permissions are required for offline events
 
-The `ONCRMLEADADD` event will trigger when a new lead is created.
+The `ONCRMLEADADD` event will trigger when a lead is created manually, via the [crm.lead.add](../crm-lead-add.md) and [crm.item.add](../../universal/crm-item-add.md) methods with `entityTypeId: 1`, or via the REST 3.0 method [crm.lead.add](../../rest-v3/items/crm-entity-add-rest-v3.md). Restoring a lead from the Recycle Bin also triggers `ONCRMLEADADD`: the lead gets a new identifier.
 
 {% note info "" %}
 
-Events will not be sent to the application until the installation is complete. [Check the application installation](../../../../settings/app-installation/installation-finish.md)
+Events will not be sent to the application until the installation is complete. [Check the application installation](../../../../settings/app-installation/installation-finish.md).
 
 {% endnote %}
 
@@ -44,7 +44,6 @@ Data is transmitted as a POST request {.b24-info}
         "status": "L",
         "client_endpoint": "https://some-domain.bitrix24.com/rest/",
         "member_id": "a223c6b3710f85df22e9377d6c4f7553",
-        "refresh_token": "4s386p3q0tr8dy89xvmt96234v3dljg8",
         "application_token": "51856fefc120afa4b628cc82d3935cce"
     }
 }
@@ -64,13 +63,13 @@ In this case — `ONCRMLEADADD` ||
 
 Contains a single key `FIELDS` ||
 || **data.FIELDS**
-[`object`](../../../data-types.md) | Object containing information about the fields of the created lead.
+[`object`](../../../data-types.md) | Object containing the identifier of the created lead.
 
 The structure is described [below](#fields) ||
 || **ts**
 [`timestamp`](../../../data-types.md) | Date and time of the event sent from the [event queue](../../../events/index.md) ||
 || **auth**
-[`object`](../../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
+[`object`](../../../data-types.md) | Object containing authorization parameters and information about the Bitrix24 account where the event occurred.
 
 The structure is described [below](#auth) ||
 |#
@@ -81,8 +80,10 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../../data-types.md) | Identifier of the created lead ||
+[`integer`](../../../data-types.md) | Identifier of the created lead. In the POST request example, it is passed as a string ||
 |#
+
+The event passes only the lead `ID`. You can retrieve the lead data with the [crm.lead.get](../crm-lead-get.md) or [crm.item.get](../../universal/crm-item-get.md) method with `entityTypeId: 1`.
 
 ### Parameter auth {#auth}
 
@@ -92,5 +93,8 @@ The structure is described [below](#auth) ||
 
 - [{#T}](../../../events/index.md)
 - [{#T}](../../../events/event-bind.md)
+- [{#T}](./index.md)
 - [{#T}](./on-crm-lead-update.md)
 - [{#T}](./on-crm-lead-delete.md)
+- [{#T}](../crm-lead-get.md)
+- [{#T}](../../universal/crm-item-get.md)

@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 A call follow-up contains call metadata, attendees, recording, and AI blocks: transcription, overview, summary, insights, and efficiency rating.
 
-Fields can be passed in the `select` parameter of the [call.followup.list](./call-followup-list.md), [call.followup.get](./call-followup-get.md), [syncconnector.followup.list](./syncconnector-followup-list.md), and [syncconnector.followup.get](./syncconnector-followup-get.md) methods. All four methods return the same fields.
+Fields can be passed in the `select` parameter of the [call.followup.list](./call-followup-list.md), [call.followup.get](./call-followup-get.md), [syncconnector.followup.list](./syncconnector-followup-list.md), and [syncconnector.followup.get](./syncconnector-followup-get.md) methods. All four methods return the same fields, but their default field set without `select` differs — it is described in the `select` parameter on each method's page. You can also retrieve the list of fields programmatically with the [call.followup.field.list](./call-followup-field-list.md), [call.followup.field.get](./call-followup-field-get.md), [syncconnector.followup.field.list](./syncconnector-followup-field-list.md), and [syncconnector.followup.field.get](./syncconnector-followup-field-get.md) methods.
 
-For Bitrix24 Sync calls, some fields are filled in differently, whichever set of methods returns the Follow-up: [call.followup.*](./index.md#all-methods) or [syncconnector.followup.*](./index.md#sync-methods). The differences are described in the [Field Differences in Bitrix24 Sync](#sync) section.
+For Bitrix24 Sync calls, some fields are filled in differently. This does not depend on which methods returned the Follow-up: [call.followup.*](./index.md#all-methods) or [syncconnector.followup.*](./index.md#sync-methods). The differences are described in the [Field Differences in Bitrix24 Sync](#sync) section. The `call.followup.*` methods require the `call` scope, and the `syncconnector.followup.*` methods require the `syncconnector` scope. Which Follow-ups are available to a user is described in the [Data Access](./index.md#access) section.
 
 ## Which Fields Can Be Passed in Select {#select-paths}
 
@@ -25,7 +25,13 @@ In `select`, you can pass [root object](#root-object) fields and available neste
 - `insights`, `insights.speakerEvaluationAvailable`, `insights.speakerAnalysis`, `insights.meetingStrengths`, `insights.meetingWeaknesses`, `insights.speechStyleInfluence`, `insights.engagementLevel`, `insights.areasOfResponsibility`, `insights.finalRecommendations`
 - `evaluation`, `evaluation.efficiencyValue`, `evaluation.calendar`, `evaluation.criteria`
 
+The `summary` block has no nested paths: pass `summary` as a whole. The method does not accept the `summary.segments` path and returns the error `Unknown select field "summary.segments".`
+
 You cannot pass fields inside `items` arrays in `select`. For example, instead of `participants.name`, pass `participants`, and instead of `overview.actionItems.actionItem`, pass `overview.actionItems`. The method will return the entire array with the available fields.
+
+A whole block and a dot-notation path return different amounts of data. For example, calling [call.followup.get](./call-followup-get.md) with `"select": ["callId", "overview.actionItems", "insights.speakerAnalysis"]` returns `callId`, an `overview` object containing only the `actionItems` array, and an `insights` object containing only the `speakerAnalysis` array. Other block fields, such as `overview.topic` and `insights.meetingStrengths`, are not included in the response. To retrieve all fields of a block, pass its name without a dot, for example `"overview"`. The method always returns the `callId` field, even if it is not in `select`.
+
+Dot-notation paths are more efficient in lists. The full `transcription`, `overview`, and `insights` blocks and the `transcription.segments` path are heavy: if they are present in `select`, the [call.followup.list](./call-followup-list.md) method reduces the passed `pagination.limit` to `20`. Without `pagination.limit`, the method returns up to `50` items even with heavy blocks. Other dot-notation paths, such as `overview.actionItems` and `insights.speakerAnalysis`, do not reduce the limit — the maximum remains `200`. The [syncconnector.followup.list](./syncconnector-followup-list.md) method follows a different rule: any AI block or its dot-notation path in `select` limits the response to `20` items, even without `pagination.limit`.
 
 ## Root Object {#root-object}
 
@@ -36,7 +42,7 @@ You cannot pass fields inside `items` arrays in `select`. For example, instead o
 [`integer`](../../data-types.md) | Follow-up identifier:
 
 - for a Bitrix24 call — the call identifier
-- for a Bitrix24 Sync call — `10000000000` plus the identifier of the detailed analysis page. For example, page `128` corresponds to `callId` `10000000128` ||
+- for a Bitrix24 Sync call — the value is built from the identifier of the detailed analysis page and depends on the method; see [Field Differences in Bitrix24 Sync](#sync) for details ||
 || **source**
 [`string`](../../data-types.md) | Follow-up source:
 
@@ -53,7 +59,7 @@ The field is returned only if you pass it in `select` ||
 || **chatId**
 [`integer`](../../data-types.md) | Identifier of the chat the call belongs to. If there is no chat, the value is `null` ||
 || **initiatorId**
-[`integer`](../../data-types.md) | Identifier of the user who started the call ||
+[`integer`](../../data-types.md) | Identifier of the user who started the call. For a Bitrix24 Sync call, the value is `null` ||
 || **startDate**
 [`string`](../../data-types.md) | Call start date in ISO 8601 format ||
 || **endDate**
@@ -63,9 +69,9 @@ The field is returned only if you pass it in `select` ||
 || **uuid**
 [`string`](../../data-types.md) | Call session UUID ||
 || **language**
-[`string`](../../data-types.md) | Transcription language code, e.g., `ru` or `en` ||
+[`string`](../../data-types.md) | Transcription language code, e.g., `ru` or `en`. Matches the `transcription.language` field of the call's latest transcription. If there is no transcription, the value is `null` ||
 || **version**
-[`integer`](../../data-types.md) | Maximum schema version among saved AI blocks ||
+[`integer`](../../data-types.md) | Maximum schema version among saved AI blocks. The version increases when a block format changes; for example, version `2` of the `insights` block contains speaker ratings. The field shows the format in which the call's AI blocks are saved ||
 || **participants**
 [`array`](../../data-types.md) | Call participants [(detailed description)](#participant) ||
 || **outcomes**
@@ -79,7 +85,7 @@ The field is returned only if you pass it in `select` ||
 || **createdAt**
 [`string`](../../data-types.md) | Date when the last AI block for the call was retained, in ISO 8601 format ||
 || **tracks**
-[`array`](../../data-types.md) | Call recordings [(detailed description)](#track) ||
+[`array`](../../data-types.md) | Call audio recording: the most recently uploaded recording, no more than one item. If there is no recording, the array is empty [(detailed description)](#track) ||
 || **transcription**
 [`object`](../../data-types.md) | Call transcription [(detailed description)](#transcription) ||
 || **overview**
@@ -136,7 +142,7 @@ For Bitrix24 Sync call Follow-ups, the field keys and types are the same as for 
 || **userId**
 [`integer`](../../data-types.md) | User identifier ||
 || **talkedSeconds**
-[`integer`](../../data-types.md) | User participation time in the call in seconds. For a Bitrix24 Sync call, the value means something else — see [Field Differences in Bitrix24 Sync](#sync) ||
+[`integer`](../../data-types.md) | User participation time in the call in seconds: from the first connection to the last presence in the call. For a Bitrix24 Sync call, the field means how many seconds the user spoke. See [Field Differences in Bitrix24 Sync](#sync) for details ||
 || **name**
 [`string`](../../data-types.md) | User's first name ||
 || **avatar**
@@ -153,11 +159,11 @@ For Bitrix24 Sync call Follow-ups, the field keys and types are the same as for 
 || **trackId**
 [`integer`](../../data-types.md) | Call recording identifier ||
 || **type**
-[`string`](../../data-types.md) | Recording type ||
+[`string`](../../data-types.md) | Recording type. Always `record` — an audio recording of the call ||
 || **fileId**
-[`integer`](../../data-types.md) | Identifier of the file ||
+[`integer`](../../data-types.md) | Internal identifier of the file in Bitrix24 storage. Not suitable for `disk.*` methods; use `diskFileId` instead ||
 || **diskFileId**
-[`integer`](../../data-types.md) | Identifier of the file on Drive ||
+[`integer`](../../data-types.md) | Identifier of the file on Drive. Pass it in the `id` parameter of the [disk.file.get](../../disk/file/disk-file-get.md) method to retrieve the file ||
 || **duration**
 [`integer`](../../data-types.md) | Recording duration in seconds ||
 || **fileSize**
@@ -169,9 +175,9 @@ For Bitrix24 Sync call Follow-ups, the field keys and types are the same as for 
 || **callId**
 [`integer`](../../data-types.md) | Follow-up identifier, the same value as in the root `callId` field ||
 || **relUrl**
-[`string`](../../data-types.md) | Relative file URL ||
+[`string`](../../data-types.md) | Relative file URL. Opens only in the browser of a user signed in to Bitrix24 ||
 || **url**
-[`string`](../../data-types.md) | Absolute file URL ||
+[`string`](../../data-types.md) | Absolute URL for downloading the file. Opens only in the browser of a user signed in to Bitrix24. To retrieve the file from an application, use `diskFileId` ||
 || **dateCreate**
 [`string`](../../data-types.md) | Recording registration date in ISO 8601 format ||
 |#
@@ -201,7 +207,7 @@ For Bitrix24 Sync call Follow-ups, the field keys and types are the same as for 
 || **end**
 [`string`](../../data-types.md) | Utterance end time relative to the beginning of the call in `HH:MM:SS` format ||
 || **text**
-[`string`](../../data-types.md) | Utterance text. Mention format depends on the `mentionFormat` parameter ||
+[`string`](../../data-types.md) | Utterance text. The format of user mentions is set by the `mentionFormat` request parameter: `bb` (default), `html`, or `none` ||
 |#
 
 ## Overview Object {#overview}
@@ -232,7 +238,7 @@ For Bitrix24 Sync call Follow-ups, the field keys and types are the same as for 
 || **actionItems**
 [`array`](../../data-types.md) | Action items based on the meeting results. Each item may contain:
 
-- `actionItem` — action with participant mentions
+- `actionItem` — action with participant mentions; the mention format is set by the `mentionFormat` request parameter
 - `actionItemMentionLess` — action without participant mentions
 - `quote` — quote from the call
 - `quoteAuthorId` — identifier of the user who said the quote. If the speaker has no user account in Bitrix24 — `null`
@@ -243,7 +249,7 @@ The `quoteAuthorId`, `quoteAuthorName`, and `quoteStart` fields are returned onl
 || **meetings**
 [`array`](../../data-types.md) | Scheduled follow-up meetings. Each item may contain:
 
-- `meeting` — meeting description with mentions of participants
+- `meeting` — meeting description with mentions of participants; the mention format is set by the `mentionFormat` request parameter
 - `meetingMentionLess` — meeting description without mentions of participants
 - `quote` — a quote from the call
 - `quoteAuthorId` — identifier of the user who said the quote. If the speaker has no user account in Bitrix24 — `null`
@@ -290,9 +296,9 @@ The `quoteAuthorId`, `quoteAuthorName`, and `quoteStart` fields are returned onl
 || **Name**
 `type` | **Description** ||
 || **speakerEvaluationAvailable**
-[`boolean`](../../data-types.md) | Whether speaker ratings are available. For regions outside the CIS, the value is `false` ||
+[`boolean`](../../data-types.md) | Whether speaker ratings are available. The value can be `true` only in certain regions; in other regions, the value is `false`. If the value is `false`, the `speakerAnalysis` field contains no data: when you request the `insights` block or the `insights.speakerAnalysis` path, it is `null`; otherwise, it is absent from the response ||
 || **speakerAnalysis**
-[`array`](../../data-types.md) | Speaker analysis [(detailed description)](#speaker-analysis). Items are sorted by share of speech and efficiency rating ||
+[`array`](../../data-types.md) | Speaker analysis [(detailed description)](#speaker-analysis). Items are sorted by share of speech `talkPercentage` in descending order and, for equal shares, by efficiency rating `efficiencyValue` in descending order ||
 || **meetingStrengths**
 [`array`](../../data-types.md) | Meeting strengths. Each item contains:
 

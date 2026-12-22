@@ -3,7 +3,7 @@ href: index.md
 items: 
   - name: Overview of Events
     href: index.md
-  - name: When Adding a Lead
+  - name: When Creating a Lead
     href: on-crm-lead-add.md
   - name: When Updating a Lead
     href: on-crm-lead-update.md

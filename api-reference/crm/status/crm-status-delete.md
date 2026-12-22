@@ -15,13 +15,13 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.delete](../rest-v3/dictionaries/crm-dictionary-delete-rest-v3.md), and for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.delete](../rest-v3/categories/crm-entity-category-stage-delete-rest-v3.md). REST 3.0 has no stages of leads, estimates, and invoices and no call list status directory, so use this method for them.
+The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.delete](../rest-v3/dictionaries/crm-dictionary-delete-rest-v3.md), for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.delete](../rest-v3/categories/crm-entity-category-stage-delete-rest-v3.md), and for estimate stages, use [crm.quote.stage.delete](../rest-v3/categories/crm-quote-stage-delete-rest-v3.md). REST 3.0 has no stages of leads and invoices and no call list status directory, so use this method for them.
 
 {% endnote %}
 
-The method `crm.status.delete` removes a status element by its identifier.
+The method `crm.status.delete` removes a status element by its numeric identifier `ID`. Deletion cannot be undone.
 
-Deleting a stage also deletes the automation rules configured for it. If workflows are still running for these automation rules, the rules are kept.
+Deleting a stage also deletes the automation rules configured for it. If workflows are still running for these automation rules, the rules are kept. The method does not delete a stage that contains CRM items: move the items to another stage first.
 
 ## Method Parameters
 
@@ -33,11 +33,17 @@ Deleting a stage also deletes the automation rules configured for it. If workflo
 || **id*** 
 [`integer`](../../data-types.md) | Identifier of the status element to be deleted. You can obtain a list of identifiers using the method [crm.status.list](./crm-status-list.md) ||
 || **params**
-[`string`](../../data-types.md) | Available flags:
+[`object`](../../data-types.md) | Object with deletion flags, for example `{"FORCED": "Y"}`. Available flags:
+- `FORCED` — forced deletion of a system element. Default is `N`. Pass `Y` to delete an element with `SYSTEM` = `Y`
 
-- `FORCED` — flag for forcibly deleting system elements. Default is `N`.
-Pass `Y` to delete the element even if it is a system element ||
+The flag is not needed for non-system elements ||
 |#
+
+{% note warning "" %}
+
+A system value cannot be restored via REST after deletion: the [crm.status.add](./crm-status-add.md) method creates only non-system values. To check whether a value is a system one, use the `SYSTEM` field in the response of the [crm.status.get](./crm-status-get.md) method.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -238,7 +244,7 @@ Deleting a regular element.
 
 {% endlist %}
 
-Deleting a system element.
+Deleting a system element with the `FORCED` flag.
 
 {% list tabs %}
 
@@ -356,6 +362,7 @@ Deleting a system element.
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -427,7 +434,10 @@ Deleting a system element.
 
     ```go
     // client and ctx are already created — see the Go SDK section
-    res, err := client.Core().Call(ctx, "crm.status.delete", nil)
+    res, err := client.Core().Call(ctx, "crm.status.delete", b24.Params{
+    	"id":     123,
+    	"params": b24.Params{"FORCED": "Y"},
+    })
     if err != nil {
     	return fmt.Errorf("crm.status.delete: %w", err)
     }
@@ -453,8 +463,8 @@ HTTP status: **200**
         "finish": 1752145688.842539,
         "duration": 0.03414416313171387,
         "processing": 0.010373115539550781,
-        "date_start": "2025-07-10T14:08:08+03:00",
-        "date_finish": "2025-07-10T14:08:08+03:00",
+        "date_start": "2025-07-10T12:08:08+01:00",
+        "date_finish": "2025-07-10T12:08:08+01:00",
         "operating_reset_at": 1752146288,
         "operating": 0
     }
@@ -478,8 +488,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": "Invalid identifier.",
-    "error_description": "An invalid identifier was passed."
+    "error": "",
+    "error_description": "Status is not found."
 }
 ```
 
@@ -488,13 +498,13 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `400`     | `Access denied.` | No permission to perform the operation ||
-|| `400`     | `Invalid identifier.` | An invalid identifier was provided ||
-|| `400`     | `Status is not found.` | Element not found ||
-|| `400`     | `CRM System Status can be deleted only if parameter FORCED is specified and equal to "Y".` | A system element can only be deleted with the `FORCED = "Y"` parameter ||
-|| `400`     | `There are active items in this status.` | There are related items, deletion is not possible ||
-|| `400`     | `Error on deleting status.` | Error while deleting the element ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | `id` was not passed or is not a number ||
+|| `400` | Empty value | `Status is not found.` | No element with this `id` exists ||
+|| `400` | `ERROR_ARGUMENT` | `Wrong params.` | The `params` parameter received a value that is not an object ||
+|| `400` | Empty value | `CRM System Status can be deleted only if parameter FORCED is specified and equal to "Y".` | The element is a system one, and the `FORCED` = `Y` flag was not passed ||
+|| `400` | Empty value | `There are active items in this status.` | The stage contains CRM items. Move them to another stage and repeat the deletion ||
+|| `400` | Empty value | `Access denied.` | The user does not have the permission to modify CRM settings ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

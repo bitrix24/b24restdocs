@@ -11,16 +11,17 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../scopes/permissions.md)
 >
-> Who can execute the method: any user
+> Who can execute the method: any user with permission to read at least one CRM object
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.list](../rest-v3/dictionaries/crm-dictionary-list-rest-v3.md), and for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.list](../rest-v3/categories/crm-entity-category-stage-list-rest-v3.md). REST 3.0 has no stages of leads, estimates, and invoices and no call list status directory, so use this method for them.
+The development of this method has been halted. For directories, please use the REST 3.0 method [crm.dictionary.&lt;directory&gt;.list](../rest-v3/dictionaries/crm-dictionary-list-rest-v3.md), for stages of deals and SPAs, use [crm.&lt;type&gt;.category.stage.list](../rest-v3/categories/crm-entity-category-stage-list-rest-v3.md), and for estimate stages, use [crm.quote.stage.list](../rest-v3/categories/crm-quote-stage-list-rest-v3.md). REST 3.0 has no stages of leads and invoices and no call list status directory, so use this method for them.
 
 {% endnote %}
 
-The `crm.status.entity.items` method retrieves all directory items by the `ENTITY_ID` identifier, sorted by the `SORT` field. 
-This method is similar to [crm.status.list](crm-status-list.md), except that the latter allows you to define sorting rules.
+The `crm.status.entity.items` method retrieves all items of a single directory, sorted by the `SORT` field in ascending order. Each item has only four fields: `NAME`, `SORT`, `STATUS_ID`, and `DESCRIPTION`.
+
+If you need `ID`, the color, the stage group, or custom sorting, use the [crm.status.list](./crm-status-list.md) method with a filter by `ENTITY_ID`.
 
 ## Method Parameters
 
@@ -30,7 +31,9 @@ This method is similar to [crm.status.list](crm-status-list.md), except that the
 || **Name**
 `type` | **Description** ||
 || **entityId*** 
-[`string`](../../data-types.md) | Type of directory, for example `DEAL_STAGE`, `SOURCE`. You can get the list of types using the method [crm.status.entity.types](./crm-status-entity-types.md) ||
+[`string`](../../data-types.md) | Type of directory, for example `DEAL_STAGE`, `SOURCE`. You can get the list of types using the method [crm.status.entity.types](./crm-status-entity-types.md).
+
+The value is case-insensitive: `source` and `SOURCE` return the same directory. If no directory with this code exists, the method returns an empty array ||
 |#
 
 ## Code Examples
@@ -74,6 +77,7 @@ This method is similar to [crm.status.list](crm-status-list.md), except that the
       NAME: string
       SORT: number
       STATUS_ID: string
+      DESCRIPTION: string
     }
 
     try {
@@ -253,42 +257,50 @@ HTTP status: **200**
         {
             "NAME": "New",
             "SORT": 10,
-            "STATUS_ID": "NEW"
+            "STATUS_ID": "NEW",
+            "DESCRIPTION": ""
         },
         {
             "NAME": "Document preparation",
             "SORT": 20,
-            "STATUS_ID": "PREPARATION"
+            "STATUS_ID": "PREPARATION",
+            "DESCRIPTION": ""
         },
         {
             "NAME": "Prepayment invoice",
             "SORT": 30,
-            "STATUS_ID": "PREPAYMENT_INVOICE"
+            "STATUS_ID": "PREPAYMENT_INVOICE",
+            "DESCRIPTION": ""
         },
         {
             "NAME": "In progress",
             "SORT": 40,
-            "STATUS_ID": "EXECUTING"
+            "STATUS_ID": "EXECUTING",
+            "DESCRIPTION": ""
         },
         {
             "NAME": "Final invoice",
             "SORT": 50,
-            "STATUS_ID": "FINAL_INVOICE"
+            "STATUS_ID": "FINAL_INVOICE",
+            "DESCRIPTION": ""
         },
         {
             "NAME": "Deal successful",
             "SORT": 60,
-            "STATUS_ID": "WON"
+            "STATUS_ID": "WON",
+            "DESCRIPTION": ""
         },
         {
             "NAME": "Deal failed",
             "SORT": 70,
-            "STATUS_ID": "LOSE"
+            "STATUS_ID": "LOSE",
+            "DESCRIPTION": ""
         },
         {
             "NAME": "Failure reason analysis",
             "SORT": 80,
-            "STATUS_ID": "APOLOGY"
+            "STATUS_ID": "APOLOGY",
+            "DESCRIPTION": ""
         }
     ],
     "time": {
@@ -296,8 +308,8 @@ HTTP status: **200**
         "finish": 1752144806.76889,
         "duration": 0.06553196907043457,
         "processing": 0.010729789733886719,
-        "date_start": "2025-07-10T13:53:26+03:00",
-        "date_finish": "2025-07-10T13:53:26+03:00",
+        "date_start": "2025-07-10T11:53:26+01:00",
+        "date_finish": "2025-07-10T11:53:26+01:00",
         "operating_reset_at": 1752145406,
         "operating": 0
     }
@@ -310,7 +322,11 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../data-types.md) | Array of directory items ||
+[`array`](../../data-types.md) | Array of directory items. Each item is an object with the fields:
+- `NAME` — name
+- `SORT` — sorting, a number
+- `STATUS_ID` — value code
+- `DESCRIPTION` — description, an empty string if there is no description ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -321,8 +337,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": "The parameter entityId is not defined or invalid.",
-    "error_description": "The directory ID is not specified or is incorrect."
+    "error": "",
+    "error_description": "The parameter entityId is not defined or invalid."
 }
 ```
 
@@ -331,17 +347,20 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `400`     | `Access denied.` | No permission to perform the operation ||
-|| `400`     | `The parameter entityId is not defined or invalid.` | The identifier of the directory is not specified or is incorrect ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `The parameter entityId is not defined or invalid.` | `entityId` was not passed or is an empty string ||
+|| `400` | Empty value | `The parameter entityId must be a string.` | `entityId` received an array or an object ||
+|| `400` | Empty value | `Access denied.` | The user does not have permission to read CRM objects ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./crm-status-fields.md)
+- [{#T}](./crm-status-entity-types.md)
 - [{#T}](./crm-status-list.md)
+- [{#T}](./crm-status-get.md)
+- [{#T}](./crm-status-fields.md)
 - [{#T}](./crm-status-add.md)
 - [{#T}](./crm-status-update.md)
 - [{#T}](./crm-status-delete.md) 

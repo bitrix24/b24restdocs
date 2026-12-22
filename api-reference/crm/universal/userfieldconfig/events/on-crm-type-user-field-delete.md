@@ -83,7 +83,7 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../../../data-types.md) | Identifier of the deleted custom field ||
+[`integer`](../../../../data-types.md) | Identifier of the deleted custom field. Arrives as a string, for example `"6977"` ||
 || **ENTITY_ID**
 [`string`](../../../../data-types.md) | Identifier of the object the custom field belonged to: `CRM_{id}` for a smart process, `CRM_SMART_INVOICE` for a new invoice, `CRM_SMART_DOCUMENT` for a document for signing.
 
@@ -94,7 +94,7 @@ The values are described in the [Which Objects Trigger the Events](./index.md#ob
 [`string`](../../../../data-types.md) | Symbolic code of the deleted custom field, for example `UF_CRM_13_1742999523` ||
 |#
 
-By the time the event arrives, the field no longer exists in Bitrix24. For this `ID` and `moduleId = crm`, the [userfieldconfig.get](../userfieldconfig-get.md) method returns an error with an empty code and the text `You are not allowed to view custom field settings`. The method returns the same error when there are not enough rights to view the field, so the response does not let you tell a deleted field from a rights denial.
+By the time the event arrives, the field no longer exists in Bitrix24. For this `ID` and `moduleId = crm`, the [userfieldconfig.get](../userfieldconfig-get.md) method returns an error with the code `0` and the text `You are not allowed to view custom field settings`. The method returns the same error when there are not enough rights to view the field, so the response does not let you tell a deleted field from a rights denial.
 
 Match the received `ID` and `FIELD_NAME` against the data you retained earlier.
 
