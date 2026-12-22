@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`vote`](../scopes/permissions.md)
 >
-> Who can execute the method: any user with read access permission for voting
+> Who can execute the method: a user who has access to the chat or post with the poll. With the `signedAttachId` parameter, access is not required
 
-The method `vote.AttachedVote.getWithVoted` returns data for the attached vote along with information about the users who voted.
+The method `vote.AttachedVote.getWithVoted` returns the data of a poll in a chat or in the feed and a list of voters for each answer option: up to 10 people by default, 50 at most. The full list of voters for an option is returned by the [vote.AttachedVote.getAnswerVoted](./vote.attachedvote.getAnswerVoted.md) method.
 
 ## Method Parameters
 
@@ -27,13 +27,7 @@ There are three options for calling the method.
 || **Name**
 `type` | **Description** ||
 || **attachId***
-[`integer`](../data-types.md) | The ID of the attached vote, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
-|| **pageSize**
-[`integer`](../data-types.md) | The number of records per page for the list of voters. 
-Default value: `10` ||
-|| **userForMobileFormat**
-[`boolean`](../data-types.md) | User data format for mobile devices. 
-Default value: `false` ||
+[`integer`](../data-types.md) | The ID of the attached poll: `attach.ID` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method or the `ID` of an `items` element in the response of the [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) method ||
 |#
 
 ### 2. By Poll Element
@@ -45,22 +39,16 @@ Default value: `false` ||
 `type` | **Description** ||
 || **moduleId***
 [`string`](../data-types.md) | The module ID, possible values:
-- `Im` for chat poll,
-- `blog` for feed poll ||
+- `Im` for a poll in a chat
+- `blog` for a poll in the feed ||
 || **entityType***
-[`string`](../data-types.md) | The object type, possible values:
-- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for chat poll,
-- `Bitrix\\Vote\\Attachment\\BlogPostConnector` for feed poll ||
+[`string`](../data-types.md) | The object type, possible values as written in JSON:
+- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in a chat
+- `Bitrix\\Vote\\Attachment\\BlogPostConnector` for a poll in the feed ||
 || **entityId***
 [`integer`](../data-types.md) | The element ID, possible values:
-- `id` of the chat message with the poll, which can be obtained using the method [vote.Integration.Im.send](./vote.integration.im.send.md),
-- `id` of the post with the poll in the feed, which can be obtained using the method [log.blogpost.get](../log/log-blogpost-get.md) ||
-|| **pageSize**
-[`integer`](../data-types.md) | The number of records per page for the list of voters. 
-Default value: `10` ||
-|| **userForMobileFormat**
-[`boolean`](../data-types.md) | User data format for mobile devices. 
-Default value: `false` ||
+- the ID of the chat message with the poll. For a new poll, this is `messageId` from the response of the [vote.Integration.Im.send](./vote.integration.im.send.md) method. If the poll is already in the chat, find the message using the [im.dialog.messages.get](../chats/messages/im-dialog-messages-get.md) method: a message with a poll has `COMPONENT_ID` in `params` equal to `VoteMessage`
+- the ID of the feed post with the poll: `ID` from the response of the [log.blogpost.get](../log/log-blogpost-get.md) method ||
 |#
 
 ### 3. By Signed ID
@@ -71,13 +59,24 @@ Default value: `false` ||
 || **Name**
 `type` | **Description** ||
 || **signedAttachId***
-[`string`](../data-types.md) | The signed ID of the attachment, which can be obtained using the method [vote.AttachedVote.get](./vote.attachedvote.get.md), response parameter `signedAttachId` ||
+[`string`](../data-types.md) | The signed ID of the attachment: `attach.signedAttachId` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method.
+
+With this ID, even a user without access to the chat or post can retrieve the poll data. Share it only with those who are allowed to see the poll ||
+|#
+
+### Common Optional Parameters
+
+#|
+|| **Name**
+`type` | **Description** ||
 || **pageSize**
-[`integer`](../data-types.md) | The number of records per page for the list of voters. 
-Default value: `10` ||
+[`integer`](../data-types.md) | The number of voters to return for each answer option, from 1 to 50. If you pass more than 50, the method returns no more than 50. By default, `10` ||
 || **userForMobileFormat**
-[`boolean`](../data-types.md) | User data format for mobile devices. 
-Default value: `false` ||
+[`boolean`](../data-types.md) | The format of the voter data, possible values:
+- `false` — the fields `ID`, `NAME`, `IMAGE`, `WORK_POSITION`
+- `true` — the fields for the mobile app, for example `id`, `fullName`, `email`, `workPosition`, `avatarSize100`
+
+By default, `false` ||
 |#
 
 ## Code Examples
@@ -92,7 +91,7 @@ Default value: `false` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"pageSize":**put_page_size**,"userForMobileFormat":false}' \
+    -d '{"attachId":1,"pageSize":10}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.getWithVoted
     ```
 
@@ -102,7 +101,7 @@ Default value: `false` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"pageSize":**put_page_size**,"userForMobileFormat":false,"auth":"**put_access_token_here**"}' \
+    -d '{"attachId":1,"pageSize":10,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.getWithVoted
     ```
 
@@ -125,7 +124,7 @@ Default value: `false` ||
         QUESTIONS: Record<string, unknown>
         ANONYMITY: number
         OPTIONS: number
-        userAnswerMap: Record<string, unknown>
+        userAnswerMap: Record<string, unknown> | []
         canEdit: boolean
         canVote: boolean
         canRevote: boolean
@@ -139,9 +138,9 @@ Default value: `false` ||
       voted: Record<string, Array<{
         ID: number
         NAME: string
-        IMAGE: string
-        WORK_POSITION: string
-      }>>
+        IMAGE: string | null
+        WORK_POSITION: string | null
+      }>> | []
     }
 
     try {
@@ -150,7 +149,6 @@ Default value: `false` ||
         params: {
           attachId: 1,
           pageSize: 10,
-          userForMobileFormat: false,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -184,7 +182,6 @@ Default value: `false` ||
             params: {
               attachId: 1,
               pageSize: 10,
-              userForMobileFormat: false,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -216,7 +213,6 @@ Default value: `false` ||
         bitrix_response = client.vote.attached_vote.get_with_voted(
             attach_id=1,
             page_size=10,
-            user_for_mobile_format=False,
         ).response
         result = bitrix_response.result
         print(result)
@@ -235,16 +231,15 @@ Default value: `false` ||
 
 - PHP
 
-    ```php  
+    ```php
     try {
         $response = $b24Service
             ->core
             ->call(
                 'vote.AttachedVote.getWithVoted',
                 [
-                    'attachId' => **put_attach_id**,
-                    'pageSize' => **put_page_size**,
-                    'userForMobileFormat' => false
+                    'attachId' => 1,
+                    'pageSize' => 10
                 ]
             );
 
@@ -267,9 +262,8 @@ Default value: `false` ||
     BX24.callMethod(
         "vote.AttachedVote.getWithVoted",
         {
-            "attachId": **put_attach_id**,
-            "pageSize": **put_page_size**,
-            "userForMobileFormat": false
+            "attachId": 1,
+            "pageSize": 10
         },
         function(result)
         {
@@ -293,15 +287,31 @@ Default value: `false` ||
     $result = CRest::call(
         'vote.AttachedVote.getWithVoted',
         [
-            'attachId' => **put_attach_id**,
-            'pageSize' => **put_page_size**,
-            'userForMobileFormat' => false
+            'attachId' => 1,
+            'pageSize' => 10
         ]
     );
 
     echo '<PRE>';
     print_r($result);
     echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "vote.AttachedVote.getWithVoted", b24.Params{
+    	"attachId": 1,
+    	"pageSize": 10,
+    }, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("vote.AttachedVote.getWithVoted: %w", err)
+    }
+
+    // The response arrives as json.RawMessage — unmarshal it
+    // into a struct matching the response shape shown below on this page.
+    fmt.Printf("%s\n", res.Result)
     ```
 
 {% endlist %}
@@ -423,7 +433,7 @@ HTTP Status: **200**
             "isVoted": true,
             "signedAttachId": "1.d6db75c1a03fe2313547841960f1d4e95906721cf211763be19855fc6aeec45b",
             "resultUrl": "\/vote-result\/qgp3r31sg4vj5vas",
-            "downloadUrl": "\/bitrix\/services\/main\/ajax.php?action=vote.AttachedVote.download\u0026SITE_ID=s1\u0026signedAttachId=1.d6db75c1a03fe2313547841960f106721cf211763be19855fc6aeec45b",
+            "downloadUrl": "\/bitrix\/services\/main\/ajax.php?action=vote.AttachedVote.download\u0026SITE_ID=s1\u0026signedAttachId=1.d6db75c1a03fe2313547841960f1d4e95906721cf211763be19855fc6aeec45b",
             "entityId": 32219,
             "isFinished": false
         },
@@ -457,7 +467,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | The root element of the response. Contains information about the voting and the voters, structure described [below](#result) ||
+[`object`](../data-types.md) | The root element of the response. Contains information about the poll and the voters [(detailed description)](#result) ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -468,9 +478,11 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **attach**
-[`object`](../data-types.md) | Data of the attached vote, structure described [below](#attach) ||
+[`object`](../data-types.md) | The data of the attached poll [(detailed description)](#attach) ||
 || **voted**
-[`object`](../data-types.md) | Information about the users who voted, structure described [below](#voted) ||
+[`object`\|`array`](../data-types.md) | The users who voted. The object key is the answer option ID, and the value is an array of users. The fields returned when `userForMobileFormat` = `false` are described in the table below [(detailed description)](#voted). Options without votes are not included in the object.
+
+If no one has voted or the poll is anonymous, the value is an empty array ||
 |#
 
 ##### Response Element attach {#attach}
@@ -479,19 +491,27 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../data-types.md) | The ID of the attached vote ||
+[`integer`](../data-types.md) | The ID of the attached poll. Pass it in the `attachId` parameter ||
 || **VOTE_ID**
-[`integer`](../data-types.md) | The ID of the vote itself ||
+[`integer`](../data-types.md) | The ID of the poll itself. It cannot be used as `attachId` ||
 || **COUNTER**
-[`integer`](../data-types.md) | Vote counter ||
+[`integer`](../data-types.md) | The number of users who voted ||
 || **QUESTIONS**
-[`array`](../data-types.md) | Array of poll questions ||
+[`object`](../data-types.md) | The poll questions. The object key is the question ID, and the value is the question data [(detailed description)](#question) ||
 || **ANONYMITY**
-[`integer`](../data-types.md) | Level of poll anonymity ||
+[`integer`](../data-types.md) | The anonymity of the poll, possible values:
+- `0` — not specified, votes are visible, as with `1`
+- `1` — votes are visible
+- `2` — the poll is anonymous ||
 || **OPTIONS**
-[`integer`](../data-types.md) | Availability of revoting ||
+[`integer`](../data-types.md) | The poll settings, the sum of the values:
+- `0` — no settings enabled
+- `1` — revoting is allowed
+- `2` — in the interface, only the poll author can see the results, but this method returns them to other users as well
+
+For example, `3` means that both settings are enabled ||
 || **userAnswerMap**
-[`array`](../data-types.md) | Map of current user's answers ||
+[`object`\|`array`](../data-types.md) | The answers of the current user. The first-level key is the question ID, the second-level key is the answer option ID, and the value is the answer data [(detailed description)](#user-answer). If the user has not voted, the value is an empty array ||
 || **canEdit**
 [`boolean`](../data-types.md) | Can the current user edit the poll ||
 || **canVote**
@@ -501,18 +521,123 @@ HTTP Status: **200**
 || **isVoted**
 [`boolean`](../data-types.md) | Has the current user already voted ||
 || **signedAttachId**
-[`string`](../data-types.md) | Signed ID ||
+[`string`](../data-types.md) | The signed ID of the attachment ||
 || **resultUrl**
-[`string`](../data-types.md) | URL to view the poll results ||
+[`string`](../data-types.md) | The URL to view the poll results, without the domain ||
 || **downloadUrl**
-[`string`](../data-types.md) | URL to download the poll results ||
+[`string`](../data-types.md) | The URL to download the poll results, without the domain ||
 || **entityId**
 [`integer`](../data-types.md) | The ID of the element to which the poll is attached ||
 || **isFinished**
 [`boolean`](../data-types.md) | Is the poll completed ||
 |#
 
-##### Response Element voted {#voted}
+##### Question Object {#question}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID**
+[`string`](../data-types.md) | The question ID ||
+|| **ACTIVE**
+[`string`](../data-types.md) | Whether the question is active: `Y` or `N` ||
+|| **TIMESTAMP_X**
+[`datetime`](../data-types.md) | The date the question was modified ||
+|| **VOTE_ID**
+[`string`](../data-types.md) | The poll ID ||
+|| **C_SORT**
+[`string`](../data-types.md) | The sort order ||
+|| **COUNTER**
+[`string`](../data-types.md) | The number of users who answered the question ||
+|| **QUESTION**
+[`string`](../data-types.md) | The question text ||
+|| **QUESTION_TYPE**
+[`string`](../data-types.md) | The text format: `text` or `html` ||
+|| **IMAGE_ID**
+[`string`](../data-types.md) \| `null` | The ID of the question image. If there is no image, the value is `null` ||
+|| **DIAGRAM**
+[`string`](../data-types.md) | Whether to show the question in the results chart: `Y` or `N` ||
+|| **DIAGRAM_TYPE**
+[`string`](../data-types.md) | The chart type: `histogram` — histogram, `circle` — pie chart ||
+|| **REQUIRED**
+[`string`](../data-types.md) | Whether an answer to the question is required: `Y` or `N` ||
+|| **FIELD_TYPE**
+[`string`](../data-types.md) | The selection type, possible values:
+- `0` — a single option
+- `1` — multiple options
+- `2` — a single option from a drop-down list
+- `3` — multiple options from a list
+- `99999` — the type is specified separately for each option, in its `FIELD_TYPE` field ||
+|| **FIELD_NAME**
+[`string`](../data-types.md) | The name of the question field in the poll web form ||
+|| **IMAGE**
+[`object`](../data-types.md) \| `null` | The data of the question image. If there is no image, the value is `null` ||
+|| **ANSWERS**
+[`object`](../data-types.md) | The answer options. The object key is the option ID, and the value is its data [(detailed description)](#answer) ||
+|#
+
+##### Answer Option Object {#answer}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID**
+[`string`](../data-types.md) | The answer option ID ||
+|| **ACTIVE**
+[`string`](../data-types.md) | Whether the option is active: `Y` or `N` ||
+|| **TIMESTAMP_X**
+[`datetime`](../data-types.md) | The date the option was modified ||
+|| **QUESTION_ID**
+[`string`](../data-types.md) | The question ID ||
+|| **C_SORT**
+[`string`](../data-types.md) | The sort order ||
+|| **IMAGE_ID**
+[`string`](../data-types.md) \| `null` | The ID of the option image. If there is no image, the value is `null` ||
+|| **MESSAGE**
+[`string`](../data-types.md) | The option text ||
+|| **MESSAGE_TYPE**
+[`string`](../data-types.md) | The text format: `text` or `html` ||
+|| **COUNTER**
+[`string`](../data-types.md) | The number of users who selected the option ||
+|| **FIELD_TYPE**
+[`string`](../data-types.md) | The field type of the option, possible values:
+- `0`, `1`, `2`, `3` — the same types as for the question
+- `4` — a single-line text field
+- `5` — a multi-line text field ||
+|| **FIELD_WIDTH**, **FIELD_HEIGHT**
+[`string`](../data-types.md) | The width and height of the option field in the poll web form ||
+|| **FIELD_PARAM**
+[`string`](../data-types.md) \| `null` | The attributes of the option field in the poll web form. If not specified, the value is `null` ||
+|| **COLOR**
+[`string`](../data-types.md) | The color of the option in the chart ||
+|| **REACTION**
+[`string`](../data-types.md) | The reaction associated with the option ||
+|| **~FIELD_NAME**, **FIELD_NAME**, **MESSAGE_FIELD_NAME**
+[`string`](../data-types.md) | The names of the option fields in the poll web form ||
+|| **~PERCENT**
+[`double`](../data-types.md) | The percentage of respondents to the question who selected this option. Not rounded ||
+|| **PERCENT**
+[`double`](../data-types.md) | The `~PERCENT` value rounded to two decimal places ||
+|#
+
+##### User Answer Object {#user-answer}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **EVENT_ID**
+[`string`](../data-types.md) | The ID of the selected option record, the same as `ID` ||
+|| **EVENT_QUESTION_ID**
+[`string`](../data-types.md) | The ID of the question answer record ||
+|| **ANSWER_ID**
+[`string`](../data-types.md) | The ID of the selected answer option ||
+|| **ID**
+[`string`](../data-types.md) | The ID of the selected option record ||
+|| **MESSAGE**
+[`string`](../data-types.md) | The text entered by the user. If a predefined option was selected, the value is an empty string ||
+|#
+
+##### Element of the User Array in voted {#voted}
 
 #|
 || **Name**
@@ -520,16 +645,16 @@ HTTP Status: **200**
 || **ID**
 [`integer`](../data-types.md) | User ID ||
 || **NAME**
-[`string`](../data-types.md) | User name ||
+[`string`](../data-types.md) | The user's name in the format specified in the Bitrix24 settings. If both the first and last names are empty, the value is the user's login ||
 || **IMAGE**
-[`string`](../data-types.md) | Link to user image ||
+[`string`](../data-types.md) \| `null` | A link to the user image. If there is no image, the value is `null` ||
 || **WORK_POSITION**
-[`string`](../data-types.md) | User position ||
+[`string`](../data-types.md) \| `null` | The user's job title. If it is not specified, the value is `null` or an empty string ||
 |#
 
 ## Error Handling
 
-HTTP Status: **4xx**
+HTTP status: **400**
 
 ```json
 {
@@ -543,9 +668,10 @@ HTTP Status: **4xx**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `ATTACH_NOT_FOUND` | Voting not found ||
-|| `ATTACH_READ_ACCESS_DENIED` | No permission to participate in the voting ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Attach read access denied | The user does not have access to the chat or post with the poll ||
+|| `400` | `ATTACH_NOT_FOUND` | Attach not found | The poll was not found ||
+|| `400` | `100` | Could not find value for parameter {moduleId} | The poll is not specified. Pass `attachId`, `signedAttachId`, or the `moduleId` + `entityType` + `entityId` combination ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

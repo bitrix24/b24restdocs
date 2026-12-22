@@ -11,9 +11,20 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`vote`](../scopes/permissions.md)
 >
-> Who can execute the method: user with read access to votes
+> Who can execute the method: a user who has access to all chats or posts with the requested polls
 
-The method `vote.AttachedVote.getMany` returns data for multiple votes based on the identifiers of the entities to which the vote is attached.
+The method `vote.AttachedVote.getMany` returns the data of multiple polls by the IDs of the chat messages or feed posts they are attached to.
+
+{% note warning "" %}
+
+The method returns either all of the requested polls or none. The status `200` and an empty `result` are returned if:
+
+- at least one poll is not found or is not available to the user
+- more than 50 IDs are passed
+
+Check that the response contains the `items` array. If it does not, pass each ID separately to the [vote.AttachedVote.get](./vote.attachedvote.get.md) method: it returns an error for a poll that is not found or not available.
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -24,18 +35,16 @@ The method `vote.AttachedVote.getMany` returns data for multiple votes based on 
 `type` | **Description** ||
 || **moduleId***
 [`string`](../data-types.md) | Module identifier, possible values:
-- `im` for chat poll,
-- `blog` for feed poll ||
+- `Im` for polls in a chat
+- `blog` for polls in the feed ||
 || **entityType***
-[`string`](../data-types.md) | Object type, possible values:
-- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for chat poll,
-- `Bitrix\\Vote\\Attachment\\BlogPostConnector` for feed poll ||
-|| **entityId***
-[`integer`](../data-types.md) | Array of entity identifiers, possible values:
-- `id` of the chat message with the poll, can be obtained using the method [vote.Integration.Im.send](./vote.integration.im.send.md),
-- `id` of the post with the poll in the feed, can be obtained using the method [log.blogpost.get](../log/log-blogpost-get.md)
-
-Maximum 50 entities ||
+[`string`](../data-types.md) | The object type, possible values as written in JSON:
+- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for polls in a chat
+- `Bitrix\\Vote\\Attachment\\BlogPostConnector` for polls in the feed ||
+|| **entityIds***
+[`integer[]`](../data-types.md) | An array of element IDs, up to 50. Possible values:
+- the IDs of the chat messages with polls. For a new poll, this is `messageId` from the response of the [vote.Integration.Im.send](./vote.integration.im.send.md) method. If the polls are already in the chat, find the messages using the [im.dialog.messages.get](../chats/messages/im-dialog-messages-get.md) method: messages with polls have `COMPONENT_ID` in `params` equal to `VoteMessage`
+- the IDs of the feed posts with polls: `ID` from the response of the [log.blogpost.get](../log/log-blogpost-get.md) method ||
 |#
 
 ## Code Examples
@@ -50,7 +59,7 @@ Maximum 50 entities ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"moduleId":"im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityIds":[1,2,3]}' \
+    -d '{"moduleId":"Im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityIds":[13,15,17]}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.getMany
     ```
 
@@ -60,7 +69,7 @@ Maximum 50 entities ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"moduleId":"im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityIds":[1,2,3],"auth":"**put_access_token_here**"}' \
+    -d '{"moduleId":"Im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityIds":[13,15,17],"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.getMany
     ```
 
@@ -76,14 +85,14 @@ Maximum 50 entities ||
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type AttachedVoteGetManyResult = {
-      items: {
+      items?: {
         ID: number
         VOTE_ID: number
         COUNTER: number
         QUESTIONS: Record<string, unknown>
         ANONYMITY: number
         OPTIONS: number
-        userAnswerMap: Record<string, unknown>
+        userAnswerMap: Record<string, unknown> | []
         canEdit: boolean
         canVote: boolean
         canRevote: boolean
@@ -100,9 +109,9 @@ Maximum 50 entities ||
       const response = await $b24.actions.v2.call.make<AttachedVoteGetManyResult>({
         method: 'vote.AttachedVote.getMany',
         params: {
-          moduleId: 'im',
+          moduleId: 'Im',
           entityType: 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-          entityIds: [1, 2, 3],
+          entityIds: [13, 15, 17],
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -112,7 +121,11 @@ Maximum 50 entities ||
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Votes fetched:', result.items.length, result.items)
+        if (result.items) {
+          console.info('Votes fetched:', result.items.length, result.items)
+        } else {
+          console.warn('At least one vote is not found or not accessible')
+        }
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -134,9 +147,9 @@ Maximum 50 entities ||
           const response = await $b24.actions.v2.call.make({
             method: 'vote.AttachedVote.getMany',
             params: {
-              moduleId: 'im',
+              moduleId: 'Im',
               entityType: 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-              entityIds: [1, 2, 3],
+              entityIds: [13, 15, 17],
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -148,7 +161,11 @@ Maximum 50 entities ||
           }
 
           const result = response.getData().result
-          console.info('Votes fetched:', result.items.length, result.items)
+          if (result.items) {
+            console.info('Votes fetched:', result.items.length, result.items)
+          } else {
+            console.warn('At least one vote is not found or not accessible')
+          }
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -169,9 +186,9 @@ Maximum 50 entities ||
             module_id="Im",
             entity_type="Bitrix\\Vote\\Attachment\\ImMessageConnector",
             entity_ids=[
-                1,
-                2,
-                3,
+                13,
+                15,
+                17,
             ],
         ).response
         result = bitrix_response.result
@@ -191,16 +208,16 @@ Maximum 50 entities ||
 
 - PHP
 
-    ```php  
+    ```php
     try {
         $response = $b24Service
             ->core
             ->call(
                 'vote.AttachedVote.getMany',
                 [
-                    'moduleId' => 'im',
+                    'moduleId' => 'Im',
                     'entityType' => 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-                    'entityIds' => [1, 2, 3]
+                    'entityIds' => [13, 15, 17]
                 ]
             );
 
@@ -223,9 +240,9 @@ Maximum 50 entities ||
     BX24.callMethod(
         "vote.AttachedVote.getMany",
         {
-            "moduleId": "im",
+            "moduleId": "Im",
             "entityType": "Bitrix\\Vote\\Attachment\\ImMessageConnector",
-            "entityIds": [1, 2, 3]
+            "entityIds": [13, 15, 17]
         },
         function(result)
         {
@@ -249,9 +266,9 @@ Maximum 50 entities ||
     $result = CRest::call(
         'vote.AttachedVote.getMany',
         [
-            'moduleId' => 'im',
+            'moduleId' => 'Im',
             'entityType' => 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-            'entityIds' => [1, 2, 3]
+            'entityIds' => [13, 15, 17]
         ]
     );
 
@@ -260,11 +277,35 @@ Maximum 50 entities ||
     echo '</PRE>';
     ```
 
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "vote.AttachedVote.getMany", b24.Params{
+    	"moduleId":   "Im",
+    	"entityType": "Bitrix\\Vote\\Attachment\\ImMessageConnector",
+    	"entityIds":  []int{13, 15, 17},
+    }, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("vote.AttachedVote.getMany: %w", err)
+    }
+
+    // The method wraps the response in an object with the "items" key.
+    // If at least one poll cannot be retrieved, this key is missing.
+    items, ok := b24.Unwrap(res.Result, "items")
+    if !ok {
+    	return fmt.Errorf("one of the polls is not found or not available")
+    }
+    fmt.Printf("%s\n", items)
+    ```
+
 {% endlist %}
 
 ## Response Handling
 
 HTTP status: **200**
+
+The example shows one of the three elements of the `items` array.
 
 ```json
 {
@@ -405,30 +446,40 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | Root element of the response. Contains information about the requested votes, structure described [below](#result) ||
+[`object`\|`array`](../data-types.md) | The root element of the response. If the method returned no polls, the value is an empty array ||
+|| **items**
+[`object[]`](../data-types.md) | An array of polls [(detailed description)](#items). Contained in `result` ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
-#### Response Element result {#result}
+#### Element of the items Array {#items}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../data-types.md) | Identifier of the attached vote ||
+[`integer`](../data-types.md) | The ID of the attached poll. Pass it in the `attachId` parameter of other methods, for example [vote.AttachedVote.getAnswerVoted](./vote.attachedvote.getAnswerVoted.md) ||
 || **VOTE_ID**
-[`integer`](../data-types.md) | Identifier of the vote itself ||
+[`integer`](../data-types.md) | The ID of the poll itself. It cannot be used as `attachId` ||
 || **COUNTER**
-[`integer`](../data-types.md) | Vote counter ||
+[`integer`](../data-types.md) | The number of users who voted ||
 || **QUESTIONS**
-[`array`](../data-types.md) | Array of poll questions ||
+[`object`](../data-types.md) | The poll questions. The object key is the question ID, and the value is the question data and the `ANSWERS` object with the answer options. The fields are described in the [vote.AttachedVote.get](./vote.attachedvote.get.md#question) method ||
 || **ANONYMITY**
-[`integer`](../data-types.md) | Level of poll anonymity ||
+[`integer`](../data-types.md) | The anonymity of the poll, possible values:
+- `0` — not specified, votes are visible, as with `1`
+- `1` — votes are visible
+- `2` — the poll is anonymous ||
 || **OPTIONS**
-[`integer`](../data-types.md) | Availability of revoting ||
+[`integer`](../data-types.md) | The poll settings, the sum of the values:
+- `0` — no settings enabled
+- `1` — revoting is allowed
+- `2` — in the interface, only the poll author can see the results
+
+For example, `3` means that both settings are enabled ||
 || **userAnswerMap**
-[`array`](../data-types.md) | Map of the current user's answers ||
+[`object`\|`array`](../data-types.md) | The answers of the current user. The first-level key is the question ID, the second-level key is the answer option ID, and the value is the answer data. The fields are described in the [vote.AttachedVote.get](./vote.attachedvote.get.md#user-answer) method. If the user has not voted, the value is an empty array ||
 || **canEdit**
 [`boolean`](../data-types.md) | Can the current user edit the poll ||
 || **canVote**
@@ -438,11 +489,11 @@ HTTP status: **200**
 || **isVoted**
 [`boolean`](../data-types.md) | Has the current user already voted ||
 || **signedAttachId**
-[`string`](../data-types.md) | Signed identifier ||
+[`string`](../data-types.md) | The signed ID of the attachment. With it, even a user without access to the chat or post can retrieve the poll data. Share it only with those who are allowed to see the poll ||
 || **resultUrl**
-[`string`](../data-types.md) | URL to view the poll results ||
+[`string`](../data-types.md) | The URL to view the poll results, without the domain ||
 || **downloadUrl**
-[`string`](../data-types.md) | URL to download the poll results ||
+[`string`](../data-types.md) | The URL to download the poll results, without the domain ||
 || **entityId**
 [`integer`](../data-types.md) | Identifier of the entity to which the poll is attached ||
 || **isFinished**
@@ -455,20 +506,19 @@ HTTP status: **400**
 
 ```json
 {
-    "error": "",
-    "error_description": "Too many entity ids"
+    "error": "100",
+    "error_description": "Could not find value for parameter {entityIds}"
 }
 ```
 
 {% include notitle [error handling](../../_includes/error-info.md) %}
 
-### Possible Error Types
+### Possible Error Codes
 
 #|
-|| **Error** | **Description** ||
-|| `Too many entity ids` | Exceeded the limit of identifiers, maximum 50 ||
-|| `Attach with entityId X not found` | Vote with the specified identifier not found ||
-|| `Attach with entityId X read access denied` | No permission to read the vote with the specified identifier ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Could not find value for parameter {entityIds} | A required parameter is not passed. Its name is given in curly braces ||
+|| `400` | `100` | Invalid value {1} to match with parameter {entityIds}. Should be value of type array. | A number is passed in `entityIds`. Pass an array even for a single ID ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

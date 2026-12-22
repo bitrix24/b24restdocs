@@ -15,6 +15,12 @@ Choose a tool for working with an AI agent:
 
 The method `vote.AttachedVote.vote` allows you to vote in an attached voting.
 
+{% note warning "" %}
+
+If the user has already voted and revoting is not allowed, the new vote is not counted: the method returns the status `200` and an empty `result`. Check that the response contains the `attach` object.
+
+{% endnote %}
+
 ## Method Parameters
 
 There are three options for calling the method.
@@ -531,12 +537,12 @@ HTTP status: **200**
 
 ## Error Handling
 
-HTTP status: **403**
+HTTP status: **400**
 
 ```json
 {
     "error": "403",
-    "error_description": "The poll is inactive."
+    "error_description": "Internal server error."
 }
 ```
 
@@ -545,11 +551,12 @@ HTTP status: **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `400` | Failed to save the voting ||
-|| `ATTACH_NOT_FOUND` | Attached poll not found ||
-|| `0` | No rights to participate in the voting ||
-|| `403` | The poll is inactive ||
+|| **Code** | **Message** | **Description** ||
+|| `100` | Could not find value for parameter {moduleId} | A required parameter is missing or invalid. Pass `attachId`, `signedAttachId`, or the `moduleId` + `entityType` + `entityId` combination ||
+|| `400` | Cannot save poll. | Failed to save the voting ||
+|| `403` | Internal server error. | The poll is stopped. This is not a server failure ||
+|| `ATTACH_NOT_FOUND` | Attach not found | Attached poll not found ||
+|| `0` | Attach read access denied | No rights to participate in the voting ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

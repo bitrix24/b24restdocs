@@ -11,9 +11,15 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`vote`](../scopes/permissions.md)
 >
-> Who can execute the method: any user who participated in the voting
+> Who can execute the method: a user who has access to the chat or post with the poll
 
-The method `vote.AttachedVote.recall` allows a user to withdraw their vote in an active voting session. This method only works with votes where the option Allow Re-voting is enabled.
+The method `vote.AttachedVote.recall` revokes the vote of the current user.
+
+{% note warning "" %}
+
+A vote can be revoked only if the poll is active and allows revoting. Otherwise, the vote remains, and the method returns the status `200` and an empty `result`. Check that the response contains the `attach` object.
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -27,7 +33,7 @@ There are three ways to call the method.
 || **Name**
 `type` | **Description** ||
 || **attachId***
-[`integer`](../data-types.md)| The ID of the attached vote, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
+[`integer`](../data-types.md) | The ID of the attached poll: `attach.ID` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method or the `ID` of an `items` element in the response of the [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) method ||
 |#
 
 ### 2. By the poll element
@@ -39,16 +45,16 @@ There are three ways to call the method.
 `type` | **Description** ||
 || **moduleId***
 [`string`](../data-types.md) | The module ID, possible values:
-- `Im` for a poll in chat,
+- `Im` for a poll in a chat
 - `blog` for a poll in the feed ||
 || **entityType***
-[`string`](../data-types.md) | The object type, possible values:
-- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in chat,
+[`string`](../data-types.md) | The object type, possible values as written in JSON:
+- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in a chat
 - `Bitrix\\Vote\\Attachment\\BlogPostConnector` for a poll in the feed ||
 || **entityId***
 [`integer`](../data-types.md) | The element ID, possible values:
-- `id` of the chat message with the poll, which can be obtained using the method [vote.Integration.Im.send](./vote.integration.im.send.md),
-- `id` of the post with the poll in the feed, which can be obtained using the method [log.blogpost.get](../log/log-blogpost-get.md) ||
+- the ID of the chat message with the poll. For a new poll, this is `messageId` from the response of the [vote.Integration.Im.send](./vote.integration.im.send.md) method. If the poll is already in the chat, find the message using the [im.dialog.messages.get](../chats/messages/im-dialog-messages-get.md) method: a message with a poll has `COMPONENT_ID` in `params` equal to `VoteMessage`
+- the ID of the feed post with the poll: `ID` from the response of the [log.blogpost.get](../log/log-blogpost-get.md) method ||
 |#
 
 ### 3. By the signed ID
@@ -59,7 +65,16 @@ There are three ways to call the method.
 || **Name**
 `type` | **Description** ||
 || **signedAttachId***
-[`string`](../data-types.md) | The signed attachment ID, which can be obtained using the method [vote.AttachedVote.get](./vote.attachedvote.get.md), response parameter `signedAttachId` ||
+[`string`](../data-types.md) | The signed ID of the attachment: `attach.signedAttachId` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method ||
+|#
+
+### Common Optional Parameter
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **actionUuid**
+[`string`](../data-types.md) | Client-side action identifier up to 1,000 characters long. The value is returned to the request initiator in the Pull event about a voting change and can be used to match the event with the request. By default, an empty string ||
 |#
 
 ## Code Examples
@@ -74,7 +89,7 @@ There are three ways to call the method.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":"**put_attach_id**"}' \
+    -d '{"attachId":1}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.recall
     ```
 
@@ -84,7 +99,7 @@ There are three ways to call the method.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":"**put_attach_id**","auth":"**put_access_token_here**"}' \
+    -d '{"attachId":1,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.recall
     ```
 
@@ -100,7 +115,7 @@ There are three ways to call the method.
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type RecallResult = {
-      attach: {
+      attach?: {
         ID: number
         VOTE_ID: number
         COUNTER: number
@@ -124,7 +139,7 @@ There are three ways to call the method.
       const response = await $b24.actions.v2.call.make<RecallResult>({
         method: 'vote.AttachedVote.recall',
         params: {
-          attachId: '**put_attach_id**',
+          attachId: 1,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -134,7 +149,11 @@ There are three ways to call the method.
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Recalled vote attach ID:', result.attach.ID, 'isVoted:', result.attach.isVoted)
+        if (result.attach) {
+          console.info('Recalled vote attach ID:', result.attach.ID, 'isVoted:', result.attach.isVoted)
+        } else {
+          console.warn('The vote was not recalled')
+        }
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -156,7 +175,7 @@ There are three ways to call the method.
           const response = await $b24.actions.v2.call.make({
             method: 'vote.AttachedVote.recall',
             params: {
-              attachId: '**put_attach_id**',
+              attachId: 1,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -168,7 +187,11 @@ There are three ways to call the method.
           }
 
           const result = response.getData().result
-          console.info('Recalled vote attach ID:', result.attach.ID, 'isVoted:', result.attach.isVoted)
+          if (result.attach) {
+            console.info('Recalled vote attach ID:', result.attach.ID, 'isVoted:', result.attach.isVoted)
+          } else {
+            console.warn('The vote was not recalled')
+          }
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -205,14 +228,14 @@ There are three ways to call the method.
 
 - PHP
 
-    ```php  
+    ```php
     try {
         $response = $b24Service
             ->core
             ->call(
                 'vote.AttachedVote.recall',
                 [
-                    'attachId' => '**put_attach_id**'
+                    'attachId' => 1
                 ]
             );
 
@@ -235,7 +258,7 @@ There are three ways to call the method.
     BX24.callMethod(
         "vote.AttachedVote.recall",
         {
-            "attachId": "**put_attach_id**"
+            "attachId": 1
         },
         function(result)
         {
@@ -259,7 +282,7 @@ There are three ways to call the method.
     $result = CRest::call(
         'vote.AttachedVote.recall',
         [
-            'attachId' => '**put_attach_id**'
+            'attachId' => 1
         ]
     );
 
@@ -273,16 +296,17 @@ There are three ways to call the method.
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "vote.AttachedVote.recall", b24.Params{
-    	"attachId": "**put_attach_id**",
+    	"attachId": 1,
     })
     if err != nil {
     	return fmt.Errorf("vote.AttachedVote.recall: %w", err)
     }
 
     // The method wraps the response in an object with the "attach" key.
+    // If the vote is not revoked, this key is missing.
     raw, ok := b24.Unwrap(res.Result, "attach")
     if !ok {
-    	return fmt.Errorf("no attach key in the response")
+    	return fmt.Errorf("the vote is not revoked")
     }
 
     var item struct {
@@ -432,7 +456,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | The root element of the response. Contains the `attach` object with information about the voting, structure described [below](#attach) ||
+[`object`\|`array`](../data-types.md) | The root element of the response. Contains the `attach` object with information about the poll [(detailed description)](#attach). If the user has not voted, the method also returns `attach`. If the vote cannot be revoked, the value is an empty array ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -447,15 +471,23 @@ HTTP status: **200**
 || **VOTE_ID**
 [`integer`](../data-types.md) | The ID of the vote itself ||
 || **COUNTER**
-[`integer`](../data-types.md) | The vote counter ||
+[`integer`](../data-types.md) | The number of users who voted ||
 || **QUESTIONS**
-[`array`](../data-types.md) | An array of the poll questions ||
+[`object`](../data-types.md) | The poll questions. The object key is the question ID, and the value is the question data and the `ANSWERS` object with the answer options. The fields are described in the [vote.AttachedVote.get](./vote.attachedvote.get.md#question) method. When a vote is revoked, the `COUNTER` values of the question and of the option from which the vote was removed are returned as numbers. For the other options, `COUNTER` is returned as a string ||
 || **ANONYMITY**
-[`integer`](../data-types.md) | The level of anonymity of the poll ||
+[`integer`](../data-types.md) | The anonymity of the poll, possible values:
+- `0` — not specified, votes are visible, as with `1`
+- `1` — votes are visible
+- `2` — the poll is anonymous ||
 || **OPTIONS**
-[`integer`](../data-types.md) | Availability of re-voting ||
+[`integer`](../data-types.md) | The poll settings, the sum of the values:
+- `0` — no settings enabled
+- `1` — revoting is allowed
+- `2` — in the interface, only the poll author can see the results
+
+For example, `3` means that both settings are enabled ||
 || **userAnswerMap**
-[`array`](../data-types.md) | Map of the current user's answers ||
+[`array`](../data-types.md) | The answers of the current user. After the vote is revoked, the value is an empty array ||
 || **canEdit**
 [`boolean`](../data-types.md) | Can the current user edit the poll ||
 || **canVote**
@@ -465,11 +497,11 @@ HTTP status: **200**
 || **isVoted**
 [`boolean`](../data-types.md) | Has the current user already voted ||
 || **signedAttachId**
-[`string`](../data-types.md) | The signed ID ||
+[`string`](../data-types.md) | The signed ID of the attachment ||
 || **resultUrl**
-[`string`](../data-types.md) | URL to view the poll results ||
+[`string`](../data-types.md) | The URL to view the poll results, without the domain ||
 || **downloadUrl**
-[`string`](../data-types.md) | URL to download the poll results ||
+[`string`](../data-types.md) | The URL to download the poll results, without the domain ||
 || **entityId**
 [`integer`](../data-types.md) | The ID of the element to which the poll is attached ||
 || **isFinished**
@@ -478,7 +510,7 @@ HTTP status: **200**
 
 ## Error Handling
 
-HTTP status: **4xx** 
+HTTP status: **400**
 
 ```json
 {
@@ -492,9 +524,10 @@ HTTP status: **4xx**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `ATTACH_NOT_FOUND` | Voting not found ||
-|| `ATTACH_READ_ACCESS_DENIED` | No permission to participate in the voting  ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Attach read access denied | The user does not have access to the chat or post with the poll ||
+|| `400` | `ATTACH_NOT_FOUND` | Attach not found | The poll was not found ||
+|| `400` | `100` | Could not find value for parameter {moduleId} | The poll is not specified. Pass `attachId`, `signedAttachId`, or the `moduleId` + `entityType` + `entityId` combination ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

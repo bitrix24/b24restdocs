@@ -11,15 +11,13 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`vote`](../scopes/permissions.md)
 >
-> Who can execute the method: user with read access permission for voting
+> Who can execute the method: a user who has access to the chat or post with the poll. With the `signedAttachId` parameter, access is not required
 
-The method `vote.AttachedVote.download` generates and provides a downloadable report for the vote in the specified format.
+The method `vote.AttachedVote.download` returns a poll report as an `.xls` file.
 
-{% note info "Method Features" %}
+{% note warning "" %}
 
-Attention! This method is an exception to the general rule of working with the REST API. Unlike other methods, it returns not a `JSON` object, but the actual content of the file with HTTP headers that initiate the download in the browser.
-
-Due to this, the standard function `BX24.callMethod()` **cannot** process the response and will throw an error. To work with this method, a direct HTTP request must be made, as shown in the JS code example.
+On success, the method returns the file content, not JSON. The [BX24.callMethod](../../sdk/bx24-js-sdk/how-to-call-rest-methods/bx24-call-method.md) function cannot process such a response. Send a direct HTTP request, as in the examples below.
 
 {% endnote %}
 
@@ -35,7 +33,7 @@ There are three options for calling the method.
 || **Name**
 `type` | **Description** ||
 || **attachId***  
-[`integer`](../data-types.md) | The ID of the attached vote, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
+[`integer`](../data-types.md) | The ID of the attached poll: `attach.ID` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method or the `ID` of an `items` element in the response of the [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) method ||
 |#
 
 ### 2. By the entity with the vote
@@ -47,16 +45,16 @@ There are three options for calling the method.
 `type` | **Description** ||
 || **moduleId***  
 [`string`](../data-types.md) | The module ID, possible values:
-- `Im` for a vote in chat,
-- `blog` for a vote in the feed ||
+- `Im` for a poll in a chat
+- `blog` for a poll in the feed ||
 || **entityType***  
-[`string`](../data-types.md) | The object type, possible values:
-- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a vote in chat,
-- `Bitrix\\Vote\\Attachment\\BlogPostConnector` for a vote in the feed ||
+[`string`](../data-types.md) | The object type, possible values as written in JSON:
+- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in a chat
+- `Bitrix\\Vote\\Attachment\\BlogPostConnector` for a poll in the feed ||
 || **entityId***  
 [`integer`](../data-types.md) | The ID of the entity, possible values:
-- `id` of the chat message with the vote, which can be obtained using the method [vote.Integration.Im.send](./vote.integration.im.send.md),
-- `id` of the post with the vote in the feed, which can be obtained using the method [log.blogpost.get](../log/log-blogpost-get.md) ||
+- the ID of the chat message with the poll. For a new poll, this is `messageId` from the response of the [vote.Integration.Im.send](./vote.integration.im.send.md) method. If the poll is already in the chat, find the message using the [im.dialog.messages.get](../chats/messages/im-dialog-messages-get.md) method: a message with a poll has `COMPONENT_ID` in `params` equal to `VoteMessage`
+- the ID of the feed post with the poll: `ID` from the response of the [log.blogpost.get](../log/log-blogpost-get.md) method ||
 |#
 
 ### 3. By the signed ID
@@ -67,7 +65,9 @@ There are three options for calling the method.
 || **Name**
 `type` | **Description** ||
 || **signedAttachId***  
-[`string`](../data-types.md) | The signed ID of the attachment, which can be obtained using the method [vote.AttachedVote.get](./vote.attachedvote.get.md), response parameter `signedAttachId` ||
+[`string`](../data-types.md) | The signed ID of the attachment: `attach.signedAttachId` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method.
+
+With this ID, even a user without access to the chat or post can download the report. Share it only with those who are allowed to see the poll ||
 |#
 
 ## Code Examples
@@ -81,9 +81,10 @@ There are three options for calling the method.
     ```bash
     curl -X POST \
     -L \
-    -o **put_file_name**.xls \
+    --fail \
+    -o vote_report.xls \
     -H "Content-Type: application/json" \
-    -d '{"attachId":**put_attach_id**}' \
+    -d '{"attachId":1}' \
     "https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.download"
     ```
 
@@ -92,9 +93,10 @@ There are three options for calling the method.
     ```bash
     curl -X POST \
     -L \
-    -o **put_file_name**.xls \
+    --fail \
+    -o vote_report.xls \
     -H "Content-Type: application/json" \
-    -d '{"attachId":**put_attach_id**, "auth": "**put_access_token_here**"}' \
+    -d '{"attachId":1,"auth":"**put_access_token_here**"}' \
     "https://**put_your_bitrix24_address**/rest/vote.AttachedVote.download"
     ```
 
@@ -109,14 +111,12 @@ There are three options for calling the method.
         {
             return;
         }
-    
+
         // 2. Form the URL for the direct request to the REST API
         const restUrl = new URL(`https://${auth.domain}/rest/vote.AttachedVote.download`);
         restUrl.searchParams.append('auth', auth.access_token);
         restUrl.searchParams.append('attachId', attachId);
-    
-        console.log(`Download request: ${restUrl}`);
-    
+
         // 3. Execute the request and process the response as a binary file (blob)
         fetch(restUrl)
             .then(response => {
@@ -140,13 +140,13 @@ There are three options for calling the method.
                 const a = document.createElement('a');
                 a.style.display = 'none';
                 a.href = url;
-                
+
                 // Set the file name that the user will see
-                a.download = `vote_report_${attachId}.${fileType}`;
-                
+                a.download = `vote_report_${attachId}.xls`;
+
                 document.body.appendChild(a);
                 a.click();
-                
+
                 // Clean up temporary data
                 window.URL.revokeObjectURL(url);
                 document.body.removeChild(a);
@@ -156,26 +156,27 @@ There are three options for calling the method.
                 alert(`Failed to download the report: ${error.message}`);
             });
     }
+
+    downloadVoteReportById(1);
     ```
 
 - PHP CRest
 
     ```php
     <?php
-    // This file usually contains constants for connection or autoloader settings
-    require_once('src/crest.php');
+    require_once('crest.php');
 
     /**
-    * Function to download the report using a direct HTTP request,
-    * since the method vote.AttachedVote.download returns not JSON, but the content of the file.
+    * Downloads the report with a direct HTTP request: the method returns the file content, not JSON.
     *
-    * @param array $params - Parameters for the REST method (e.g., ['attachId' => 1])
+    * @param array $params - REST method parameters, for example ['attachId' => 1]
+    * @param string $saveToFile - path where the report must be saved
     */
     function downloadVoteReport(array $params, string $saveToFile): bool
     {
-        // 1. Get authorization settings. 
+        // 1. Get authorization settings.
         // CRest::getAppSettings() will return either data for OAuth or for webhook.
-        // In crest.php, change the access modifier to public for this method
+        // To call this method, make it public in crest.php: replace private with public
         $authData = CRest::getAppSettings();
 
         if (empty($authData)) {
@@ -196,7 +197,6 @@ There are three options for calling the method.
         }
 
         $url .= '?' . http_build_query($queryParams);
-        echo "Request URL: " . $url . "\n";
 
         // 3. Execute the request using cURL
         $curl = curl_init();
@@ -230,7 +230,7 @@ There are three options for calling the method.
             }
             return false;
         }
-        
+
         // If all is well, save the response to a file
         if (file_put_contents($saveToFile, $response)) {
             echo "File successfully saved to: " . $saveToFile . "\n";
@@ -245,8 +245,7 @@ There are three options for calling the method.
     // --- Example usage ---
 
     $attachId = 1;
-    $fileType = 'xls';
-    $fileName = "vote_report_{$attachId}.{$fileType}";
+    $fileName = "vote_report_{$attachId}.xls";
 
     $result = downloadVoteReport(
         [
@@ -266,13 +265,27 @@ There are three options for calling the method.
 
 ## Response Handling
 
-HTTP status: **200 OK**
+HTTP status: **200**
 
-In case of successful execution, the server returns not a JSON object, but the actual content of the file with HTTP headers that initiate the download in the browser `Content-Disposition: attachment`.
+The file name comes in the `Content-Disposition` header. The number in the name is the poll ID, `VOTE_ID`.
+
+```http
+Content-Type: application/vnd.ms-excel
+Content-Disposition: attachment;filename=vote1.xls
+```
+
+The file contains HTML, not an Excel workbook. If you process the report programmatically, parse it as HTML. The file has two tables:
+
+- the first one lists the questions, the answer options, the number of votes, and the names of the voters
+- the second one has a row for each voter: the date, the name, and the selected options. Each question has its own column, and multiple options are listed in one cell, separated by commas
+
+In the report on an anonymous poll, "Anonymous" is shown instead of the names.
 
 ## Error Handling
 
-HTTP status: **4xx**
+HTTP status: **400**
+
+The method returns errors in JSON format. Check the response status before saving the file. Otherwise, the file will contain the error text instead of the report. In the cURL examples, the `--fail` option checks the status: if an error occurs, the file is not created.
 
 ```json
 {
@@ -286,9 +299,10 @@ HTTP status: **4xx**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `ATTACH_NOT_FOUND` | Vote not found ||
-|| `ATTACH_READ_ACCESS_DENIED` | No permission to participate in the vote ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Attach read access denied | The user does not have access to the chat or post with the poll ||
+|| `400` | `ATTACH_NOT_FOUND` | Attach not found | The poll was not found ||
+|| `400` | `100` | Could not find value for parameter {moduleId} | The poll is not specified. Pass `attachId`, `signedAttachId`, or the `moduleId` + `entityType` + `entityId` combination ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`vote`](../scopes/permissions.md)
 >
-> Who can execute the method: user with editing rights for the vote
+> Who can execute the method: for a poll in a chat — the poll author, for a poll in the feed — the post author or an administrator
 
-The method `vote.AttachedVote.stop` halts an active vote, preventing further participation.
+The method `vote.AttachedVote.stop` stops a poll. After that, users cannot vote, change their vote, or revoke it. You can resume the poll using the [vote.AttachedVote.resume](./vote.attachedvote.resume.md) method.
 
 ## Method Parameters
 
@@ -27,7 +27,7 @@ There are three ways to call the method.
 || **Name**
 `type` | **Description** ||
 || **attachId*** 
-[`integer`](../data-types.md)| The ID of the attached vote, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
+[`integer`](../data-types.md) | The ID of the attached poll: `attach.ID` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method or the `ID` of an `items` element in the response of the [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) method ||
 |#
 
 ### 2. By the entity with the poll
@@ -39,16 +39,16 @@ There are three ways to call the method.
 `type` | **Description** ||
 || **moduleId*** 
 [`string`](../data-types.md) | The module ID, possible values:
-- `Im` for a poll in chat,
+- `Im` for a poll in a chat
 - `blog` for a poll in the feed ||
 || **entityType*** 
-[`string`](../data-types.md) | The object type, possible values:
-- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in chat,
+[`string`](../data-types.md) | The object type, possible values as written in JSON:
+- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in a chat
 - `Bitrix\\Vote\\Attachment\\BlogPostConnector` for a poll in the feed ||
 || **entityId*** 
 [`integer`](../data-types.md) | The ID of the entity, possible values:
-- `id` of the chat message with the poll, which can be obtained using the method [vote.Integration.Im.send](./vote.integration.im.send.md),
-- `id` of the post with the poll in the feed, which can be obtained using the method [log.blogpost.get](../log/log-blogpost-get.md) ||
+- the ID of the chat message with the poll. For a new poll, this is `messageId` from the response of the [vote.Integration.Im.send](./vote.integration.im.send.md) method. If the poll is already in the chat, find the message using the [im.dialog.messages.get](../chats/messages/im-dialog-messages-get.md) method: a message with a poll has `COMPONENT_ID` in `params` equal to `VoteMessage`
+- the ID of the feed post with the poll: `ID` from the response of the [log.blogpost.get](../log/log-blogpost-get.md) method ||
 |#
 
 ### 3. By the signed ID
@@ -59,7 +59,16 @@ There are three ways to call the method.
 || **Name**
 `type` | **Description** ||
 || **signedAttachId*** 
-[`string`](../data-types.md) | The signed attachment ID, which can be obtained using the method [vote.AttachedVote.get](./vote.attachedvote.get.md), response parameter `signedAttachId` ||
+[`string`](../data-types.md) | The signed ID of the attachment: `attach.signedAttachId` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method ||
+|#
+
+### Common Optional Parameter
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **actionUuid**
+[`string`](../data-types.md) | Client-side action identifier up to 1,000 characters long. The value is returned to the request initiator in the Pull event about a voting change and can be used to match the event with the request. By default, an empty string ||
 |#
 
 ## Code Examples
@@ -74,7 +83,7 @@ There are three ways to call the method.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**}' \
+    -d '{"attachId":1}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.stop
     ```
 
@@ -84,7 +93,7 @@ There are three ways to call the method.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"auth":"**put_access_token_here**"}' \
+    -d '{"attachId":1,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.stop
     ```
 
@@ -105,7 +114,7 @@ There are three ways to call the method.
       const response = await $b24.actions.v2.call.make<StopVoteResult>({
         method: 'vote.AttachedVote.stop',
         params: {
-          attachId: 123,
+          attachId: 1,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -137,7 +146,7 @@ There are three ways to call the method.
           const response = await $b24.actions.v2.call.make({
             method: 'vote.AttachedVote.stop',
             params: {
-              attachId: 123,
+              attachId: 1,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -167,7 +176,7 @@ There are three ways to call the method.
 
     try:
         bitrix_response = client.vote.attached_vote.stop(
-            attach_id=123,
+            attach_id=1,
         ).response
         result = bitrix_response.result
         print(result)
@@ -186,14 +195,14 @@ There are three ways to call the method.
 
 - PHP
 
-    ```php  
+    ```php
     try {
         $response = $b24Service
             ->core
             ->call(
                 'vote.AttachedVote.stop',
                 [
-                    'attachId' => **put_attach_id**
+                    'attachId' => 1
                 ]
             );
 
@@ -216,7 +225,7 @@ There are three ways to call the method.
     BX24.callMethod(
         "vote.AttachedVote.stop",
         {
-            "attachId": **put_attach_id**
+            "attachId": 1
         },
         function(result)
         {
@@ -240,13 +249,26 @@ There are three ways to call the method.
     $result = CRest::call(
         'vote.AttachedVote.stop',
         [
-            'attachId' => **put_attach_id**
+            'attachId' => 1
         ]
     );
 
     echo '<PRE>';
     print_r($result);
     echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "vote.AttachedVote.stop", b24.Params{
+    	"attachId": 1,
+    })
+    if err != nil {
+    	return fmt.Errorf("vote.AttachedVote.stop: %w", err)
+    }
+    fmt.Printf("%s\n", res.Result)
     ```
 
 {% endlist %}
@@ -259,12 +281,14 @@ HTTP status: **200**
 {
     "result": [],
     "time": {
-        "start": 1712132792.910734,
-        "finish": 1712132793.530359,
-        "duration": 0.6196250915527344,
-        "processing": 0.032338857650756836,
-        "date_start": "2024-04-03T10:26:32+02:00",
-        "date_finish": "2024-04-03T10:26:33+02:00"
+        "start": 1797939209.884966,
+        "finish": 1797939209.963945,
+        "duration": 0.0789790153503418,
+        "processing": 0.07181596755981445,
+        "date_start": "2026-12-22T14:33:29+02:00",
+        "date_finish": "2026-12-22T14:33:29+02:00",
+        "operating_reset_at": 1797939780,
+        "operating": 0
     }
 }
 ```
@@ -275,19 +299,19 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../data-types.md) | An empty array upon successful operation ||
+[`array`](../data-types.md) | An empty array: the poll is stopped. The same response is returned if the poll was stopped earlier ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **4xx** 
+HTTP status: **400**
 
 ```json
 {
-    "error": "ATTACH_NOT_FOUND",
-    "error_description": "Attach not found"
+    "error": "403",
+    "error_description": "Internal server error."
 }
 ```
 
@@ -296,9 +320,11 @@ HTTP status: **4xx**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `ATTACH_NOT_FOUND` | Vote not found ||
-|| `ATTACH_READ_ACCESS_DENIED` | No permission to participate in the vote ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `403` | Internal server error. | The user does not have permission to stop the poll. This is not a server failure ||
+|| `400` | `0` | Attach read access denied | The user does not have access to the chat or post with the poll ||
+|| `400` | `ATTACH_NOT_FOUND` | Attach not found | The poll was not found ||
+|| `400` | `100` | Could not find value for parameter {moduleId} | The poll is not specified. Pass `attachId`, `signedAttachId`, or the `moduleId` + `entityType` + `entityId` combination ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

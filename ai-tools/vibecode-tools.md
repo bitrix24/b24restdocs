@@ -100,11 +100,11 @@ Event delivery works under two conditions. The server is bound to an app authori
 
 [Vibecode AI Models](https://vibecode.bitrix24.com/ai-models) can be connected to apps and bots through an OpenAI-compatible API. This is needed when the app has to analyze text, compose replies, classify requests, or generate summaries.
 
-Bitrix24 models are available right away and require no setup; most of them are free. The main one is `bitrix/bitrixgpt-5.5`: a 262K token context and built-in image processing. Alongside it, there are a version with a reasoning chain, the open GPT-OSS and Gemma models, agent models with a long context, models for audio transcription and image generation, and an embedding model for the vector representation of text through `POST /v1/embeddings`.
+Bitrix24 models are available right away and require no setup. Within the company's monthly AI quota, they are free. Choose a model for the task: BitrixGPT 5.6 Agent 1M — for AI agents, BitrixGPT 5.5 — for chatbots and a high volume of simple requests, BitrixGPT 5.5 Thinking — for tasks that need step-by-step reasoning. There are also models for audio transcription and image generation, and an embedding model for the vector representation of text through `POST /v1/embeddings`.
 
 The current list of models is returned by `GET /v1/models`: every model comes with its context, capabilities, and price. Check it before making a choice — the set of models and their terms change. A deprecated model keeps working until its shutdown date, and the response contains the `Deprecation` header. After shutdown, the request is served by the successor model, if one is assigned — its name comes in the `X-Model-Replacement` header.
 
-Usage of paid models is billed in the internal currency, Vibe credits. Models from third-party providers appear in the `GET /v1/models` response only if credentials for those providers have been configured.
+Requests beyond the AI quota are paid for in Vibe credits, the platform's internal currency, if such spending is allowed. Models that are not included in the quota are paid for in Vibe credits right away. Models from third-party providers appear in the `GET /v1/models` response only if credentials for those providers have been configured.
 
 If a user has a key from OpenAI, Anthropic, Google Gemini, Groq, DeepSeek, or another OpenAI-compatible provider, it can be connected through the BYOK scenario. In that case, the requests go through Vibecode, while the payment stays on the side of the selected provider.
 
@@ -126,7 +126,7 @@ AI search fits scenarios that need external context:
 
 Vibecode provides nine search providers. The built-in one is Bitrix24 AI Search: it composes a response, adds links to the sources, and supports response streaming. You can also connect your own keys for Tavily, Brave Search, Exa, You.com, Linkup, Perplexity Sonar, Jina DeepSearch, or Z.AI. If no provider is specified in the request, search first uses your provider key, then a provider key connected for the entire Bitrix24, and only then the built-in Bitrix24 AI Search.
 
-When you create a key in the dashboard, the `vibe:search` permission is preselected. An AI agent can read the search description in the `GET /v1/me` response and connect search with no manual setup. Requests through Bitrix24 AI Search are paid for in the platform currency, Vibe credits. The platform does not bill searches made with your own provider key — you pay the provider directly.
+When you create a key in the dashboard, the `vibe:search` permission is preselected. An AI agent can read the search description in the `GET /v1/me` response and connect search with no manual setup. Requests through Bitrix24 AI Search first use the company's monthly AI quota. Beyond it, they are paid for in Vibe credits if such spending is allowed. The platform does not bill searches made with your own provider key — you pay the provider directly.
 
 ## File Storage {#storage}
 
@@ -134,7 +134,7 @@ When you create a key in the dashboard, the `vibe:search` permission is preselec
 
 Files up to 10 MB are uploaded directly, and larger ones in parts, up to 5 TB. Every file has a visibility setting: private access through a temporary link that is valid for 10 minutes, or a public permanent address. A public address opens without authorization only if anonymous access is enabled for your Bitrix24. It is disabled by default.
 
-An AI agent can connect the storage with no manual setup: the list of operations comes in the `GET /v1/me` response, and for MCP clients the `vibe_storage_*` tools are available. The storage is paid for as you use it, in the internal currency, Vibe credits — for the storage volume, the outbound traffic, and the write operations.
+An AI agent can connect the storage with no manual setup: the list of operations comes in the `GET /v1/me` response, and for MCP clients the `vibe_storage_*` tools are available. The storage is paid for in Vibe credits as you use it — for the storage volume, the outbound traffic, and the write operations.
 
 ## App Version History {#version-history}
 
@@ -156,7 +156,7 @@ Agents run on Hermes, an open-source AI agent. Hermes works with CRM, tasks, fil
 
 The agent's capabilities depend on the permissions granted: it acts only within the access it is allowed. The agent's actions are retained in the log, so an administrator can check which requests were made.
 
-The agent's own Black Hole server is paid for separately, in the internal currency, Vibe credits. By default, the agent runs on a preemptible server: it is cheaper, but the cloud restarts it roughly once a day. For continuous operation, the always-online mode is enabled at creation time.
+The agent's own Black Hole server is paid for separately, in Vibe credits. By default, the agent runs on a preemptible server: it is cheaper, but the cloud restarts it roughly once a day. For continuous operation, the always-online mode is enabled at creation time.
 
 Hermes can be launched through Vibecode: the platform creates a Black Hole server, connects an AI model, and sets up a bot in chats. The user specifies the agent name and selects the AI model and the data the agent will have access to.
 

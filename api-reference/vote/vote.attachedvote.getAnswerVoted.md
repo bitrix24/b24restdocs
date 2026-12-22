@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`vote`](../scopes/permissions.md)
 >
-> Who can execute the method: user with read access permission for voting
+> Who can execute the method: a user who has access to the chat or post with the poll. With the `signedAttachId` parameter, access is not required
 
-The method `vote.AttachedVote.getAnswerVoted` returns a list of users who voted for the specified answer option.
+The method `vote.AttachedVote.getAnswerVoted` returns a list of users who voted for the specified answer option. In an anonymous poll, the list is empty and `total` is `0`.
 
 ## Method Parameters
 
@@ -27,40 +27,32 @@ There are three ways to call the method.
 || **Name**
 `type` | **Description** ||
 || **attachId***
-[`integer`](../data-types.md) | The ID of the attached vote, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
+[`integer`](../data-types.md) | The ID of the attached poll: `attach.ID` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method or the `ID` of an `items` element in the response of the [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) method ||
 || **answerId***
-[`integer`](../data-types.md) | The ID of the answer, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
-|| **pageNavigation**
-[`object`](../data-types.md) | Pagination parameters, for example { size: 10, page: 1 } ||
-|| **userForMobileFormat**
-[`boolean`](../data-types.md) | User data format for mobile devices. Default value: `false` ||
+[`integer`](../data-types.md) | The answer option ID: a key of the `ANSWERS` object in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) and [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) methods ||
 |#
 
 ### 2. By the poll element
 
-{% include [Note on required parameters](../../_includes/required.md) %} 
+{% include [Note on required parameters](../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **moduleId***
 [`string`](../data-types.md) | The module ID, possible values:
-- `Im` for a poll in chat,
+- `Im` for a poll in a chat
 - `blog` for a poll in the feed ||
 || **entityType***
-[`string`](../data-types.md) | The object type, possible values:
-- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in chat,
+[`string`](../data-types.md) | The object type, possible values as written in JSON:
+- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in a chat
 - `Bitrix\\Vote\\Attachment\\BlogPostConnector` for a poll in the feed ||
 || **entityId***
 [`integer`](../data-types.md) | The ID of the element, possible values:
-- `id` of the chat message with the poll, which can be obtained using the method [vote.Integration.Im.send](./vote.integration.im.send.md),
-- `id` of the post with the poll in the feed, which can be obtained using the method [log.blogpost.get](../log/log-blogpost-get.md) ||
+- the ID of the chat message with the poll. For a new poll, this is `messageId` from the response of the [vote.Integration.Im.send](./vote.integration.im.send.md) method. If the poll is already in the chat, find the message using the [im.dialog.messages.get](../chats/messages/im-dialog-messages-get.md) method: a message with a poll has `COMPONENT_ID` in `params` equal to `VoteMessage`
+- the ID of the feed post with the poll: `ID` from the response of the [log.blogpost.get](../log/log-blogpost-get.md) method ||
 || **answerId***
-[`integer`](../data-types.md) | The ID of the answer, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
-|| **pageNavigation**
-[`object`](../data-types.md) | Pagination parameters, for example { size: 10, page: 1 } ||
-|| **userForMobileFormat**
-[`boolean`](../data-types.md) | User data format for mobile devices. Default value: `false` ||
+[`integer`](../data-types.md) | The answer option ID: a key of the `ANSWERS` object in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) and [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) methods ||
 |#
 
 ### 3. By the signed ID
@@ -71,13 +63,34 @@ There are three ways to call the method.
 || **Name**
 `type` | **Description** ||
 || **signedAttachId***
-[`string`](../data-types.md) | The signed ID of the attachment, which can be obtained using the method [vote.AttachedVote.get](./vote.attachedvote.get.md), response parameter `signedAttachId` ||
+[`string`](../data-types.md) | The signed ID of the attachment: `attach.signedAttachId` in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) method.
+
+With this ID, even a user without access to the chat or post can retrieve the poll data. Share it only with those who are allowed to see the poll ||
 || **answerId***
-[`integer`](../data-types.md) | The ID of the answer, which can be obtained using the methods [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) ||
-|| **pageNavigation**
-[`object`](../data-types.md) | Pagination parameters, for example { size: 10, page: 1 } ||
+[`integer`](../data-types.md) | The answer option ID: a key of the `ANSWERS` object in the response of the [vote.AttachedVote.get](./vote.attachedvote.get.md) and [vote.AttachedVote.getMany](./vote.attachedvote.getMany.md) methods ||
+|#
+
+### Common Optional Parameters
+
+#|
+|| **Name**
+`type` | **Description** ||
 || **userForMobileFormat**
-[`boolean`](../data-types.md) | User data format for mobile devices. Default value: `false` ||
+[`boolean`](../data-types.md) | The format of the voter data, possible values:
+- `false` — the fields `ID`, `NAME`, `IMAGE`, `WORK_POSITION`
+- `true` — the fields for the mobile app, for example `id`, `fullName`, `email`, `workPosition`, `avatarSize100`
+
+By default, `false` ||
+|| **start**
+[`integer`](../data-types.md) | This parameter is used to manage pagination.
+
+The page size is 50 records. To retrieve the second page, pass `50`, the third — `100`, and so on.
+
+The formula for calculating the `start` parameter value:
+
+`start = (N - 1) * 50`, where `N` is the page number
+
+Request the next page only if the response contains `next`. If the requested page does not exist, the method returns the first one ||
 |#
 
 ## Code Examples
@@ -92,7 +105,7 @@ There are three ways to call the method.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"answerId":**put_answer_id**,"pageNavigation":{"pageSize":**put_page_size**,"currentPage":**put_page**},"userForMobileFormat":false}' \
+    -d '{"attachId":1,"answerId":1}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.getAnswerVoted
     ```
 
@@ -102,7 +115,7 @@ There are three ways to call the method.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"answerId":**put_answer_id**,"pageNavigation":{"pageSize":**put_page_size**,"currentPage":**put_page**},"userForMobileFormat":false,"auth":"**put_access_token_here**"}' \
+    -d '{"attachId":1,"answerId":1,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.getAnswerVoted
     ```
 
@@ -121,8 +134,8 @@ There are three ways to call the method.
       items: {
         ID: number
         NAME: string
-        IMAGE: string
-        WORK_POSITION: string
+        IMAGE: string | null
+        WORK_POSITION: string | null
       }[]
     }
 
@@ -132,11 +145,6 @@ There are three ways to call the method.
         params: {
           attachId: 1,
           answerId: 1,
-          pageNavigation: {
-            pageSize: 10,
-            currentPage: 1,
-          },
-          userForMobileFormat: false,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -170,11 +178,6 @@ There are three ways to call the method.
             params: {
               attachId: 1,
               answerId: 1,
-              pageNavigation: {
-                pageSize: 10,
-                currentPage: 1,
-              },
-              userForMobileFormat: false,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -199,18 +202,15 @@ There are three ways to call the method.
 
 - Python
 
+    Example
+
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     try:
         bitrix_response = client.vote.attached_vote.get_answer_voted(
-            answer_id=1,
             attach_id=1,
-            page_navigation={
-                "pageSize": 10,
-                "currentPage": 1,
-            },
-            user_for_mobile_format=False,
+            answer_id=1,
         ).response
         result = bitrix_response.result
         print(result)
@@ -227,22 +227,43 @@ There are three ways to call the method.
         print(f"Unexpected error: {error}")
     ```
 
+    Example `as_list`: retrieving all pages as a single list
+
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+
+    try:
+        bitrix_response = client.vote.attached_vote.get_answer_voted(
+            attach_id=1,
+            answer_id=1,
+        ).as_list().response
+        result = bitrix_response.result
+        for item in result:
+            print(item)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
+
 - PHP
 
-    ```php  
+    ```php
     try {
         $response = $b24Service
             ->core
             ->call(
                 'vote.AttachedVote.getAnswerVoted',
                 [
-                    'attachId' => **put_attach_id**,
-                    'answerId' => **put_answer_id**,
-                    'pageNavigation' => [
-                        'pageSize' => **put_page_size**,
-                        'currentPage' => **put_page**
-                    ],
-                    'userForMobileFormat' => false
+                    'attachId' => 1,
+                    'answerId' => 1
                 ]
             );
 
@@ -265,13 +286,8 @@ There are three ways to call the method.
     BX24.callMethod(
         "vote.AttachedVote.getAnswerVoted",
         {
-            "attachId": **put_attach_id**,
-            "answerId": **put_answer_id**,
-            "pageNavigation": {
-                "pageSize": **put_page_size**,
-                "currentPage": **put_page**
-            },
-            "userForMobileFormat": false
+            "attachId": 1,
+            "answerId": 1
         },
         function(result)
         {
@@ -295,19 +311,31 @@ There are three ways to call the method.
     $result = CRest::call(
         'vote.AttachedVote.getAnswerVoted',
         [
-            'attachId' => **put_attach_id**,
-            'answerId' => **put_answer_id**,
-            'pageNavigation' => [
-                'pageSize' => **put_page_size**,
-                'currentPage' => **put_page**
-            ],
-            'userForMobileFormat' => false
+            'attachId' => 1,
+            'answerId' => 1
         ]
     );
 
     echo '<PRE>';
     print_r($result);
     echo '</PRE>';
+    ```
+
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "vote.AttachedVote.getAnswerVoted", b24.Params{
+    	"attachId": 1,
+    	"answerId": 1,
+    }, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("vote.AttachedVote.getAnswerVoted: %w", err)
+    }
+
+    // The response arrives as json.RawMessage — unmarshal it
+    // into a struct matching the response shape shown below on this page.
+    fmt.Printf("%s\n", res.Result)
     ```
 
 {% endlist %}
@@ -348,14 +376,18 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | The root element of the response. Contains an array of data about the users who voted, the structure is described [below](#result) ||
+[`object`](../data-types.md) | The root element of the response ||
+|| **items**
+[`object[]`](../data-types.md) | An array of users who voted, contained in `result`. The fields returned when `userForMobileFormat` = `false` are described in the table below [(detailed description)](#items) ||
 || **total**
-[`integer`](../data-types.md) | The total number of users who voted for this answer ||
+[`integer`](../data-types.md) | The total number of users who voted for the answer option ||
+|| **next**
+[`integer`](../data-types.md) | The `start` value for the next page. Not returned on the last page ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
-#### Response Element result {#result}
+#### Element of the items Array {#items}
 
 #|
 || **Name**
@@ -363,16 +395,16 @@ HTTP status: **200**
 || **ID**
 [`integer`](../data-types.md) | The user ID ||
 || **NAME**
-[`string`](../data-types.md) | The user's name ||
+[`string`](../data-types.md) | The user's name in the format specified in the Bitrix24 settings. If both the first and last names are empty, the value is the user's login ||
 || **IMAGE**
-[`string`](../data-types.md) | The link to the user's image ||
+[`string`](../data-types.md) \| `null` | A link to the user image. If there is no image, the value is `null` ||
 || **WORK_POSITION**
-[`string`](../data-types.md) | The user's position ||
+[`string`](../data-types.md) \| `null` | The user's job title. If it is not specified, the value is `null` or an empty string ||
 |#
 
 ## Error Handling
 
-HTTP status: **4xx** (for example, 401, 403)
+HTTP status: **400**
 
 ```json
 {
@@ -386,9 +418,12 @@ HTTP status: **4xx** (for example, 401, 403)
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `ATTACH_NOT_FOUND` | Vote not found ||
-|| `ATTACH_READ_ACCESS_DENIED` | No permission to participate in the vote ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `403` | Internal server error. | The poll has no answer option `answerId`. This is not a server failure ||
+|| `400` | `0` | Attach read access denied | The user does not have access to the chat or post with the poll ||
+|| `400` | `ATTACH_NOT_FOUND` | Attach not found | The poll was not found ||
+|| `400` | `100` | Could not find value for parameter {moduleId} | The poll is not specified. Pass `attachId`, `signedAttachId`, or the `moduleId` + `entityType` + `entityId` combination ||
+|| `400` | `100` | Could not find value for parameter {answerId} | The required parameter `answerId` is not passed ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

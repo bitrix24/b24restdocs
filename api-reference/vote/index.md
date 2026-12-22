@@ -17,7 +17,7 @@ In the news feed and messenger, you can conduct employee polls and organize vote
 
 ## How to Get Started
 
-1. Create a poll. In a messenger chat, a poll is created by the [vote.Integration.Im.send](./vote.integration.im.send.md) method. A poll in the news feed is created only in the Bitrix24 interface — through the REST API, you can manage an already created poll.
+1. Create a poll. In a messenger chat, a poll is created by the [vote.Integration.Im.send](./vote.integration.im.send.md) method. A poll in the news feed is created by the [log.blogpost.add](../log/log-blogpost-add.md) method together with the post.
 2. Retrieve the poll identifier. The [vote.Integration.Im.send](./vote.integration.im.send.md) method returns the message identifier `messageId` and the voting identifier `voteId`. For a poll in the news feed, retrieve the post `ID` using the [log.blogpost.get](../log/log-blogpost-get.md) method.
 3. Work with the voting using the `vote.AttachedVote.*` methods. Each of them accepts the poll in one of three ways: by the attachment identifier `attachId`, by the combination `moduleId` + `entityType` + `entityId`, or by the signed identifier `signedAttachId`.
 4. Retrieve the results using the [vote.AttachedVote.get](./vote.attachedvote.get.md) or [vote.AttachedVote.getWithVoted](./vote.attachedvote.getWithVoted.md) method, and the full report — using the [vote.AttachedVote.download](./vote.attachedvote.download.md) method.
@@ -75,7 +75,7 @@ These methods will delete the post or message containing the poll and its result
 || `100` | No valid poll identification method was passed | Pass one of these options: `attachId`, `signedAttachId`, or the complete `moduleId` + `entityType` + `entityId` set ||
 || `ATTACH_NOT_FOUND` | The poll was not found, including because of an invalid `moduleId` + `entityType` + `entityId` set | Check the module, object type, and message or post identifier ||
 || `0` — `Attach read access denied` | The user does not have permission to read or participate in the poll | Run the request as a user who has access to the post or chat containing the poll ||
-|| `403` — `The poll is inactive.` | [vote.AttachedVote.vote](./vote.attachedvote.vote.md) was called for a stopped poll | Resume the poll using [vote.AttachedVote.resume](./vote.attachedvote.resume.md) or do not submit new votes ||
+|| `403` — `Internal server error.` | [vote.AttachedVote.vote](./vote.attachedvote.vote.md) was called for a stopped poll. This is not a server failure | Resume the poll using [vote.AttachedVote.resume](./vote.attachedvote.resume.md) or do not submit new votes ||
 || JSON decoding error on the client | The [vote.AttachedVote.download](./vote.attachedvote.download.md) response is processed as a regular method response | Make a direct HTTP request via webhook or OAuth and save the response as a binary file ||
 |#
 

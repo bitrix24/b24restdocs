@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`vote`](../scopes/permissions.md)
 >
-> Who can execute the method: user with read access permission for voting
+> Who can execute the method: a user who has access to the chat or post with the poll. With the `signedAttachId` parameter, access is not required
 
-The method `vote.AttachedVote.get` returns data of the attached vote.
+The method `vote.AttachedVote.get` returns the data of a poll attached to a chat message or a feed post: the questions, the answer options, the number of votes, and the answers of the current user.
 
 ## Method Parameters
 
@@ -27,7 +27,9 @@ There are three options for calling the method.
 || **Name**
 `type` | **Description** ||
 || **attachId***
-[`integer`](../data-types.md) | ID of the attached vote, can be equal to `voteId` from the results of [vote.Integration.Im.send](./vote.integration.im.send.md) ||
+[`integer`](../data-types.md) | The ID of the attached poll. To retrieve it:
+- for a poll in a chat, call this method using the second option, through the item that contains the poll, and take `attach.ID` from the response
+- for a poll in the feed, call the [log.blogpost.get](../log/log-blogpost-get.md) method and take `VALUE` from the `UF_BLOG_POST_VOTE` field ||
 |#
 
 ### 2. By Poll Element
@@ -39,16 +41,16 @@ There are three options for calling the method.
 `type` | **Description** ||
 || **moduleId***
 [`string`](../data-types.md) | Module ID, possible values:
-- `Im` for a poll in chat,
+- `Im` for a poll in a chat
 - `blog` for a poll in the feed ||
 || **entityType***
-[`string`](../data-types.md) | Object type, possible values:
-- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in chat,
+[`string`](../data-types.md) | The object type, possible values as written in JSON:
+- `Bitrix\\Vote\\Attachment\\ImMessageConnector` for a poll in a chat
 - `Bitrix\\Vote\\Attachment\\BlogPostConnector` for a poll in the feed ||
 || **entityId***
 [`integer`](../data-types.md) | Element ID, possible values:
-- `id` of the chat message with the poll, can be obtained using the method [vote.Integration.Im.send](./vote.integration.im.send.md),
-- `id` of the post with the poll in the feed, can be obtained using the method [log.blogpost.get](../log/log-blogpost-get.md) ||
+- the ID of the chat message with the poll. For a new poll, this is `messageId` from the response of the [vote.Integration.Im.send](./vote.integration.im.send.md) method. If the poll is already in the chat, find the message using the [im.dialog.messages.get](../chats/messages/im-dialog-messages-get.md) method: a message with a poll has `COMPONENT_ID` in `params` equal to `VoteMessage`
+- the ID of the feed post with the poll: `ID` from the response of the [log.blogpost.get](../log/log-blogpost-get.md) method ||
 |#
 
 ### 3. By Signed ID
@@ -59,14 +61,16 @@ There are three options for calling the method.
 || **Name**
 `type` | **Description** ||
 || **signedAttachId***
-[`string`](../data-types.md) | Signed attachment ID, can be obtained using the method [vote.AttachedVote.get](./vote.attachedvote.get.md), response parameter `signedAttachId` ||
+[`string`](../data-types.md) | The signed ID of the attachment. This same method returns it in `attach.signedAttachId`.
+
+With this ID, even a user without access to the chat or post can retrieve the poll data. Share it only with those who are allowed to see the poll ||
 |#
 
 ## Code Examples
 
 {% include [Note on examples](../../_includes/examples.md) %}
 
-Example call by the ID of the attached poll.
+Example of a call by attached poll ID.
 
 {% list tabs %}
 
@@ -76,7 +80,7 @@ Example call by the ID of the attached poll.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**}' \
+    -d '{"attachId":1}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.get
     ```
 
@@ -86,7 +90,7 @@ Example call by the ID of the attached poll.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"auth":"**put_access_token_here**"}' \
+    -d '{"attachId":1,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.get
     ```
 
@@ -109,7 +113,7 @@ Example call by the ID of the attached poll.
         QUESTIONS: Record<string, unknown>
         ANONYMITY: number
         OPTIONS: number
-        userAnswerMap: Record<string, unknown>
+        userAnswerMap: Record<string, unknown> | []
         canEdit: boolean
         canVote: boolean
         canRevote: boolean
@@ -207,14 +211,14 @@ Example call by the ID of the attached poll.
 
 - PHP
 
-    ```php  
+    ```php
     try {
         $response = $b24Service
             ->core
             ->call(
                 'vote.AttachedVote.get',
                 [
-                    'attachId' => **put_attach_id**
+                    'attachId' => 1
                 ]
             );
 
@@ -237,7 +241,7 @@ Example call by the ID of the attached poll.
     BX24.callMethod(
         "vote.AttachedVote.get",
         {
-            "attachId": **put_attach_id**
+            "attachId": 1
         },
         function(result)
         {
@@ -261,7 +265,7 @@ Example call by the ID of the attached poll.
     $result = CRest::call(
         'vote.AttachedVote.get',
         [
-            'attachId' => **put_attach_id**
+            'attachId' => 1
         ]
     );
 
@@ -270,9 +274,25 @@ Example call by the ID of the attached poll.
     echo '</PRE>';
     ```
 
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "vote.AttachedVote.get", b24.Params{
+    	"attachId": 1,
+    }, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("vote.AttachedVote.get: %w", err)
+    }
+
+    // The response arrives as json.RawMessage — unmarshal it
+    // into a struct matching the response shape shown below on this page.
+    fmt.Printf("%s\n", res.Result)
+    ```
+
 {% endlist %}
 
-Example call by the element associated with the poll.
+Example of a call through the item that contains the poll.
 
 {% list tabs %}
 
@@ -282,7 +302,7 @@ Example call by the element associated with the poll.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"moduleId":"im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityId":32221}' \
+    -d '{"moduleId":"Im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityId":13}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.get
     ```
 
@@ -292,7 +312,7 @@ Example call by the element associated with the poll.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"moduleId":"im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityId":32221,"auth":"**put_access_token_here**"}' \
+    -d '{"moduleId":"Im","entityType":"Bitrix\\Vote\\Attachment\\ImMessageConnector","entityId":13,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.get
     ```
 
@@ -315,7 +335,7 @@ Example call by the element associated with the poll.
         QUESTIONS: Record<string, unknown>
         ANONYMITY: number
         OPTIONS: number
-        userAnswerMap: Record<string, unknown>
+        userAnswerMap: Record<string, unknown> | []
         canEdit: boolean
         canVote: boolean
         canRevote: boolean
@@ -332,9 +352,9 @@ Example call by the element associated with the poll.
       const response = await $b24.actions.v2.call.make<AttachedVoteGetResult>({
         method: 'vote.AttachedVote.get',
         params: {
-          moduleId: 'im',
+          moduleId: 'Im',
           entityType: 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-          entityId: 32221,
+          entityId: 13,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -366,9 +386,9 @@ Example call by the element associated with the poll.
           const response = await $b24.actions.v2.call.make({
             method: 'vote.AttachedVote.get',
             params: {
-              moduleId: 'im',
+              moduleId: 'Im',
               entityType: 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-              entityId: 32221,
+              entityId: 13,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -400,7 +420,7 @@ Example call by the element associated with the poll.
         bitrix_response = client.vote.attached_vote.get(
             module_id="Im",
             entity_type="Bitrix\\Vote\\Attachment\\ImMessageConnector",
-            entity_id=32221,
+            entity_id=13,
         ).response
         result = bitrix_response.result
         print(result)
@@ -419,16 +439,16 @@ Example call by the element associated with the poll.
 
 - PHP
 
-    ```php  
+    ```php
     try {
         $response = $b24Service
             ->core
             ->call(
                 'vote.AttachedVote.get',
                 [
-                    'moduleId' => 'im',
+                    'moduleId' => 'Im',
                     'entityType' => 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-                    'entityId' => 32221
+                    'entityId' => 13
                 ]
             );
 
@@ -451,9 +471,9 @@ Example call by the element associated with the poll.
     BX24.callMethod(
         "vote.AttachedVote.get",
         {
-            "moduleId": "im",
+            "moduleId": "Im",
             "entityType": "Bitrix\\Vote\\Attachment\\ImMessageConnector",
-            "entityId": 32221
+            "entityId": 13
         },
         function(result)
         {
@@ -477,9 +497,9 @@ Example call by the element associated with the poll.
     $result = CRest::call(
         'vote.AttachedVote.get',
         [
-            'moduleId' => 'im',
+            'moduleId' => 'Im',
             'entityType' => 'Bitrix\\Vote\\Attachment\\ImMessageConnector',
-            'entityId' => 32221
+            'entityId' => 13
         ]
     );
 
@@ -493,9 +513,9 @@ Example call by the element associated with the poll.
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "vote.AttachedVote.get", b24.Params{
-    	"moduleId":   "im",
+    	"moduleId":   "Im",
     	"entityType": "Bitrix\\Vote\\Attachment\\ImMessageConnector",
-    	"entityId":   32221,
+    	"entityId":   13,
     }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("vote.AttachedVote.get: %w", err)
@@ -514,119 +534,131 @@ HTTP Status: **200**
 
 ```json
 {
-  "attach": {
-    "ID": 1,
-    "VOTE_ID": 1,
-    "COUNTER": 1,
-    "QUESTIONS": {
-      "1": {
-        "ID": "1",
-        "ACTIVE": "Y",
-        "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
-        "VOTE_ID": "1",
-        "C_SORT": "10",
-        "COUNTER": "1",
-        "QUESTION": "How are you?",
-        "QUESTION_TYPE": "text",
-        "IMAGE_ID": null,
-        "DIAGRAM": "Y",
-        "DIAGRAM_TYPE": "histogram",
-        "REQUIRED": "N",
-        "FIELD_TYPE": "0",
-        "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
-        "IMAGE": null,
-        "ANSWERS": {
-          "1": {
-            "ID": "1",
-            "ACTIVE": "Y",
-            "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
-            "QUESTION_ID": "1",
-            "C_SORT": "10",
-            "IMAGE_ID": null,
-            "MESSAGE": "Great!",
-            "MESSAGE_TYPE": "text",
-            "COUNTER": "1",
-            "FIELD_TYPE": "0",
-            "FIELD_WIDTH": "0",
-            "FIELD_HEIGHT": "0",
-            "FIELD_PARAM": null,
-            "COLOR": "",
-            "REACTION": "",
-            "~FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
-            "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
-            "MESSAGE_FIELD_NAME": "bx_vote_event[1][MESSAGE][1][1]",
-            "~PERCENT": 100,
-            "PERCENT": 100
-          },
-          "3": {
-            "ID": "3",
-            "ACTIVE": "Y",
-            "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
-            "QUESTION_ID": "1",
-            "C_SORT": "20",
-            "IMAGE_ID": null,
-            "MESSAGE": "Best of all!",
-            "MESSAGE_TYPE": "text",
-            "COUNTER": "0",
-            "FIELD_TYPE": "0",
-            "FIELD_WIDTH": "0",
-            "FIELD_HEIGHT": "0",
-            "FIELD_PARAM": null,
-            "COLOR": "",
-            "REACTION": "",
-            "~FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
-            "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
-            "MESSAGE_FIELD_NAME": "bx_vote_event[1][MESSAGE][1][3]",
-            "~PERCENT": 0,
-            "PERCENT": 0
-          },
-          "5": {
-            "ID": "5",
-            "ACTIVE": "Y",
-            "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
-            "QUESTION_ID": "1",
-            "C_SORT": "30",
-            "IMAGE_ID": null,
-            "MESSAGE": "What's up??",
-            "MESSAGE_TYPE": "text",
-            "COUNTER": "0",
-            "FIELD_TYPE": "0",
-            "FIELD_WIDTH": "0",
-            "FIELD_HEIGHT": "0",
-            "FIELD_PARAM": null,
-            "COLOR": "",
-            "REACTION": "",
-            "~FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
-            "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
-            "MESSAGE_FIELD_NAME": "bx_vote_event[1][MESSAGE][1][5]",
-            "~PERCENT": 0,
-            "PERCENT": 0
+  "result": {
+    "attach": {
+      "ID": 1,
+      "VOTE_ID": 1,
+      "COUNTER": 1,
+      "QUESTIONS": {
+        "1": {
+          "ID": "1",
+          "ACTIVE": "Y",
+          "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
+          "VOTE_ID": "1",
+          "C_SORT": "10",
+          "COUNTER": "1",
+          "QUESTION": "How are you?",
+          "QUESTION_TYPE": "text",
+          "IMAGE_ID": null,
+          "DIAGRAM": "Y",
+          "DIAGRAM_TYPE": "histogram",
+          "REQUIRED": "N",
+          "FIELD_TYPE": "0",
+          "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
+          "IMAGE": null,
+          "ANSWERS": {
+            "1": {
+              "ID": "1",
+              "ACTIVE": "Y",
+              "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
+              "QUESTION_ID": "1",
+              "C_SORT": "10",
+              "IMAGE_ID": null,
+              "MESSAGE": "Great!",
+              "MESSAGE_TYPE": "text",
+              "COUNTER": "1",
+              "FIELD_TYPE": "0",
+              "FIELD_WIDTH": "0",
+              "FIELD_HEIGHT": "0",
+              "FIELD_PARAM": null,
+              "COLOR": "",
+              "REACTION": "",
+              "~FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
+              "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
+              "MESSAGE_FIELD_NAME": "bx_vote_event[1][MESSAGE][1][1]",
+              "~PERCENT": 100,
+              "PERCENT": 100
+            },
+            "3": {
+              "ID": "3",
+              "ACTIVE": "Y",
+              "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
+              "QUESTION_ID": "1",
+              "C_SORT": "20",
+              "IMAGE_ID": null,
+              "MESSAGE": "Best of all!",
+              "MESSAGE_TYPE": "text",
+              "COUNTER": "0",
+              "FIELD_TYPE": "0",
+              "FIELD_WIDTH": "0",
+              "FIELD_HEIGHT": "0",
+              "FIELD_PARAM": null,
+              "COLOR": "",
+              "REACTION": "",
+              "~FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
+              "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
+              "MESSAGE_FIELD_NAME": "bx_vote_event[1][MESSAGE][1][3]",
+              "~PERCENT": 0,
+              "PERCENT": 0
+            },
+            "5": {
+              "ID": "5",
+              "ACTIVE": "Y",
+              "TIMESTAMP_X": "2025-08-05T09:08:31+02:00",
+              "QUESTION_ID": "1",
+              "C_SORT": "30",
+              "IMAGE_ID": null,
+              "MESSAGE": "What's up??",
+              "MESSAGE_TYPE": "text",
+              "COUNTER": "0",
+              "FIELD_TYPE": "0",
+              "FIELD_WIDTH": "0",
+              "FIELD_HEIGHT": "0",
+              "FIELD_PARAM": null,
+              "COLOR": "",
+              "REACTION": "",
+              "~FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
+              "FIELD_NAME": "bx_vote_event[1][BALLOT][1]",
+              "MESSAGE_FIELD_NAME": "bx_vote_event[1][MESSAGE][1][5]",
+              "~PERCENT": 0,
+              "PERCENT": 0
+            }
           }
         }
-      }
-    },
-    "ANONYMITY": 1,
-    "OPTIONS": 1,
-    "userAnswerMap": {
-      "1": {
+      },
+      "ANONYMITY": 1,
+      "OPTIONS": 1,
+      "userAnswerMap": {
         "1": {
-          "EVENT_ID": "1",
-          "EVENT_QUESTION_ID": "1",
-          "ANSWER_ID": "1",
-          "ID": "1",
-          "MESSAGE": ""
+          "1": {
+            "EVENT_ID": "1",
+            "EVENT_QUESTION_ID": "1",
+            "ANSWER_ID": "1",
+            "ID": "1",
+            "MESSAGE": ""
+          }
         }
-      }
-    },
-    "canEdit": true,
-    "canVote": false,
-    "canRevote": true,
-    "isVoted": true,
-    "signedAttachId": "1.52280488561bf567f33cf03b5ce353e154a9c3552b51b2ffb67be3bb7f26f986",
-    "resultUrl": "/vote-result/me7hn922bm011mbf",
-    "downloadUrl": "/bitrix/services/main/ajax.php?action=vote.AttachedVote.download&SITE_ID=s1&signedAttachId=1.52280488561bf567f33cf03b5ce353e154a9c3552b51b2ffb67be3bb7f26f986",
-    "entityId": 13,
-    "isFinished": false
+      },
+      "canEdit": true,
+      "canVote": false,
+      "canRevote": true,
+      "isVoted": true,
+      "signedAttachId": "1.52280488561bf567f33cf03b5ce353e154a9c3552b51b2ffb67be3bb7f26f986",
+      "resultUrl": "/vote-result/me7hn922bm011mbf",
+      "downloadUrl": "/bitrix/services/main/ajax.php?action=vote.AttachedVote.download&SITE_ID=s1&signedAttachId=1.52280488561bf567f33cf03b5ce353e154a9c3552b51b2ffb67be3bb7f26f986",
+      "entityId": 13,
+      "isFinished": false
+    }
+  },
+  "time": {
+    "start": 1754402559.791454,
+    "finish": 1754402559.82089,
+    "duration": 0.02943587303161621,
+    "processing": 0.017578840255737305,
+    "date_start": "2025-08-05T17:02:39+02:00",
+    "date_finish": "2025-08-05T17:02:39+02:00",
+    "operating_reset_at": 1754403159,
+    "operating": 0
   }
 }
 ```
@@ -637,7 +669,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../data-types.md) | Root element of the response. Contains the `attach` object with information about the attached vote, structure described [below](#attach) ||
+[`object`](../data-types.md) | The root element of the response. Contains the `attach` object with information about the attached poll [(detailed description)](#attach) ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -648,19 +680,27 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../data-types.md) | ID of the attached vote ||
+[`integer`](../data-types.md) | The ID of the attached poll. Pass it in the `attachId` parameter ||
 || **VOTE_ID**
-[`integer`](../data-types.md) | ID of the vote itself ||
+[`integer`](../data-types.md) | The ID of the poll itself. It cannot be used as `attachId` ||
 || **COUNTER**
-[`integer`](../data-types.md) | Vote counter ||
+[`integer`](../data-types.md) | The number of users who voted ||
 || **QUESTIONS**
-[`array`](../data-types.md) | Array of poll questions ||
+[`object`](../data-types.md) | The poll questions. The object key is the question ID, and the value is the question data [(detailed description)](#question) ||
 || **ANONYMITY**
-[`integer`](../data-types.md) | Level of poll anonymity ||
+[`integer`](../data-types.md) | The anonymity of the poll, possible values:
+- `0` — not specified, votes are visible, as with `1`
+- `1` — votes are visible
+- `2` — the poll is anonymous ||
 || **OPTIONS**
-[`integer`](../data-types.md) | Availability of revoting ||
+[`integer`](../data-types.md) | The poll settings, the sum of the values:
+- `0` — no settings enabled
+- `1` — revoting is allowed
+- `2` — in the interface, only the poll author can see the results
+
+For example, `3` means that both settings are enabled ||
 || **userAnswerMap**
-[`array`](../data-types.md) | Map of current user's answers ||
+[`object`\|`array`](../data-types.md) | The answers of the current user. The first-level key is the question ID, the second-level key is the answer option ID, and the value is the answer data [(detailed description)](#user-answer). If the user has not voted, the value is an empty array ||
 || **canEdit**
 [`boolean`](../data-types.md) | Can the current user edit the poll ||
 || **canVote**
@@ -670,20 +710,125 @@ HTTP Status: **200**
 || **isVoted**
 [`boolean`](../data-types.md) | Has the current user already voted ||
 || **signedAttachId**
-[`string`](../data-types.md) | Signed ID ||
+[`string`](../data-types.md) | The signed ID of the attachment ||
 || **resultUrl**
-[`string`](../data-types.md) | URL to view poll results ||
+[`string`](../data-types.md) | The URL to view the poll results, without the domain ||
 || **downloadUrl**
-[`string`](../data-types.md) | URL to download poll results ||
+[`string`](../data-types.md) | The URL to download the poll results, without the domain ||
 || **entityId**
 [`integer`](../data-types.md) | ID of the element to which the poll is attached ||
 || **isFinished**
 [`boolean`](../data-types.md) | Is the poll finished ||
 |#
 
+#### Question Object {#question}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID**
+[`string`](../data-types.md) | The question ID ||
+|| **ACTIVE**
+[`string`](../data-types.md) | Whether the question is active: `Y` or `N` ||
+|| **TIMESTAMP_X**
+[`datetime`](../data-types.md) | The date the question was modified ||
+|| **VOTE_ID**
+[`string`](../data-types.md) | The poll ID ||
+|| **C_SORT**
+[`string`](../data-types.md) | The sort order ||
+|| **COUNTER**
+[`string`](../data-types.md) | The number of users who answered the question ||
+|| **QUESTION**
+[`string`](../data-types.md) | The question text ||
+|| **QUESTION_TYPE**
+[`string`](../data-types.md) | The text format: `text` or `html` ||
+|| **IMAGE_ID**
+[`string`](../data-types.md) \| `null` | The ID of the question image. If there is no image, the value is `null` ||
+|| **DIAGRAM**
+[`string`](../data-types.md) | Whether to show the question in the results chart: `Y` or `N` ||
+|| **DIAGRAM_TYPE**
+[`string`](../data-types.md) | The chart type: `histogram` — histogram, `circle` — pie chart ||
+|| **REQUIRED**
+[`string`](../data-types.md) | Whether an answer to the question is required: `Y` or `N` ||
+|| **FIELD_TYPE**
+[`string`](../data-types.md) | The selection type, possible values:
+- `0` — a single option
+- `1` — multiple options
+- `2` — a single option from a drop-down list
+- `3` — multiple options from a list
+- `99999` — the type is specified separately for each option, in its `FIELD_TYPE` field ||
+|| **FIELD_NAME**
+[`string`](../data-types.md) | The name of the question field in the poll web form ||
+|| **IMAGE**
+[`object`](../data-types.md) \| `null` | The data of the question image. If there is no image, the value is `null` ||
+|| **ANSWERS**
+[`object`](../data-types.md) | The answer options. The object key is the option ID, and the value is its data [(detailed description)](#answer) ||
+|#
+
+#### Answer Option Object {#answer}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **ID**
+[`string`](../data-types.md) | The answer option ID ||
+|| **ACTIVE**
+[`string`](../data-types.md) | Whether the option is active: `Y` or `N` ||
+|| **TIMESTAMP_X**
+[`datetime`](../data-types.md) | The date the option was modified ||
+|| **QUESTION_ID**
+[`string`](../data-types.md) | The question ID ||
+|| **C_SORT**
+[`string`](../data-types.md) | The sort order ||
+|| **IMAGE_ID**
+[`string`](../data-types.md) \| `null` | The ID of the option image. If there is no image, the value is `null` ||
+|| **MESSAGE**
+[`string`](../data-types.md) | The option text ||
+|| **MESSAGE_TYPE**
+[`string`](../data-types.md) | The text format: `text` or `html` ||
+|| **COUNTER**
+[`string`](../data-types.md) | The number of users who selected the option ||
+|| **FIELD_TYPE**
+[`string`](../data-types.md) | The field type of the option, possible values:
+- `0`, `1`, `2`, `3` — the same types as for the question
+- `4` — a single-line text field
+- `5` — a multi-line text field ||
+|| **FIELD_WIDTH**, **FIELD_HEIGHT**
+[`string`](../data-types.md) | The width and height of the option field in the poll web form ||
+|| **FIELD_PARAM**
+[`string`](../data-types.md) \| `null` | The attributes of the option field in the poll web form. If not specified, the value is `null` ||
+|| **COLOR**
+[`string`](../data-types.md) | The color of the option in the chart ||
+|| **REACTION**
+[`string`](../data-types.md) | The reaction associated with the option ||
+|| **~FIELD_NAME**, **FIELD_NAME**, **MESSAGE_FIELD_NAME**
+[`string`](../data-types.md) | The names of the option fields in the poll web form ||
+|| **~PERCENT**
+[`double`](../data-types.md) | The percentage of respondents to the question who selected this option. Not rounded ||
+|| **PERCENT**
+[`double`](../data-types.md) | The `~PERCENT` value rounded to two decimal places ||
+|#
+
+#### User Answer Object {#user-answer}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **EVENT_ID**
+[`string`](../data-types.md) | The ID of the selected option record, the same as `ID` ||
+|| **EVENT_QUESTION_ID**
+[`string`](../data-types.md) | The ID of the question answer record ||
+|| **ANSWER_ID**
+[`string`](../data-types.md) | The ID of the selected answer option ||
+|| **ID**
+[`string`](../data-types.md) | The ID of the selected option record ||
+|| **MESSAGE**
+[`string`](../data-types.md) | The text entered by the user. If a predefined option was selected, the value is an empty string ||
+|#
+
 ## Error Handling
 
-HTTP Status: **400** 
+HTTP status: **400**
 
 ```json
 {
@@ -697,9 +842,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `ATTACH_NOT_FOUND` | Vote not found ||
-|| `ATTACH_READ_ACCESS_DENIED` | No permission to participate in the vote ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Attach read access denied | The user does not have access to the chat or post with the poll ||
+|| `400` | `ATTACH_NOT_FOUND` | Attach not found | The poll was not found ||
+|| `400` | `100` | Could not find value for parameter {moduleId} | The poll is not specified. Pass `attachId`, `signedAttachId`, or the `moduleId` + `entityType` + `entityId` combination ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}
