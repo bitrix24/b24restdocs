@@ -1,4 +1,4 @@
-# Get a List of Available Data Types for task.item.userfield.gettypes
+# Get List of Available Data Types task.item.userfield.gettypes
 
 {% note tip "" %}
 
@@ -15,17 +15,17 @@ Choose a tool for working with an AI agent:
 
 The method `task.item.userfield.gettypes` retrieves the available types of custom fields.
 
-Only the following types are supported for tasks:
+The task card displays only fields of the following types:
 - `string` — string
 - `double` — number
 - `datetime` — date and time
 - `boolean` — yes/no
 
-{% note warning " " %}
+The method returns more types, and [task.item.userfield.add](./task-item-user-field-add.md) creates a field of any of them, but such a field is not displayed in the task card.
 
-The method returns more types in the response, but only `string`, `double`, `datetime`, and `boolean` are supported in task custom fields.
+The set of types in the response depends on the modules installed on the Bitrix24 account: the example below contains 16 types, and the list may differ on another account.
 
-{% endnote %}
+When called from an app with OAuth authorization, the response also includes the types that this app registered using the [userfieldtype.add](../../widgets/user-field/userfieldtype-add.md) method.
 
 ## Method Parameters
 
@@ -231,8 +231,6 @@ No parameters.
 
 HTTP Status: **200**
 
-The method returns more types in the response, but only `string`, `double`, `datetime`, and `boolean` are supported in task custom fields.
-
 ```json
 {
     "result": [
@@ -342,6 +340,8 @@ The method returns more types in the response, but only `string`, `double`, `dat
 ## Error Handling
 
 {% include notitle [error handling](../../../_includes/error-info.md) %}
+
+If the Bitrix24 plan does not include custom fields in tasks, the method returns the `ERROR_CORE` error with the text `Action not allowed<br>`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

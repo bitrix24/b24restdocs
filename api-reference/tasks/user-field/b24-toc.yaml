@@ -15,5 +15,5 @@ items:
     href: task-item-user-field-delete.md
   - name: Get List of Available Data Types
     href: task-item-user-field-get-types.md
-  - name: Get Custom Field Properties
+  - name: Get Custom Field Parameter Descriptions
     href: task-item-user-field-get-fields.md

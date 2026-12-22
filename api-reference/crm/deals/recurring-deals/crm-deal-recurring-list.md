@@ -15,9 +15,9 @@ Choose a tool for working with an AI agent:
 
 The method `crm.deal.recurring.list` returns a list of recurring deal template settings based on the provided filter.
 
-The list includes only records for deals the user has read access to. Other records are skipped without an error.
-
 ## Method Parameters
+
+{% include [Note on required parameters](../../../../_includes/required.md) %}
 
 #|
 || **Name**
@@ -38,7 +38,9 @@ where:
 - `field_n` — the name of the field to sort by
 - `value_n` — sort direction: `ASC` or `DESC`
 
-The list of fields available for sorting can be obtained using the method [crm.deal.recurring.fields](./crm-deal-recurring-fields.md) ||
+You can sort by the fields `ID`, `DEAL_ID`, `BASED_ID`, `ACTIVE`, `CATEGORY_ID`, `IS_LIMIT`, `COUNTER_REPEAT`, `LIMIT_REPEAT`, `LIMIT_DATE`, `START_DATE`, `NEXT_EXECUTION`, `LAST_EXECUTION`. Write field names in uppercase: keys in a different case, for example `deal_id`, and the `PARAMS` field are ignored without an error.
+
+The default is `{"ID": "ASC"}`. If `ID` is not in `order`, Bitrix24 adds ascending sorting by `ID` as the last key ||
 || **filter**
 [`object`](../../../data-types.md) | Filter object format:
 
@@ -63,19 +65,18 @@ Possible prefix values:
 - `<` — less than
 - `@` — IN, an array is passed as the value
 - `!@` — NOT IN, an array is passed as the value
-- `%` — LIKE, substring search. The `%` symbol does not need to be included in the filter value. The search looks for the substring in any position of the string
-- `=%` — LIKE, substring search. The `%` symbol must be included in the value. Examples:
-    - `"mol%"` — searches for values starting with "mol"
-    - `"%mol"` — searches for values ending with "mol"
-    - `"%mol%"` — searches for values where "mol" can be in any position
-- `%=` — LIKE (similar to `=%`)
 - `=` — equals, exact match (used by default)
 - `!=` — not equal
 - `!` — not equal
 
-The list of fields available for filtering can be obtained using the method [crm.deal.recurring.fields](./crm-deal-recurring-fields.md).
+You can filter by the same fields as you sort by. Examples:
+- `{"DEAL_ID": 7575}` — settings of a specific template deal
+- `{"BASED_ID": 7571}` — all templates created from the source deal
+- `{"=ACTIVE": "Y", ">COUNTER_REPEAT": 0}` — active templates from which deals have already been created
+- `{">=NEXT_EXECUTION": "2027-01-01"}` — templates with the next run no earlier than the date. Pass the date in the filter in the `YYYY-MM-DD` format; the `YYYY-MM-DDTHH:MI:SS+TZD` format from the response is also accepted
+- `{"@ID": [5, 15]}` — settings with the identifiers 5 and 15
 
-The `PARAMS` field in the filter is ignored and does not affect the selection result || 
+Write field names in the filter in uppercase. Keys in a different case, for example `{"deal_id": 7575}`, are ignored without an error, and the method returns all available records. The `PARAMS` field in the filter is also ignored and does not affect the selection result ||
 || **start**
 [`integer`](../../../data-types.md) | Pagination parameter.
 
@@ -84,6 +85,12 @@ The page size is fixed: `50` records.
 The formula for obtaining the N-th page:
 `start = (N - 1) * 50` ||
 |#
+
+{% note info "" %}
+
+The method does not support the `select` parameter: each record contains all settings fields. If the user has no "read" permission for deals at all, the method returns the error `Access denied.` If the permission exists but not for all deals, the list includes only the settings of available template deals, and the rest are skipped without an error.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -97,7 +104,7 @@ The formula for obtaining the N-th page:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"order":{"deal_id":"ASC"},"filter":{">COUNTER_REPEAT":0}}' \
+    -d '{"order":{"DEAL_ID":"ASC"},"filter":{"=ACTIVE":"Y",">COUNTER_REPEAT":0}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.deal.recurring.list
     ```
 
@@ -107,7 +114,7 @@ The formula for obtaining the N-th page:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"order":{"deal_id":"ASC"},"filter":{">COUNTER_REPEAT":0},"auth":"**put_access_token_here**"}' \
+    -d '{"order":{"DEAL_ID":"ASC"},"filter":{"=ACTIVE":"Y",">COUNTER_REPEAT":0},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.deal.recurring.list
     ```
 
@@ -123,18 +130,19 @@ The formula for obtaining the N-th page:
 
     // Shape of each recurring-deal setting returned in result[]
     type CrmDealRecurringListItem = {
-      id: string
-      deal_id: string
-      based_id: string
+      ID: string
+      DEAL_ID: string
+      BASED_ID: string | null
       ACTIVE: string
-      category_id: string
+      CATEGORY_ID: string | null
       IS_LIMIT: string
-      COUNTER_REPEAT: string
+      COUNTER_REPEAT: string | null
       LIMIT_REPEAT: string | null
-      LIMIT_DATE: ISODate | null
-      START_DATE: ISODate | null
-      NEXT_EXECUTION: ISODate | null
-      LAST_EXECUTION: ISODate | null
+      LIMIT_DATE: ISODate | ''
+      START_DATE: ISODate | ''
+      NEXT_EXECUTION: ISODate | ''
+      LAST_EXECUTION: ISODate | ''
+      PARAMS: Record<string, string | number | null>
     }
 
     try {
@@ -147,9 +155,10 @@ The formula for obtaining the N-th page:
         method: 'crm.deal.recurring.list',
         params: {
           order: {
-            deal_id: 'ASC',
+            DEAL_ID: 'ASC',
           },
           filter: {
+            '=ACTIVE': 'Y',
             '>COUNTER_REPEAT': 0,
           },
           start: 0,
@@ -190,9 +199,10 @@ The formula for obtaining the N-th page:
             method: 'crm.deal.recurring.list',
             params: {
               order: {
-                deal_id: 'ASC',
+                DEAL_ID: 'ASC',
               },
               filter: {
+                '=ACTIVE': 'Y',
                 '>COUNTER_REPEAT': 0,
               },
               start: 0,
@@ -228,9 +238,8 @@ The formula for obtaining the N-th page:
 
     try:
         bitrix_response = client.crm.deal.recurring.list(
-            select=["ID", "DEAL_ID", "ACTIVE", "NEXT_EXECUTION", "IS_LIMIT"],
-            filter={"=ACTIVE": "Y"},
-            order={"ID": "DESC"},
+            filter={"=ACTIVE": "Y", ">COUNTER_REPEAT": 0},
+            order={"DEAL_ID": "ASC"},
             start=0,
         ).response
         result = bitrix_response.result
@@ -256,9 +265,8 @@ The formula for obtaining the N-th page:
 
     try:
         bitrix_response = client.crm.deal.recurring.list(
-            select=["ID", "DEAL_ID", "ACTIVE"],
-            filter={"=ACTIVE": "Y"},
-            order={"ID": "ASC"},
+            filter={"=ACTIVE": "Y", ">COUNTER_REPEAT": 0},
+            order={"DEAL_ID": "ASC"},
         ).as_list().response
         result = bitrix_response.result
         for item in result:
@@ -284,9 +292,7 @@ The formula for obtaining the N-th page:
 
     try:
         bitrix_response = client.crm.deal.recurring.list(
-            select=["ID", "DEAL_ID", "ACTIVE"],
-            filter={"=ACTIVE": "Y"},
-            order={"ID": "DESC"},
+            filter={"=ACTIVE": "Y", ">COUNTER_REPEAT": 0},
         ).as_list_fast(descending=True).response
         result = bitrix_response.result
         for item in result:
@@ -313,8 +319,8 @@ The formula for obtaining the N-th page:
             ->call(
                 'crm.deal.recurring.list',
                 [
-                    'order' => ['deal_id' => 'ASC'],
-                    'filter' => ['>COUNTER_REPEAT' => 0],
+                    'order' => ['DEAL_ID' => 'ASC'],
+                    'filter' => ['=ACTIVE' => 'Y', '>COUNTER_REPEAT' => 0],
                 ]
             );
 
@@ -334,8 +340,8 @@ The formula for obtaining the N-th page:
     BX24.callMethod(
         'crm.deal.recurring.list',
         {
-            order: { deal_id: 'ASC' },
-            filter: { '>COUNTER_REPEAT': 0 }
+            order: { DEAL_ID: 'ASC' },
+            filter: { '=ACTIVE': 'Y', '>COUNTER_REPEAT': 0 }
         },
         function(result)
         {
@@ -359,8 +365,8 @@ The formula for obtaining the N-th page:
     $result = CRest::call(
         'crm.deal.recurring.list',
         [
-            'order' => ['deal_id' => 'ASC'],
-            'filter' => ['>COUNTER_REPEAT' => 0],
+            'order' => ['DEAL_ID' => 'ASC'],
+            'filter' => ['=ACTIVE' => 'Y', '>COUNTER_REPEAT' => 0],
         ]
     );
 
@@ -375,9 +381,10 @@ The formula for obtaining the N-th page:
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "crm.deal.recurring.list", b24.Params{
     	"order": b24.Params{
-    		"deal_id": "ASC",
+    		"DEAL_ID": "ASC",
     	},
     	"filter": b24.Params{
+    		"=ACTIVE":         "Y",
     		">COUNTER_REPEAT": 0,
     	},
     }, b24.WithIdempotent())
@@ -386,12 +393,12 @@ The formula for obtaining the N-th page:
     }
 
     var items []struct {
-    	ID         b24.ID `json:"id"`
-    	DealID     string `json:"deal_id"`
-    	BasedID    string `json:"based_id"`
-    	Active     string `json:"ACTIVE"`
-    	CategoryID string `json:"category_id"`
-    	IsLimit    string `json:"IS_LIMIT"`
+    	ID            b24.ID `json:"ID"`
+    	DealID        b24.ID `json:"DEAL_ID"`
+    	BasedID       string `json:"BASED_ID"`
+    	Active        string `json:"ACTIVE"`
+    	IsLimit       string `json:"IS_LIMIT"`
+    	NextExecution string `json:"NEXT_EXECUTION"`
     }
     if err := json.Unmarshal(res.Result, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -413,49 +420,24 @@ The formula for obtaining the N-th page:
 
 HTTP Status: **200**
 
-The example shows two records of the first page.
+The example shows two active templates. Template `ID = 5` creates a deal every day from the template deal `6555`, which was copied from deal `6531`. Template `ID = 15` creates a deal once a month from the template deal `7575` in funnel `2` until March 5, 2027.
 
 ```json
 {
     "result": [
         {
-            "id": "1",
-            "deal_id": "575",
-            "based_id": "573",
-            "ACTIVE": "N",
-            "category_id": "1",
-            "IS_LIMIT": "T",
-            "COUNTER_REPEAT": "2",
-            "LIMIT_REPEAT": "2",
-            "LIMIT_DATE": "",
-            "START_DATE": "2020-06-15T03:00:00+02:00",
-            "NEXT_EXECUTION": "",
-            "LAST_EXECUTION": "2020-06-17T01:00:00+02:00",
-            "PARAMS": {
-                "MODE": "multiple",
-                "SINGLE_BEFORE_START_DATE_TYPE": "day",
-                "SINGLE_BEFORE_START_DATE_VALUE": 0,
-                "MULTIPLE_TYPE": "day",
-                "MULTIPLE_INTERVAL": 1,
-                "OFFSET_BEGINDATE_TYPE": "day",
-                "OFFSET_BEGINDATE_VALUE": 1,
-                "OFFSET_CLOSEDATE_TYPE": "day",
-                "OFFSET_CLOSEDATE_VALUE": 1
-            }
-        },
-        {
-            "id": "5",
-            "deal_id": "6555",
-            "based_id": "6531",
+            "ID": "5",
+            "DEAL_ID": "6555",
+            "BASED_ID": "6531",
             "ACTIVE": "Y",
-            "category_id": "9",
+            "CATEGORY_ID": "9",
             "IS_LIMIT": "N",
-            "COUNTER_REPEAT": "471",
+            "COUNTER_REPEAT": "762",
             "LIMIT_REPEAT": null,
             "LIMIT_DATE": "",
-            "START_DATE": "2024-11-21T03:00:00+02:00",
-            "NEXT_EXECUTION": "2026-03-07T01:00:00+02:00",
-            "LAST_EXECUTION": "2026-03-06T01:00:00+02:00",
+            "START_DATE": "2024-11-21T01:00:00+01:00",
+            "NEXT_EXECUTION": "2026-12-23T00:00:00+01:00",
+            "LAST_EXECUTION": "2026-12-22T00:00:00+01:00",
             "PARAMS": {
                 "MODE": "multiple",
                 "SINGLE_BEFORE_START_DATE_TYPE": "day",
@@ -467,18 +449,42 @@ The example shows two records of the first page.
                 "OFFSET_CLOSEDATE_TYPE": "day",
                 "OFFSET_CLOSEDATE_VALUE": 0
             }
+        },
+        {
+            "ID": "15",
+            "DEAL_ID": "7575",
+            "BASED_ID": "7571",
+            "ACTIVE": "Y",
+            "CATEGORY_ID": "2",
+            "IS_LIMIT": "D",
+            "COUNTER_REPEAT": "10",
+            "LIMIT_REPEAT": null,
+            "LIMIT_DATE": "2027-03-05T01:00:00+01:00",
+            "START_DATE": "2026-04-05T01:00:00+01:00",
+            "NEXT_EXECUTION": "2027-01-05T00:00:00+01:00",
+            "LAST_EXECUTION": "2026-12-22T00:00:00+01:00",
+            "PARAMS": {
+                "MODE": "multiple",
+                "SINGLE_BEFORE_START_DATE_TYPE": null,
+                "SINGLE_BEFORE_START_DATE_VALUE": 0,
+                "MULTIPLE_TYPE": "month",
+                "MULTIPLE_INTERVAL": 1,
+                "OFFSET_BEGINDATE_TYPE": "day",
+                "OFFSET_BEGINDATE_VALUE": 1,
+                "OFFSET_CLOSEDATE_TYPE": "month",
+                "OFFSET_CLOSEDATE_VALUE": 2
+            }
         }
     ],
-    "total": 55,
-    "next": 50,
+    "total": 2,
     "time": {
-        "start": 1772757008,
-        "finish": 1772757008.649235,
-        "duration": 0.6492350101470947,
-        "processing": 0,
-        "date_start": "2026-03-06T03:30:08+02:00",
-        "date_finish": "2026-03-06T03:30:08+02:00",
-        "operating_reset_at": 1772757608,
+        "start": 1797939928.01656,
+        "finish": 1797939928.062402,
+        "duration": 0.04584193229675293,
+        "processing": 0.009150981903076172,
+        "date_start": "2026-12-22T12:45:28+01:00",
+        "date_finish": "2026-12-22T12:45:28+01:00",
+        "operating_reset_at": 1797940500,
         "operating": 0
     }
 }
@@ -490,11 +496,11 @@ The example shows two records of the first page.
 || **Name**
 `type` | **Description** ||
 || **result**
-[`recurring_deal[]`](./crm-deal-recurring-get.md#recurring-deal) | Array of recurring deal template settings.
+[`recurring_deal[]`](./crm-deal-recurring-get.md#recurring-deal) | Array of recurring deal template settings, no more than 50 records.
 
-Field descriptions are provided in the method [crm.deal.recurring.get](./crm-deal-recurring-get.md) ||
+Each item contains the fields `ID`, `DEAL_ID`, `BASED_ID`, `ACTIVE`, `CATEGORY_ID`, `IS_LIMIT`, `COUNTER_REPEAT`, `LIMIT_REPEAT`, `LIMIT_DATE`, `START_DATE`, `NEXT_EXECUTION`, `LAST_EXECUTION`, and `PARAMS`, the same as the response of the method [crm.deal.recurring.get](./crm-deal-recurring-get.md). The fields are described in the section [Type recurring_deal](./crm-deal-recurring-get.md#recurring-deal) ||
 || **total**
-[`integer`](../../../data-types.md) | Total number of records found ||
+[`integer`](../../../data-types.md) | Total number of records found. Counts only the records available to the user: the permission filter is applied in the query itself ||
 || **next**
 [`integer`](../../../data-types.md) | The value to pass in the `start` parameter of the next request to retrieve the next page.
 
@@ -519,20 +525,21 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `Access denied` | Insufficient permissions to read deals ||
-|| `Parameter 'order' must be array` | The `order` parameter is not an object ||
-|| `Parameter 'filter' must be array` | The `filter` parameter is not an object ||
-|| `Failed to get list. General error` | Unable to retrieve the list due to an internal error ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Access denied.` | No "read" permission for deals ||
+|| `400` | Empty value | `Parameter 'order' must be array.` | The `order` parameter is not an object ||
+|| `400` | Empty value | `Parameter 'filter' must be array.` | The `filter` parameter is not an object ||
+|| `400` | Empty value | `Failed to get list. General error.` | Unable to retrieve the list due to an internal error ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./crm-deal-recurring-fields.md)
-- [{#T}](./crm-deal-recurring-get.md)
 - [{#T}](./crm-deal-recurring-add.md)
 - [{#T}](./crm-deal-recurring-update.md)
+- [{#T}](./crm-deal-recurring-get.md)
 - [{#T}](./crm-deal-recurring-delete.md)
 - [{#T}](./crm-deal-recurring-expose.md)
+- [{#T}](./crm-deal-recurring-fields.md)
+- [{#T}](../../rest-v3/recurring/crm-entity-recurring-list-rest-v3.md)

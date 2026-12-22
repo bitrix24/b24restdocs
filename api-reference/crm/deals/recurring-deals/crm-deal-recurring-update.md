@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "read" and "modify" access permissions for deals
+> Who can execute the method: a user with the "read" and "modify" permissions for the template deal
 
-The method `crm.deal.recurring.update` updates an existing recurring deal template setting.
+The method `crm.deal.recurring.update` modifies the repetition settings of a recurring deal template: the schedule, limits, funnel, and activity.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ The method `crm.deal.recurring.update` updates an existing recurring deal templa
 || **Name**
 `type` | **Description** ||
 || **id^*^**
-[`integer`](../../../data-types.md) | The identifier of the recurring deal template setting.
+[`integer`](../../../data-types.md) | Identifier of the repetition settings `ID`, for example `15`.
 
 The identifier can be obtained using the methods [crm.deal.recurring.list](./crm-deal-recurring-list.md) or [crm.deal.recurring.add](./crm-deal-recurring-add.md) ||
 || **fields**
@@ -42,79 +42,109 @@ where:
 - `field_n` — the name of the setting field
 - `value_n` — the new value for the setting field
 
-The list of available fields is described [below](#fields) ||
+Pass only the fields that need to be changed. If `fields` is not passed or is empty, the method returns `true` without changes for an existing `id`, and the error `Recurring deal is not found.` for a non-existent one.
+
+List of available fields [(detailed description)](#fields) ||
 |#
 
 ### Fields Parameter {#fields}
+
+The fields `ID`, `DEAL_ID`, `BASED_ID`, `COUNTER_REPEAT`, `NEXT_EXECUTION`, and `LAST_EXECUTION` cannot be changed: the method does not retain them.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | The active flag for the setting. Possible values:
+[`char`](../../../data-types.md) | Template active flag. Possible values:
 - `Y` — active
-- `N` — inactive ||
-|| **CATEGORY_ID**
-[`char`](../../../data-types.md) | The ID of the funnel for new deals created from the template.
+- `N` — inactive
 
-The list of available funnels can be obtained using the method [crm.category.list](../../universal/category/crm-category-list.md) by passing `entityTypeId = 2` ||
+If you pass `PARAMS`, `IS_LIMIT`, `LIMIT_REPEAT`, `LIMIT_DATE`, or `START_DATE` in the same call, Bitrix24 recalculates the date of the next run and sets `ACTIVE` itself. To reliably deactivate the template, pass `ACTIVE = N` in a separate call ||
+|| **CATEGORY_ID**
+[`char`](../../../data-types.md) | Identifier of the funnel in which new deals will be created, for example `2`.
+
+The method does not check whether the funnel exists: a non-existent identifier is retained without an error, and deals from the template are created in the general funnel in the first stage.
+
+You can retrieve the list of funnels using the method [crm.category.list](../../universal/category/crm-category-list.md) with `entityTypeId = 2` ||
 || **IS_LIMIT**
-[`char`](../../../data-types.md) | Limit on creating new deals:
+[`char`](../../../data-types.md) | Limit on creating new deals. Possible values:
 - `N` — no limits
-- `D` — date limit (`LIMIT_DATE`)
-- `T` — quantity limit (`LIMIT_REPEAT`) ||
+- `D` — until the `LIMIT_DATE` date
+- `T` — no more than `LIMIT_REPEAT` deals
+
+Pass only these values: unlike [crm.deal.recurring.add](./crm-deal-recurring-add.md), the method retains any other value as is, and when the schedule is calculated, it acts as `N`, no limits.
+
+If you pass `T` without `LIMIT_REPEAT` or `D` without `LIMIT_DATE`, the template becomes inactive: `ACTIVE = N`, `NEXT_EXECUTION` is empty ||
 || **LIMIT_REPEAT**
-[`integer`](../../../data-types.md) | The maximum number of deals that can be created from the template. Used when `IS_LIMIT = T` ||
+[`integer`](../../../data-types.md) | The maximum number of deals that can be created from the template. Applied when `IS_LIMIT = T` ||
 || **LIMIT_DATE**
-[`date`](../../../data-types.md) | The end date for generating deals from the template in the format `YYYY-MM-DD`. Used when `IS_LIMIT = D` ||
+[`date`](../../../data-types.md) | Date after which deals are no longer created from the template, in the format `YYYY-MM-DD`. Applied when `IS_LIMIT = D` ||
 || **START_DATE**
-[`date`](../../../data-types.md) | The start date for calculating the next run in the format `YYYY-MM-DD` ||
+[`date`](../../../data-types.md) | Date from which the next run is calculated, in the format `YYYY-MM-DD` ||
 || **PARAMS**
-[`object`](../../../data-types.md) | Recurrence parameters [(detailed description)](#params-fields) ||
+[`object`](../../../data-types.md) | Recurrence parameters [(detailed description)](#params-fields).
+
+The object is replaced entirely: fields that are not passed are reset. For example, if you pass only `MODE` and `MULTIPLE_TYPE`, the `OFFSET_*` offsets become empty ||
 |#
 
 ### PARAMS Parameter {#params-fields}
+
+The set of fields depends on the `MODE` mode. In the `multiple` mode, fill in `MULTIPLE_TYPE` and `MULTIPLE_INTERVAL`; in the `single` mode, fill in `SINGLE_BEFORE_START_DATE_TYPE` and `SINGLE_BEFORE_START_DATE_VALUE`. The `OFFSET_*` fields work in both modes.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **MODE**
-[`string`](../../../data-types.md) | The recurrence mode:
-- `single` — single
-- `multiple` — multiple ||
+[`string`](../../../data-types.md) | Recurrence mode. Possible values:
+- `multiple` — create deals regularly at the `MULTIPLE_INTERVAL` interval
+- `single` — create one deal `SINGLE_BEFORE_START_DATE_VALUE` before the `START_DATE` date
+
+If `MODE` is not passed, the template remains without a schedule: `ACTIVE = N`, `NEXT_EXECUTION` is empty ||
 || **MULTIPLE_TYPE**
-[`string`](../../../data-types.md) | The period type for `MODE = multiple`:
-- `day`
-- `week`
-- `month`
-- `year` ||
+[`string`](../../../data-types.md) | Interval unit for `MODE = multiple`. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year ||
 || **MULTIPLE_INTERVAL**
-[`integer`](../../../data-types.md) | The recurrence interval for `MODE = multiple` ||
+[`integer`](../../../data-types.md) | Number of `MULTIPLE_TYPE` units between deal creations for `MODE = multiple`. For example, `MULTIPLE_TYPE = week` and `MULTIPLE_INTERVAL = 2` mean once every two weeks.
+
+If not passed, `0` is retained: the next run `NEXT_EXECUTION` falls on the `START_DATE` date and does not shift after a deal is created. Pass the value explicitly ||
 || **SINGLE_BEFORE_START_DATE_TYPE**
-[`string`](../../../data-types.md) | The offset type for `MODE = single`:
-- `day`
-- `week`
-- `month`
-- `year` ||
+[`string`](../../../data-types.md) | Offset unit for `MODE = single`. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year ||
 || **SINGLE_BEFORE_START_DATE_VALUE**
-[`integer`](../../../data-types.md) | The offset value for `MODE = single` ||
+[`integer`](../../../data-types.md) | How many `SINGLE_BEFORE_START_DATE_TYPE` units before the `START_DATE` date to create the deal for `MODE = single`. For example, with `START_DATE = 2027-02-01`, `week`, and `1`, the deal is created on January 25, 2027 ||
 || **OFFSET_BEGINDATE_TYPE**
-[`string`](../../../data-types.md) | The offset type for the start date of the created deal:
-- `day`
-- `week`
-- `month`
-- `year` ||
+[`string`](../../../data-types.md) | Offset unit for the start date `BEGINDATE` of the new deal. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year
+
+If not passed, the start date is not calculated ||
 || **OFFSET_BEGINDATE_VALUE**
-[`integer`](../../../data-types.md) | The offset value for the start date of the created deal ||
+[`integer`](../../../data-types.md) | How many `OFFSET_BEGINDATE_TYPE` units after the new deal is created its start date falls ||
 || **OFFSET_CLOSEDATE_TYPE**
-[`string`](../../../data-types.md) | The offset type for the completion date of the created deal:
-- `day`
-- `week`
-- `month`
-- `year` ||
+[`string`](../../../data-types.md) | Offset unit for the completion date `CLOSEDATE` of the new deal. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year
+
+If not passed, the completion date is not calculated ||
 || **OFFSET_CLOSEDATE_VALUE**
-[`integer`](../../../data-types.md) | The offset value for the completion date of the created deal ||
+[`integer`](../../../data-types.md) | How many `OFFSET_CLOSEDATE_TYPE` units after the new deal is created its completion date falls ||
 |#
+
+{% note info "" %}
+
+The method does not change the field values of future deals, such as the title, amount, responsible person, or products. They are stored in the template deal: pass its identifier `DEAL_ID` to the method [crm.deal.update](../crm-deal-update.md).
+
+{% endnote %}
 
 ## Code Examples
 
@@ -128,7 +158,7 @@ The list of available funnels can be obtained using the method [crm.category.lis
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":15,"fields":{"ACTIVE":"Y","CATEGORY_ID":"2","IS_LIMIT":"D","LIMIT_DATE":"2027-03-05","START_DATE":"2026-04-05","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}}}' \
+    -d '{"id":15,"fields":{"CATEGORY_ID":"2","IS_LIMIT":"D","LIMIT_DATE":"2027-03-05","START_DATE":"2026-04-05","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.deal.recurring.update
     ```
 
@@ -138,7 +168,7 @@ The list of available funnels can be obtained using the method [crm.category.lis
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":15,"fields":{"ACTIVE":"Y","CATEGORY_ID":"2","IS_LIMIT":"D","LIMIT_DATE":"2027-03-05","START_DATE":"2026-04-05","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}},"auth":"**put_access_token_here**"}' \
+    -d '{"id":15,"fields":{"CATEGORY_ID":"2","IS_LIMIT":"D","LIMIT_DATE":"2027-03-05","START_DATE":"2026-04-05","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.deal.recurring.update
     ```
 
@@ -158,7 +188,6 @@ The list of available funnels can be obtained using the method [crm.category.lis
         params: {
           id: 15,
           fields: {
-            ACTIVE: 'Y',
             CATEGORY_ID: '2',
             IS_LIMIT: 'D',
             LIMIT_DATE: '2027-03-05',
@@ -206,7 +235,6 @@ The list of available funnels can be obtained using the method [crm.category.lis
             params: {
               id: 15,
               fields: {
-                ACTIVE: 'Y',
                 CATEGORY_ID: '2',
                 IS_LIMIT: 'D',
                 LIMIT_DATE: '2027-03-05',
@@ -251,12 +279,21 @@ The list of available funnels can be obtained using the method [crm.category.lis
 
     try:
         bitrix_response = client.crm.deal.recurring.update(
-            bitrix_id=77,
+            bitrix_id=15,
             fields={
-                "TITLE": "Monthly Retainer Renewal - Updated",
-                "IS_ACTIVE": "Y",
-                "OPPORTUNITY": 6500,
-                "STAGE_ID": "PREPARATION",
+                "CATEGORY_ID": "2",
+                "IS_LIMIT": "D",
+                "LIMIT_DATE": "2027-03-05",
+                "START_DATE": "2026-04-05",
+                "PARAMS": {
+                    "MODE": "multiple",
+                    "MULTIPLE_TYPE": "month",
+                    "MULTIPLE_INTERVAL": 1,
+                    "OFFSET_BEGINDATE_TYPE": "day",
+                    "OFFSET_BEGINDATE_VALUE": 1,
+                    "OFFSET_CLOSEDATE_TYPE": "month",
+                    "OFFSET_CLOSEDATE_VALUE": 2,
+                },
             },
         ).response
         result = bitrix_response.result
@@ -285,7 +322,6 @@ The list of available funnels can be obtained using the method [crm.category.lis
                 [
                     'id' => 15,
                     'fields' => [
-                        'ACTIVE'      => 'Y',
                         'CATEGORY_ID' => '2',
                         'IS_LIMIT'    => 'D',
                         'LIMIT_DATE'  => '2027-03-05',
@@ -321,7 +357,6 @@ The list of available funnels can be obtained using the method [crm.category.lis
         {
             id: 15,
             fields: {
-                ACTIVE: 'Y',
                 CATEGORY_ID: '2',
                 IS_LIMIT: 'D',
                 LIMIT_DATE: '2027-03-05',
@@ -357,7 +392,6 @@ The list of available funnels can be obtained using the method [crm.category.lis
         [
             'id' => 15,
             'fields' => [
-                'ACTIVE' => 'Y',
                 'CATEGORY_ID' => '2',
                 'IS_LIMIT' => 'D',
                 'LIMIT_DATE' => '2027-03-05',
@@ -387,7 +421,6 @@ The list of available funnels can be obtained using the method [crm.category.lis
     res, err := client.Core().Call(ctx, "crm.deal.recurring.update", b24.Params{
     	"id": 15,
     	"fields": b24.Params{
-    		"ACTIVE":      "Y",
     		"CATEGORY_ID": "2",
     		"IS_LIMIT":    "D",
     		"LIMIT_DATE":  "2027-03-05",
@@ -428,8 +461,8 @@ HTTP Status: **200**
         "finish": 1772731825.579511,
         "duration": 0.5795109272003174,
         "processing": 0,
-        "date_start": "2026-03-05T20:30:25+02:00",
-        "date_finish": "2026-03-05T20:30:25+02:00",
+        "date_start": "2026-03-05T19:30:25+01:00",
+        "date_finish": "2026-03-05T19:30:25+01:00",
         "operating_reset_at": 1772732425,
         "operating": 0
     }
@@ -463,21 +496,24 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `id is not defined or invalid` | The parameter `id` has been passed with an empty or invalid value ||
-|| `Parameter 'fields' must be array` | The parameter `fields` is missing or not in object format ||
-|| `Recurring is not allowed` | Recurring deals are not available in Bitrix24 ||
-|| `Recurring deal is not found` | The recurring deal template was not found ||
-|| `Access denied` | Insufficient permissions to read or modify the associated deal ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The `id` parameter is not passed, equals `0`, or is not an integer ||
+|| `400` | Empty value | `Parameter 'fields' must be array.` | The `fields` parameter is not an object ||
+|| `400` | Empty value | `Parameter 'params' must be array.` | The top-level `params` parameter is not an object. The `fields.PARAMS` field does not cause this error ||
+|| `400` | Empty value | `Recurring is not allowed` | Recurring deals are not available on the Bitrix24 plan ||
+|| `400` | Empty value | `Recurring deal is not found.` | There are no repetition settings with the passed `id` ||
+|| `400` | Empty value | `Access denied.` | No "read" or "modify" permission for the template deal `DEAL_ID` ||
 |#
 
 {% include [System Errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./crm-deal-recurring-fields.md)
+- [{#T}](./crm-deal-recurring-add.md)
 - [{#T}](./crm-deal-recurring-get.md)
 - [{#T}](./crm-deal-recurring-list.md)
-- [{#T}](./crm-deal-recurring-add.md)
 - [{#T}](./crm-deal-recurring-delete.md)
 - [{#T}](./crm-deal-recurring-expose.md)
+- [{#T}](./crm-deal-recurring-fields.md)
+- [{#T}](./events/on-crm-deal-recurring-update.md)
+- [{#T}](../../rest-v3/recurring/crm-entity-recurring-update-rest-v3.md)

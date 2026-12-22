@@ -1,4 +1,4 @@
-# Get a List of Custom Fields task.item.userfield.getlist
+# Get List of Custom Fields task.item.userfield.getlist
 
 {% note tip "" %}
 
@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `task.item.userfield.getlist` retrieves a list of custom fields for tasks.
+The method `task.item.userfield.getlist` retrieves a list of custom fields for tasks. The method returns all fields in a single call; there is no pagination.
 
 The list will include three system fields for linking to other objects:
 
@@ -41,9 +41,11 @@ You can sort by the following fields:
 
 The sort direction can take the following values:
 - `asc` — ascending
-- `desc` — descending ||
+- `desc` — descending
+
+The direction is case-insensitive. Any value other than `asc` works as `desc`. If the parameter is not passed, the fields are returned in no specific order ||
 || **FILTER**
-[`object`](../../data-types.md) | Object for filtering the result in the format `{"field": "filter value", ... }`. The value of the filtered field can be a single value or an array of values.
+[`object`](../../data-types.md) | Object for filtering the result in the format `{"field": "filter value", ... }`. The value of the filtered field can only be a single value; the method silently skips conditions with an array of values.
 
 You can filter by the following fields:
 - `ID` — identifier of the custom field
@@ -54,6 +56,8 @@ You can filter by the following fields:
 - `MANDATORY` — mandatory, `Y` or `N`
 ||
 |#
+
+The method accepts parameters by position, not by name: pass `ORDER` first and `FILTER` second. If you pass only `FILTER`, the method treats it as `ORDER` and returns all fields without filtering. To filter fields without sorting, pass `ORDER` as an empty object
 
 ## Code Examples
 
@@ -70,6 +74,9 @@ You can filter by the following fields:
     -d '{
       "ORDER": {
         "SORT": "ASC"
+      },
+      "FILTER": {
+        "MANDATORY": "N"
       }
     }' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/task.item.userfield.getlist
@@ -84,6 +91,9 @@ You can filter by the following fields:
     -d '{
       "ORDER": {
         "SORT": "ASC"
+      },
+      "FILTER": {
+        "MANDATORY": "N"
       },
       "auth": "**put_access_token_here**"
     }' \
@@ -117,18 +127,16 @@ You can filter by the following fields:
     }
 
     try {
-      // task.item.userfield.getlist returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // task.item.userfield.getlist returns all user fields in one call, without pages
       const response = await $b24.actions.v2.call.make<UserFieldItem[]>({
         method: 'task.item.userfield.getlist',
         params: {
           ORDER: {
             SORT: 'ASC',
           },
-          start: 0,
+          FILTER: {
+            MANDATORY: 'N',
+          },
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -157,18 +165,16 @@ You can filter by the following fields:
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // task.item.userfield.getlist returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // task.item.userfield.getlist returns all user fields in one call, without pages
           const response = await $b24.actions.v2.call.make({
             method: 'task.item.userfield.getlist',
             params: {
               ORDER: {
                 SORT: 'ASC',
               },
-              start: 0,
+              FILTER: {
+                MANDATORY: 'N',
+              },
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -196,16 +202,23 @@ You can filter by the following fields:
     ```python
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
-    order = {
-        "SORT": "ASC",
-    }
-
     try:
-        bitrix_response = client.task.item.userfield.getlist(
-            order=order,
-        ).response
-        result = bitrix_response.result
-        print(result)
+        # The method accepts parameters by position: ORDER, then FILTER.
+        # The client.task.item.userfield.getlist() wrapper puts FILTER before ORDER,
+        # so with a filter the method is called directly via bitrix_token.call_method()
+        response = bitrix_token.call_method(
+            api_method="task.item.userfield.getlist",
+            params={
+                "ORDER": {
+                    "SORT": "ASC",
+                },
+                "FILTER": {
+                    "MANDATORY": "N",
+                },
+            },
+        )
+        for field in response["result"]:
+            print(field["ID"], field["FIELD_NAME"], field["USER_TYPE_ID"])
     except BitrixAPIError as error:
         print(
             "Bitrix API error",
@@ -229,6 +242,9 @@ You can filter by the following fields:
                 [
                     'ORDER' => [
                         'SORT' => 'ASC'
+                    ],
+                    'FILTER' => [
+                        'MANDATORY' => 'N'
                     ]
                 ]
             );
@@ -251,6 +267,9 @@ You can filter by the following fields:
         {
             ORDER: {
                 SORT: 'ASC'
+            },
+            FILTER: {
+                MANDATORY: 'N'
             },
         },
         function(result)
@@ -277,6 +296,9 @@ You can filter by the following fields:
         [
             'ORDER' => [
                 'SORT' => 'ASC'
+            ],
+            'FILTER' => [
+                'MANDATORY' => 'N'
             ]
         ]
     );
@@ -288,9 +310,14 @@ You can filter by the following fields:
 
     ```go
     // client and ctx are already created — see the Go SDK section
+    // The method accepts parameters by position, and b24.Params is a map
+    // whose keys are sent in alphabetical order. The keys "0" and "1" keep the ORDER, FILTER order
     res, err := client.Core().Call(ctx, "task.item.userfield.getlist", b24.Params{
-    	"ORDER": b24.Params{
+    	"0": b24.Params{
     		"SORT": "ASC",
+    	},
+    	"1": b24.Params{
+    		"MANDATORY": "N",
     	},
     }, b24.WithIdempotent())
     if err != nil {
@@ -495,7 +522,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../data-types.md) | Identifier of the custom field ||
+[`integer`](../../data-types.md) | Identifier of the custom field. Returned as a string, for example `"1325"` ||
 || **ENTITY_ID**
 [`string`](../../data-types.md) | Code of the object to which the field is linked ||
 || **FIELD_NAME**
@@ -505,7 +532,7 @@ HTTP Status: **200**
 || **XML_ID**
 [`string`](../../data-types.md) | External identifier ||
 || **SORT**
-[`integer`](../../data-types.md) | Sort value ||
+[`integer`](../../data-types.md) | Sort value. Returned as a string, for example `"220"` ||
 || **MULTIPLE**
 [`char`](../../data-types.md) | Indicates multiple values. Possible values:
 - `Y` — multiple
@@ -515,20 +542,30 @@ HTTP Status: **200**
 - `Y` — mandatory
 - `N` — optional ||
 || **SHOW_FILTER**
-[`char`](../../data-types.md) | Display in the list filter ||
+[`char`](../../data-types.md) | Display in the list filter. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **SHOW_IN_LIST**
-[`char`](../../data-types.md) | Display in the list ||
+[`char`](../../data-types.md) | Display in the list. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **EDIT_IN_LIST**
-[`char`](../../data-types.md) | Editing allowed in the list ||
+[`char`](../../data-types.md) | Users are allowed to edit the value. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **IS_SEARCHABLE**
-[`char`](../../data-types.md) | Value is searchable ||
+[`char`](../../data-types.md) | Value is searchable. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **SETTINGS**
-[`object`](../../data-types.md) | Additional field settings, composition depends on the type `USER_TYPE_ID` ||
+[`object`](../../data-types.md) | Additional field settings, composition depends on the type `USER_TYPE_ID`. If the field has no settings, an empty array `[]` is returned. The values you can set are described in [task.item.userfield.add](./task-item-user-field-add.md#settings) ||
 |#
 
 ## Error Handling
 
 {% include notitle [Error Handling](../../../_includes/error-info.md) %}
+
+If the Bitrix24 plan does not include custom fields in tasks, the method returns the `ERROR_CORE` error with the text `Action not allowed<br>`.
 
 {% include [System Errors](../../../_includes/system-errors.md) %}
 

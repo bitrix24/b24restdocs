@@ -1,4 +1,4 @@
-# Get User Field Fields with task.item.userfield.getfields
+# Get Custom Field Parameter Descriptions task.item.userfield.getfields
 
 {% note tip "" %}
 
@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `task.item.userfield.getfields` retrieves a list of fields for task custom fields.
+The method `task.item.userfield.getfields` retrieves the description of task custom field parameters: the type of each parameter and flags indicating whether it can be passed to [task.item.userfield.add](./task-item-user-field-add.md) and changed using the [task.item.userfield.update](./task-item-user-field-update.md) method.
 
 ## Method Parameters
 
@@ -325,7 +325,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) | Description of available user field fields. Each key of the object contains a field description [(detailed description)](#result) ||
+[`object`](../../data-types.md) | Description of custom field parameters. The key is the parameter code [(detailed description)](#result), the value is the parameter description object [(detailed description)](#field-description) ||
 || **total**
 [`integer`](../../data-types.md) | Currently returns `0` ||
 || **time**
@@ -338,21 +338,21 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../data-types.md) | Identifier. Read-only ||
+[`integer`](../../data-types.md) | Field identifier. Read-only: assigned on creation ||
 || **ENTITY_ID**
-[`string`](../../data-types.md) | Entity ||
+[`string`](../../data-types.md) | Code of the object the field is bound to. For tasks, it is always `TASKS_TASK`; the method sets it automatically. Immutable ||
 || **FIELD_NAME**
-[`string`](../../data-types.md) | Code. Immutable ||
+[`string`](../../data-types.md) | Field code with the `UF_` prefix. Set on creation, immutable ||
 || **USER_TYPE_ID**
-[`string`](../../data-types.md) | Data Type. Immutable ||
+[`string`](../../data-types.md) | Field data type. Set on creation, immutable ||
 || **XML_ID**
 [`string`](../../data-types.md) | External Identifier ||
 || **SORT**
 [`integer`](../../data-types.md) | Sort Order ||
 || **MULTIPLE**
-[`char`](../../data-types.md) | Multiple ||
+[`char`](../../data-types.md) | Multiple, `Y` or `N`. The method does not mark the parameter as immutable, but [task.item.userfield.update](./task-item-user-field-update.md) does not change it ||
 || **MANDATORY**
-[`char`](../../data-types.md) | Mandatory ||
+[`char`](../../data-types.md) | Mandatory, `Y` or `N` ||
 || **SHOW_FILTER**
 [`char`](../../data-types.md) | Show in List Filter ||
 || **SHOW_IN_LIST**
@@ -362,7 +362,7 @@ HTTP Status: **200**
 || **IS_SEARCHABLE**
 [`char`](../../data-types.md) | Field Values are Searchable ||
 || **EDIT_FORM_LABEL**
-[`string`](../../data-types.md) | Edit Form Label ||
+[`string`](../../data-types.md) | Edit Form Label. The method describes labels as `string`, but in [task.item.userfield.add](./task-item-user-field-add.md) and [task.item.userfield.update](./task-item-user-field-update.md) you can also pass them as an object with language codes. This applies to all labels below ||
 || **LIST_COLUMN_LABEL**
 [`string`](../../data-types.md) | List Column Header ||
 || **LIST_FILTER_LABEL**
@@ -372,9 +372,9 @@ HTTP Status: **200**
 || **HELP_MESSAGE**
 [`string`](../../data-types.md) | Help Message ||
 || **LIST**
-[`uf_enum_element`](../../data-types.md#uf_enum_element) | List Elements. Multiple ||
+[`uf_enum_element`](../../data-types.md#uf_enum_element) | Value options for the `enumeration` type. Multiple. The task card does not support the `enumeration` type, so this parameter is usually not needed for tasks ||
 || **SETTINGS**
-[`object`](../../data-types.md) | Additional Settings ||
+[`object`](../../data-types.md) | Additional Settings. The set depends on the `USER_TYPE_ID` type; see the description in [task.item.userfield.add](./task-item-user-field-add.md#settings) ||
 |#
 
 #### Field Description Object {#field-description}
@@ -383,20 +383,22 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **type**
-[`string`](../../data-types.md) | Field Data Type ||
+[`string`](../../data-types.md) | Internal Bitrix24 data type, for example `int`, `string`, `char`, `object`, `uf_enum_element` ||
 || **title**
 [`string`](../../data-types.md) | Field Name ||
 || **isReadOnly**
-[`boolean`](../../data-types.md) | Read-only Field Indicator ||
+[`boolean`](../../data-types.md) | `true` — the parameter is read-only, do not pass it to `add` and `update`. The key is absent if the parameter can be passed ||
 || **isImmutable**
-[`boolean`](../../data-types.md) | Immutable Field Indicator ||
+[`boolean`](../../data-types.md) | `true` — the parameter is set only on creation, `update` does not change it. The key is absent if the parameter can be changed ||
 || **isMultiple**
-[`boolean`](../../data-types.md) | Multiple Field Indicator ||
+[`boolean`](../../data-types.md) | `true` — the parameter accepts an array of values. The key is absent if it takes a single value ||
 |#
 
 ## Error Handling
 
 {% include notitle [error handling](../../../_includes/error-info.md) %}
+
+If the Bitrix24 plan does not include custom fields in tasks, the method returns the `ERROR_CORE` error with the text `Action not allowed<br>`.
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 

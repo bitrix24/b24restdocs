@@ -1,4 +1,4 @@
-# Delete User Field task.item.userfield.delete
+# Delete Custom Field task.item.userfield.delete
 
 {% note tip "" %}
 
@@ -13,7 +13,9 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: administrator
 
-The method `task.item.userfield.delete` removes a custom field from a task.
+The method `task.item.userfield.delete` removes a task custom field together with its values in all tasks. Deletion is irreversible: the values cannot be restored, even if you create a field with the same code again.
+
+Do not delete the system fields `UF_CRM_TASK`, `UF_MAIL_MESSAGE`, and `UF_TASK_WEBDAV_FILES`: the method deletes the field, and the links between tasks and CRM, emails, or files are lost.
 
 ## Method Parameters
 
@@ -269,7 +271,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "ERROR_CORE",
-    "error_description": "ID is not defined or invalid."
+    "error_description": "ID is not defined or invalid.<br>"
 }
 ```
 
@@ -279,10 +281,13 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `ERROR_CORE` | TASKS_ERROR_EXCEPTION_#0; Invalid arguments for Bitrix\Tasks\Integration\Rest\Task\UserField::delete; 0/TE | Required parameter `ID` is not provided ||
-|| `400` | `ERROR_CORE` | ID is not defined or invalid | A non-numeric value or a value `<= 0` is passed to the `ID` parameter ||
-|| `400` | `ERROR_NOT_FOUND` | The entity with ID '{ID}' is not found | The custom field with the specified `ID` was not found ||
-|| `400` | `ERROR_CORE` | Access denied | Insufficient permissions to delete the custom field ||
+|| `400` | `ERROR_CORE` | TASKS_ERROR_EXCEPTION_#0; Invalid arguments for Bitrix\Tasks\Integration\Rest\Task\UserField::delete; 0/TE<br> | Required parameter `ID` is not provided ||
+|| `400` | `ERROR_CORE` | ID is not defined or invalid.<br> | A non-numeric value or a value `<= 0` is passed to the `ID` parameter ||
+|| `400` | `ERROR_CORE` | The entity with ID '{ID}' is not found.<br> | The custom field with the specified `ID` was not found ||
+|| `400` | `ERROR_CORE` | Access denied.<br> | The field with the specified `ID` does not belong to tasks ||
+|| `400` | `ERROR_CORE` | Access denied.<br> | Insufficient permissions to delete the custom field: the method is available only to an administrator ||
+|| `400` | `ERROR_CORE` | Action not allowed<br> | The Bitrix24 plan does not include custom fields in tasks ||
+
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

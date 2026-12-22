@@ -1,4 +1,4 @@
-# Get Custom Task Field by ID task.item.userfield.get
+# Get Custom Field by ID task.item.userfield.get
 
 {% note tip "" %}
 
@@ -69,7 +69,6 @@ The identifier of the task's custom field can be obtained when [creating the fie
 
     declare const $b24: B24Frame
 
-    // Shape of the user field object returned in result
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type UserFieldResult = {
       ID: string
@@ -340,7 +339,7 @@ The example does not show all languages for the field labels.
 || **Name**
 `type` | **Description** ||
 || **ID**
-[`integer`](../../data-types.md) | Identifier of the custom field ||
+[`integer`](../../data-types.md) | Identifier of the custom field. Returned as a string, for example `"1325"` ||
 || **ENTITY_ID**
 [`string`](../../data-types.md) | Code of the object to which the field is attached ||
 || **FIELD_NAME**
@@ -350,7 +349,7 @@ The example does not show all languages for the field labels.
 || **XML_ID**
 [`string`](../../data-types.md) | External identifier ||
 || **SORT**
-[`integer`](../../data-types.md) | Sorting order ||
+[`integer`](../../data-types.md) | Sorting order. Returned as a string, for example `"220"` ||
 || **MULTIPLE**
 [`char`](../../data-types.md) | Indicator of multiple values. Possible values:
 - `Y` — multiple
@@ -360,28 +359,38 @@ The example does not show all languages for the field labels.
 - `Y` — required
 - `N` — not required ||
 || **SHOW_FILTER**
-[`char`](../../data-types.md) | Display in the list filter ||
+[`char`](../../data-types.md) | Display in the list filter. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **SHOW_IN_LIST**
-[`char`](../../data-types.md) | Display in the list ||
+[`char`](../../data-types.md) | Display in the list. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **EDIT_IN_LIST**
-[`char`](../../data-types.md) | Editing allowed in the list ||
+[`char`](../../data-types.md) | Users are allowed to edit the value. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **IS_SEARCHABLE**
-[`char`](../../data-types.md) | Value is searchable ||
+[`char`](../../data-types.md) | Value is searchable. Possible values:
+- `Y` — yes
+- `N` — no ||
 || **EDIT_FORM_LABEL**
-[`object`](../../data-types.md) | Localized labels in the edit form ||
+[`object`](../../data-types.md) | Labels in the edit form. The key is the Bitrix24 language code, the value is a string ||
 || **LIST_COLUMN_LABEL**
-[`object`](../../data-types.md) | Localized column headers in the list ||
+[`object`](../../data-types.md) | Column headers in the list. Same format as `EDIT_FORM_LABEL` ||
 || **LIST_FILTER_LABEL**
-[`object`](../../data-types.md) | Localized labels in the list filter ||
+[`object`](../../data-types.md) | Labels in the list filter. Same format as `EDIT_FORM_LABEL` ||
 || **ERROR_MESSAGE**
-[`object`](../../data-types.md) | Localized validation error texts ||
+[`object`](../../data-types.md) | Validation error texts. Same format as `EDIT_FORM_LABEL` ||
 || **HELP_MESSAGE**
-[`object`](../../data-types.md) | Localized hints for the field ||
+[`object`](../../data-types.md) | Hints for the field. Same format as `EDIT_FORM_LABEL` ||
 || **SETTINGS**
-[`object`](../../data-types.md) | Additional field settings [(detailed description)](#settings) ||
+[`object`](../../data-types.md) | Additional field settings, the composition depends on `USER_TYPE_ID` [(detailed description)](#settings) ||
 |#
 
 #### Object SETTINGS {#settings}
+
+The table lists the settings of the `string` type. Settings of the `double`, `datetime`, and `boolean` types are shown in the response example of [task.item.userfield.getlist](./task-item-user-field-get-list.md), and the values you can set are described in [task.item.userfield.add](./task-item-user-field-add.md#settings)
 
 #| 
 || **Name**
@@ -407,7 +416,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "ERROR_CORE",
-    "error_description": "ID is not defined or invalid."
+    "error_description": "ID is not defined or invalid.<br>"
 }
 ```
 
@@ -417,9 +426,12 @@ HTTP Status: **400**
 
 #| 
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `ERROR_CORE` | No parameters found | Required parameter `ID` is missing ||
-|| `400` | `ERROR_CORE` | ID is not defined or invalid | Non-numeric value or value `<= 0` provided for parameter `ID` ||
-|| `400` | `ERROR_NOT_FOUND` | The entity with ID '{ID}' is not found | Custom field with the specified `ID` not found ||
+|| `400` | `ERROR_CORE` | No parameters found.<br> | Required parameter `ID` is missing ||
+|| `400` | `ERROR_CORE` | ID is not defined or invalid.<br> | Non-numeric value or value `<= 0` provided for parameter `ID` ||
+|| `400` | `ERROR_CORE` | The entity with ID '{ID}' is not found.<br> | Custom field with the specified `ID` not found ||
+|| `400` | `ERROR_CORE` | Access denied.<br> | The field with the specified `ID` does not belong to tasks ||
+|| `400` | `ERROR_CORE` | Action not allowed<br> | The Bitrix24 plan does not include custom fields in tasks ||
+
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

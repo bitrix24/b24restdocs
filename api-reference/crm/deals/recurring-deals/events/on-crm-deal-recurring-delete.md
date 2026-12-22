@@ -17,7 +17,7 @@ The event `ONCRMDEALRECURRINGDELETE` will trigger when the recurrence settings o
 
 The settings are deleted together with the template deal when it is deleted manually, via the method [crm.deal.delete](../../crm-deal-delete.md) or [crm.item.delete](../../../universal/crm-item-delete.md). The [onCrmDealDelete](../../events/on-crm-deal-delete.md) event arrives right after `onCrmDealRecurringDelete`.
 
-The [crm.deal.recurring.delete](../crm-deal-recurring-delete.md) method deletes the settings only if the template deal no longer exists. In this case, the event arrives as well.
+In the current implementation, the [crm.deal.recurring.delete](../crm-deal-recurring-delete.md) method always returns an error and does not trigger the event.
 
 {% note info "" %}
 

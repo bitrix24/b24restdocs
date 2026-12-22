@@ -11,11 +11,19 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "delete" access permission for the template deal in its pipeline
+> Who can execute the method: a user with the "delete" access permission for the template deal
 
-The method `crm.deal.recurring.delete` removes an existing setting for a recurring deal template. It is suitable when you need to delete the record of a recurring deal template if the associated deal no longer exists.
+The method `crm.deal.recurring.delete` deletes the repetition settings of a recurring deal template.
 
-To delete a recurring deal template, you can use the method [crm.deal.delete](../crm-deal-delete.md). When using this method, both the deal and the configured recurrence template will be deleted.
+{% note warning "" %}
+
+In the current implementation, the method always returns an error. For existing settings, it responds with `Deleting is impossible. Connected recurring deal exists.` because the template deal `DEAL_ID` exists, and without it the settings no longer exist. To delete a template, delete the template deal using the method [crm.deal.delete](../crm-deal-delete.md): the repetition settings are deleted along with it, after which [crm.deal.recurring.get](./crm-deal-recurring-get.md) returns `Recurring deal is not found.` The source deal `BASED_ID` and the deals already created from the template are not deleted.
+
+To stop creating deals and keep the template, pass `ACTIVE = N` to the method [crm.deal.recurring.update](./crm-deal-recurring-update.md) without the fields `PARAMS`, `IS_LIMIT`, `LIMIT_REPEAT`, `LIMIT_DATE`, and `START_DATE`.
+
+The code examples below show the call format, and the response to it is an error from the "Error Handling" section.
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -25,7 +33,7 @@ To delete a recurring deal template, you can use the method [crm.deal.delete](..
 || **Name**
 `type` | **Description** ||
 || **id^*^**
-[`integer`](../../../data-types.md) | Identifier of the recurring deal template setting.
+[`integer`](../../../data-types.md) | Identifier of the repetition settings `ID`, for example `15`.
 
 The identifier can be obtained using the methods [crm.deal.recurring.list](./crm-deal-recurring-list.md) or [crm.deal.recurring.add](./crm-deal-recurring-add.md) ||
 |#
@@ -80,7 +88,7 @@ The identifier can be obtained using the methods [crm.deal.recurring.list](./crm
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Recurring setting deleted:', result)
+        console.info('Method response:', result)
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -114,7 +122,7 @@ The identifier can be obtained using the methods [crm.deal.recurring.list](./crm
           }
 
           const result = response.getData().result
-          console.info('Recurring setting deleted:', result)
+          console.info('Method response:', result)
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -132,7 +140,7 @@ The identifier can be obtained using the methods [crm.deal.recurring.list](./crm
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     try:
-        bitrix_response = client.crm.deal.recurring.delete(bitrix_id=77).response
+        bitrix_response = client.crm.deal.recurring.delete(bitrix_id=15).response
         result = bitrix_response.result
         print(result)
     except BitrixAPIError as error:
@@ -221,7 +229,7 @@ The identifier can be obtained using the methods [crm.deal.recurring.list](./crm
     if err := json.Unmarshal(res.Result, &ok); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println("done:", ok)
+    fmt.Println("method response:", ok)
     ```
 
 {% endlist %}
@@ -229,6 +237,8 @@ The identifier can be obtained using the methods [crm.deal.recurring.list](./crm
 ## Response Handling
 
 HTTP Status: **200**
+
+This response is provided for in the method code, but in the current implementation the method does not return it: the actual response to a call with an existing `id` is the error `Deleting is impossible. Connected recurring deal exists.`, an example of which is given below.
 
 ```json
 {
@@ -273,21 +283,24 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `id is not defined or invalid` | The `id` parameter has been passed with an empty or incorrect value ||
-|| `Recurring is not allowed` | Recurring deals are not available in Bitrix24 ||
-|| `Recurring deal is not found` | The recurring deal template settings were not found, or the linked template deal does not exist ||
-|| `Deleting is impossible. Connected recurring deal exists` | Cannot delete the setting while a related deal template exists ||
-|| `Access denied` | No permission to delete the template deal in its pipeline ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The `id` parameter is not passed, equals `0`, or is not an integer ||
+|| `400` | Empty value | `Recurring is not allowed` | Recurring deals are not available on the Bitrix24 plan ||
+|| `400` | Empty value | `Recurring deal is not found.` | There are no repetition settings with the passed `id`, for example, they were already deleted along with the template deal ||
+|| `400` | Empty value | `Access denied.` | No "delete" permission for the template deal. The permission is checked before the link to the template deal, so without it a call with an existing `id` returns this error instead of `Deleting is impossible. Connected recurring deal exists.` ||
+|| `400` | Empty value | `Deleting is impossible. Connected recurring deal exists.` | Response to a call with an existing `id`: the template deal `DEAL_ID` exists. Delete it using the method [crm.deal.delete](../crm-deal-delete.md) ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./crm-deal-recurring-fields.md)
-- [{#T}](./crm-deal-recurring-get.md)
-- [{#T}](./crm-deal-recurring-list.md)
 - [{#T}](./crm-deal-recurring-add.md)
 - [{#T}](./crm-deal-recurring-update.md)
+- [{#T}](./crm-deal-recurring-get.md)
+- [{#T}](./crm-deal-recurring-list.md)
 - [{#T}](./crm-deal-recurring-expose.md)
+- [{#T}](./crm-deal-recurring-fields.md)
+- [{#T}](../crm-deal-delete.md)
+- [{#T}](./events/on-crm-deal-recurring-delete.md)
+- [{#T}](../../rest-v3/recurring/crm-entity-recurring-delete-rest-v3.md)

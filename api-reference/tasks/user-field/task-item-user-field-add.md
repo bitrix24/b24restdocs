@@ -13,9 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: administrator
 
-The method `task.item.userfield.add` creates a custom field for a task.
-
-When creating a custom field, it is mandatory to use the prefix `UF_` in the field name `FIELD_NAME`. If the prefix is not specified, the system will automatically add it to the beginning of the name.
+The method `task.item.userfield.add` creates a custom field for a task and returns its identifier.
 
 ## Method Parameters
 
@@ -25,7 +23,9 @@ When creating a custom field, it is mandatory to use the prefix `UF_` in the fie
 || **Name**
 `type` | **Description** ||
 || **PARAMS***
-[`object`](../../data-types.md) | Set of parameters for the created field [(detailed description)](#params) ||
+[`object`](../../data-types.md) | Set of parameters for the created field [(detailed description)](#params).
+
+The method silently discards parameters that are not listed in the table below ||
 |#
 
 ### Parameter PARAMS {#params}
@@ -36,33 +36,71 @@ When creating a custom field, it is mandatory to use the prefix `UF_` in the fie
 || **USER_TYPE_ID***
 [`string`](../../data-types.md) | Data type of the custom field.
 
-Supported values:
+The task card supports the following types:
 - `string` — string
 - `double` — number
 - `datetime` — date and time
-- `boolean` — yes/no ||
+- `boolean` — yes/no
+
+The method also creates a field of any other type returned by [task.item.userfield.gettypes](./task-item-user-field-get-types.md), but such a field is not displayed in the task card. The field type cannot be changed after creation ||
 || **FIELD_NAME***
-[`string`](../../data-types.md) | Code of the custom field ||
+[`string`](../../data-types.md) | Code of the custom field. The method converts the code to uppercase and adds the `UF_` prefix if it is missing.
+
+The resulting code, including the prefix, must be 4 to 50 characters long and contain only Latin letters, digits, and `_`, for example `UF_TASK_CLIENT_REQUEST`. The code must be unique among task fields and cannot be changed after creation ||
 || **XML_ID**
 [`string`](../../data-types.md) | External identifier ||
+|| **LABEL**
+[`string`](../../data-types.md) | Default field name. The method uses it for all labels `EDIT_FORM_LABEL`, `LIST_COLUMN_LABEL`, `LIST_FILTER_LABEL`, `ERROR_MESSAGE`, `HELP_MESSAGE` in languages that have no value of their own.
+
+Pass a string: if you pass an array, the method returns the `INTERNAL_SERVER_ERROR` error. If `LABEL` is not passed, the field code `FIELD_NAME` is used instead ||
 || **EDIT_FORM_LABEL**
 [`object`](../../data-types.md) | Label in the edit form [(detailed description)](#edit_form_label) ||
-|| **LABEL**
-[`string`](../../data-types.md) | Name of the custom field ||
+|| **LIST_COLUMN_LABEL**
+[`object`](../../data-types.md) | Column header in the task list. Same format as `EDIT_FORM_LABEL` ||
+|| **LIST_FILTER_LABEL**
+[`object`](../../data-types.md) | Field label in the list filter. Same format as `EDIT_FORM_LABEL` ||
+|| **ERROR_MESSAGE**
+[`object`](../../data-types.md) | Error text shown when the field value is invalid. Same format as `EDIT_FORM_LABEL` ||
+|| **HELP_MESSAGE**
+[`object`](../../data-types.md) | Field tooltip. Same format as `EDIT_FORM_LABEL` ||
 || **SORT**
-[`integer`](../../data-types.md) | Sorting
-||
+[`integer`](../../data-types.md) | Sort order of the field. Default is `100` ||
 || **MULTIPLE**
 [`string`](../../data-types.md) | Multiple value. Possible values:
 - `Y` — multiple
 - `N` — single
 
-Applies to types `string`, `double`, `datetime`. For type `boolean`, `N` is always used ||
+Default is `N`. Applies to types `string`, `double`, `datetime`. For type `boolean`, `N` is always used. Cannot be changed after the field is created ||
 || **MANDATORY**
 [`string`](../../data-types.md) | Mandatory value. Possible values:
 - `Y` — mandatory
 - `N` — optional
-||
+
+Default is `N` ||
+|| **SHOW_FILTER**
+[`string`](../../data-types.md) | Show the field in the task list filter. Possible values:
+- `Y` — show
+- `N` — do not show
+
+Default is `N` ||
+|| **SHOW_IN_LIST**
+[`string`](../../data-types.md) | Show the field in the task list. Possible values:
+- `Y` — show
+- `N` — do not show
+
+Default is `Y` ||
+|| **EDIT_IN_LIST**
+[`string`](../../data-types.md) | Allow users to edit the field value. Possible values:
+- `Y` — allow
+- `N` — deny
+
+Default is `Y` ||
+|| **IS_SEARCHABLE**
+[`string`](../../data-types.md) | Include field values in search. Possible values:
+- `Y` — include
+- `N` — do not include
+
+Default is `N` ||
 || **SETTINGS**
 [`object`](../../data-types.md) | Additional settings for the field type [(detailed description)](#settings) ||
 |#
@@ -78,6 +116,8 @@ Applies to types `string`, `double`, `datetime`. For type `boolean`, `N` is alwa
 [`string`](../../data-types.md) | Label in English ||
 |#
 
+The object keys are the Bitrix24 language codes. For languages that are not passed, the method uses the `LABEL` value. Instead of an object, you can pass a string — it becomes the label for all languages
+
 ### Parameter SETTINGS {#settings}
 
 The fields of the `SETTINGS` object depend on the `USER_TYPE_ID` type.
@@ -90,9 +130,9 @@ The fields of the `SETTINGS` object depend on the `USER_TYPE_ID` type.
     || **Name**
     `type` | **Description** ||
     || **DEFAULT_VALUE**
-    [`string`](../../data-types.md) | Default value ||
+    [`string`](../../data-types.md) | Default value. Defaults to an empty string ||
     || **ROWS**
-    [`integer`](../../data-types.md) | Number of rows in the input field ||
+    [`integer`](../../data-types.md) | Number of rows in the input field, from `1` to `50`. If the value is not passed or is less than `1`, `1` is used; a value greater than `50` is replaced with `50` ||
     |#
 
 - double
@@ -101,7 +141,9 @@ The fields of the `SETTINGS` object depend on the `USER_TYPE_ID` type.
     || **Name**
     `type` | **Description** ||
     || **DEFAULT_VALUE**
-    [`double`](../../data-types.md) | Default value ||
+    [`double`](../../data-types.md) | Default value. Not set by default ||
+    || **PRECISION**
+    [`integer`](../../data-types.md) | Number of decimal places. If the value is not passed or is less than `0`, `2` is used ||
     |#
 
 - datetime
@@ -110,20 +152,24 @@ The fields of the `SETTINGS` object depend on the `USER_TYPE_ID` type.
     || **Name**
     `type` | **Description** ||
     || **DEFAULT_VALUE**
-     | Default value. Described as an object with two parameters:
+    [`object`](../../data-types.md) | Default value. Described as an object with two parameters:
     1. `TYPE` [`string`](../../data-types.md) — mode for filling the default value
         - `NONE` — default value is not set
         - `FIXED` — uses the value from `VALUE`
         - `NOW` — uses the current time
+
+        Default is `NONE`
     2. `VALUE` [`datetime`](../../data-types.md) — value for type `FIXED`
-    
+
+    If you pass a string instead of an object, the method saves it to `VALUE` with the type `NONE`
+
     ```js
     DEFAULT_VALUE: {
         TYPE: 'NOW',
         VALUE: ''
     },
     ```
-    
+
     ||
     |#
 
@@ -135,15 +181,21 @@ The fields of the `SETTINGS` object depend on the `USER_TYPE_ID` type.
     || **DEFAULT_VALUE**
     [`integer`](../../data-types.md) | Default value:
     - `0` — no
-    - `1` — yes ||
+    - `1` — yes
+
+    Default is `0`. Any number greater than `0` is saved as `1` ||
     || **DISPLAY**
     [`string`](../../data-types.md) | Display option for the value:
     - `CHECKBOX` — checkbox
     - `RADIO` — radio buttons
-    - `DROPDOWN` — dropdown list ||
+    - `DROPDOWN` — dropdown list
+
+    Default is `CHECKBOX` ||
     |#
 
 {% endlist %}
+
+The method does not accept other settings keys, such as `SIZE`, `REGEXP`, `MIN_LENGTH`, `MAX_LENGTH`, `USE_SECOND`: Bitrix24 fills them with default values. You can see them in the [task.item.userfield.get](./task-item-user-field-get.md) response
 
 ## Code Examples
 
@@ -531,7 +583,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "ERROR_CORE",
-    "error_description": "The 'USER_TYPE_ID' field is not found."
+    "error_description": "The 'USER_TYPE_ID' field is not found.<br>"
 }
 ```
 
@@ -541,11 +593,14 @@ HTTP Status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `ERROR_CORE` | The 'USER_TYPE_ID' field is not found | The parameter `USER_TYPE_ID` is not provided or is empty ||
-|| `400` | `ERROR_CORE` | Invalid user type specified. | An invalid or non-existent user field type is specified in the `USER_TYPE_ID` parameter ||
-|| `400` | `ERROR_CORE` | The 'FIELD_NAME' field is not found | The parameter `FIELD_NAME` is not provided or is empty ||
-|| `400` | `ERROR_CORE` | The field UF_TASK_CLIENT_REQUEST for the object TASKS_TASK already exists. | The `FIELD_NAME` parameter specifies a custom field name that already exists in the system ||
-|| `400` | `ERROR_CORE` | Access denied | Insufficient permissions to create a custom field ||
+|| `400` | `ERROR_CORE` | The 'USER_TYPE_ID' field is not found.<br> | The parameter `USER_TYPE_ID` is not provided or is empty ||
+|| `400` | `ERROR_CORE` | The custom type is invalid.<br><br> | An invalid or non-existent custom field type is specified in the `USER_TYPE_ID` parameter ||
+|| `400` | `ERROR_CORE` | The 'FIELD_NAME' field is not found.<br> | The parameter `FIELD_NAME` is not provided or is empty ||
+|| `400` | `ERROR_CORE` | The field name contains invalid symbols. Valid symbols are: A-Z, 0-9 and _.<br><br> | `FIELD_NAME` contains characters other than Latin letters, digits, and `_` ||
+|| `400` | `ERROR_CORE` | The field UF_TASK_CLIENT_REQUEST for entity TASKS_TASK already exists.<br><br> | The `FIELD_NAME` parameter specifies a custom field name that already exists in the system ||
+|| `400` | `ERROR_CORE` | Access denied.<br> | Insufficient permissions to create a custom field: the method is available only to an administrator ||
+|| `400` | `ERROR_CORE` | Action not allowed<br> | The Bitrix24 plan does not include custom fields in tasks ||
+|| `500` | `INTERNAL_SERVER_ERROR` | Internal server error | An array is passed in the `LABEL` parameter instead of a string ||
 |#
 
 {% include [System Errors](../../../_includes/system-errors.md) %}

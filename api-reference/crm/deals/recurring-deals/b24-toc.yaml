@@ -5,18 +5,18 @@ items:
     href: index.md
   - name: Create a Regular Deal Template
     href: crm-deal-recurring-add.md
-  - name: Retrieve the List of Fields for the Regular Deal Template
-    href: crm-deal-recurring-fields.md
-  - name: Create a New Deal from a Template
-    href: crm-deal-recurring-expose.md
-  - name: Modify an Existing Setting for the Regular Deal Template
+  - name: Update the Regular Deal Template Setting
     href: crm-deal-recurring-update.md
-  - name: Retrieve Template Settings for the Regular Deal by Id
+  - name: Retrieve Regular Deal Template Settings by ID
     href: crm-deal-recurring-get.md
   - name: Get the List of Regular Deal Template Settings
     href: crm-deal-recurring-list.md
-  - name: Delete an Existing Setting for the Regular Deal Template
+  - name: Delete the Regular Deal Template Setting
     href: crm-deal-recurring-delete.md
+  - name: Create a New Deal from a Template
+    href: crm-deal-recurring-expose.md
+  - name: Retrieve the List of Fields for the Regular Deal Template
+    href: crm-deal-recurring-fields.md
   - name: Events
     include:
       path: events/b24-toc.yaml

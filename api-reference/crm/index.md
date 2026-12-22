@@ -70,12 +70,13 @@ Not every group of REST 3.0 methods is available for every type. For example, on
 #|
 || **Method group** | **deal** | **lead** | **contact** | **company** | **quote** | **smartinvoice** | **mycompany** | **smartdocument** | **smartb2edocument** | **smartprocess** ||
 || [Items](./rest-v3/items/index.md) | + | + | + | + | + | + | + | — | — | + ||
-|| Primary contact `setprimarycontact` | + | + | — | — | + | + | — | + | + | + ||
-|| Primary company of a contact `setprimarycompany` | — | — | + | — | — | — | — | — | — | — ||
-|| Item permissions `permissions.get` | + | + | + | + | + | + | — | — | — | + ||
-|| Deal creation from an estimate `convert` | — | — | — | — | + | — | — | — | — | — ||
+|| [Primary contact](./rest-v3/items/crm-entity-set-primary-contact-rest-v3.md) `setprimarycontact` | + | + | — | — | + | + | — | + | + | + ||
+|| [Primary company of a contact](./rest-v3/items/crm-contact-set-primary-company-rest-v3.md) `setprimarycompany` | — | — | + | — | — | — | — | — | — | — ||
+|| [Item permissions](./rest-v3/items/crm-entity-permissions-get-rest-v3.md) `permissions.get` | + | + | + | + | + | + | — | — | — | + ||
+|| [Deal creation from an estimate](./rest-v3/items/crm-quote-convert-rest-v3.md) `convert` | — | — | — | — | + | — | — | — | — | — ||
+|| [Invoice or estimate creation from a deal](./rest-v3/items/crm-deal-convert-rest-v3.md) `convert` | + | — | — | — | — | — | — | — | — | — ||
 || [Lead conversion](./rest-v3/items/crm-lead-convert-rest-v3.md) `convert` | — | + | — | — | — | — | — | — | — | — ||
-|| [Default my company](./rest-v3/items/index.md) `getdefault`, `setdefault` | — | — | — | — | — | — | + | — | — | — ||
+|| Default my company [getdefault](./rest-v3/items/crm-my-company-get-default-rest-v3.md), [setdefault](./rest-v3/items/crm-my-company-set-default-rest-v3.md) | — | — | — | — | — | — | + | — | — | — ||
 || [Field descriptions](./rest-v3/fields/index.md) `field.get`, `field.list` | + | + | + | + | + | + | + | — | — | + ||
 || [Custom fields and required fields](./rest-v3/fields/index.md) | + | + | + | + | + | + | — | — | — | + ||
 || [Pipelines](./rest-v3/categories/index.md) | + | — | + | + | — | — | — | — | — | + ||
@@ -92,7 +93,7 @@ Not every group of REST 3.0 methods is available for every type. For example, on
 || [Calls and Open Channel chats](./rest-v3/activities/index.md) | + | + | + | + | + | + | — | + | — | + ||
 || [SMS](./rest-v3/activities/index.md) | + | + | + | + | + | + | — | + | — | + ||
 || [Timeline Comments](./rest-v3/timeline-comments/index.md) | + | + | + | + | + | + | + | + | + | + ||
-|| Item copy `copy` | + | + | + | + | + | + | + | — | — | + ||
+|| [Item copy](./rest-v3/items/crm-entity-copy-rest-v3.md) `copy` | + | + | + | + | + | + | + | — | — | + ||
 || [Duplicate merge](./rest-v3/items/crm-entity-duplicate-merge-rest-v3.md) `duplicate.merge` | + | + | + | + | + | + | — | — | — | + ||
 || [Change history](./rest-v3/history/index.md) | + | + | + | + | — | + | — | — | — | + ||
 || [Stage history](./rest-v3/history/index.md) | + | + | — | — | — | + | — | — | — | + ||
@@ -122,6 +123,12 @@ The set of fields also depends on the settings. The fields that disappear withou
 4. Retrieve items with the [crm.&lt;type&gt;.list](./rest-v3/items/crm-entity-list-rest-v3.md) method. Without the `select` parameter, the `get` and `list` methods return only `id`, so list the fields you need in `select`
 5. Add products, requisites, or addresses to the item with the methods of the corresponding group from the [overview of methods](#rest-v3)
 
+How to authorize a request with a webhook or an application token, what `result.item` and `result.items` look like, how to page through lists with the `pagination` parameter, how to call methods in a batch, and how to repeat a request without creating duplicates is described in the REST 3.0 overview: see [How to Call the New Version](../rest-v3.md#call), [Unified Response Format](../rest-v3.md#response), [List Parameters](../rest-v3.md#list-params), [Batch Call](../rest-v3.md#batch), and [Repeated Calls Without Duplicates](../rest-v3.md#idempotency).
+
+REST 3.0 returns an error in the `error` object with the `code` and `message` fields. Validation errors also include the `validation` array, which specifies which field failed validation and why. Methods of the previous version return an error in the `error` and `error_description` fields.
+
+In REST 3.0, a lack of permissions does not always arrive as a separate error. If the user does not have permission to read an item, the method returns `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`, just as for a nonexistent `id`. A denial of the update permission, such as `CRM_ITEM_UPDATE_ACCESS_DENIED` in [crm.&lt;type&gt;.update](./rest-v3/items/crm-entity-update-rest-v3.md), arrives in the `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` validation error with status 400. Errors of a specific method are listed on its page, and the common REST API codes and how to handle them are described in the [Error Codes](../../error-codes.md) article.
+
 How REST 3.0 differs from the previous version and how to migrate an existing integration to it is described on the [Migrating to the New CRM Methods](./migration.md) page.
 
 {% note tip "Typical use-cases and scenarios" %}
@@ -144,7 +151,7 @@ CRM entities are linked to Bitrix24 users, tasks, the product catalog, telephony
 
 **Users.** The person responsible for the CRM object is stored in the `assignedById` field in REST 3.0 and universal methods and in the `ASSIGNED_BY_ID` field in entity methods. User data can be retrieved using the [user.get](../user/user-get.md) or [user.search](../user/user-search.md) methods.
 
-**Tasks.** Tasks are linked to CRM entities through the multiple field `UF_CRM_TASK`. It takes an array of identifiers prefixed with the entity type, for example `["D_10", "C_7"]`. The prefixes are listed in the article [Data Types and Structure of Objects](./data-types.md#object_type). The relationship is recorded when creating a task using the [tasks.task.add](../tasks/tasks-task-add.md) method, and it can be read using the [tasks.task.get](../tasks/tasks-task-get.md) method. For the field to accept Smart Process items, enable task linking for the entity type with the `linkedUserFields` parameter in the [crm.type.update](./universal/user-defined-object-types/crm-type-update.md) method.
+**Tasks.** Tasks are linked to CRM entities through the multiple field `UF_CRM_TASK`. It takes an array of identifiers prefixed with the entity type, for example `["D_10", "C_7"]`. The prefixes are listed in the article [Data Types and Structure of Objects](./data-types.md#object_type). The relationship is recorded when creating a task using the [tasks.task.add](../tasks/tasks-task-add.md) method, and it can be read using the [tasks.task.get](../tasks/tasks-task-get.md) method. For the field to accept Smart Process items, enable task linking for the entity type with the `linkedUserFields` parameter in the REST 3.0 method [crm.smartprocess.update](./rest-v3/smart-process-types/crm-smart-process-update-rest-v3.md) or in the previous-version method [crm.type.update](./universal/user-defined-object-types/crm-type-update.md).
 
 **Catalog.** Product items in deals and estimates are sourced from the product catalog. Products can be managed using the [catalog.product.*](../catalog/product/index.md) methods.
 
@@ -198,9 +205,9 @@ These methods are called at the previous version address `/rest/`.
 || [CRM Automation](./automation/index.md) | Run webhook triggers and register application triggers ||
 || [Currencies](./currency/index.md) | Manage CRM currencies, the base currency, and localization ||
 || [Call Lists](./call-list/index.md) | Create call lists and manage their statuses ||
-|| [Finding and Merging Duplicates](./duplicates/index.md) | Find and merge duplicate CRM records ||
+|| [Finding and Merging Duplicates](./duplicates/index.md) | Find and merge duplicate CRM records. In a new integration, you can merge duplicates with the REST 3.0 method [crm.&lt;type&gt;.duplicate.merge](./rest-v3/items/crm-entity-duplicate-merge-rest-v3.md); duplicate search by phone and email is available only here ||
 || [Sales Intelligence](./tracking/index.md) | Create traces and link CRM objects to lead sources ||
-|| [Stage Movement History](./crm-stage-history-list.md) | Returns the history of item movement through stages ||
+|| [Stage Movement History](./crm-stage-history-list.md) | Returns the history of item movement through stages. For deals, leads, invoices, and SPAs, the stage history is returned by the REST 3.0 method [crm.&lt;type&gt;.stagehistory.list](./rest-v3/history/crm-entity-stage-history-list-rest-v3.md) ||
 |#
 
 ### Previous API Version

@@ -11,13 +11,13 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: user with "read" access permission for deals
+> Who can execute the method: any user with access to CRM
 
-The method `crm.deal.recurring.fields` returns a description of the fields for the recurring deal template.
+The method `crm.deal.recurring.fields` returns a description of the repetition settings fields of a recurring deal template.
 
 ## Method Parameters
 
-No parameters
+No parameters.
 
 ## Code Examples
 
@@ -230,7 +230,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "id"
+            "title": "ID"
         },
         "DEAL_ID": {
             "type": "integer",
@@ -239,7 +239,7 @@ HTTP Status: **200**
             "isImmutable": true,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "id of the recurring deal"
+            "title": "Recurring deal ID"
         },
         "BASED_ID": {
             "type": "integer",
@@ -248,7 +248,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Created based on"
+            "title": "Created based on deal"
         },
         "ACTIVE": {
             "type": "char",
@@ -266,7 +266,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Next execution date"
+            "title": "Date the next recurring deal will be generated"
         },
         "LAST_EXECUTION": {
             "type": "datetime",
@@ -275,7 +275,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Last execution date"
+            "title": "Date the last recurring deal was generated"
         },
         "COUNTER_REPEAT": {
             "type": "integer",
@@ -284,7 +284,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Number of executions"
+            "title": "Number of instances created"
         },
         "START_DATE": {
             "type": "date",
@@ -293,7 +293,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Start date for calculation"
+            "title": "Date to start creating recurring deals from"
         },
         "CATEGORY_ID": {
             "type": "char",
@@ -302,7 +302,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Category of the new deal"
+            "title": "New deal category"
         },
         "IS_LIMIT": {
             "type": "char",
@@ -311,7 +311,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Type of execution limits"
+            "title": "Restriction method"
         },
         "LIMIT_REPEAT": {
             "type": "integer",
@@ -320,7 +320,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Limit on the number of executions"
+            "title": "By number of instances"
         },
         "LIMIT_DATE": {
             "type": "date",
@@ -329,7 +329,7 @@ HTTP Status: **200**
             "isImmutable": false,
             "isMultiple": false,
             "isDynamic": false,
-            "title": "Limit by date"
+            "title": "By date"
         },
         "PARAMS": {
             "type": "recurring_params",
@@ -346,7 +346,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Repetition mode"
+                    "title": "Recurring deal mode"
                 },
                 "SINGLE_BEFORE_START_DATE_VALUE": {
                     "type": "integer",
@@ -355,7 +355,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Offset before the calculation date"
+                    "title": "Interval before initial instance"
                 },
                 "SINGLE_BEFORE_START_DATE_TYPE": {
                     "type": "string",
@@ -364,7 +364,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Type of offset before the calculation date"
+                    "title": "Schedule mode before initial instance"
                 },
                 "MULTIPLE_TYPE": {
                     "type": "string",
@@ -373,7 +373,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Type of repetition"
+                    "title": "Recurring deal schedule mode"
                 },
                 "MULTIPLE_INTERVAL": {
                     "type": "integer",
@@ -382,7 +382,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Repetition interval"
+                    "title": "Recurring deal interval"
                 },
                 "OFFSET_BEGINDATE_TYPE": {
                     "type": "string",
@@ -391,7 +391,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Type of offset for the start date in the new deal"
+                    "title": "Schedule mode before the next instance start"
                 },
                 "OFFSET_BEGINDATE_VALUE": {
                     "type": "integer",
@@ -400,7 +400,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Offset for the start date in the new deal"
+                    "title": "Interval before the next instance start"
                 },
                 "OFFSET_CLOSEDATE_TYPE": {
                     "type": "string",
@@ -409,7 +409,7 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Type of offset for the completion date in the new deal"
+                    "title": "Schedule mode before the next instance close"
                 },
                 "OFFSET_CLOSEDATE_VALUE": {
                     "type": "integer",
@@ -418,10 +418,10 @@ HTTP Status: **200**
                     "isImmutable": false,
                     "isMultiple": false,
                     "isDynamic": false,
-                    "title": "Offset for the completion date in the new deal"
+                    "title": "Interval before the next instance close"
                 }
             },
-            "title": "Parameters for calculating the next execution date"
+            "title": "Parameters to calculate the next recurring deal"
         }
     },
     "time": {
@@ -443,41 +443,53 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | Root element of the response. Contains a description of the [fields of the template](#all-fields) ||
+[`object`](../../../data-types.md) | Root element of the response. The key is the field code, and the value is the field description [(detailed description)](#all-fields) ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the execution time of the request ||
 |#
+
+Each field in `result` is described by an object with the keys:
+- `type` — field type
+- `isRequired` — whether the field is required when creating a template
+- `isReadOnly` — the field is read-only
+- `isImmutable` — the field cannot be changed after creation
+- `isMultiple` — the field is multiple
+- `isDynamic` — the field is a custom field
+- `title` — field name
+- `definition` — description of nested fields, present only for `PARAMS`
+
+For more details on the format, see [Field Description](../../data-types.md#crm_rest_field_description).
 
 #### Overview of the Recurring Deal Template Fields {#all-fields}
 
 #|
 || **Field** `type` | **Description** | **Note** ||
 || **ID**
-[`integer`](../../../data-types.md) | Identifier of the record in the recurring deal settings table | Read-only ||
+[`integer`](../../../data-types.md) | Identifier of the repetition settings, for example `15` | Read-only ||
 || **DEAL_ID**
-[`integer`](../../../data-types.md) | id of the recurring deal | Immutable ||
+[`integer`](../../../data-types.md) | Identifier of the template deal from which the fields of new deals are copied, for example `7575`. In the method response, the field is titled "Recurring deal ID": this is the template deal. In [crm.deal.recurring.add](./crm-deal-recurring-add.md), you pass the identifier of the source deal or of a template deal without repetition settings | Required on creation, immutable ||
 || **BASED_ID**
-[`integer`](../../../data-types.md) | id of the deal on which the template was created | Read-only ||
+[`integer`](../../../data-types.md) | Identifier of the source deal the template was made from, for example `7571` | Read-only ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Active flag | Values: `Y` / `N` ||
+[`char`](../../../data-types.md) | Template active flag | `Y` — active, `N` — inactive. Calculated automatically on creation ||
 || **NEXT_EXECUTION**
-[`datetime`](../../../data-types.md) | Date and time of the next deal creation from the template | Read-only ||
+[`datetime`](../../../data-types.md) | Date of the next scheduled deal creation | Read-only ||
 || **LAST_EXECUTION**
-[`datetime`](../../../data-types.md) | Date and time of the last deal creation from the template | Read-only ||
+[`datetime`](../../../data-types.md) | Date of the last deal creation from the template | Read-only ||
 || **COUNTER_REPEAT**
 [`integer`](../../../data-types.md) | Number of deals created from the template | Read-only ||
 || **START_DATE**
-[`date`](../../../data-types.md) | Date to start calculating the next launch | If not specified, calculation starts from the current date ||
+[`date`](../../../data-types.md) | Date from which the next run is calculated | Passed in the `YYYY-MM-DD` format, returned in the `YYYY-MM-DDTHH:MI:SS+TZD` format, for example `2026-04-05T01:00:00+01:00`. If not specified, calculation starts from the current date ||
 || **CATEGORY_ID**
-[`char`](../../../data-types.md) | id of the funnel for created deals | ||
+[`char`](../../../data-types.md) | Identifier of the funnel for created deals | If not specified, deals are created in the funnel of the template deal. The existence of the funnel is not checked: with a non-existent identifier, deals are created in the general funnel in the first stage ||
 || **IS_LIMIT**
-[`char`](../../../data-types.md) | Type of limit on deal creation | `N` — no limits, `D` — by date, `T` — by quantity ||
+[`char`](../../../data-types.md) | Type of limit on deal creation | `N` — no limits, `D` — until the `LIMIT_DATE` date, `T` — no more than `LIMIT_REPEAT` deals ||
 || **LIMIT_REPEAT**
-[`integer`](../../../data-types.md) | Maximum number of deals to be created | Used when `IS_LIMIT = T` ||
+[`integer`](../../../data-types.md) | Maximum number of deals to be created | Applied when `IS_LIMIT = T` ||
 || **LIMIT_DATE**
-[`date`](../../../data-types.md) | End date for deal generation | Used when `IS_LIMIT = D` ||
+[`date`](../../../data-types.md) | Date after which deals are not created | Passed in the `YYYY-MM-DD` format, returned in the `YYYY-MM-DDTHH:MI:SS+TZD` format, for example `2027-03-05T01:00:00+01:00`. Applied when `IS_LIMIT = D` ||
 || **PARAMS**
-[`recurring_params`](../../data-types.md) | Parameters for calculating the next execution date | Structure of fields — [below](#params-fields) ||
+[`recurring_params`](#params-fields) | Parameters for calculating the date of the next run | Field structure [(detailed description)](#params-fields) ||
 |#
 
 #### Fields of the PARAMS Object {#params-fields}
@@ -485,23 +497,23 @@ HTTP Status: **200**
 #|
 || **Field** `type` | **Description** | **Note** ||
 || **MODE**
-[`string`](../../../data-types.md) | Repetition mode | `single` — single, `multiple` — multiple ||
+[`string`](../../../data-types.md) | Repetition mode | `multiple` — regularly at the `MULTIPLE_INTERVAL` interval, `single` — one deal `SINGLE_BEFORE_START_DATE_VALUE` before `START_DATE` ||
 || **MULTIPLE_TYPE**
-[`string`](../../../data-types.md) | Type of period for `MODE = multiple` | `day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Interval unit for `MODE = multiple` | `day`, `week`, `month`, `year` ||
 || **MULTIPLE_INTERVAL**
-[`integer`](../../../data-types.md) | Repetition interval for `MODE = multiple` | ||
+[`integer`](../../../data-types.md) | Number of `MULTIPLE_TYPE` units between deal creations for `MODE = multiple` | For example, `2` with `MULTIPLE_TYPE = week` means once every two weeks ||
 || **SINGLE_BEFORE_START_DATE_TYPE**
-[`string`](../../../data-types.md) | Type of offset for `MODE = single` | `day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Offset unit for `MODE = single` | `day`, `week`, `month`, `year` ||
 || **SINGLE_BEFORE_START_DATE_VALUE**
-[`integer`](../../../data-types.md) | Value of the offset for `MODE = single` | ||
+[`integer`](../../../data-types.md) | How many `SINGLE_BEFORE_START_DATE_TYPE` units before `START_DATE` to create the deal for `MODE = single` | For example, `1` with `week` means one week before ||
 || **OFFSET_BEGINDATE_TYPE**
-[`string`](../../../data-types.md) | Type of offset for the start date of the created deal | `day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Offset unit for the start date `BEGINDATE` of the new deal | `day`, `week`, `month`, `year` ||
 || **OFFSET_BEGINDATE_VALUE**
-[`integer`](../../../data-types.md) | Value of the offset for the start date of the created deal | ||
+[`integer`](../../../data-types.md) | How many `OFFSET_BEGINDATE_TYPE` units after the new deal is created its start date falls | For example, `1` with `day` means the next day ||
 || **OFFSET_CLOSEDATE_TYPE**
-[`string`](../../../data-types.md) | Type of offset for the completion date of the created deal | `day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Offset unit for the completion date `CLOSEDATE` of the new deal | `day`, `week`, `month`, `year` ||
 || **OFFSET_CLOSEDATE_VALUE**
-[`integer`](../../../data-types.md) | Value of the offset for the completion date of the created deal | ||
+[`integer`](../../../data-types.md) | How many `OFFSET_CLOSEDATE_TYPE` units after the new deal is created its completion date falls | For example, `2` with `month` means in two months ||
 |#
 
 ## Error Handling
@@ -520,8 +532,8 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `Access denied` | Insufficient permissions to access CRM ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Access denied.` | The user has no "read" permission for any CRM object ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
@@ -529,8 +541,9 @@ HTTP Status: **400**
 ## Continue Learning
 
 - [{#T}](./crm-deal-recurring-add.md)
+- [{#T}](./crm-deal-recurring-update.md)
 - [{#T}](./crm-deal-recurring-get.md)
 - [{#T}](./crm-deal-recurring-list.md)
-- [{#T}](./crm-deal-recurring-update.md)
 - [{#T}](./crm-deal-recurring-delete.md)
 - [{#T}](./crm-deal-recurring-expose.md)
+- [{#T}](../../rest-v3/recurring/index.md)

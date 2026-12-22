@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "read" and "add" deal permissions
+> Who can execute the method: a user with the "read" permission for the template deal and the "add" permission for deals in the template's funnel
 
-The method `crm.deal.recurring.expose` creates a new deal based on the template for a recurring deal.
+The method `crm.deal.recurring.expose` creates a new deal from a recurring deal template outside the schedule.
 
 ## Method Parameters
 
@@ -23,8 +23,18 @@ The method `crm.deal.recurring.expose` creates a new deal based on the template 
 || **Name**
 `type` | **Description** ||
 || **id^*^**
-[`integer`](../../../data-types.md) | Identifier of the recurring deal template setting ||
+[`integer`](../../../data-types.md) | Identifier of the repetition settings `ID`, for example `15`. The template deal identifier `DEAL_ID` does not work here.
+
+The identifier can be obtained using the methods [crm.deal.recurring.list](./crm-deal-recurring-list.md) or [crm.deal.recurring.add](./crm-deal-recurring-add.md) ||
 |#
+
+{% note info "" %}
+
+The method creates a deal even for an inactive template with `ACTIVE = N` and ignores the limits `IS_LIMIT`, `LIMIT_REPEAT`, and `LIMIT_DATE`: with `LIMIT_REPEAT = 1`, a second call also creates a deal. Every call creates a new deal, so before retrying after a failure, first check `COUNTER_REPEAT` and `LAST_EXECUTION` using the method [crm.deal.recurring.get](./crm-deal-recurring-get.md).
+
+The new deal is placed in the stage of the template deal if that stage exists in the `CATEGORY_ID` funnel; otherwise, it is placed in the first stage of the funnel. If the `CATEGORY_ID` funnel does not exist, the deal is created in the general funnel in the first stage. If `CATEGORY_ID = null`, the deal is created in the funnel of the template deal, and the "add" permission is checked in the general funnel. The new deal receives the fields, products, contacts, and observers of the template deal `DEAL_ID`, the template's `CATEGORY_ID` funnel, and the `BEGINDATE` and `CLOSEDATE` dates calculated from the creation day using the `OFFSET_*` offsets from `PARAMS`. After the call, `COUNTER_REPEAT` increases by 1, and `LAST_EXECUTION` receives the current date. The date of the next scheduled run `NEXT_EXECUTION` does not change.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -133,7 +143,7 @@ The method `crm.deal.recurring.expose` creates a new deal based on the template 
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     try:
-        bitrix_response = client.crm.deal.recurring.expose(bitrix_id=77).response
+        bitrix_response = client.crm.deal.recurring.expose(bitrix_id=15).response
         result = bitrix_response.result
         print(result)
     except BitrixAPIError as error:
@@ -177,11 +187,10 @@ The method `crm.deal.recurring.expose` creates a new deal based on the template 
 - BX24.js
 
     ```js
-    var id = 15;
     BX24.callMethod(
         'crm.deal.recurring.expose',
         {
-            id: id
+            id: 15
         },
         function(result)
         {
@@ -242,14 +251,14 @@ HTTP Status: **200**
         "DEAL_ID": 7589
     },
     "time": {
-        "start": 1772692903,
-        "finish": 1772692904.118889,
-        "duration": 1.1188890933990479,
-        "processing": 1,
-        "date_start": "2026-03-05T09:41:43+01:00",
-        "date_finish": "2026-03-05T09:41:44+01:00",
-        "operating_reset_at": 1772693503,
-        "operating": 0.7653989791870117
+        "start": 1797939192.768107,
+        "finish": 1797939193.138423,
+        "duration": 0.3703160285949707,
+        "processing": 0.3445107936859131,
+        "date_start": "2026-12-22T12:33:12+01:00",
+        "date_finish": "2026-12-22T12:33:13+01:00",
+        "operating_reset_at": 1797939780,
+        "operating": 0.34424805641174316
     }
 }
 ```
@@ -262,7 +271,7 @@ HTTP Status: **200**
 || **result**
 [`object`](../../../data-types.md) | Root element of the response. Contains data about the created deal ||
 || **result.DEAL_ID**
-[`integer`](../../../data-types.md) | Identifier of the created deal ||
+[`integer`](../../../data-types.md) | Identifier of the created deal, for example `7589`. This is a regular deal with `IS_RECURRING = N` that can be retrieved using the method [crm.deal.get](../crm-deal-get.md). Do not confuse it with the `DEAL_ID` field of the repetition settings, which stores the identifier of the template deal ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -274,7 +283,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "",
-    "error_description": "id is not defined or invalid."
+    "error_description": "ID is not defined or invalid."
 }
 ```
 
@@ -283,13 +292,14 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `id is not defined or invalid` | The parameter `id` has been passed with an empty or invalid value ||
-|| `Recurring is not allowed` | Recurring deals are not available in Bitrix24 ||
-|| `Recurring deal is not found` | The template for the recurring deal was not found ||
-|| `Access denied` | Insufficient permissions to read the original deal or create a new deal ||
-|| `Deal #ID has been created, but the recurring schedule was not saved.` | The deal was created, but the recurring schedule was not saved. `ID` in the text is the ID of the created deal. Do not call the method again, so as not to create a duplicate: check the deal and the recurrence settings of the template ||
-|| `Generic error` | An internal error occurred while creating the deal. If the response contains the line `Deal #ID has been created…`, the deal has already been created ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `ID is not defined or invalid.` | The `id` parameter is not passed, equals `0`, or is not an integer ||
+|| `400` | Empty value | `Recurring is not allowed` | Recurring deals are not available on the Bitrix24 plan ||
+|| `400` | Empty value | `Recurring deal is not found.` | There are no repetition settings with the passed `id` ||
+|| `400` | Empty value | `Access denied.` | No "read" permission for the template deal or no "add" permission for deals in the template's funnel ||
+|| `400` | Empty value | Text of the deal save error, for example `The field "Name" is required` | The deal could not be created: required fields of the template deal are empty. Fill them in using the method [crm.deal.update](../crm-deal-update.md) ||
+|| `400` | Empty value | Lines separated by the `\n` character: first the error text, for example `Generic error`, then `Deal #ID has been created, but the recurring schedule was not saved.` | The deal was created, but the recurring schedule was not saved. The first lines are save errors in the language of the Bitrix24 account, the last one is an explanation where `ID` is the identifier of the created deal. Do not call the method again, so as not to create a duplicate: check the deal and the recurrence settings of the template ||
+|| `400` | Empty value | `Generic error` | An internal error occurred while creating the deal. The text is returned in the language of the Bitrix24 account. If the response does not contain the line `Deal #ID has been created…`, the deal has not been created ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
@@ -297,6 +307,10 @@ HTTP Status: **400**
 ## Continue Learning
 
 - [{#T}](./crm-deal-recurring-add.md)
-- [{#T}](./crm-deal-recurring-fields.md)
+- [{#T}](./crm-deal-recurring-update.md)
 - [{#T}](./crm-deal-recurring-get.md)
+- [{#T}](./crm-deal-recurring-list.md)
+- [{#T}](./crm-deal-recurring-delete.md)
+- [{#T}](./crm-deal-recurring-fields.md)
 - [{#T}](./events/on-crm-deal-recurring-expose.md)
+- [{#T}](../../rest-v3/recurring/crm-entity-recurring-expose-rest-v3.md)

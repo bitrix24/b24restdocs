@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "add" and "edit" permissions for deals
+> Who can execute the method: a user with the "modify" permission for the source deal and the "add" permission for deals
 
 The method `crm.deal.recurring.add` creates a template for a recurring deal based on an existing deal.
 
@@ -38,7 +38,7 @@ where:
 - `field_n` — name of the setting field
 - `value_n` — value of the setting field
 
-The list of available fields is described [below](#fields) ||
+List of available fields [(detailed description)](#fields) ||
 |#
 
 ### Parameter fields {#fields}
@@ -46,66 +46,109 @@ The list of available fields is described [below](#fields) ||
 #|
 || **Name**
 `type` | **Description** ||
-|| **DEAL_ID**
-[`integer`](../../../data-types.md) | Identifier of the deal based on which the recurring deal template is created.
+|| **DEAL_ID^*^**
+[`integer`](../../../data-types.md) | Identifier of the deal on which the template is based, for example `7571`.
+
+If you pass a regular deal, Bitrix24 creates a copy of it, a template deal with `IS_RECURRING = Y`. Its identifier is returned in the `DEAL_ID` field of the method [crm.deal.recurring.get](./crm-deal-recurring-get.md), and `7571` in the `BASED_ID` field. Calling the method again with the same regular deal creates another template deal and another set of repetition settings. If you pass a template deal without repetition settings, the settings are linked to it without copying, and `BASED_ID` is `null`. In this case, the method returns the `INTERNAL_SERVER_ERROR` error even though the settings are created: check them using the method [crm.deal.recurring.list](./crm-deal-recurring-list.md) with a filter by `DEAL_ID` and do not repeat the call.
+
+The method does not check in advance whether the deal exists: for a non-existent `DEAL_ID`, it tries to create a copy from empty fields and returns errors for the required deal fields.
 
 The deal identifier can be obtained using the methods [crm.deal.list](../crm-deal-list.md) or [crm.deal.add](../crm-deal-add.md) ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Activity flag of the setting. Possible values:
+[`char`](../../../data-types.md) | Template active flag. Possible values:
 - `Y` — active
 - `N` — inactive
-||
+
+On creation, the passed value is not retained: Bitrix24 sets `Y` if the date of the next run is calculated and does not exceed the `IS_LIMIT` limits, otherwise `N`. You can deactivate the template using the method [crm.deal.recurring.update](./crm-deal-recurring-update.md) ||
 || **CATEGORY_ID**
-[`char`](../../../data-types.md) | ID of the funnel for new deals created from the template.
+[`char`](../../../data-types.md) | Identifier of the funnel in which new deals will be created, for example `2`.
 
-The list of available funnels can be obtained using the method [crm.category.list](../../universal/category/crm-category-list.md) by passing `entityTypeId = 2` ||
+If not passed, deals are created in the funnel of the template deal. The new deal is placed in the stage of the template deal, or, if that stage does not exist in the funnel, in the first stage of the funnel. The method does not check whether the funnel exists: a non-existent identifier is retained without an error, and deals from the template are created in the general funnel in the first stage.
+
+You can retrieve the list of funnels using the method [crm.category.list](../../universal/category/crm-category-list.md) with `entityTypeId = 2` ||
 || **IS_LIMIT**
-[`char`](../../../data-types.md) | Limit on creating new deals:
-`N` — no limits
-`D` — limit by date (`LIMIT_DATE`)
-`T` — limit by quantity (`LIMIT_REPEAT`)
+[`char`](../../../data-types.md) | Limit on creating new deals. Possible values:
+- `N` — no limits
+- `D` — until the `LIMIT_DATE` date
+- `T` — no more than `LIMIT_REPEAT` deals
 
-If any other value is passed, it will be converted to `N` ||
+The default is `N`. Any other value is converted to `N`.
+
+If you pass `T` without `LIMIT_REPEAT` or `D` without `LIMIT_DATE`, the template is created inactive: `ACTIVE = N`, `NEXT_EXECUTION` is empty ||
 || **LIMIT_REPEAT**
-[`integer`](../../../data-types.md) | Maximum number of deals that can be created from the template. Used when `IS_LIMIT = T` ||
+[`integer`](../../../data-types.md) | Maximum number of deals that can be created from the template. Applied when `IS_LIMIT = T` ||
 || **LIMIT_DATE**
-[`date`](../../../data-types.md) | End date for generating deals from the template in the format `YYYY-MM-DD`. Used when `IS_LIMIT = D` ||
+[`date`](../../../data-types.md) | Date after which deals are no longer created from the template, in the format `YYYY-MM-DD`. Applied when `IS_LIMIT = D` ||
 || **START_DATE**
-[`date`](../../../data-types.md) | Start date for calculating the next run in the format `YYYY-MM-DD` ||
+[`date`](../../../data-types.md) | Date from which the next run is calculated, in the format `YYYY-MM-DD`.
+
+The default is the current date.
+
+For `MODE = single`, pass the date explicitly: `SINGLE_BEFORE_START_DATE_VALUE` is counted from it. If the calculated date has already passed, for example with the default `START_DATE`, the template is created with `ACTIVE = N` and an empty `NEXT_EXECUTION` ||
 || **PARAMS**
-[`object`](../../../data-types.md) | Frequency parameters [(detailed description)](#params) ||
+[`object`](../../../data-types.md) | Frequency parameters [(detailed description)](#params-fields).
+
+If not passed, the template is created without a schedule: `NEXT_EXECUTION` remains empty, and `ACTIVE` gets the value `N` ||
 |#
 
-### Parameter PARAMS {#params}
+### Parameter PARAMS {#params-fields}
+
+The set of fields depends on the `MODE` mode. In the `multiple` mode, fill in `MULTIPLE_TYPE` and `MULTIPLE_INTERVAL`; in the `single` mode, fill in `SINGLE_BEFORE_START_DATE_TYPE` and `SINGLE_BEFORE_START_DATE_VALUE`. The `OFFSET_*` fields work in both modes.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **MODE**
-[`string`](../../../data-types.md) | Repetition mode:
-`single` — single
-`multiple` — multiple ||
+[`string`](../../../data-types.md) | Repetition mode. Possible values:
+- `multiple` — create deals regularly at the `MULTIPLE_INTERVAL` interval
+- `single` — create one deal `SINGLE_BEFORE_START_DATE_VALUE` before the `START_DATE` date
+
+If `MODE` is not passed, the template is created without a schedule: `ACTIVE = N`, `NEXT_EXECUTION` is empty ||
 || **MULTIPLE_TYPE**
-[`string`](../../../data-types.md) | Type of period for `MODE = multiple`:
-`day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Interval unit for `MODE = multiple`. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year ||
 || **MULTIPLE_INTERVAL**
-[`integer`](../../../data-types.md) | Repetition interval for `MODE = multiple` ||
+[`integer`](../../../data-types.md) | Number of `MULTIPLE_TYPE` units between deal creations for `MODE = multiple`. For example, `MULTIPLE_TYPE = week` and `MULTIPLE_INTERVAL = 2` mean once every two weeks.
+
+If not passed, `0` is retained: the next run `NEXT_EXECUTION` falls on the `START_DATE` date and does not shift after a deal is created. With the default `START_DATE`, the first deal is created at the moment the method is called. Pass the value explicitly ||
 || **SINGLE_BEFORE_START_DATE_TYPE**
-[`string`](../../../data-types.md) | Offset type for `MODE = single`:
-`day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Offset unit for `MODE = single`. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year ||
 || **SINGLE_BEFORE_START_DATE_VALUE**
-[`integer`](../../../data-types.md) | Offset value for `MODE = single` ||
+[`integer`](../../../data-types.md) | How many `SINGLE_BEFORE_START_DATE_TYPE` units before the `START_DATE` date to create the deal for `MODE = single`. For example, with `START_DATE = 2027-02-01`, `week`, and `1`, the deal is created on January 25, 2027 ||
 || **OFFSET_BEGINDATE_TYPE**
-[`string`](../../../data-types.md) | Offset type for the start date of the created deal:
-`day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Offset unit for the start date `BEGINDATE` of the new deal. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year
+
+If not passed, the start date is not calculated ||
 || **OFFSET_BEGINDATE_VALUE**
-[`integer`](../../../data-types.md) | Offset value for the start date of the created deal ||
+[`integer`](../../../data-types.md) | How many `OFFSET_BEGINDATE_TYPE` units after the new deal is created its start date falls ||
 || **OFFSET_CLOSEDATE_TYPE**
-[`string`](../../../data-types.md) | Offset type for the end date of the created deal:
-`day`, `week`, `month`, `year` ||
+[`string`](../../../data-types.md) | Offset unit for the completion date `CLOSEDATE` of the new deal. Possible values:
+- `day` — day
+- `week` — week
+- `month` — month
+- `year` — year
+
+If not passed, the completion date is not calculated ||
 || **OFFSET_CLOSEDATE_VALUE**
-[`integer`](../../../data-types.md) | Offset value for the end date of the created deal ||
+[`integer`](../../../data-types.md) | How many `OFFSET_CLOSEDATE_TYPE` units after the new deal is created its completion date falls ||
 |#
+
+{% note info "" %}
+
+When copying a regular deal, Bitrix24 checks the required deal fields. If a required custom field of the source deal is empty, the template is not created, and the method returns an error with the name of that field.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -119,7 +162,7 @@ If any other value is passed, it will be converted to `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"DEAL_ID":45,"CATEGORY_ID":"1","IS_LIMIT":"D","LIMIT_DATE":"2027-03-04","START_DATE":"2026-04-04","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}}}' \
+    -d '{"fields":{"DEAL_ID":7571,"CATEGORY_ID":"2","IS_LIMIT":"D","LIMIT_DATE":"2027-03-05","START_DATE":"2026-04-05","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.deal.recurring.add
     ```
 
@@ -129,7 +172,7 @@ If any other value is passed, it will be converted to `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"DEAL_ID":45,"CATEGORY_ID":"1","IS_LIMIT":"D","LIMIT_DATE":"2027-03-04","START_DATE":"2026-04-04","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"DEAL_ID":7571,"CATEGORY_ID":"2","IS_LIMIT":"D","LIMIT_DATE":"2027-03-05","START_DATE":"2026-04-05","PARAMS":{"MODE":"multiple","MULTIPLE_TYPE":"month","MULTIPLE_INTERVAL":1,"OFFSET_BEGINDATE_TYPE":"day","OFFSET_BEGINDATE_VALUE":1,"OFFSET_CLOSEDATE_TYPE":"month","OFFSET_CLOSEDATE_VALUE":2}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.deal.recurring.add
     ```
 
@@ -143,26 +186,16 @@ If any other value is passed, it will be converted to `N` ||
 
     declare const $b24: B24Frame
 
-    const current = new Date()
-    const nextMonth = new Date()
-    const nextYear = new Date()
-    nextMonth.setMonth(current.getMonth() + 1)
-    nextYear.setFullYear(current.getFullYear() + 1)
-
-    const padDatePart = (part: number) => (part >= 10 ? part.toString() : `0${part}`)
-    const date2str = (d: Date) =>
-      `${d.getFullYear()}-${padDatePart(1 + d.getMonth())}-${padDatePart(d.getDate())}`
-
     try {
       const response = await $b24.actions.v2.call.make<number>({
         method: 'crm.deal.recurring.add',
         params: {
           fields: {
-            DEAL_ID: 45,
-            CATEGORY_ID: '1',
+            DEAL_ID: 7571,
+            CATEGORY_ID: '2',
             IS_LIMIT: 'D',
-            LIMIT_DATE: date2str(nextYear),
-            START_DATE: date2str(nextMonth),
+            LIMIT_DATE: '2027-03-05',
+            START_DATE: '2026-04-05',
             PARAMS: {
               MODE: 'multiple',
               MULTIPLE_TYPE: 'month',
@@ -201,25 +234,15 @@ If any other value is passed, it will be converted to `N` ||
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          const current = new Date()
-          const nextMonth = new Date()
-          const nextYear = new Date()
-          nextMonth.setMonth(current.getMonth() + 1)
-          nextYear.setFullYear(current.getFullYear() + 1)
-
-          const padDatePart = (part) => (part >= 10 ? part.toString() : `0${part}`)
-          const date2str = (d) =>
-            `${d.getFullYear()}-${padDatePart(1 + d.getMonth())}-${padDatePart(d.getDate())}`
-
           const response = await $b24.actions.v2.call.make({
             method: 'crm.deal.recurring.add',
             params: {
               fields: {
-                DEAL_ID: 45,
-                CATEGORY_ID: '1',
+                DEAL_ID: 7571,
+                CATEGORY_ID: '2',
                 IS_LIMIT: 'D',
-                LIMIT_DATE: date2str(nextYear),
-                START_DATE: date2str(nextMonth),
+                LIMIT_DATE: '2027-03-05',
+                START_DATE: '2026-04-05',
                 PARAMS: {
                   MODE: 'multiple',
                   MULTIPLE_TYPE: 'month',
@@ -261,12 +284,20 @@ If any other value is passed, it will be converted to `N` ||
     try:
         bitrix_response = client.crm.deal.recurring.add(
             fields={
-                "TITLE": "Monthly Retainer Renewal",
-                "CATEGORY_ID": 0,
-                "STAGE_ID": "NEW",
-                "IS_ACTIVE": "Y",
-                "CURRENCY_ID": "USD",
-                "OPPORTUNITY": 5000,
+                "DEAL_ID": 7571,
+                "CATEGORY_ID": "2",
+                "IS_LIMIT": "D",
+                "LIMIT_DATE": "2027-03-05",
+                "START_DATE": "2026-04-05",
+                "PARAMS": {
+                    "MODE": "multiple",
+                    "MULTIPLE_TYPE": "month",
+                    "MULTIPLE_INTERVAL": 1,
+                    "OFFSET_BEGINDATE_TYPE": "day",
+                    "OFFSET_BEGINDATE_VALUE": 1,
+                    "OFFSET_CLOSEDATE_TYPE": "month",
+                    "OFFSET_CLOSEDATE_VALUE": 2,
+                },
             },
         ).response
         result = bitrix_response.result
@@ -288,21 +319,17 @@ If any other value is passed, it will be converted to `N` ||
 
     ```php
     try {
-        $current = new DateTime();
-        $nextMonth = (clone $current)->modify('+1 month');
-        $nextYear = (clone $current)->modify('+1 year');
-    
         $response = $b24Service
             ->core
             ->call(
                 'crm.deal.recurring.add',
                 [
                     'fields' => [
-                        'DEAL_ID'     => 45,
-                        'CATEGORY_ID' => '1',
+                        'DEAL_ID'     => 7571,
+                        'CATEGORY_ID' => '2',
                         'IS_LIMIT'    => 'D',
-                        'LIMIT_DATE'  => $nextYear->format('Y-m-d'),
-                        'START_DATE'  => $nextMonth->format('Y-m-d'),
+                        'LIMIT_DATE'  => '2027-03-05',
+                        'START_DATE'  => '2026-04-05',
                         'PARAMS'      => [
                             'MODE'                   => 'multiple',
                             'MULTIPLE_TYPE'          => 'month',
@@ -333,11 +360,11 @@ If any other value is passed, it will be converted to `N` ||
         'crm.deal.recurring.add',
         {
             fields: {
-                DEAL_ID: 45,
-                CATEGORY_ID: '1',
+                DEAL_ID: 7571,
+                CATEGORY_ID: '2',
                 IS_LIMIT: 'D',
-                LIMIT_DATE: '2027-03-04',
-                START_DATE: '2026-04-04',
+                LIMIT_DATE: '2027-03-05',
+                START_DATE: '2026-04-05',
                 PARAMS: {
                     MODE: 'multiple',
                     MULTIPLE_TYPE: 'month',
@@ -368,11 +395,11 @@ If any other value is passed, it will be converted to `N` ||
         'crm.deal.recurring.add',
         [
             'fields' => [
-                'DEAL_ID' => 45,
-                'CATEGORY_ID' => '1',
+                'DEAL_ID' => 7571,
+                'CATEGORY_ID' => '2',
                 'IS_LIMIT' => 'D',
-                'LIMIT_DATE' => '2027-03-04',
-                'START_DATE' => '2026-04-04',
+                'LIMIT_DATE' => '2027-03-05',
+                'START_DATE' => '2026-04-05',
                 'PARAMS' => [
                     'MODE' => 'multiple',
                     'MULTIPLE_TYPE' => 'month',
@@ -397,11 +424,11 @@ If any other value is passed, it will be converted to `N` ||
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "crm.deal.recurring.add", b24.Params{
     	"fields": b24.Params{
-    		"DEAL_ID":     45,
-    		"CATEGORY_ID": "1",
+    		"DEAL_ID":     7571,
+    		"CATEGORY_ID": "2",
     		"IS_LIMIT":    "D",
-    		"LIMIT_DATE":  "2027-03-04",
-    		"START_DATE":  "2026-04-04",
+    		"LIMIT_DATE":  "2027-03-05",
+    		"START_DATE":  "2026-04-05",
     		"PARAMS": b24.Params{
     			"MODE":                   "multiple",
     			"MULTIPLE_TYPE":          "month",
@@ -452,7 +479,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`integer`](../../../data-types.md) | Identifier of the created recurring deal template setting ||
+[`integer`](../../../data-types.md) | Identifier of the repetition settings `ID`, for example `15`. Pass it to the `id` parameter of the methods [crm.deal.recurring.get](./crm-deal-recurring-get.md), [crm.deal.recurring.update](./crm-deal-recurring-update.md), and [crm.deal.recurring.expose](./crm-deal-recurring-expose.md).
+
+The method does not return the identifier of the created template deal: retrieve it from the `DEAL_ID` field using the method [crm.deal.recurring.get](./crm-deal-recurring-get.md) ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -464,7 +493,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "",
-    "error_description": "Deal already has recurring settings."
+    "error_description": "Deal already have had recurring settings."
 }
 ```
 
@@ -473,21 +502,25 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `Parameter 'fields' must be array` | The `fields` parameter is not provided or is not in object format ||
-|| `Parameter 'params' must be array` | The `params` parameter is not provided in object format ||
-|| `Deal id is empty` | An empty or incorrect value is passed in `fields.DEAL_ID` ||
-|| `Access denied` | Insufficient permissions to modify the original deal or create deals ||
-|| `Deal already has recurring settings` | A recurring setting already exists for the provided deal ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Parameter 'fields' must be array.` | The `fields` parameter is not an object ||
+|| `400` | Empty value | `Parameter 'params' must be array.` | The top-level `params` parameter is not an object. The `fields.PARAMS` field does not cause this error ||
+|| `400` | Empty value | `Deal ID is empty.` | The `fields` parameter or the `fields.DEAL_ID` field is not passed, or `DEAL_ID` is `0` or not a number ||
+|| `400` | Empty value | `Access denied.` | No "modify" permission for the `DEAL_ID` deal or no "add" permission for deals ||
+|| `400` | Empty value | `Deal already have had recurring settings.` | `DEAL_ID` contains a template deal that already has repetition settings ||
+|| `400` | Empty value | A comma-separated list of empty required deal fields, for example `The field "Name" is required`, `The field "Information Block ID" is required`. Field names depend on the Bitrix24 settings | The template deal could not be created: required fields of the source deal are empty, or the deal with `DEAL_ID` does not exist ||
+|| `500` | `INTERNAL_SERVER_ERROR` | `Internal server error` | The method returns this error when linking settings to an existing template deal with `IS_RECURRING = Y`, even though the settings are created: check them using the method [crm.deal.recurring.list](./crm-deal-recurring-list.md) with a filter by `DEAL_ID` and do not repeat the call ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
-- [{#T}](./crm-deal-recurring-fields.md)
+- [{#T}](./crm-deal-recurring-update.md)
 - [{#T}](./crm-deal-recurring-get.md)
 - [{#T}](./crm-deal-recurring-list.md)
-- [{#T}](./crm-deal-recurring-update.md)
 - [{#T}](./crm-deal-recurring-delete.md)
 - [{#T}](./crm-deal-recurring-expose.md)
+- [{#T}](./crm-deal-recurring-fields.md)
+- [{#T}](./events/on-crm-deal-recurring-add.md)
+- [{#T}](../../rest-v3/recurring/crm-entity-recurring-add-rest-v3.md)
