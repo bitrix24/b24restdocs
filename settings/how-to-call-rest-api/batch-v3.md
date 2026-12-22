@@ -27,7 +27,14 @@ Method endpoint:
 POST https://{installation_address}/rest/api/{user_id}/{webhook_token}/batch
 ```
 
-Pass the request body in JSON format as an array of subrequest objects.
+An application calls the method at an address without the webhook data:
+
+```http
+POST https://{installation_address}/rest/api/batch
+Authorization: Bearer {access_token}
+```
+
+Pass the request body in JSON format as an array of subrequest objects. The `auth` field cannot be added to such an array, so an application passes the token in the `Authorization` header or in the `auth` query string parameter: `/rest/api/batch?auth={access_token}`. For details, see [Application authorization](../../api-reference/rest-v3.md#oauth).
 
 ## When to Use batch
 
@@ -118,6 +125,20 @@ If the subrequest results are not related, pass them in a single array without `
         {"method":"tasks.task.get","query":{"id":102,"select":["id","title"]}}
     ]' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/batch
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -H "Authorization: Bearer **put_access_token_here**" \
+    -d '[
+        {"method":"tasks.task.get","query":{"id":101,"select":["id","title"]}},
+        {"method":"tasks.task.get","query":{"id":102,"select":["id","title"]}}
+    ]' \
+    https://**put_your_bitrix24_address**/rest/api/batch
     ```
 
 - JS (TS)
@@ -256,6 +277,23 @@ The subrequests are executed in the following order:
         {"method":"tasks.task.list","query":{"select":["id","title"],"filter":[["id","in",{"$refArray":"tasks_list.id"}]]}}
     ]' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/batch
+    ```
+
+- cURL (OAuth)
+
+    ```bash
+    curl -X POST \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json" \
+    -H "Authorization: Bearer **put_access_token_here**" \
+    -d '[
+        {"method":"tasks.task.get","query":{"id":101,"select":["id","title"]},"as":"first_task"},
+        {"method":"tasks.task.get","query":{"id":102,"select":["id","title"]}},
+        {"method":"tasks.task.update","query":{"id":{"$ref":"first_task.id"},"fields":{"title":"Updated task"}}},
+        {"method":"tasks.task.list","query":{"select":["id","title"],"filter":[["id","in",[101,{"$ref":"first_task.id"},{"$ref":"1.id"}]]]},"as":"tasks_list"},
+        {"method":"tasks.task.list","query":{"select":["id","title"],"filter":[["id","in",{"$refArray":"tasks_list.id"}]]}}
+    ]' \
+    https://**put_your_bitrix24_address**/rest/api/batch
     ```
 
 - JS (TS)
@@ -557,6 +595,7 @@ HTTP status: **400**
 || `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION` | 400 | The nested method parameters failed validation, or a value from `$ref` or `$refArray` cannot be cast to the field type | Check `query`, the requirements on the nested method page, and the type of the substituted values ||
 || `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION` | 400 | The `$ref` reference or `select` expression could not be parsed, or an `as` name is duplicated | Check the subrequest name, field path, and uniqueness of `as` ||
 || `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION` | 400 | The nested method did not find an object with the specified ID | Check the object ID ||
+|| `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION` | 401 | The request failed authorization | Check that the token has not expired and that the webhook data is correct. If in the on-premise version a request with the token in the `Authorization` header returns 401 but a request with the `auth` parameter succeeds, check the web server configuration as described in [Error 401 with the token in the header](../../api-reference/rest-v3.md#bearer-401) ||
 || `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION` | 403 | The user does not have access to the object | Check the user permissions ||
 || `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION` | 403 | The webhook or application does not have the required scope | Add the scope required by the nested method ||
 || `BITRIX_REST_V3_EXCEPTION_METHODNOTFOUNDEXCEPTION` | 400 | The batch specifies a method that does not exist in the API | Check the nested method name and version ||

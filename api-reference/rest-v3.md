@@ -44,7 +44,7 @@ Call address: `https://{installation_address}/rest/api/{user_id}/{webhook_code}/
 
 - `/rest/api/` — indicates the version of REST. After `rest/`, specify `/api/` — this is the main difference in calling the new version from the old one. If `/api/` is not specified, Bitrix24 will execute the method of the old version of REST if it exists. For methods available only in REST 3.0, the error `ERROR_METHOD_NOT_FOUND` with status 404 is returned.
 
-- `/{user_id}/{webhook_code}/` — webhook authorization data. For applications, pass the authorization token in the `auth` field in the request body.
+- `/{user_id}/{webhook_code}/` — webhook authorization data. An application calls the method at an address without this segment and passes the authorization token separately. For details, see [Application authorization](#oauth).
 
 - `{method}` — the method being called.
 
@@ -68,11 +68,73 @@ curl -X POST \
 https://**put_your_bitrix24_address**/rest/api/tasks.task.chat.message.send
 ```
 
+### Application authorization {#oauth}
+
+An application passes `access_token` in one of the following ways:
+
+- in the `Authorization: Bearer **put_access_token_here**` header
+- in the `auth` field in the request body, as in the example above
+- in the `auth` parameter in the query string: `/rest/api/tasks.task.chat.message.send?auth=**put_access_token_here**`
+
+If the token is passed both in the header and in the `auth` parameter, Bitrix24 uses the token from the header.
+
+**Example of a call with the token in the header**
+
+```bash
+curl -X POST \
+-H "Content-Type: application/json" \
+-H "Accept: application/json" \
+-H "Authorization: Bearer **put_access_token_here**" \
+-d '{"fields":{"taskId":51,"text":"Message from external system"}}' \
+https://**put_your_bitrix24_address**/rest/api/tasks.task.chat.message.send
+```
+
+For a [batch call](#batch), the `auth` field in the body does not work: the `batch` body is a JSON array. Pass the token in the `Authorization` header or in the `auth` query string parameter.
+
+#### Error 401 with the token in the header {#bearer-401}
+
+If in the on-premise version a request with the `auth` field succeeds, but the same request with the `Authorization: Bearer` header returns the `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION` error with status 401, the web server does not pass the header to PHP. Bitrix24 reads the token from the `$_SERVER['HTTP_AUTHORIZATION']` variable, and without it the request is treated as unauthorized.
+
+To make sure the header does not reach PHP:
+
+1. Create a temporary `auth-check.php` file in the site root:
+
+    ```php
+    <?php
+    var_dump(isset($_SERVER['HTTP_AUTHORIZATION']));
+    ```
+
+2. Call it with the `Authorization` header:
+
+    ```bash
+    curl -H "Authorization: Bearer test" https://**put_your_bitrix24_address**/auth-check.php
+    ```
+
+    The `bool(false)` response means that the web server does not pass the header to PHP. The `bool(true)` response means that the header reaches PHP and the cause of the 401 error is different: check the token
+
+3. Delete the `auth-check.php` file after the check
+
+To configure header passing:
+
+- Apache with mod_php. Add a directive to the Apache configuration that passes the header to PHP:
+
+    ```apache
+    SetEnvIfNoCase Authorization "(.+)" HTTP_AUTHORIZATION=$1
+    ```
+
+    The directive must take effect when mod_php is used. If a similar line already exists but is inside a condition that applies only without mod_php, for example `<IfModule !mod_php.c>`, move it out of that condition. Check the configuration with the `apachectl configtest` command and restart Apache
+
+- Nginx with PHP-FPM. In the default configuration, Nginx passes request headers to FastCGI, and no extra setup is needed. The official [env-docker](https://github.com/bitrix-tools/env-docker) environment works the same way. If the configuration is custom, make sure header passing is not disabled with the `fastcgi_pass_request_headers off` directive. The `SetEnvIfNoCase` directive is specific to Apache and does not apply to Nginx
+
+Repeat the check with the `auth-check.php` file, then send a REST 3.0 request with the header. If the web server cannot be configured, pass the token in the `auth` parameter.
+
 ### Technical requirements
 
 - Pass the request body in JSON format with the header `Content-Type: application/json`. A body in a different format, such as `form-data`, returns the error `BITRIX_REST_V3_EXCEPTION_INVALIDJSONEXCEPTION`.
 
-- All requests with parameters should be sent only in POST format — as in the examples above. REST 3.0 does not read parameters from the query string. The method [tasks.task.get](./tasks/tasks-task-get-rest-v3.md) called as `GET .../tasks.task.get?id=51` returns the validation error `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`: the required `id` field is not specified. The exception is the [OpenAPI documentation](#openapi) method `rest.documentation.index`: it accepts parameters only in the query string.
+- All requests with parameters should be sent only in POST format — as in the examples above. REST 3.0 does not read parameters from the query string. The method [tasks.task.get](./tasks/tasks-task-get-rest-v3.md) called as `GET .../tasks.task.get?id=51` returns the validation error `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`: the required `id` field is not specified. Exceptions:
+  - the application token in the `auth` parameter — it can be passed in the query string. For details, see [Application authorization](#oauth)
+  - the [OpenAPI documentation](#openapi) method `rest.documentation.index` — it accepts parameters only in the query string
 
 - Requests without parameters can be sent as GET or POST, for example, the method without parameters `rest.documentation.openapi`.
 
@@ -432,6 +494,7 @@ Error codes start with the `BITRIX_REST_V3_EXCEPTION_` prefix. The table lists t
 || `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION` | 400 | A field that the object does not have is specified in a `filter` condition or in a related object field in `select` ||
 || `BITRIX_REST_V3_EXCEPTION_UNKNOWNFILTEROPERATOREXCEPTION` | 400 | An operator that is not in the list of [supported operators](#operators) is specified in a `filter` condition ||
 || `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION` | 400 | An object with the passed identifier is not found ||
+|| `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION` | 401 | The request failed authorization: the application token has expired or is invalid, or the webhook data is invalid. In the on-premise version, the cause can be an `Authorization` header that the web server did not pass to PHP. For details, see [Error 401 with the token in the header](#bearer-401) ||
 || `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION` | 403 | The user has no permissions for the object ||
 || `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION` | 403 | The webhook or application does not have the required scope ||
 |#
@@ -587,6 +650,17 @@ curl -X POST \
 -H "Accept: application/json" \
 -d '[{"method":"tasks.task.get","query":{"id":289,"select":["id","title"]}},{"method":"tasks.task.get","query":{"id":429,"select":["id","title"]}}]' \
 https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/batch
+```
+
+An application passes the token in the `Authorization` header or in the `auth` query string parameter: the `auth` field cannot be added to a JSON array.
+
+```bash
+curl -X POST \
+-H "Content-Type: application/json" \
+-H "Accept: application/json" \
+-H "Authorization: Bearer **put_access_token_here**" \
+-d '[{"method":"tasks.task.get","query":{"id":289,"select":["id","title"]}},{"method":"tasks.task.get","query":{"id":429,"select":["id","title"]}}]' \
+https://**put_your_bitrix24_address**/rest/api/batch
 ```
 
 In the response, `result` is an array of results in the same order in which the calls were passed.
