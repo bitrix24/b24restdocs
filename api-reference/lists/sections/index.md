@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Sections help organize data and simplify navigation within lists. They group records by categories or levels of nesting.
+Sections group list items by category and can be nested in each other.
 
 > Quick navigation: [all methods](#all-methods)
 >
@@ -18,12 +18,22 @@ Sections help organize data and simplify navigation within lists. They group rec
 ## Getting Started with Sections
 
 1. Retrieve list parameters using the [lists.get](../lists/lists-get.md) method.
-2. Create a section using the [lists.section.add](./lists-section-add.md) method.
+2. Create a section using the [lists.section.add](./lists-section-add.md) method: pass the symbolic code `SECTION_CODE` and the name `FIELDS.NAME`.
 3. Retrieve, update, and delete sections using the [lists.section.get](./lists-section-get.md), [lists.section.update](./lists-section-update.md), and [lists.section.delete](./lists-section-delete.md) methods.
 
 ## Relationships with Other Objects
 
-**Universal lists.** Each section belongs to a specific list. To add a section to a list, you need to specify the parameters `IBLOCK_TYPE_ID`, `IBLOCK_ID`, and `IBLOCK_CODE`. Values can be obtained using the [lists.get](../lists/lists-get.md) method.
+**Universal lists.** Each section belongs to a specific list. To add a section to a list, pass the information block type `IBLOCK_TYPE_ID` and either the identifier `IBLOCK_ID` or the symbolic code `IBLOCK_CODE` of the list. Values can be obtained using the [lists.get](../lists/lists-get.md) method.
+
+**Nested sections.** The parent section is set by the `IBLOCK_SECTION_ID` parameter of the [lists.section.add](./lists-section-add.md) method. If the parameter is not passed or equals `0`, the section is created at the root of the list. The [lists.section.get](./lists-section-get.md) method returns the parent identifier in the `IBLOCK_SECTION_ID` field and the nesting level in the `DEPTH_LEVEL` field, and the `SECTION_ID` filter selects child sections. To move a section to another parent, use the `IBLOCK_SECTION_ID` parameter of the [lists.section.update](./lists-section-update.md) method.
+
+**List items.** Sections group [list items](../elements/index.md). The section of an item is set by the `IBLOCK_SECTION_ID` parameter in the item methods, and the items of a section can be selected with the `SECTION_ID` filter in the [lists.element.get](../elements/lists-element-get.md) method. The filter does not include items of subsections. For details, see [Relationships with Other Objects](../elements/index.md#relations).
+
+{% note warning "" %}
+
+The [lists.section.delete](./lists-section-delete.md) method deletes a section together with its nested sections and their items. The deletion cannot be undone
+
+{% endnote %}
 
 ## Overview of Methods {#all-methods}
 

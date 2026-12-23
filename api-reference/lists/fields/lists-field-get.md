@@ -322,36 +322,36 @@ HTTP Status: **200**
 {
     "result": {
         "L": {
-        "FIELD_ID": "PROPERTY_1151",
-        "SORT": 50,
-        "NAME": "Task Status",
-        "IS_REQUIRED": "N",
-        "MULTIPLE": "N",
-        "DEFAULT_VALUE": "1685",
-        "TYPE": "L",
-        "PROPERTY_TYPE": "L",
-        "PROPERTY_USER_TYPE": false,
-        "CODE": "PROJECT",
-        "ID": "1151",
-        "LINK_IBLOCK_ID": null,
-        "ROW_COUNT": "1",
-        "COL_COUNT": "30",
-        "USER_TYPE_SETTINGS": null,
-        "SETTINGS": {
-            "SHOW_ADD_FORM": "Y",
-            "SHOW_EDIT_FORM": "Y",
-            "ADD_READ_ONLY_FIELD": "N",
-            "EDIT_READ_ONLY_FIELD": "Y",
-            "SHOW_FIELD_PREVIEW": "N"
-        },
-        "DISPLAY_VALUES_FORM": {
-            "1669": "Planning",
-            "1671": "In Active Work",
-            "1673": "Testing",
-            "1675": "Completed",
-            "1677": "Deferred",
-            "1679": "Archive"
-        }
+            "FIELD_ID": "PROPERTY_1151",
+            "SORT": 50,
+            "NAME": "Task Status",
+            "IS_REQUIRED": "N",
+            "MULTIPLE": "N",
+            "DEFAULT_VALUE": "1671",
+            "TYPE": "L",
+            "PROPERTY_TYPE": "L",
+            "PROPERTY_USER_TYPE": false,
+            "CODE": "PROJECT",
+            "ID": "1151",
+            "LINK_IBLOCK_ID": null,
+            "ROW_COUNT": "1",
+            "COL_COUNT": "30",
+            "USER_TYPE_SETTINGS": null,
+            "SETTINGS": {
+                "SHOW_ADD_FORM": "Y",
+                "SHOW_EDIT_FORM": "Y",
+                "ADD_READ_ONLY_FIELD": "N",
+                "EDIT_READ_ONLY_FIELD": "Y",
+                "SHOW_FIELD_PREVIEW": "N"
+            },
+            "DISPLAY_VALUES_FORM": {
+                "1669": "Planning",
+                "1671": "In Active Work",
+                "1673": "Testing",
+                "1675": "Completed",
+                "1677": "Deferred",
+                "1679": "Archive"
+            }
         }
     },
     "time": {
@@ -373,9 +373,26 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../data-types.md) | Data of the field or an array of fields.
+[`object`](../../data-types.md) | Data of the field or fields of the list.
 
-An empty array means that there are no fields in the list with the specified `FIELD_ID` ||
+If `FIELD_ID` is passed, the object key is the field type, for example `L`. If `FIELD_ID` is not passed, the keys are field identifiers, for example `NAME`, `PROPERTY_1151`.
+
+The value of each key is a field object:
+- `FIELD_ID` — field identifier
+- `SORT` — sorting
+- `NAME` — name
+- `IS_REQUIRED` — required flag, `Y` or `N`
+- `MULTIPLE` — multiplicity flag, `Y` or `N`. Always `N` for system fields
+- `DEFAULT_VALUE` — default value. For a List field, the identifier of the default value
+- `TYPE` — field type, as in the [lists.field.type.get](./lists-field-type-get.md) method
+- `PROPERTY_TYPE`, `PROPERTY_USER_TYPE` — base and custom property type. `false` for system fields
+- `SETTINGS` — display settings
+- `CODE`, `ID`, `LINK_IBLOCK_ID`, `ROW_COUNT`, `COL_COUNT`, `USER_TYPE_SETTINGS` — symbolic code, property identifier, related list, height, width, and custom type settings. Returned only for custom fields
+- `DISPLAY_VALUES_FORM` — object "identifier: name" with value options. Returned for fields of the List, Section binding, Element binding, and Element binding as a list types
+
+For a Counter field, `USER_TYPE_SETTINGS.VALUE` returns the next counter value.
+
+If a field with the specified `FIELD_ID` is not found, the method returns an empty array `[]` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -387,7 +404,7 @@ HTTP Status: **400**
 ```json
 {
     "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter `X` is missing"
+    "error_description":"Required parameter \"IBLOCK_TYPE_ID\" is missing"
 }
 ```
 
@@ -396,10 +413,15 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights for reading ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | `IBLOCK_TYPE_ID` is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | A list with this `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to read the list ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group the list belongs to ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

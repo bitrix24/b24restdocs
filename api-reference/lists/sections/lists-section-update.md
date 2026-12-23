@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`lists`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "Edit" or "Edit with restrictions" access permission for the required list
+> Who can execute the method: a user with "Edit" access permission for the required list
 
 The method `lists.section.update` updates a list section.
 
@@ -52,13 +52,23 @@ The identifier can be obtained using the [lists.section.get](./lists-section-get
 || **SECTION_CODE***
 [`string`](../../data-types.md) | Symbolic code of the section.
 
-The code can be obtained using the [lists.section.get](./lists-section-get.md) 
+The code can be obtained using the [lists.section.get](./lists-section-get.md)
+
+If both `SECTION_ID` and `SECTION_CODE` are passed, the section is searched by `SECTION_ID`, and its symbolic code is changed to the `SECTION_CODE` value
 
 {% note info "" %}
 
 At least one of the parameters must be specified: `SECTION_ID` or `SECTION_CODE` 
 
 {% endnote %} ||
+|| **IBLOCK_SECTION_ID**
+[`integer`](../../data-types.md) | Identifier of the new parent section. Pass the parameter to move the section. The `0` value moves the section to the root of the list.
+
+The parent section can also be passed in `FIELDS.IBLOCK_SECTION_ID`. If both parameters are passed, the value from `FIELDS` is used.
+
+The target section must exist in the same list, and the user must have permission to add sections to it. A section cannot be moved inside itself or its subsection.
+
+The identifier can be obtained using the [lists.section.get](./lists-section-get.md) method ||
 || **FIELDS***
 [`array`](../../data-types.md) | Array of fields.
 
@@ -73,9 +83,13 @@ At least one of the parameters must be specified: `SECTION_ID` or `SECTION_CODE`
 || **Name**
 `type` | **Description** ||
 || **NAME***
-[`string`](../../data-types.md) | Name of the section ||
+[`string`](../../data-types.md) | Name of the section. Pass the field even if the name does not change ||
+|| **CODE**
+[`string`](../../data-types.md) | New symbolic code of the section. Overrides the value of the `SECTION_CODE` parameter ||
+|| **IBLOCK_SECTION_ID**
+[`integer`](../../data-types.md) | Identifier of the new parent section. Overrides the value of the top-level `IBLOCK_SECTION_ID` parameter ||
 || **EXTERNAL_ID**
-[`string`](../../data-types.md) | External identifier of the section ||
+[`string`](../../data-types.md) | External identifier of the section. A synonym of `XML_ID`: the value is written to `XML_ID` and overwrites it, so pass only one of these fields ||
 || **XML_ID**
 [`string`](../../data-types.md) | External identifier (XML ID) ||
 || **SORT**
@@ -87,9 +101,9 @@ At least one of the parameters must be specified: `SECTION_ID` or `SECTION_CODE`
 || **PICTURE**
 [`array`](../../data-types.md) | Deprecated.
 
-Image. Object in the format `{fileData: [value1, value2]}`, where `value1` — name of the image file with extension, `value2` — image in base64 format. 
+Image. An array in the format `["file name", "base64 content"]`, for example `["logo.png", "iVBORw0KGgo..."]`. Specify the file name with the extension.
 
-To delete the image, use the object in the format `{remove: 'Y'}` ||
+The `{fileData: [...]}` format does not work: the image is not saved ||
 || **DESCRIPTION**
 [`string`](../../data-types.md) | Deprecated.
 
@@ -102,16 +116,10 @@ Description type. Possible values:
 - `html` — HTML
 
 Defaults to `text` ||
-|| **DETAIL_PICTURE**
-[`array`](../../data-types.md) | Deprecated.
-
-Detail image. Object in the format `{fileData: [value1, value2]}`, where `value1` — name of the image file with extension, `value2` — image in base64 format. 
-
-To delete the image, use the object in the format `{remove: 'Y'}` ||
 || **SECTION_PROPERTY**
 [`array`](../../data-types.md) | Deprecated.
 
-User properties ||
+Binding of list properties to the section for the smart filter. An object where the key is the property identifier and the value is the binding settings. The binding is saved only if section properties are enabled in the information block ||
 |#
 
 ## Code Examples
@@ -126,7 +134,7 @@ User properties ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"SECTION_ID":169,"FIELDS":{"NAME":"Updated Marketing Documents","EXTERNAL_ID":"ext_marketing_docs_002","XML_ID":"xml_marketing_docs_002","SORT":600,"ACTIVE":"Y"}}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"SECTION_ID":169,"FIELDS":{"NAME":"Updated Marketing Documents","EXTERNAL_ID":"ext_marketing_docs_002","SORT":600,"ACTIVE":"Y"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.section.update
     ```
 
@@ -136,7 +144,7 @@ User properties ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"SECTION_ID":169,"FIELDS":{"NAME":"Updated Marketing Documents","EXTERNAL_ID":"ext_marketing_docs_002","XML_ID":"xml_marketing_docs_002","SORT":600,"ACTIVE":"Y"},"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"SECTION_ID":169,"FIELDS":{"NAME":"Updated Marketing Documents","EXTERNAL_ID":"ext_marketing_docs_002","SORT":600,"ACTIVE":"Y"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.section.update
     ```
 
@@ -160,7 +168,6 @@ User properties ||
           FIELDS: {
             NAME: 'Updated marketing documents',
             EXTERNAL_ID: 'ext_marketing_docs_002',
-            XML_ID: 'xml_marketing_docs_002',
             SORT: 600,
             ACTIVE: 'Y',
           },
@@ -201,7 +208,6 @@ User properties ||
               FIELDS: {
                 NAME: 'Updated marketing documents',
                 EXTERNAL_ID: 'ext_marketing_docs_002',
-                XML_ID: 'xml_marketing_docs_002',
                 SORT: 600,
                 ACTIVE: 'Y',
               },
@@ -235,7 +241,6 @@ User properties ||
     fields = {
         "NAME": "Updated marketing documents",
         "EXTERNAL_ID": "ext_marketing_docs_002",
-        "XML_ID": "xml_marketing_docs_002",
         "SORT": 600,
         "ACTIVE": "Y",
     }
@@ -276,7 +281,6 @@ User properties ||
                     'FIELDS' => [
                         'NAME' => 'Updated Marketing Documents',
                         'EXTERNAL_ID' => 'ext_marketing_docs_002',
-                        'XML_ID' => 'xml_marketing_docs_002',
                         'SORT' => 600,
                         'ACTIVE' => 'Y',
                     ]
@@ -309,7 +313,6 @@ User properties ||
             FIELDS: {
                 NAME: 'Updated Marketing Documents',  
                 EXTERNAL_ID: 'ext_marketing_docs_002',
-                XML_ID: 'xml_marketing_docs_002',
                 SORT: 600,
                 ACTIVE: 'Y',
             }
@@ -338,7 +341,6 @@ User properties ||
             'FIELDS' => [
                 'NAME' => 'Updated Marketing Documents',
                 'EXTERNAL_ID' => 'ext_marketing_docs_002',
-                'XML_ID' => 'xml_marketing_docs_002',
                 'SORT' => 600,
                 'ACTIVE' => 'Y',
             ]
@@ -361,7 +363,6 @@ User properties ||
     	"FIELDS": b24.Params{
     		"NAME":        "Updated Marketing Documents",
     		"EXTERNAL_ID": "ext_marketing_docs_002",
-    		"XML_ID":      "xml_marketing_docs_002",
     		"SORT":        600,
     		"ACTIVE":      "Y",
     	},
@@ -388,7 +389,6 @@ User properties ||
         "FIELDS": {
             "NAME": "Updated Marketing Documents",
             "EXTERNAL_ID": "ext_marketing_docs_002",
-            "XML_ID": "xml_marketing_docs_002",
             "SORT": 600,
             "ACTIVE": "Y"
         }
@@ -435,8 +435,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter is missing"
+    "error": "ERROR_UPDATE_SECTION",
+    "error_description": "Cannot move the section inside itself.<br>"
 }
 ```
 
@@ -445,11 +445,20 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_SECTION_NOT_FOUND`| Section not found | Section with the specified `SECTION_ID` or `SECTION_CODE` not found ||
-|| `ERROR_UPDATE_SECTION` | — | Error updating the section ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to update the section ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_ID" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "SECTION_CODE" is missing | Neither `SECTION_ID` nor `SECTION_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "NAME" is missing | The `NAME` field is not passed in `FIELDS` ||
+|| `400` | `ERROR_SECTION_NOT_FOUND` | Section not found | A section with this `SECTION_ID` or `SECTION_CODE` is not found in the list ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` is not passed, does not exist, or does not match the list type ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to change the section or to add sections to the target section from `IBLOCK_SECTION_ID` ||
+|| `400` | `ACCESS_DENIED` | Access denied | The target section from `IBLOCK_SECTION_ID` or `FIELDS.IBLOCK_SECTION_ID` is not found in the list, or is passed as a non-number or a negative number ||
+|| `400` | `ACCESS_DENIED` | Access denied | `FIELDS.IBLOCK_ID` contains the identifier of another list ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_UPDATE_SECTION` | Cannot move the section inside itself.<br> | The section is moved inside itself or its subsection ||
+|| `400` | `ERROR_UPDATE_SECTION` | Section name is not specified.<br> | An empty string is passed in `FIELDS.NAME`. The method also returns other section field validation errors with this code, and the text ends with the HTML tag `<br>` ||
+|| `400` | `0` | Internal error updating the list section. Try updating again. | A database error occurred while updating the section. Repeat the request ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

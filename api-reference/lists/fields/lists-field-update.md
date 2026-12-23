@@ -15,12 +15,6 @@ Choose a tool for working with an AI agent:
 
 The method `lists.field.update` updates a list field.
 
-{% note warning "" %}
-
-The field type cannot be changed. Please provide the type that was specified when the field was created.
-
-{% endnote %}
-
 ## Method Parameters
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
@@ -109,7 +103,9 @@ Values in the fields Creation date, Modification date, Created by, and Modified 
 || **IS_REQUIRED**
 [`string`](../../data-types.md) | Field required flag. Possible values:
 - `Y` — yes
-- `N` — no ||
+- `N` — no
+
+For a system field, if `IS_REQUIRED` is not passed, the field stops being required: the value is reset to `N` ||
 || **MULTIPLE**
 [`string`](../../data-types.md) | Field multiplicity flag. Possible values:
 - `Y` — yes
@@ -117,14 +113,22 @@ Values in the fields Creation date, Modification date, Created by, and Modified 
 
 System fields cannot be multiple. ||
 || **SORT**
-[`integer`](../../data-types.md) | Sorting ||
-|| **DEFAULT_VALUE** | Default value. If the `ADD_READ_ONLY_FIELD` setting is enabled in `SETTINGS`, this parameter becomes required. ||
+[`integer`](../../data-types.md) | Sorting.
+
+If not passed, the field is moved to the beginning of the list of fields. To keep its position, pass the current `SORT` value from the [lists.field.get](./lists-field-get.md) method ||
+|| **DEFAULT_VALUE** | Default value. If the `ADD_READ_ONLY_FIELD` setting is enabled in `SETTINGS`, this parameter becomes required.
+
+For fields of the Date and Date/Time types, pass the date in the Bitrix24 format. If the date is incorrect, the method returns the `ERROR_SAVE_FIELD` error ||
 || **LIST**
 [`array`](../../data-types.md) | Values for the List type field. An array in the format `{'ID': { 'VALUE': 'Value_1', 'SORT': 10, 'DEF': 'N' }}`, where `'ID'` — identifier, `VALUE` — displayed text, `SORT` — sorting order, `DEF` — default value indicator.
 
-The identifier can be obtained using the [lists.field.get](./lists-field-get.md) method. ||
+Values with the passed identifiers are updated, and values that are not passed remain unchanged. To delete a value, pass an empty `VALUE` for its identifier. Identifiers of values of another field are not processed.
+
+The identifiers can be obtained using the [lists.field.get](./lists-field-get.md) method in the `DISPLAY_VALUES_FORM` object ||
 || **LIST_TEXT_VALUES**
 [`string`](../../data-types.md) | An alternative way to specify values for the List type field. A string where values are separated by the newline character `\n`.
+
+If you pass `LIST_TEXT_VALUES` without `LIST`, the lines are added as new values even if the field already has such a value, and duplicates appear in the field. To avoid duplicates, pass the current field values in `LIST`
 
 {% note info "" %}
 
@@ -132,9 +136,13 @@ When updating a List type field, you can use either `LIST`, `LIST_TEXT_VALUES`, 
 
 {% endnote %} ||
 || **LIST_DEF**
-[`array`](../../data-types.md) | Default value for the List type field. The array accepts the identifier from `LIST`. ||
+[`array`](../../data-types.md) | Default values for the List type field. An array of identifiers from `LIST`.
+
+Only identifiers that are present among the `LIST` keys are taken into account. If `LIST_DEF` is passed, the `DEF` flag from `LIST` is ignored: the system sets `DEF` = `N` for values that are not in `LIST_DEF` ||
 || **CODE**
-[`string`](../../data-types.md) | Symbolic code of the field. Required for custom fields. Not used for system fields. ||
+[`string`](../../data-types.md) | Symbolic code of the field. If not passed, the current code is kept. Not used for system fields.
+
+The code must be unique within the list ||
 || **SETTINGS**
 [`array`](../../data-types.md) | Display and behavior settings.
 
@@ -145,20 +153,21 @@ Supported values:
 - `EDIT_READ_ONLY_FIELD` — read-only (edit form)
 - `SHOW_FIELD_PREVIEW` — show the field when generating a link to the list item
   
-To enable a setting, use `Y`, to disable it — `N`. ||
-|| **USER_TYPE_SETTINGS**
-[`array`](../../data-types.md) | Array of settings for custom fields. The structure depends on the field type:
+To enable a setting, use `Y`, to disable it — `N`.
 
-- HTML/text — array in the format `{'height': 200}`, where `height` — height of the editor window	
-- Element binding in list form — array in the format `{'size': 1, 'width': 0, 'group': 'N', 'multiple': 'N'}`, where `size` — height of the list, `width` — width limit (`0` - no limit), `group` — grouping by sections, `multiple` — display as a multiple choice list
-- Counter — array in the format `{'write': 'N', 'VALUE': 1}`, where `write` — permission to change values, `VALUE` — current counter value
-- CRM element binding — array in the format `{'VISIBLE': 'N', 'LEAD': 'N', 'CONTACT': 'N', 'COMPANY': 'N', 'DEAL': 'N'}`, where `VISIBLE` — visibility in the CRM card, `LEAD` — lead, `CONTACT` — contact, `COMPANY` — company, `DEAL` — deal. ||
+`SETTINGS` is replaced entirely: pass all keys, otherwise the settings that are not passed will not be kept ||
+|| **USER_TYPE_SETTINGS**
+[`array`](../../data-types.md) | Settings of the CRM element binding field `S:ECrm` in the format `{'VISIBLE': 'N', 'LEAD': 'N', 'CONTACT': 'Y', 'COMPANY': 'N', 'DEAL': 'N', 'DYNAMIC_174': 'Y'}`, where `VISIBLE` — visibility in the CRM card, `LEAD` — lead, `CONTACT` — contact, `COMPANY` — company, `DEAL` — deal, `SMART_INVOICE` — invoice, `DYNAMIC_<entityTypeId>` — SPA with the specified type identifier. To allow linking to an object, pass `Y`. Keys that are not passed get the `N` value.
+
+For fields of other types, settings are not applied via REST ||
 || **ROW_COUNT**
 [`integer`](../../data-types.md) | Height of the field. ||
 || **COL_COUNT**
 [`integer`](../../data-types.md) | Width of the field. ||
 || **LINK_IBLOCK_ID**
-[`integer`](../../data-types.md) | Identifier of the related list. Required for types Binding to sections, Binding to elements, and Binding to elements in list form. ||
+[`integer`](../../data-types.md) | Identifier of the related list. Required for types Binding to sections, Binding to elements, and Binding to elements in list form.
+
+Specify a list of the same information block type as in `IBLOCK_TYPE_ID`. For the Binding to sections type, you cannot specify the current list. If the list does not fit, the method returns the `ERROR_SAVE_FIELD` error ||
 |#
 
 ## Code Examples
@@ -651,13 +660,22 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided. ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found. ||
-|| `ERROR_UPDATE_FIELD` | Error updating the field | Error updating the field. ||
-|| `ERROR_UPDATE_FIELD` | The default value of the field '...' is required | The `ADD_READ_ONLY_FIELD` setting is enabled, but `DEFAULT_VALUE` is not specified. ||
-|| `ERROR_UPDATE_FIELD` | Incorrect lists specified for '...' property | Error in one of the parameters inside `FIELDS`. ||
-|| `ACCESS_DENIED` | Access denied | Insufficient permissions to update the field. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | `IBLOCK_TYPE_ID` is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "FIELD_ID" is missing | `FIELD_ID` is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "NAME" is missing | The `NAME` field is not passed in `FIELDS` ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "TYPE" is missing | The `TYPE` field is not passed in `FIELDS` ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | A list with this `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to change the list ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group the list belongs to ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_UPDATE_FIELD` | Field type can not be changed | `TYPE` does not match the field type. The field type cannot be changed ||
+|| `400` | `ERROR_UPDATE_FIELD` | Error update the field | A field with this `FIELD_ID` is not found in the list, or the field could not be saved ||
+|| `400` | `150` | A field with this code already exists | The list already has another field with this `CODE` ||
+|| `400` | `ERROR_SAVE_FIELD` | The default value of the field "Deadline" is required | The `ADD_READ_ONLY_FIELD` setting is enabled but `DEFAULT_VALUE` is not passed, an incorrect date is passed in `DEFAULT_VALUE` of a Date or Date/Time field, `LINK_IBLOCK_ID` is not passed or points to a list of another type, or the current list is specified for the Binding to sections type. The error text contains the field name ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

@@ -50,9 +50,15 @@ At least one of the parameters must be specified: `IBLOCK_ID` or `IBLOCK_CODE`
 
 If the parameter is not provided, the section is created at the root of the list. The default value is `0`.
 
+The parent section can also be passed in `FIELDS.IBLOCK_SECTION_ID`. If both parameters are passed, the value from `FIELDS` is used.
+
+The section must exist in the same list. If the section does not exist or belongs to another list, the method returns the `ACCESS_DENIED` error.
+
 The identifier can be obtained using the [lists.section.get](./lists-section-get.md) method ||
 || **SECTION_CODE***
-[`string`](../../data-types.md) | Symbolic code of the section ||
+[`string`](../../data-types.md) | Symbolic code of the section.
+
+The code is not checked for uniqueness: you can create several sections with the same code in a list. If `CODE` is passed in `FIELDS`, the value from `FIELDS` is used ||
 || **FIELDS***
 [`array`](../../data-types.md) | Array of fields.
 
@@ -68,8 +74,12 @@ The identifier can be obtained using the [lists.section.get](./lists-section-get
 `type` | **Description** ||
 || **NAME***
 [`string`](../../data-types.md) | Name of the section ||
+|| **CODE**
+[`string`](../../data-types.md) | Symbolic code of the section. Overrides the value of the `SECTION_CODE` parameter ||
+|| **IBLOCK_SECTION_ID**
+[`integer`](../../data-types.md) | Identifier of the parent section. Overrides the value of the top-level `IBLOCK_SECTION_ID` parameter ||
 || **EXTERNAL_ID**
-[`string`](../../data-types.md) | External identifier of the section ||
+[`string`](../../data-types.md) | External identifier of the section. A synonym of `XML_ID`: the value is written to `XML_ID` and overwrites it, so pass only one of these fields ||
 || **XML_ID**
 [`string`](../../data-types.md) | External identifier (XML ID) ||
 || **SORT**
@@ -81,9 +91,9 @@ The identifier can be obtained using the [lists.section.get](./lists-section-get
 || **PICTURE**
 [`array`](../../data-types.md) | Deprecated.
 
-Image. An object in the format `{fileData: [value1, value2]}`, where `value1` is the name of the image file with the extension, and `value2` is the image in base64 format. 
+Image. An array in the format `["file name", "base64 content"]`, for example `["logo.png", "iVBORw0KGgo..."]`. Specify the file name with the extension.
 
-To delete the image, use the object in the format `{remove: 'Y'}` ||
+The `{fileData: [...]}` format does not work: the image is not saved ||
 || **DESCRIPTION**
 [`string`](../../data-types.md) | Deprecated.
 
@@ -96,16 +106,10 @@ Description type. Possible values:
 - `html` — HTML
 
 Defaults to `text` ||
-|| **DETAIL_PICTURE**
-[`array`](../../data-types.md) | Deprecated.
-
-Detailed image. An object in the format `{fileData: [value1, value2]}`, where `value1` is the name of the image file with the extension, and `value2` is the image in base64 format. 
-
-To delete the image, use the object in the format `{remove: 'Y'}` ||
 || **SECTION_PROPERTY**
 [`array`](../../data-types.md) | Deprecated.
 
-User properties ||
+Binding of list properties to the section for the smart filter. An object where the key is the property identifier and the value is the binding settings. The binding is saved only if section properties are enabled in the information block ||
 |#
 
 ## Code Examples
@@ -120,7 +124,7 @@ User properties ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"IBLOCK_SECTION_ID":0,"SECTION_CODE":"marketing_documents","FIELDS":{"NAME":"Marketing Department Documents","EXTERNAL_ID":"ext_marketing_docs_001","XML_ID":"xml_marketing_docs_001","SORT":500,"ACTIVE":"Y"}}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"IBLOCK_SECTION_ID":0,"SECTION_CODE":"marketing_documents","FIELDS":{"NAME":"Marketing Department Documents","EXTERNAL_ID":"ext_marketing_docs_001","SORT":500,"ACTIVE":"Y"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.section.add
     ```
 
@@ -130,7 +134,7 @@ User properties ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"IBLOCK_SECTION_ID":0,"SECTION_CODE":"marketing_documents","FIELDS":{"NAME":"Marketing Department Documents","EXTERNAL_ID":"ext_marketing_docs_001","XML_ID":"xml_marketing_docs_001","SORT":500,"ACTIVE":"Y"},"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"IBLOCK_SECTION_ID":0,"SECTION_CODE":"marketing_documents","FIELDS":{"NAME":"Marketing Department Documents","EXTERNAL_ID":"ext_marketing_docs_001","SORT":500,"ACTIVE":"Y"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.section.add
     ```
 
@@ -155,7 +159,6 @@ User properties ||
           FIELDS: {
             NAME: 'Marketing department documents',
             EXTERNAL_ID: 'ext_marketing_docs_001',
-            XML_ID: 'xml_marketing_docs_001',
             SORT: 500,
             ACTIVE: 'Y',
           },
@@ -197,7 +200,6 @@ User properties ||
               FIELDS: {
                 NAME: 'Marketing department documents',
                 EXTERNAL_ID: 'ext_marketing_docs_001',
-                XML_ID: 'xml_marketing_docs_001',
                 SORT: 500,
                 ACTIVE: 'Y',
               },
@@ -231,7 +233,6 @@ User properties ||
     fields = {
         "NAME": "Marketing department documents",
         "EXTERNAL_ID": "ext_marketing_docs_001",
-        "XML_ID": "xml_marketing_docs_001",
         "SORT": 500,
         "ACTIVE": "Y",
     }
@@ -274,7 +275,6 @@ User properties ||
                     'FIELDS' => [
                         'NAME' => 'Marketing Department Documents',
                         'EXTERNAL_ID' => 'ext_marketing_docs_001',
-                        'XML_ID' => 'xml_marketing_docs_001',
                         'SORT' => 500,
                         'ACTIVE' => 'Y',
                     ]
@@ -308,7 +308,6 @@ User properties ||
             FIELDS: {
                 NAME: 'Marketing Department Documents',                     
                 EXTERNAL_ID: 'ext_marketing_docs_001', 
-                XML_ID: 'xml_marketing_docs_001',                                         
                 SORT: 500,                         
                 ACTIVE: 'Y',                                                                        
             }
@@ -338,7 +337,6 @@ User properties ||
             'FIELDS' => [
                 'NAME' => 'Marketing Department Documents',
                 'EXTERNAL_ID' => 'ext_marketing_docs_001',
-                'XML_ID' => 'xml_marketing_docs_001',
                 'SORT' => 500,
                 'ACTIVE' => 'Y',
             ]
@@ -362,7 +360,6 @@ User properties ||
     	"FIELDS": b24.Params{
     		"NAME":        "Marketing Department Documents",
     		"EXTERNAL_ID": "ext_marketing_docs_001",
-    		"XML_ID":      "xml_marketing_docs_001",
     		"SORT":        500,
     		"ACTIVE":      "Y",
     	},
@@ -390,7 +387,6 @@ User properties ||
         "FIELDS": {
             "NAME": "Marketing Department Documents",
             "EXTERNAL_ID": "ext_marketing_docs_001",
-            "XML_ID": "xml_marketing_docs_001",
             "SORT": 500,
             "ACTIVE": "Y"
         }
@@ -437,8 +433,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter is missing"
+    "error": "ERROR_REQUIRED_PARAMETERS_MISSING",
+    "error_description": "Required parameter \"NAME\" is missing"
 }
 ```
 
@@ -447,10 +443,18 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter is missing ||
-|| `ERROR_ADD_SECTION` | — | Error adding section ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to add section ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_ID" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "SECTION_CODE" is missing | `SECTION_CODE` is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "NAME" is missing | The `NAME` field is not passed in `FIELDS` ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` is not passed, does not exist, or does not match the list type, or there is no list with this `IBLOCK_ID` ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to add sections to the list or to the parent section ||
+|| `400` | `ACCESS_DENIED` | Access denied | The parent section from `IBLOCK_SECTION_ID` or `FIELDS.IBLOCK_SECTION_ID` is not found in the list, or is passed as a non-number or a negative number ||
+|| `400` | `ACCESS_DENIED` | Access denied | `FIELDS.IBLOCK_ID` contains the identifier of another list ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_ADD_SECTION` | Section name is not specified.<br> | An empty string is passed in `FIELDS.NAME`. The method also returns other section field validation errors with this code, and the text ends with the HTML tag `<br>` ||
+|| `400` | `0` | Internal error adding list section. Try adding again. | A database error occurred while creating the section. Repeat the request ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

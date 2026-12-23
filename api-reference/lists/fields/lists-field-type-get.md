@@ -47,10 +47,10 @@ The code can be obtained using the method [lists.get](../lists/lists-get.md)
 At least one of the parameters must be specified: `IBLOCK_ID` or `IBLOCK_CODE`
 
 {% endnote %} ||
-|| **FIELD_ID** 
-[`integer`](../../data-types.md) | Field identifier. For a custom field, it appears as `PROPERTY_PropertyId`. For a system field, it is its symbolic code.
+|| **FIELD_ID**
+[`string`](../../data-types.md) | Field identifier. For a custom field, it appears as `PROPERTY_PropertyId`. For a system field, it is its symbolic code.
 
-If an identifier of an existing field in the list is specified, its type will be included in the result. For system fields, this means that their type will be displayed, even though they cannot be added again ||
+If you specify the identifier of a system field that already exists in the list, its type remains in the result, for example `ACTIVE_FROM`, even though such a field cannot be added again ||
 |#
 
 ## Code Examples
@@ -329,7 +329,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../data-types.md) | Array of available field types for the list ||
+[`object`](../../data-types.md) | Available field types in the format "type code: name". The type code is passed in `FIELDS.TYPE` of the [lists.field.add](./lists-field-add.md) method.
+
+System fields that already exist in the list are not included in the result, except for the field from `FIELD_ID`. The `NAME` type is not returned: every list has the Name field ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -341,7 +343,7 @@ HTTP Status: **400**
 ```json
 {
     "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter `X` is missing"
+    "error_description":"Required parameter \"IBLOCK_TYPE_ID\" is missing"
 }
 ```
 
@@ -350,10 +352,15 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to read ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | `IBLOCK_TYPE_ID` is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | A list with this `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to change the list. The method requires the same permission as [lists.field.add](./lists-field-add.md) ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group the list belongs to ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

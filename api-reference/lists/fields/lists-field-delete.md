@@ -50,8 +50,16 @@ At least one of the parameters must be specified: `IBLOCK_ID` or `IBLOCK_CODE`
 || **FIELD_ID*** 
 [`string`](../../data-types.md) | Identifier of the field. For a custom field, it appears as `PROPERTY_PropertyId`. For a system field, it is its symbolic code.
 
-The identifier can be obtained using the method [lists.field.get](./lists-field-get.md) ||
+The identifier can be obtained using the method [lists.field.get](./lists-field-get.md).
+
+If `FIELD_ID` is not passed, or the field name or an identifier that is not in the list is passed, the method returns `true` and deletes nothing ||
 |#
+
+{% note warning "" %}
+
+Deleting a custom field deletes its values in all list items. A system field disappears from the list of fields, and if it was required, it stops being required
+
+{% endnote %}
 
 ## Code Examples
 
@@ -304,7 +312,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Returns `true` if the field was successfully deleted ||
+[`boolean`](../../data-types.md) | Returns `true` after the request is executed.
+
+The method returns `true` even if the field is not found. To make sure the field is deleted, check the list of fields with the [lists.field.get](./lists-field-get.md) method ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -316,7 +326,7 @@ HTTP status: **400**
 ```json
 {
     "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter `X` is missing"
+    "error_description":"Required parameter \"IBLOCK_TYPE_ID\" is missing"
 }
 ```
 
@@ -325,10 +335,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | Information block not found ||
-|| `ACCESS_DENIED` | Access denied | Insufficient permissions to delete the field ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_TYPE_ID" is missing | `IBLOCK_TYPE_ID` is not passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_CODE" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_IBLOCK_NOT_FOUND` | Iblock not found | A list with this `IBLOCK_ID` or `IBLOCK_CODE` is not found ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` does not exist or does not match the list type ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to change the list ||
+|| `400` | `ACCESS_DENIED` | Lists are disabled for this workgroup. | The Lists tool is disabled in the group the list belongs to ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

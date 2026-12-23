@@ -42,7 +42,7 @@ The code can be obtained using the [lists.get](../lists/lists-get.md) method.
 
 {% note info "" %}
 
-At least one of the parameters: `IBLOCK_ID` or `IBLOCK_CODE` must be specified.
+At least one of the parameters: `IBLOCK_ID` or `IBLOCK_CODE` must be specified. If neither is passed, the method returns an empty array without an error
 
 {% endnote %} ||
 || **FILTER**
@@ -52,7 +52,8 @@ At least one of the parameters: `IBLOCK_ID` or `IBLOCK_CODE` must be specified.
 - `CODE` — symbolic code of the section  
 - `XML_ID` — external identifier (XML ID)
 - `EXTERNAL_ID` — external section identifier
-- `NAME` — section name
+- `NAME` — section name. To search by part of the name, use the `%` mask in the value, for example `"%marketing%"`
+- `SECTION_ID` — parent section identifier. Returns only direct subsections, `0` — top-level sections
 - `ACTIVE` — activity status
 - `GLOBAL_ACTIVE` — global activity
 - `IBLOCK_ACTIVE` — information block activity status
@@ -63,20 +64,14 @@ At least one of the parameters: `IBLOCK_ID` or `IBLOCK_CODE` must be specified.
 - `DEPTH_LEVEL` — nesting level
 - `LEFT_MARGIN` — left boundary of the tree
 - `RIGHT_MARGIN` — right boundary of the tree
-- `LEFT BORDER` — left boundary
-- `RIGHT BORDER` — right boundary
+- `LEFT_BORDER` — left boundary
+- `RIGHT_BORDER` — right boundary
 - `TIMESTAMP_X` — time of the last modification
 - `DATE_CREATE` — section creation date  
 - `CREATED_BY` — identifier of the user who created the section  
 - `MODIFIED_BY` — identifier of the user who modified the section  
 
-You can specify the type of filtering before the filterable field name:
-- `!` — not equal
-- `<` — less than
-- `<=` — less than or equal to
-- `>` — greater than
-- `>=` — greater than or equal to
-- `%` — substring search
+Operation prefixes before the field name, for example `!ID`, `>=ID`, or `%NAME`, are not supported: such keys are silently ignored, and the method returns sections without this condition.
 
 By default, records are not filtered. ||
 || **SELECT**
@@ -104,7 +99,11 @@ By default, records are not filtered. ||
 - `CREATED_BY` — identifier of the user who created the section
 - `DETAIL_PICTURE` — detailed picture (deprecated)
   
-If no fields are specified, all available fields are returned by default. ||
+If `SELECT` is not passed, all section fields are returned, including those not listed above, for example `IBLOCK_ID`, `SOCNET_GROUP_ID`, `LIST_PAGE_URL` ||
+|| **start**
+[`integer`](../../data-types.md) | Parameter for pagination. The method returns up to 50 sections per request. To get the next page, pass the `next` value from the previous response.
+
+The formula for calculating the `start` value: `start = (N - 1) * 50`, where `N` is the number of the required page ||
 |#
 
 {% note info "" %}
@@ -125,7 +124,7 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"FILTER":{"ID":169,"ACTIVE":"Y","NAME":"%marketing%","<=DATE_CREATE":"2025-12-31",">=DATE_CREATE":"2025-01-01"},"SELECT":["ID","CODE","XML_ID","EXTERNAL_ID","IBLOCK_SECTION_ID","TIMESTAMP_X","SORT","NAME","ACTIVE","GLOBAL_ACTIVE","LEFT_MARGIN","RIGHT_MARGIN","DEPTH_LEVEL","SEARCHABLE_CONTENT","MODIFIED_BY","DATE_CREATE","CREATED_BY"]}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"FILTER":{"ACTIVE":"Y","NAME":"%marketing%"},"SELECT":["ID","CODE","XML_ID","EXTERNAL_ID","IBLOCK_SECTION_ID","TIMESTAMP_X","SORT","NAME","ACTIVE","GLOBAL_ACTIVE","LEFT_MARGIN","RIGHT_MARGIN","DEPTH_LEVEL","SEARCHABLE_CONTENT","MODIFIED_BY","DATE_CREATE","CREATED_BY"]}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/lists.section.get
     ```
 
@@ -135,7 +134,7 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"FILTER":{"ID":169,"ACTIVE":"Y","NAME":"%marketing%","<=DATE_CREATE":"2025-12-31",">=DATE_CREATE":"2025-01-01"},"SELECT":["ID","CODE","XML_ID","EXTERNAL_ID","IBLOCK_SECTION_ID","TIMESTAMP_X","SORT","NAME","ACTIVE","GLOBAL_ACTIVE","LEFT_MARGIN","RIGHT_MARGIN","DEPTH_LEVEL","SEARCHABLE_CONTENT","MODIFIED_BY","DATE_CREATE","CREATED_BY"],"auth":"**put_access_token_here**"}' \
+    -d '{"IBLOCK_TYPE_ID":"lists","IBLOCK_ID":95,"FILTER":{"ACTIVE":"Y","NAME":"%marketing%"},"SELECT":["ID","CODE","XML_ID","EXTERNAL_ID","IBLOCK_SECTION_ID","TIMESTAMP_X","SORT","NAME","ACTIVE","GLOBAL_ACTIVE","LEFT_MARGIN","RIGHT_MARGIN","DEPTH_LEVEL","SEARCHABLE_CONTENT","MODIFIED_BY","DATE_CREATE","CREATED_BY"],"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/lists.section.get
     ```
 
@@ -177,11 +176,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
           IBLOCK_TYPE_ID: 'lists',
           IBLOCK_ID: 95,
           FILTER: {
-            ID: 169,
             ACTIVE: 'Y',
             NAME: '%marketing%',
-            '>=DATE_CREATE': '2025-01-01',
-            '<=DATE_CREATE': '2025-12-31',
           },
           SELECT: [
             'ID',
@@ -236,11 +232,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
               IBLOCK_TYPE_ID: 'lists',
               IBLOCK_ID: 95,
               FILTER: {
-                ID: 169,
                 ACTIVE: 'Y',
                 NAME: '%marketing%',
-                '>=DATE_CREATE': '2025-01-01',
-                '<=DATE_CREATE': '2025-12-31',
               },
               SELECT: [
                 'ID',
@@ -289,11 +282,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     filter = {
-        "ID": 169,
         "ACTIVE": "Y",
         "NAME": "%marketing%",
-        "<=DATE_CREATE": "2025-12-31",
-        ">=DATE_CREATE": "2025-01-01",
     }
 
     select = [
@@ -349,11 +339,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
                     'IBLOCK_TYPE_ID' => 'lists',
                     'IBLOCK_ID' => 95,
                     'FILTER' => [
-                        'ID' => 169,
                         'ACTIVE' => 'Y',
                         'NAME' => '%marketing%',
-                        '>=DATE_CREATE' => '2025-01-01',
-                        '<=DATE_CREATE' => '2025-12-31'
                     ],
                     'SELECT' => [
                         'ID',
@@ -400,11 +387,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
         IBLOCK_ID: 95,
         
         FILTER: {
-            'ID': 169,
             'ACTIVE': 'Y',
             'NAME': '%marketing%',
-            '>=DATE_CREATE': '2025-01-01',
-            '<=DATE_CREATE': '2025-12-31'
         },
 
         SELECT: [
@@ -448,11 +432,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
             'IBLOCK_TYPE_ID' => 'lists',
             'IBLOCK_ID' => 95,
             'FILTER' => [
-                'ID' => 169,
                 'ACTIVE' => 'Y',
                 'NAME' => '%marketing%',
-                '>=DATE_CREATE' => '2025-01-01',
-                '<=DATE_CREATE' => '2025-12-31'
             ],
             'SELECT' => [
                 'ID',
@@ -489,11 +470,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
     	"IBLOCK_TYPE_ID": "lists",
     	"IBLOCK_ID":      95,
     	"FILTER": b24.Params{
-    		"ID":            169,
-    		"ACTIVE":        "Y",
-    		"NAME":          "%marketing%",
-    		"<=DATE_CREATE": "2025-12-31",
-    		">=DATE_CREATE": "2025-01-01",
+    		"ACTIVE": "Y",
+    		"NAME":   "%marketing%",
     	},
     	"SELECT": []string{"ID", "CODE", "XML_ID", "EXTERNAL_ID", "IBLOCK_SECTION_ID", "TIMESTAMP_X", "SORT", "NAME", "ACTIVE", "GLOBAL_ACTIVE", "LEFT_MARGIN", "RIGHT_MARGIN", "DEPTH_LEVEL", "SEARCHABLE_CONTENT", "MODIFIED_BY", "DATE_CREATE", "CREATED_BY"},
     }, b24.WithIdempotent())
@@ -525,11 +503,8 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
         "IBLOCK_TYPE_ID": "lists",
         "IBLOCK_ID": 95,
         "FILTER": {
-            "ID": 169,
             "ACTIVE": "Y",
-            "NAME": "%marketing%",
-            "<=DATE_CREATE": "2025-12-31",
-            ">=DATE_CREATE": "2025-01-01"
+            "NAME": "%marketing%"
         },
         "SELECT": [
             "ID",
@@ -603,9 +578,15 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../../data-types.md) | Data of the section or an array of sections. The result depends on the SELECT parameter.
+[`array`](../../data-types.md) | Array of sections. The fields of each section are set by the `SELECT` parameter, and the list of fields is in the description of this parameter. Without `SELECT`, all fields are returned.
 
-An empty array means that there are no sections in the list, or the sections do not match the filter. ||
+An empty array means that there are no sections in the list, the sections do not match the filter, or neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed.
+
+Numeric values are returned as strings. Top-level sections have `IBLOCK_SECTION_ID` equal to `null` ||
+|| **total**
+[`integer`](../../data-types.md) | Total number of sections found by the filter ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for getting the next page. Returned if more sections are found than in the current response ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request. ||
 |#
@@ -616,8 +597,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter is missing"
+    "error": "0",
+    "error_description": "Incorrect information block type."
 }
 ```
 
@@ -626,9 +607,11 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter is not provided. ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to read the collection of sections or the section with the specified `IBLOCK_SECTION_ID`. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` is not passed, does not exist, or does not match the list type ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to read sections of the list ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

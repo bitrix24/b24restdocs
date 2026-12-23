@@ -61,6 +61,12 @@ At least one of the parameters must be specified: `SECTION_ID` or `SECTION_CODE`
 {% endnote %} ||
 |#
 
+{% note warning "" %}
+
+Deletion is cascading: together with the section, all nested sections and the items of these sections are deleted. The deletion cannot be undone. Items that are also linked to other sections are not deleted and remain in those sections
+
+{% endnote %}
+
 ## Code Examples
 
 {% include [Note on examples](../../../_includes/examples.md) %}
@@ -319,8 +325,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error":"ERROR_REQUIRED_PARAMETERS_MISSING",
-    "error_description":"Required parameter is missing"
+    "error": "ERROR_SECTION_NOT_FOUND",
+    "error_description": "Section not found"
 }
 ```
 
@@ -329,11 +335,16 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter `X` is missing | Required parameter not provided ||
-|| `ERROR_SECTION_NOT_FOUND`| Section not found | Section with the specified `SECTION_ID` or `SECTION_CODE` not found ||
-|| `ERROR_DELETE_SECTION` | — | Error deleting the section ||
-|| `ACCESS_DENIED` | Access denied | Insufficient rights to delete the section ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "IBLOCK_ID" is missing | Neither `IBLOCK_ID` nor `IBLOCK_CODE` is passed ||
+|| `400` | `ERROR_REQUIRED_PARAMETERS_MISSING` | Required parameter "SECTION_CODE" is missing | Neither `SECTION_ID` nor `SECTION_CODE` is passed ||
+|| `400` | `ERROR_SECTION_NOT_FOUND` | Section not found | A section with this `SECTION_ID` or `SECTION_CODE` is not found in the list, for example, it has already been deleted ||
+|| `400` | `0` | Incorrect information block type. | The type from `IBLOCK_TYPE_ID` is not passed, does not exist, or does not match the list type ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission to view and edit the list. | The user does not have permission to delete the section ||
+|| `400` | `ACCESS_DENIED` | Access denied | The user does not have permission to view lists of the group the list belongs to ||
+|| `403` | `ACCESS_DENIED` | Access denied! Available only on extended plans | Universal lists or processes are not available on the Bitrix24 plan ||
+|| `400` | `ERROR_DELETE_SECTION` | Unknown error | Deletion was interrupted, for example, an event handler prevented deleting the section or a nested item ||
+|| `400` | `0` | Internal error deleting list section. Try deleting again. | A database error occurred while deleting the section. Repeat the request ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
