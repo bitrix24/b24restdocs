@@ -13,30 +13,46 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: `any user`
 
-The method `crm.stagehistory.list` returns records of stage movement history for the following elements:
-- [leads](./leads/index.md),
-- [deals](./deals/index.md),
-- [old invoices](./outdated/invoice/index.md),
-- [new invoices](./universal/invoice.md),
-- [SPAs](./universal/user-defined-object-types/index.md).
+The method `crm.stagehistory.list` returns records of item creation, stage transitions, and pipeline changes. Each record is one transition of one item. The method works with items of:
+- [leads](./leads/index.md)
+- [deals](./deals/index.md)
+- [old invoices](./outdated/invoice/index.md)
+- [new invoices](./universal/invoice.md)
+- [SPAs](./universal/user-defined-object-types/index.md)
+
+The method returns records only for items the user can read.
 
 ## Method Parameters
+
+{% include [Note on required parameters](../../_includes/required.md) %}
 
 #|
 || **Name**
 `type` | **Description** ||
-|| **entityTypeId**
+|| **entityTypeId***
 [`integer`](../data-types.md) | Identifier of the object type. Can take the following values:
-- `1` — lead,
-- `2` — deal,
-- `5` — invoice (old),
-- `31` - invoice (new),
+- `1` — lead
+- `2` — deal
+- `5` — invoice (old)
+- `31` — invoice (new)
 - numeric identifier of a [custom type](./universal/user-defined-object-types/index.md#id), for example `130`
-||
+
+For other types, such as contacts, companies, and estimates, the method returns the `ENTITY_TYPE_NOT_SUPPORTED` error.
+
+The object type determines which fields you can pass in `order`, `filter`, and `select`:
+- for all types — `ID`, `TYPE_ID`, `OWNER_ID`, `CREATED_TIME`
+- for leads and old invoices, also `STATUS_SEMANTIC_ID` and `STATUS_ID`
+- for deals, new invoices, and SPAs, also `CATEGORY_ID`, `STAGE_SEMANTIC_ID`, and `STAGE_ID`
+
+Field values are described in [Object items](#items) ||
 || **order**
-[`object`](../data-types.md)| Sorting list, where the key is the field and the value is `ASC` or `DESC` ||
+[`object`](../data-types.md)| Sorting, where the key is a field and the value is `ASC` or `DESC`, for example `{"ID": "DESC"}`. The direction is case-insensitive.
+
+The method skips unknown fields without an error and treats any direction other than `DESC` as `ASC` ||
 || **filter**
-[`object`](../data-types.md) | Filtering list. The filter supports the use of exact values, arrays of values, and modifiers:
+[`object`](../data-types.md) | Filter by record fields, for example `{"OWNER_ID": 1}` — the history of the item with ID `1`. If you pass a field that the selected object type does not have, the method returns the `INVALID_ARG_VALUE` error. Pass the `CREATED_TIME` value in ISO 8601 format, for example `2026-01-01T00:00:00+01:00`.
+
+The filter supports the use of exact values, arrays of values, and modifiers:
 - `>=` — greater than or equal to
 - `>` — greater than
 - `<=` — less than or equal to
@@ -60,9 +76,11 @@ The method `crm.stagehistory.list` returns records of stage movement history for
 - `!` — not equal
 ||
 || **select**
-[`object`](../data-types.md)| List of fields to retrieve ||
+[`array`](../data-types.md)| List of fields to retrieve, for example `["ID", "STAGE_ID", "CREATED_TIME"]`. The method always returns the `ID` field.
+
+The method skips unknown fields without an error. If you omit `select` or pass only unknown fields, the method returns all fields of the selected object type ||
 || **start**
-[`integer`](../data-types.md) | Offset for pagination. The pagination logic is standard for [list methods](../../settings/how-to-call-rest-api/list-methods-pecularities.md) ||
+[`integer`](../data-types.md) | Offset for pagination, `0` by default. The method returns up to 50 records per call. To retrieve the next ones, pass the value from the `next` field of the response. The pagination logic is standard for [list methods](../../settings/how-to-call-rest-api/list-methods-pecularities.md) ||
 |#
 
 ## Code Examples
@@ -351,6 +369,7 @@ Get stage movement history for the deal with `ID=1`
     	CreatedTime     string `json:"CREATED_TIME"`
     	CategoryID      b24.ID `json:"CATEGORY_ID"`
     	StageSemanticID string `json:"STAGE_SEMANTIC_ID"`
+    	StageID         string `json:"STAGE_ID"`
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -658,6 +677,7 @@ Get stage movement history for the SPA with `entityTypeId=130` and element `OWNE
     	CreatedTime     string `json:"CREATED_TIME"`
     	CategoryID      b24.ID `json:"CATEGORY_ID"`
     	StageSemanticID string `json:"STAGE_SEMANTIC_ID"`
+    	StageID         string `json:"STAGE_ID"`
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
@@ -696,7 +716,7 @@ HTTP Status: **200**
             "ID": 35,
             "TYPE_ID": 1,
             "OWNER_ID": 21,
-            "CREATED_TIME": "2024-04-25T14:59:11+00:00",
+            "CREATED_TIME": "2024-04-25T12:59:11+01:00",
             "CATEGORY_ID": 0,
             "STAGE_SEMANTIC_ID": "P",
             "STAGE_ID": "NEW"
@@ -722,7 +742,11 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`array`](../data-types.md) | Root element of the response, contains an array of [items](#items). Each object is an array with keys ||
+[`object`](../data-types.md) | Root element of the response. Contains the `items` array of records, the record fields are described [below](#items) ||
+|| **total**
+[`integer`](../data-types.md) | Total number of records matching the filter ||
+|| **next**
+[`integer`](../data-types.md) | The `start` value for the next page. Present if there are more than 50 records ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -736,14 +760,14 @@ HTTP Status: **200**
 [`integer`](../data-types.md) | Record identifier ||
 || **TYPE_ID**
 [`integer`](../data-types.md) | Record type. Can take the following values:
-- `1` — creation of an element,
-- `2` — transfer to an intermediate stage,
-- `3` — transfer to the final stage,
-- `5` — change of funnel ||
+- `1` — creation of an item
+- `2` — transfer to an intermediate stage
+- `3` — transfer to a final stage
+- `5` — pipeline change ||
 || **OWNER_ID**
 [`integer`](../data-types.md) | Identifier of the object in which the stage changed ||
 || **CREATED_TIME**
-[`datetime`](../data-types.md) | Identifier of the created element, equal to the time of transferring the element to the stage ||
+[`datetime`](../data-types.md) | Date and time of the record: item creation, stage transfer, or pipeline change. Returned in the account time zone, for example `2024-04-25T12:59:11+01:00` ||
 |#
 
 Additionally, there are fields specific to different object types:
@@ -757,11 +781,11 @@ Additionally, there are fields specific to different object types:
     `type` | **Description** ||
     || **STATUS_SEMANTIC_ID**
     [`string`](../data-types.md) | Stage semantics:
-    - `P` — intermediate stage,
-    - `S` — successful stage,
+    - `P` — intermediate stage
+    - `S` — successful stage
     - `F` — failed stage ||
     || **STATUS_ID**
-    [`crm_status`](./data-types.md) | Identifier of the stage ||
+    [`crm_status`](./data-types.md) | Identifier of the lead or invoice stage, for example `NEW`. The list of stages is returned by the [crm.status.list](./status/crm-status-list.md) method ||
     |#
 
 - for deals, new invoices, and SPAs
@@ -770,26 +794,26 @@ Additionally, there are fields specific to different object types:
     || **Name**
     `type` | **Description** ||
     || **CATEGORY_ID**
-    [`integer`](../data-types.md) | Identifier of the funnel ||
+    [`integer`](../data-types.md) | Identifier of the pipeline. The default deal pipeline has `0` ||
     || **STAGE_SEMANTIC_ID**
     [`string`](../data-types.md) | Stage semantics:
-    - `P` — intermediate stage,
-    - `S` — successful stage,
+    - `P` — intermediate stage
+    - `S` — successful stage
     - `F` — failed stage ||
     || **STAGE_ID**
-    [`crm_status`](./data-types.md) | Identifier of the stage ||
+    [`crm_status`](./data-types.md) | Identifier of the stage, for example `C9:NEW`. The list of stages is returned by the [crm.status.list](./status/crm-status-list.md) method ||
     |#
 
-{% endlist %}    
+{% endlist %}
 
 ## Error Handling
 
-HTTP Status: **401**, **400**
+HTTP Status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "SHIPMENT_DOCUMENT entity is not supported"
+    "error": "ENTITY_TYPE_NOT_SUPPORTED",
+    "error_description": "CRM entity \"Contact\" is not supported."
 }
 ```
 
@@ -798,14 +822,13 @@ HTTP Status: **401**, **400**
 ### Possible Error Codes
 
 #|
-|| **Status** | **Code**                           | **Description**                                                       | **Value**                                      ||
-|| `403`      | `allowed_only_intranet_user`      | Action is allowed only for intranet users                           | User is not an intranet user                   ||
-|| `400`      | `ENTITY_TYPE_NOT_SUPPORTED`       | Entity type `TYPE` is not supported                                  | Occurs when an invalid `entityTypeId` is passed ||
-|| `400`      | `INVALID_ARG_VALUE`               | Invalid filter: field '`field`' is not allowed in filter           | The field `field` passed in `filter` is not available for filtering ||
-|| `400`      | `INVALID_ARG_VALUE`               | Invalid filter: field '`field`' has invalid value                  | The value passed for field `field` in `filter` is incorrect ||
-|| `400`      | `INVALID_ARG_VALUE`               | Invalid order: field '`field`' is not allowed in order             | The field `field` passed in `order` is not available for sorting ||
-|| `400`      | `INVALID_ARG_VALUE`               | Invalid order: allowed sort directions are `ASC, DESC`. But got '`orderValue`' for field '`field`' | The value `orderValue` passed for field `field` in the `order` parameter is incorrect ||
-
+|| **Code** | **Description** | **Value** ||
+|| `100` | `Could not find value for parameter {entityTypeId}` | The `entityTypeId` parameter is not passed ||
+|| `ENTITY_TYPE_NOT_SUPPORTED` | `CRM entity "Contact" is not supported` | The object type in `entityTypeId` is not supported by the method or does not exist ||
+|| `INVALID_ARG_VALUE` | `Invalid filter: field 'FOO' is not allowed in filter` | A field that the selected object type does not have is passed in `filter` ||
+|| `INVALID_ARG_VALUE` | `Invalid filter: field '>ID' has invalid value` | An array is passed in `filter` with a modifier that does not accept arrays, for example `>ID`. You can pass an array without a modifier or with `=`, `!=`, `@`, `!@` ||
+|| `WRONG_DATETIME_FORMAT` | `Incorrect date format` | The `CREATED_TIME` value in `filter` is not recognized as a date ||
+|| `allowed_only_intranet_user` | `Action is allowed only for intranet users` | The method is called by a user who is not an employee, for example an extranet user ||
 |#
 
 {% include [system errors](./../../_includes/system-errors.md) %}

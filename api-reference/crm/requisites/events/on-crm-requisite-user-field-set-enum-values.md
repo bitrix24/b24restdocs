@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmRequisiteUserFieldSetEnumValues` is triggered when the set of values for a custom list-type field is changed.
+The event `onCrmRequisiteUserFieldSetEnumValues` is triggered when the set of values of a list-type custom field of a requisite changes: an option is added, renamed, or deleted. This happens manually or when the `LIST` parameter is passed to the [crm.requisite.userfield.update](../user-fields/crm-requisite-userfield-update.md) method. The new set of values is returned by the [crm.requisite.userfield.get](../user-fields/crm-requisite-userfield-get.md) method in the `LIST` field.
 
 {% note info "" %}
 
@@ -27,12 +27,13 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmRequisiteUserFieldSetEnumValues",
+    "event": "ONCRMREQUISITEUSERFIELDSETENUMVALUES",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
-            "ID": 235,
+            "ID": 5157,
             "ENTITY_ID": "CRM_REQUISITE",
-            "FIELD_NAME": "NEWTECH_v1_STRING"
+            "FIELD_NAME": "UF_CRM_1698325419"
         }
     },
     "ts": "1466439714",
@@ -59,7 +60,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmRequisiteUserFieldSetEnumValues` ||
+In this case — `ONCRMREQUISITEUSERFIELDSETENUMVALUES`. The event name arrives in uppercase, even if it was passed as `onCrmRequisiteUserFieldSetEnumValues` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing the data of the custom field of the payment detail for which the set of values was changed.
 
@@ -82,11 +85,11 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Identifier of the custom field of the requisite for which the set of values was changed ||
+[`integer`](../../../data-types.md) | Identifier of the field whose set of values was changed, for example `5157`. Pass it in the `id` parameter of the [crm.requisite.userfield.get](../user-fields/crm-requisite-userfield-get.md) method to retrieve the new set of values ||
 || **ENTITY_ID***
-[`string`](../../../data-types.md) | Symbolic identifier of the object to which the custom field belongs ||
+[`string`](../../../data-types.md) | Symbolic identifier of the object the field belongs to. For requisites, it is always `CRM_REQUISITE` ||
 || **FIELD_NAME***
-[`string`](../../../data-types.md) | Symbolic code of the custom field for which the set of values was changed ||
+[`string`](../../../data-types.md) | Code of the field whose set of values was changed, for example `UF_CRM_1698325419` ||
 |#
 
 ### Parameter auth {#auth}

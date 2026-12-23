@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmRequisiteUserFieldAdd` is triggered when a custom field of a requisite is added.
+The event `onCrmRequisiteUserFieldAdd` is triggered when a custom field of a requisite is added manually or by the [crm.requisite.userfield.add](../user-fields/crm-requisite-userfield-add.md) method. The handler receives the field ID and code. Retrieve the field settings using the [crm.requisite.userfield.get](../user-fields/crm-requisite-userfield-get.md) method.
 
 {% note info "" %}
 
@@ -27,12 +27,13 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmRequisiteUserFieldAdd",
+    "event": "ONCRMREQUISITEUSERFIELDADD",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
-            "ID": 235,
+            "ID": 5157,
             "ENTITY_ID": "CRM_REQUISITE",
-            "FIELD_NAME": "NEWTECH_v1_STRING"
+            "FIELD_NAME": "UF_CRM_1698325419"
         }
     },
     "ts": "1466439714",
@@ -59,7 +60,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmRequisiteUserFieldAdd` ||
+In this case — `ONCRMREQUISITEUSERFIELDADD`. The event name arrives in uppercase, even if it was passed as `onCrmRequisiteUserFieldAdd` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing data for the added custom field of the bank detail.
 
@@ -82,11 +85,11 @@ The structure is described [below](#auth) ||
 || **Parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Identifier of the added custom field of the requisite ||
+[`integer`](../../../data-types.md) | Identifier of the added custom field, for example `5157`. Pass it in the `id` parameter of the [crm.requisite.userfield.get](../user-fields/crm-requisite-userfield-get.md) method to retrieve the field settings ||
 || **ENTITY_ID***
-[`string`](../../../data-types.md) | Character identifier of the object for which the field was added ||
+[`string`](../../../data-types.md) | Symbolic identifier of the object for which the field was added. For requisites, it is always `CRM_REQUISITE` ||
 || **FIELD_NAME***
-[`string`](../../../data-types.md) | Symbolic code of the added custom field ||
+[`string`](../../../data-types.md) | Code of the added field, for example `UF_CRM_1698325419`. The requisite methods return the field value under this key ||
 |#
 
 ### Parameter auth {#auth}

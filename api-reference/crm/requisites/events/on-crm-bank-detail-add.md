@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmBankDetailAdd` is triggered when a bank detail is added.
+The event `onCrmBankDetailAdd` is triggered when a bank detail is added manually or by the [crm.requisite.bankdetail.add](../bank-detail/crm-requisite-bank-detail-add.md) method. The handler receives only the bank detail ID. Retrieve its fields and the ID of the requisite it is linked to using the [crm.requisite.bankdetail.get](../bank-detail/crm-requisite-bank-detail-get.md) method.
 
 {% note info "" %}
 
@@ -27,7 +27,8 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmBankDetailAdd",
+    "event": "ONCRMBANKDETAILADD",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
             "ID": 357
@@ -57,7 +58,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmBankDetailAdd` ||
+In this case — `ONCRMBANKDETAILADD`. The event name arrives in uppercase, even if it was passed as `onCrmBankDetailAdd` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing the data of the added bank details.
 
@@ -80,7 +83,7 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Identifier of the added bank detail. It is created automatically and is unique within the account ||
+[`integer`](../../../data-types.md) | Identifier of the added bank detail, for example `357`. Pass it in the `id` parameter of the [crm.requisite.bankdetail.get](../bank-detail/crm-requisite-bank-detail-get.md) method to retrieve the bank detail fields ||
 |#
 
 ### Parameter auth {#auth}

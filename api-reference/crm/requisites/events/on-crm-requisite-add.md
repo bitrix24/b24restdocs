@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmRequisiteAdd` is triggered when a requisite is added.
+The event `onCrmRequisiteAdd` is triggered when a company or contact requisite is added manually or by the [crm.requisite.add](../universal/crm-requisite-add.md) method. The handler receives only the requisite ID. Retrieve the requisite fields using the [crm.requisite.get](../universal/crm-requisite-get.md) method.
 
 {% note info "" %}
 
@@ -27,7 +27,8 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmRequisiteAdd",
+    "event": "ONCRMREQUISITEADD",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
             "ID": 27
@@ -57,7 +58,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmRequisiteAdd` ||
+In this case — `ONCRMREQUISITEADD`. The event name arrives in uppercase, even if it was passed as `onCrmRequisiteAdd` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing the data of the added requisite.
 
@@ -80,9 +83,7 @@ The structure is described [below](#auth) ||
 || **Parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Requisite identifier. It can be obtained using the [crm.requisite.list](../universal/crm-requisite-list.md) method.
-
-It is created automatically and is unique within the portal ||
+[`integer`](../../../data-types.md) | Identifier of the added requisite, for example `27`. Pass it in the `id` parameter of the [crm.requisite.get](../universal/crm-requisite-get.md) method to retrieve the requisite fields ||
 |#
 
 ### Parameter auth {#auth}

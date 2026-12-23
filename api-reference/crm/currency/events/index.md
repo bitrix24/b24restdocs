@@ -11,7 +11,11 @@ Choose a tool for working with an AI agent:
 
 Events allow applications to respond to changes in almost real-time: receiving notifications about the creation, updating, or deletion of currencies in CRM.
 
-Each event delivers only the currency identifier in the `FIELDS.ID` field. The event does not pass field values: after a currency is created or updated, retrieve them using the [crm.currency.get](../crm-currency-get.md) method from the [Currencies in CRM](../index.md) section.
+Each event delivers only the currency code in the `data.FIELDS.ID` field. It is a string of three Latin letters, for example `USD` — the same code that the [Currencies in CRM](../index.md) methods return in the `CURRENCY` field and that you pass in the `id` parameter of the [crm.currency.get](../crm-currency-get.md) method. Currencies have no numeric identifier.
+
+The event does not pass field values: after a currency is created or updated, retrieve them using the [crm.currency.get](../crm-currency-get.md) method with the code from the event. After a currency is deleted, the method returns an error, so the delete event reports only the code of the deleted currency.
+
+The event is sent to the handler as a POST request with the `event`, `event_handler_id`, `data`, `ts`, and `auth` fields. The event name in the `event` field arrives in uppercase, for example `ONCRMCURRENCYADD`. A full request example is available on the event pages, for example [onCrmCurrencyAdd](./on-crm-currency-add.md).
 
 Detailed information on working with events is described in the article [Concept and Benefits of Event Processing](../../../events/index.md).
 

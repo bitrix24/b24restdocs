@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmBankDetailDelete` is triggered when a bank detail is deleted.
+The event `onCrmBankDetailDelete` is triggered when a bank detail is deleted manually or by the [crm.requisite.bankdetail.delete](../bank-detail/crm-requisite-bank-detail-delete.md) method. The handler receives only the ID. The fields of a deleted bank detail can no longer be retrieved: if you need them, retain them on your side when handling the add and update events.
 
 {% note info "" %}
 
@@ -27,7 +27,8 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmBankDetailDelete",
+    "event": "ONCRMBANKDETAILDELETE",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
             "ID": 357
@@ -57,7 +58,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmBankDetailDelete` ||
+In this case — `ONCRMBANKDETAILDELETE`. The event name arrives in uppercase, even if it was passed as `onCrmBankDetailDelete` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing remote bank details data.
 
@@ -80,7 +83,7 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Identifier of the deleted bank detail ||
+[`integer`](../../../data-types.md) | Identifier of the deleted bank detail, for example `357`. Use it to delete related data in your system ||
 |#
 
 ### Parameter auth {#auth}

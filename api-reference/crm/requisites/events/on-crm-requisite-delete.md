@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The `onCrmRequisiteDelete` event is triggered when a requisite is deleted.
+The `onCrmRequisiteDelete` event is triggered when a requisite is deleted manually or by the [crm.requisite.delete](../universal/crm-requisite-delete.md) method. The handler receives only the requisite ID. The fields of a deleted requisite can no longer be retrieved: if you need them, retain them on your side when handling the add and update events.
 
 {% note info "" %}
 
@@ -27,7 +27,8 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmRequisiteDelete",
+    "event": "ONCRMREQUISITEDELETE",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
             "ID": 27
@@ -57,7 +58,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmRequisiteDelete` ||
+In this case — `ONCRMREQUISITEDELETE`. The event name arrives in uppercase, even if it was passed as `onCrmRequisiteDelete` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing remote requisite data.
 
@@ -80,9 +83,7 @@ The structure is described [below](#auth) ||
 || **Parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Requisite identifier. It can be obtained using the [crm.requisite.list](../universal/crm-requisite-list.md) method.
-
-It is created automatically and is unique within the portal ||
+[`integer`](../../../data-types.md) | Identifier of the deleted requisite, for example `27`. Use it to delete related data in your system ||
 |#
 
 ### Parameter auth {#auth}

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmRequisiteUpdate` is triggered when a requisite is updated.
+The event `onCrmRequisiteUpdate` is triggered when a requisite is updated manually or by the [crm.requisite.update](../universal/crm-requisite-update.md) method. The event does not report which fields changed: the handler receives only the requisite ID. Retrieve the current values using the [crm.requisite.get](../universal/crm-requisite-get.md) method.
 
 {% note info "" %}
 
@@ -27,7 +27,8 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmRequisiteUpdate",
+    "event": "ONCRMREQUISITEUPDATE",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
             "ID": 27
@@ -57,7 +58,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmRequisiteUpdate` ||
+In this case — `ONCRMREQUISITEUPDATE`. The event name arrives in uppercase, even if it was passed as `onCrmRequisiteUpdate` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing the data of the changed requisite.
 
@@ -80,9 +83,7 @@ The structure is described [below](#auth) ||
 || **Parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Requisite identifier. It can be obtained using the [crm.requisite.list](../universal/crm-requisite-list.md) method.
-
-It is created automatically and is unique within the portal ||
+[`integer`](../../../data-types.md) | Identifier of the updated requisite, for example `27`. Pass it in the `id` parameter of the [crm.requisite.get](../universal/crm-requisite-get.md) method to retrieve the current requisite fields ||
 |#
 
 ### Parameter auth {#auth}

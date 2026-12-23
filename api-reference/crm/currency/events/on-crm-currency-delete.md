@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `ONCRMCURRENCYDELETE` will trigger when a currency is deleted.
+The event `onCrmCurrencyDelete` is triggered when a currency is deleted manually or by the [crm.currency.delete](../crm-currency-delete.md) method. The handler receives only the currency code. The fields of a deleted currency can no longer be retrieved: the [crm.currency.get](../crm-currency-get.md) method returns the `Not found` error. If you need the fields, retain them on your side when handling the add and update events.
 
 {% note info "" %}
 
@@ -50,26 +50,28 @@ Data is transmitted as a POST request {.b24-info}
 }
 ```
 
+{% include [Note on required parameters](../../../../_includes/required.md) %}
+
 #|
 || **parameter**
 `type` | **Description** ||
-|| **event**
+|| **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `ONCRMCURRENCYDELETE` ||
-|| **event_handler_id**
+In this case — `ONCRMCURRENCYDELETE`. The event name arrives in uppercase, even if it was passed as `onCrmCurrencyDelete` when subscribing ||
+|| **event_handler_id***
 [`integer`](../../../data-types.md) | Identifier of the event handler ||
-|| **data**
+|| **data***
 [`object`](../../../data-types.md) | Object containing information about the deleted currency.
 
 Contains a single key `FIELDS` ||
-|| **data.FIELDS**
+|| **data.FIELDS***
 [`object`](../../../data-types.md) | Object containing information about the fields of the deleted currency.
 
 The structure is described [below](#fields) ||
-|| **ts**
+|| **ts***
 [`timestamp`](../../../data-types.md) | Date and time of the event sent from the [event queue](../../../events/index.md) ||
-|| **auth**
+|| **auth***
 [`object`](../../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
 
 The structure is described [below](#auth) ||
@@ -80,8 +82,8 @@ The structure is described [below](#auth) ||
 #|
 || **parameter**
 `type` | **Description** ||
-|| **ID**
-[`string`](../../../data-types.md) | Identifier of the deleted currency ||
+|| **ID***
+[`string`](../../../data-types.md) | Code of the deleted currency of three Latin letters, for example `CHE`. Currencies have no numeric identifier. Use it to delete the currency from your system ||
 |#
 
 ### Parameter auth {#auth}

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmBankDetailUpdate` is triggered when a bank detail is updated.
+The event `onCrmBankDetailUpdate` is triggered when a bank detail is updated manually or by the [crm.requisite.bankdetail.update](../bank-detail/crm-requisite-bank-detail-update.md) method. The event does not report which fields changed: the handler receives only the ID. Retrieve the current values using the [crm.requisite.bankdetail.get](../bank-detail/crm-requisite-bank-detail-get.md) method.
 
 {% note info "" %}
 
@@ -27,7 +27,8 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmBankDetailUpdate",
+    "event": "ONCRMBANKDETAILUPDATE",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
             "ID": 357
@@ -57,7 +58,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmBankDetailUpdate` ||
+In this case — `ONCRMBANKDETAILUPDATE`. The event name arrives in uppercase, even if it was passed as `onCrmBankDetailUpdate` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing the modified bank details data.
 
@@ -80,7 +83,7 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Identifier of the updated bank detail ||
+[`integer`](../../../data-types.md) | Identifier of the updated bank detail, for example `357`. Pass it in the `id` parameter of the [crm.requisite.bankdetail.get](../bank-detail/crm-requisite-bank-detail-get.md) method to retrieve the current fields ||
 |#
 
 ### Parameter auth {#auth}

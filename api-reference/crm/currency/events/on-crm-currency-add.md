@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `ONCRMCURRENCYADD` will trigger when a new currency is added.
+The event `onCrmCurrencyAdd` is triggered when a currency is added manually or by the [crm.currency.add](../crm-currency-add.md) method. The handler receives only the currency code. Retrieve the currency fields using the [crm.currency.get](../crm-currency-get.md) method.
 
 {% note info "" %}
 
@@ -50,26 +50,28 @@ Data is transmitted as a POST request {.b24-info}
 }
 ```
 
+{% include [Note on required parameters](../../../../_includes/required.md) %}
+
 #|
 || **parameter**
 `type` | **Description** ||
-|| **event**
+|| **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `ONCRMCURRENCYADD` ||
-|| **event_handler_id**
+In this case — `ONCRMCURRENCYADD`. The event name arrives in uppercase, even if it was passed as `onCrmCurrencyAdd` when subscribing ||
+|| **event_handler_id***
 [`integer`](../../../data-types.md) | Identifier of the event handler ||
-|| **data**
+|| **data***
 [`object`](../../../data-types.md) | Object containing information about the added currency.
 
 Contains a single key `FIELDS` ||
-|| **data.FIELDS**
+|| **data.FIELDS***
 [`object`](../../../data-types.md) | Object containing information about the fields of the added currency.
 
 The structure is described [below](#fields) ||
-|| **ts**
+|| **ts***
 [`timestamp`](../../../data-types.md) | Date and time of the event sent from the [event queue](../../../events/index.md) ||
-|| **auth**
+|| **auth***
 [`object`](../../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
 
 The structure is described [below](#auth) ||
@@ -80,8 +82,8 @@ The structure is described [below](#auth) ||
 #|
 || **parameter**
 `type` | **Description** ||
-|| **ID**
-[`string`](../../../data-types.md) | Identifier of the added currency ||
+|| **ID***
+[`string`](../../../data-types.md) | Code of the added currency of three Latin letters, for example `CHE`. Currencies have no numeric identifier. Pass the code in the `id` parameter of the [crm.currency.get](../crm-currency-get.md) method to retrieve the currency fields ||
 |#
 
 ### Parameter auth {#auth}

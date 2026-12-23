@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmRequisiteUserFieldDelete` is triggered when a custom requisites field is deleted.
+The event `onCrmRequisiteUserFieldDelete` is triggered when a custom field of a requisite is deleted manually or by the [crm.requisite.userfield.delete](../user-fields/crm-requisite-userfield-delete.md) method. The field values in all requisites are deleted together with the field. The settings of a deleted field can no longer be retrieved, so the event passes its code.
 
 {% note info "" %}
 
@@ -27,12 +27,13 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmRequisiteUserFieldDelete",
+    "event": "ONCRMREQUISITEUSERFIELDDELETE",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
-            "ID": 235,
+            "ID": 5157,
             "ENTITY_ID": "CRM_REQUISITE",
-            "FIELD_NAME": "NEWTECH_v1_STRING"
+            "FIELD_NAME": "UF_CRM_1698325419"
         }
     },
     "ts": "1466439714",
@@ -59,7 +60,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmRequisiteUserFieldDelete` ||
+In this case — `ONCRMREQUISITEUSERFIELDDELETE`. The event name arrives in uppercase, even if it was passed as `onCrmRequisiteUserFieldDelete` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing data for a remote custom field of the payment details.
 
@@ -82,11 +85,11 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Identifier of the deleted custom requisites field ||
+[`integer`](../../../data-types.md) | Identifier of the deleted custom field, for example `5157` ||
 || **ENTITY_ID***
-[`string`](../../../data-types.md) | Symbolic identifier of the object for which the field was deleted ||
+[`string`](../../../data-types.md) | Symbolic identifier of the object for which the field was deleted. For requisites, it is always `CRM_REQUISITE` ||
 || **FIELD_NAME***
-[`string`](../../../data-types.md) | Symbolic code of the deleted custom requisites field ||
+[`string`](../../../data-types.md) | Code of the deleted field, for example `UF_CRM_1698325419`. Use it to remove the field from your system ||
 |#
 
 ### Parameter auth {#auth}

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `ONCRMCURRENCYUPDATE` will trigger when the currency is updated.
+The event `onCrmCurrencyUpdate` is triggered when a currency is updated manually or by the [crm.currency.update](../crm-currency-update.md) method. The event does not report which fields changed: the handler receives only the currency code. Retrieve the current values using the [crm.currency.get](../crm-currency-get.md) method.
 
 {% note info "" %}
 
@@ -50,26 +50,28 @@ Data is transmitted as a POST request {.b24-info}
 }
 ```
 
+{% include [Note on required parameters](../../../../_includes/required.md) %}
+
 #|
 || **parameter**
 `type` | **Description** ||
-|| **event**
+|| **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `ONCRMCURRENCYUPDATE` ||
-|| **event_handler_id**
+In this case — `ONCRMCURRENCYUPDATE`. The event name arrives in uppercase, even if it was passed as `onCrmCurrencyUpdate` when subscribing ||
+|| **event_handler_id***
 [`integer`](../../../data-types.md) | Identifier of the event handler ||
-|| **data**
+|| **data***
 [`object`](../../../data-types.md) | Object containing information about the updated currency.
 
 Contains a single key `FIELDS` ||
-|| **data.FIELDS**
+|| **data.FIELDS***
 [`object`](../../../data-types.md) | Object containing information about the fields of the updated currency.
 
 The structure is described [below](#fields) ||
-|| **ts**
+|| **ts***
 [`timestamp`](../../../data-types.md) | Date and time of the event sent from the [event queue](../../../events/index.md) ||
-|| **auth**
+|| **auth***
 [`object`](../../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
 
 The structure is described [below](#auth) ||
@@ -80,8 +82,8 @@ The structure is described [below](#auth) ||
 #|
 || **parameter**
 `type` | **Description** ||
-|| **ID**
-[`string`](../../../data-types.md) | Identifier of the updated currency ||
+|| **ID***
+[`string`](../../../data-types.md) | Code of the updated currency of three Latin letters, for example `CHE`. Currencies have no numeric identifier. Pass the code in the `id` parameter of the [crm.currency.get](../crm-currency-get.md) method to retrieve the current fields ||
 |#
 
 ### Parameter auth {#auth}

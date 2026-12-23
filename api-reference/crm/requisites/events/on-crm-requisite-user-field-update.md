@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The event `onCrmRequisiteUserFieldUpdate` is triggered when a user field of the requisite is changed.
+The event `onCrmRequisiteUserFieldUpdate` is triggered when the settings of a custom field of a requisite are changed manually or by the [crm.requisite.userfield.update](../user-fields/crm-requisite-userfield-update.md) method. The event is not triggered when the field value in a requisite changes: use the [onCrmRequisiteUpdate](./on-crm-requisite-update.md) event for that. Retrieve the current field settings using the [crm.requisite.userfield.get](../user-fields/crm-requisite-userfield-get.md) method.
 
 {% note info "" %}
 
@@ -27,12 +27,13 @@ Data is transmitted as a POST request {.b24-info}
 
 ```json
 {
-    "event": "onCrmRequisiteUserFieldUpdate",
+    "event": "ONCRMREQUISITEUSERFIELDUPDATE",
+    "event_handler_id": "691",
     "data": {
         "FIELDS": {
-            "ID": 235,
+            "ID": 5157,
             "ENTITY_ID": "CRM_REQUISITE",
-            "FIELD_NAME": "NEWTECH_v1_STRING"
+            "FIELD_NAME": "UF_CRM_1698325419"
         }
     },
     "ts": "1466439714",
@@ -59,7 +60,9 @@ Data is transmitted as a POST request {.b24-info}
 || **event***
 [`string`](../../../data-types.md) | Symbolic code of the event.
 
-In this case — `onCrmRequisiteUserFieldUpdate` ||
+In this case — `ONCRMREQUISITEUSERFIELDUPDATE`. The event name arrives in uppercase, even if it was passed as `onCrmRequisiteUserFieldUpdate` when subscribing ||
+|| **event_handler_id***
+[`integer`](../../../data-types.md) | Identifier of the event handler ||
 || **data***
 [`object`](../../../data-types.md) | An object containing data from the modified custom field of the payment detail.
 
@@ -82,11 +85,11 @@ The structure is described [below](#auth) ||
 || **parameter**
 `type` | **Description** ||
 || **ID***
-[`integer`](../../../data-types.md) | Identifier of the changed user field of the requisite ||
+[`integer`](../../../data-types.md) | Identifier of the updated custom field, for example `5157`. Pass it in the `id` parameter of the [crm.requisite.userfield.get](../user-fields/crm-requisite-userfield-get.md) method to retrieve the current settings ||
 || **ENTITY_ID***
-[`string`](../../../data-types.md) | Symbolic identifier of the object for which the field was changed ||
+[`string`](../../../data-types.md) | Symbolic identifier of the object for which the field was changed. For requisites, it is always `CRM_REQUISITE` ||
 || **FIELD_NAME***
-[`string`](../../../data-types.md) | Symbolic code of the changed user field ||
+[`string`](../../../data-types.md) | Code of the changed field, for example `UF_CRM_1698325419` ||
 |#
 
 ### Parameter auth {#auth}
