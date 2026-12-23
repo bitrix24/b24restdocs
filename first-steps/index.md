@@ -19,6 +19,22 @@ To get started with the REST API, follow three steps:
 2. [Make Your First Request](#first-call) and check the Bitrix24 response
 3. [Choose the Next Path](#route) for your task
 
+## Start with an AI Agent {#ai-prompt}
+
+Copy the prompt and paste it into an AI agent that can run commands, such as Codex or Claude Code. The agent will walk you through the same steps: connect the documentation MCP server, help you get access, and check the connection.
+
+```text
+Help me get started with Bitrix24 via the REST API.
+Ask me one question at a time and do not move on to the next step until I answer.
+First, check whether you can run commands and access the network in this environment. If you cannot, tell me right away and suggest where to continue: in an agent that works with a terminal and files, such as Codex or Claude Code. Then ask me what I want to do.
+1. Documentation: connect the MCP server following https://apidocs.bitrix24.com/ai-tools/mcp.html — I allow you to add it to the settings. If this requires restarting the session, tell me. If you cannot connect it, read https://apidocs.bitrix24.com/llms.txt.
+2. Working rules: https://apidocs.bitrix24.com/ai-tools/agent-rules.html — follow them.
+3. Access: using https://apidocs.bitrix24.com/first-steps/access-to-rest-api.html, explain what is needed for the REST API and ask what I have. Using the "How to Choose a Tool" table at https://apidocs.bitrix24.com/local-integrations/, decide whether an inbound webhook is enough for my task or an application is needed, and explain why. Choose permissions for my task using https://apidocs.bitrix24.com/api-reference/scopes/permissions.html. If a webhook fits, walk me through creating it; if an application is needed, walk me through creating the application. Take the steps in the Bitrix24 interface from the documentation, not from memory. Keep in mind that a webhook works with the permissions of the user who created it: ask which account I am creating it under.
+4. If we chose a webhook, I will put it in the B24_WEBHOOK environment variable. Ask which is more convenient for me: system settings or the command line, and show that method for my OS. Do not ask me to paste the address into the chat. If you still cannot see the variable after that, tell me whether the session needs to be restarted.
+5. If you are a suitable agent but lack permissions to run commands or access the network, tell me which command or settings option changes that.
+6. Check the connection with the profile and scope methods: tell me which user you are working as and which permissions are missing for my task. Then suggest the first step.
+```
+
 ## Access to the REST API {#access}
 
 In Bitrix24 Cloud, calling methods via webhooks and local applications requires REST API access: a Vibe+ plan or a trial. To enable either, see [How to Access the REST API](./access-to-rest-api.md). In the self-hosted version, inbound webhooks do not require a Market subscription. The same article explains how partners developing mass-market applications can get an NFR key, which enables the REST API in a test Bitrix24 environment.

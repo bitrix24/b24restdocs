@@ -8,6 +8,7 @@ resources:
   script:
     - _assets/b24loc.js?20240925-02
     - _assets/b24addons.js?20241118-01
+    - _assets/ai-prompt.js?20261223-02
 
 search: true
 
