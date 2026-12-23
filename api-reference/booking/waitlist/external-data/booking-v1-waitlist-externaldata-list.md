@@ -247,8 +247,7 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
     ```rust
     // REST v1
     let params = json!({"waitListId": 257});
-    let page = client.call("booking.v1.waitlist.externalData.list", &params).await?;
-    let result: Value = page.decode()?;
+    let result: Value = client.call_json("booking.v1.waitlist.externalData.list", &params).await?;
     ```
 
 {% endlist %}

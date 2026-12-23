@@ -13,9 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The method `imbot.v2.Chat.Message.update` updates a bot's message. A bot can only update its own messages.
-
-Messages sent with the parameter `system: true` cannot be updated—they have `authorId = 0` and do not belong to the bot in terms of access permissions.
+The `imbot.v2.Chat.Message.update` method updates a bot's message. Messages from other users, forwarded messages, and system messages cannot be updated. System messages are those sent with the `system: true` parameter.
 
 ## Method Parameters
 
@@ -23,32 +21,38 @@ Messages sent with the parameter `system: true` cannot be updated—they have `a
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **botId***
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken**
 [`string`](../../../../data-types.md) | Unique authorization token for the bot. Required for webhook authorization, not needed for OAuth.
 
-Pass the same botToken that was specified during the chat bot registration ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 || **messageId***
-[`integer`](../../../../data-types.md) | ID of the message to be updated ||
+[`integer`](../../../../data-types.md) | ID of the message to be updated. Returned by the [imbot.v2.Chat.Message.send](./chat-message-send.md) method in the `result.id` field ||
 || **fields***
-[`object`](../../../../data-types.md) | Fields of the message to be updated. The structure of the object is described [below](#fields) ||
+[`object`](../../../../data-types.md) | Fields of the message to be updated [(detailed description)](#fields). Fields that are not in the request do not change ||
 |#
 
 ### Parameter fields {#fields}
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **message**
-[`string`](../../../../data-types.md) | New text of the message. Maximum length—20,000 characters ||
+[`string`](../../../../data-types.md) | New message text, up to 20,000 characters. The method truncates longer text and adds ` (...)`. More details: [Text Formatting](./message-formatting.md).
+
+An empty string deletes the message if it has no file, attachment, or keyboard. If it has at least one of them, only the text is deleted ||
 || **attach**
-[`object`](../../../../data-types.md) | A new attachment in the full form: an object with the `BLOCKS` array. The method does not accept the short form, an array of blocks, and removes the attachment instead. An empty string removes the attachment. More details: [How to use attachments](./attachments/index.md) ||
+[```object|string```](../../../../data-types.md) | New attachment in the full form: an object with the `BLOCKS` array. More details: [How to use attachments](./attachments/index.md).
+
+Do not pass the short form, an array of blocks: the method does not accept it and removes the existing attachment. To remove the attachment, pass an empty string ||
 || **keyboard**
-[`array`](../../../../data-types.md) | New keyboard. More details: [Working with keyboards](./message-keyboards.md). To remove the keyboard, pass `"N"` ||
+[```array|object|string```](../../../../data-types.md) | New keyboard: an array of buttons or an object with the `BUTTONS` key. More details: [Working with keyboards](./message-keyboards.md).
+
+To remove the keyboard, pass the string `"N"`. With an empty array, an empty string, or `null`, the method returns `true`, but the buttons remain ||
 || **urlPreview**
-[`string`](../../../../data-types.md) | Show link previews. Acceptable values: `Y`, `N`. Default is `Y` ||
+[`boolean`](../../../../data-types.md) | Show link previews. Allowed values: `true`, `false`. Default is `true` ||
 |#
 
 ## Code Examples
@@ -63,7 +67,7 @@ Pass the same botToken that was specified during the chat bot registration ||
     curl -X POST \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
-      -d '{"botId":456,"botToken":"my_bot_token","messageId":789,"fields":{"message":"Updated text"}}' \
+      -d '{"botId":456,"botToken":"my_bot_token","messageId":789,"fields":{"message":"Updated text","keyboard":"N"}}' \
       https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/imbot.v2.Chat.Message.update
     ```
 
@@ -73,25 +77,94 @@ Pass the same botToken that was specified during the chat bot registration ||
     curl -X POST \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
-      -d '{"botId":456,"messageId":789,"fields":{"message":"Updated text"},"auth":"**put_access_token_here**"}' \
+      -d '{"botId":456,"messageId":789,"fields":{"message":"Updated text","keyboard":"N"},"auth":"**put_access_token_here**"}' \
       https://**put_your_bitrix24_address**/rest/imbot.v2.Chat.Message.update
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Chat.Message.update', {
-        botId: 456,
-        messageId: 789,
-        fields: { message: 'Updated text' },
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type MessageUpdateResult = {
+      result: boolean
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<MessageUpdateResult>({
+        method: 'imbot.v2.Chat.Message.update',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          messageId: 789,
+          fields: {
+            message: 'Updated text',
+            keyboard: 'N',
+          },
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Updated:', result.result)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function updateMessage() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Chat.Message.update',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              messageId: 789,
+              fields: {
+                message: 'Updated text',
+                keyboard: 'N',
+              },
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Updated:', result.result)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', updateMessage)
+    </script>
     ```
 
 - Python
@@ -102,9 +175,11 @@ Pass the same botToken that was specified during the chat bot registration ||
     try:
         bitrix_response = client.imbot.v2.chat.message.update(
             bot_id=456,
+            bot_token="my_bot_token",
             message_id=789,
             fields={
                 "message": "Updated text",
+                "keyboard": "N",
             },
         ).response
         result = bitrix_response.result
@@ -132,8 +207,9 @@ Pass the same botToken that was specified during the chat bot registration ||
                 'imbot.v2.Chat.Message.update',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'messageId' => 789,
-                    'fields' => ['message' => 'Updated text'],
+                    'fields' => ['message' => 'Updated text', 'keyboard' => 'N'],
                 ]
             );
 
@@ -155,8 +231,9 @@ Pass the same botToken that was specified during the chat bot registration ||
         'imbot.v2.Chat.Message.update',
         {
             botId: 456,
+            botToken: 'my_bot_token',
             messageId: 789,
-            fields: { message: 'Updated text' },
+            fields: { message: 'Updated text', keyboard: 'N' },
         },
         function(result) {
             if (result.error()) {
@@ -177,8 +254,9 @@ Pass the same botToken that was specified during the chat bot registration ||
         'imbot.v2.Chat.Message.update',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
             'messageId' => 789,
-            'fields' => ['message' => 'Updated text'],
+            'fields' => ['message' => 'Updated text', 'keyboard' => 'N'],
         ]
     );
 
@@ -198,7 +276,8 @@ Pass the same botToken that was specified during the chat bot registration ||
     	"botToken":  "my_bot_token",
     	"messageId": 789,
     	"fields": b24.Params{
-    		"message": "Updated text",
+    		"message":  "Updated text",
+    		"keyboard": "N",
     	},
     })
     if err != nil {
@@ -222,7 +301,7 @@ Pass the same botToken that was specified during the chat bot registration ||
         "botId": 456,
         "botToken": std::env::var("B24_BOT_TOKEN")?,
         "messageId": 789,
-        "fields": {"message": "Updated text"}
+        "fields": {"message": "Updated text", "keyboard": "N"}
     });
     let result: Value = client.call_json("imbot.v2.Chat.Message.update", &params).await?;
     ```
@@ -243,8 +322,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -253,7 +332,7 @@ HTTP Status: **200**
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **result**
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.result**
@@ -264,12 +343,12 @@ HTTP Status: **200**
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
-    "error": "ACCESS_DENIED",
-    "error_description": "Access denied"
+    "error": "MESSAGE_ACCESS_DENIED",
+    "error_description": "MESSAGE_ACCESS_DENIED"
 }
 ```
 
@@ -279,11 +358,15 @@ HTTP Status: **400**, **403**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token is not specified | Bot token not specified. Required for webhook authorization ||
-|| `BOT_ID_REQUIRED` | Bot ID is required | Bot ID not specified ||
+|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
+|| `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot is registered by another application | Bot registered by another application ||
-|| `ACCESS_DENIED` | Access denied | Message does not belong to the bot or does not exist. The bot can only update its own messages ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
+|| `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | The message was not found ||
+|| `MESSAGE_ACCESS_DENIED` | MESSAGE_ACCESS_DENIED | The message cannot be updated: it belongs to another user or is a forwarded, system, or deleted message ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the closed chat that contains this message ||
+|| `PARAM_ATTACH_ERROR` | PARAM_ATTACH_ERROR | The attachment exceeds 60,000 characters ||
+|| `PARAM_KEYBOARD_ERROR` | PARAM_KEYBOARD_ERROR | The keyboard is too large: reduce the number of buttons or shorten their labels ||
 |#
 
 {% include [System Errors](../../../../../_includes/system-errors.md) %}
@@ -293,3 +376,8 @@ HTTP Status: **400**, **403**
 - [API Change Log for imbot.v2](../../change-log.md)
 - [{#T}](./chat-message-send.md)
 - [{#T}](./chat-message-delete.md)
+- [{#T}](./message-formatting.md)
+- [{#T}](./attachments/index.md)
+- [{#T}](./message-keyboards.md)
+- [{#T}](./index.md)
+- [{#T}](../../migration.md)

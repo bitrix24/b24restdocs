@@ -9,18 +9,20 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-The group methods allow sending, modifying, and deleting messages, reading chat history, and working with reactions on behalf of the chatbot.
+A chatbot exchanges messages with users in Bitrix24 chats, for example, by answering employees' questions. With the methods in this group, it sends, modifies, deletes, and reads messages, and adds and removes reactions.
+
+The version 2 methods replace the deprecated [imbot.message.add](../../../outdated/messages/imbot-message-add.md), [imbot.message.update](../../../outdated/messages/imbot-message-update.md), [imbot.message.delete](../../../outdated/messages/imbot-message-delete.md), and [imbot.message.like](../../../outdated/messages/imbot-message-like.md). If your bot already uses the old methods, map the parameters using the [migration table](../../migration.md).
 
 > Quick navigation: [all methods](#all-methods)
 
 ## How to Get Started {#how-to-start}
 
-1. The bot receives an incoming message through the [ONIMBOTV2MESSAGEADD](../events/events.md#onimbotv2messageadd) event. It delivers `chat.dialogId` and `message.id`.
-2. Send the response with the [imbot.v2.Chat.Message.send](./chat-message-send.md) method, passing the `dialogId` from the event. To make the response look like a reply, specify `fields.replyId`.
+1. Receive an incoming message from the [ONIMBOTV2MESSAGEADD](../events/events.md#onimbotv2messageadd) event. The event delivers `chat.dialogId`, `message.id`, and the message text `message.text`. The bot either retrieves events itself or receives them at its own address — [Event Delivery Modes](../../index.md#event-modes).
+2. Send a response with the [imbot.v2.Chat.Message.send](./chat-message-send.md) method, passing the `dialogId` from the event. To reply to a specific message, specify its ID in `fields.replyId`.
 3. If necessary, modify the sent message with [imbot.v2.Chat.Message.update](./chat-message-update.md) or delete it with [imbot.v2.Chat.Message.delete](./chat-message-delete.md).
-4. Mark the handled messages as read with the [imbot.v2.Chat.Message.read](./chat-message-read.md) method — it also returns the remaining unread counter.
+4. Mark the processed messages as read: pass `dialogId` and the `messageId` of the last one to the [imbot.v2.Chat.Message.read](./chat-message-read.md) method. The method returns the number of messages in this chat that the bot has not read yet.
 
-Bots of the `supervisor` and `personal` types can additionally read other users' messages: [imbot.v2.Chat.Message.get](./chat-message-get.md) reads a single message by ID, and [imbot.v2.Chat.Message.getContext](./chat-message-get-context.md) returns the window of messages around it.
+Only bots of the `supervisor` and `personal` [types](../../index.md#bot-types) can read a message by ID: [imbot.v2.Chat.Message.get](./chat-message-get.md) returns a single message, and [imbot.v2.Chat.Message.getContext](./chat-message-get-context.md) returns this message and the neighboring ones, before and after it.
 
 The description of the Message object fields is available in [Objects and Fields](../../entities.md#message).
 
@@ -37,21 +39,30 @@ When sending messages via [imbot.v2.Chat.Message.send](./chat-message-send.md), 
 #|
 || **Limit** | **Value** ||
 || Message text length | 20,000 characters. Any excess text is truncated ||
-|| Messages per single `fields.forwardIds` forward | 100. Only messages from chats where the bot is a participant can be forwarded ||
-|| Modification and deletion | The bot works only with its own messages. Only a bot that is a chat administrator can delete someone else's message ||
-|| System messages with `fields.system: true` | They have `authorId = 0` and do not belong to the bot: they cannot be updated, and they can be deleted only on behalf of a chat administrator ||
-|| Reading other users' messages | The `Chat.Message.get` and `Chat.Message.getContext` methods are available only to bots of the `supervisor` and `personal` types ||
+|| Messages per single `fields.forwardIds` forward | 100. Only messages from open chats and from chats where the bot is a participant can be forwarded ||
+|| Modifying messages | The bot can modify only its own messages, except for forwarded ones ||
+|| Deleting messages | The bot can delete its own messages. It can delete other users' messages and system messages only if it is the [owner or a manager of the chat](../chats/index.md#roles) ||
+|| System messages with `fields.system: true` | They do not belong to the bot and have `authorId = 0`. They cannot be modified ||
 |#
+
+If a call fails, the method returns an error code in the `error` field. Common errors:
+
+- `EMPTY_MESSAGE` — the new message contains no text, no attachment, and no messages to forward
+- `MESSAGE_NOT_FOUND` — there is no message with the specified ID
+- `MESSAGE_ACCESS_DENIED` — the bot cannot update another user's message, a forwarded message, or a system message
+- `ACCESS_DENIED` — the bot does not have access to the chat or permission to post in it
+
+The structure of an error response is described in the [Response Format](../../index.md#response-format) section, and the full list of codes is on the method pages.
 
 ## Relationship with Other Objects {#relations}
 
 **Bot.** Messages are sent on behalf of a registered bot: every call passes `botId`, and for webhook authorization, `botToken` as well — [Bots](../bots/index.md).
 
-**Chats.** The recipient of a message is set by the `dialogId` parameter: for group chats it is `chat{chatId}`, for private chats it is the ID of the other participant. More details — [Format of dialogId](../../index.md#dialog-id) and [Chats](../chats/index.md).
+**Chats.** The recipient of a message is set by the `dialogId` parameter: for group chats it is `chat{chatId}`, for private chats it is the ID of the other participant as a string, for example, `"27"`. More details — [Format of dialogId](../../index.md#dialog-id) and [Chats](../chats/index.md).
 
 **Events.** The incoming flow of messages, their edits, deletions, and reactions reaches the bot through the `ONIMBOTV2MESSAGE*` and `ONIMBOTV2REACTIONCHANGE` events — [Events](../events/index.md).
 
-**Commands.** A response to a slash command is sent by the separate [imbot.v2.Command.answer](../commands/command-answer.md) method rather than `Chat.Message.send`. Only `Command.answer` can reply in a chat where the bot is not a participant — [Commands](../commands/index.md).
+**Commands.** The bot responds to a slash command with the [imbot.v2.Command.answer](../commands/command-answer.md) method, not with [imbot.v2.Chat.Message.send](./chat-message-send.md). Only this method can reply in a chat where the bot is not a participant — [Commands](../commands/index.md).
 
 **Files.** The [imbot.v2.File.upload](../files/file-upload.md) method creates a message with the file itself, so sending a separate message is not needed — [Files](../files/index.md).
 
@@ -68,7 +79,7 @@ When sending messages via [imbot.v2.Chat.Message.send](./chat-message-send.md), 
 || [imbot.v2.Chat.Message.delete](./chat-message-delete.md) | Deletes a message ||
 || [imbot.v2.Chat.Message.read](./chat-message-read.md) | Marks messages as read ||
 || [imbot.v2.Chat.Message.get](./chat-message-get.md) | Returns a message by ID. For `supervisor` and `personal` only ||
-|| [imbot.v2.Chat.Message.getContext](./chat-message-get-context.md) | Returns the message window surrounding the specified one. For `supervisor` and `personal` only ||
+|| [imbot.v2.Chat.Message.getContext](./chat-message-get-context.md) | Returns the specified message and the neighboring ones. Only for `supervisor` and `personal` ||
 || [imbot.v2.Chat.Message.Reaction.add](./chat-message-reaction-add.md) | Adds a reaction to a message ||
 || [imbot.v2.Chat.Message.Reaction.delete](./chat-message-reaction-delete.md) | Removes a reaction from a message ||
 |#
