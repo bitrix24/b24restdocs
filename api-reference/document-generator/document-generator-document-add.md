@@ -192,7 +192,7 @@ For `NAME`:
             ClientPhone: '+49 30 12345678',
             Total: '125000',
             Comment: 'Payment within 5 business days after signing',
-            UserName: 'Ivan Petrov',
+            UserName: 'Klaus Weber',
           },
           fields: {
             CurrentDate: {
@@ -244,7 +244,7 @@ For `NAME`:
                 ClientPhone: '+49 30 12345678',
                 Total: '125000',
                 Comment: 'Payment within 5 business days after signing',
-                UserName: 'Ivan Petrov',
+                UserName: 'Klaus Weber',
               },
               fields: {
                 CurrentDate: {

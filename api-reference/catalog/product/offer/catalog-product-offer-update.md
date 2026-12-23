@@ -114,7 +114,9 @@ For a nonexistent section, the method returns the `200040300050` access error ||
 || **propertyN**
 [`object`](../../../data-types.md) | Value of a variation property, where `N` is the property identifier, for example `property907`.
 
-Pass the value as an object `{"value": value}`, and for a multiple property as an array of such objects. If you pass the value as a number or a string without an object, the method clears the property. Properties that are not in `fields` keep their previous values ||
+Pass the value as an object `{"value": value}`, and for a multiple property as an array of such objects. If you pass the value as a number or a string without an object, the method clears the property. Properties that are not in `fields` keep their previous values.
+
+To change an existing value and keep its identifier, pass `valueId` from [catalog.product.offer.get](./catalog-product-offer-get.md) in the object. Current values of a multiple property whose `valueId` is not in the request are deleted. The exception is "File" properties: values not passed in the request are retained, but their `valueId` values change. The method overwrites a list property entirely: `valueId` is ignored, and the values get new identifiers after the update. The method treats a single-value list property with one list option as a checkbox and accepts only `Y` or `N` in `value`, any other value clears the property ||
 |#
 
 The method skips the `id`, `type`, `available`, `bundle`, and `timestampX` fields in `fields` without an error. The method also skips unknown fields.

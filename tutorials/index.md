@@ -20,6 +20,7 @@ A tutorial does not replace the reference. The parameters, response, and errors 
 - **Method call option.** Methods are called through an [inbound webhook](../first-steps/first-rest-api-call.md) if the integration runs within a single Bitrix24, or from an [application](../settings/app-installation/index.md) if the solution is installed on different Bitrix24 accounts. Some scenarios work only in an application — for example, an Open Channels connector and an SMS provider. Their methods require the application context and return an error when called through a webhook
 - **Scopes and permissions.** The beginning of a tutorial lists the scopes the application needs and the permissions of the user on whose behalf the methods are executed. Without the required scope, a method returns an error. The full list is on the [Available Scopes in Bitrix24](../api-reference/scopes/permissions.md) page
 - **Data for the examples.** Many scenarios create, update, and delete objects. Run the examples on a test Bitrix24 or on test objects. How to substitute your own values in the example code is described on the [How to Use Examples in the Documentation](../first-steps/how-to-use-examples.md) page
+- **Limits.** Bitrix24 limits the request rate and the method execution time. If requests are too frequent, a method returns the `QUERY_LIMIT_EXCEEDED` error, and if the execution time is exceeded, it returns `OPERATION_TIME_LIMIT`. If a scenario processes many objects, combine calls with the [batch](../settings/how-to-call-rest-api/batch.md) method — up to 50 calls in a single request. The limit values are on the [REST API Limits](../limits.md) page
 
 ## How to Use Tutorials
 
@@ -33,7 +34,7 @@ Tutorials follow a common outline:
 
 - a brief description of the task, scopes, and permissions
 - a list of the scenario methods in call order
-- code examples in JS, PHP, and Python
+- code examples in JS, PHP, Python, and Rust
 - a description of the parameters to pass
 - examples of server responses in JSON format
 - explanations, limitations, and links to related articles

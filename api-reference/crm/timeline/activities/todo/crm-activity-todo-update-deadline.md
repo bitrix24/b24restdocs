@@ -273,7 +273,7 @@ If the activity is linked to a calendar event, the event is moved to the new dea
         "id": 999,
         "ownerTypeId": 2,
         "ownerId": 1,
-        "value": "2030-03-01T12:00:00+03:00"
+        "value": "2030-03-01T10:00:00+01:00"
     });
     let result: Value = client.call_json("crm.activity.todo.updateDeadline", &params).await?;
     ```

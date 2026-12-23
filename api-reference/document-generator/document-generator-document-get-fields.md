@@ -97,7 +97,7 @@ If `values` is not provided, the method will return a structure of fields with c
             ClientPhone: '+49 30 12345678',
             Total: '51000',
             Comment: 'Payment within 5 business days after signing',
-            UserName: 'Ivan Petrov',
+            UserName: 'Klaus Weber',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -138,7 +138,7 @@ If `values` is not provided, the method will return a structure of fields with c
                 ClientPhone: '+49 30 12345678',
                 Total: '51000',
                 Comment: 'Payment within 5 business days after signing',
-                UserName: 'Ivan Petrov',
+                UserName: 'Klaus Weber',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()

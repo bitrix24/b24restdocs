@@ -96,7 +96,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
       const response = await $b24.actions.v3.call.make<ListEmployeesResult>({
         method: 'mail.recipient.listemployees',
         params: {
-          query: 'Ivan',
+          query: 'John',
           pagination: {
             page: 1,
             limit: 20,
@@ -132,7 +132,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
           const response = await $b24.actions.v3.call.make({
             method: 'mail.recipient.listemployees',
             params: {
-              query: 'Ivan',
+              query: 'John',
               pagination: {
                 page: 1,
                 limit: 20,

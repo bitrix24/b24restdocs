@@ -4,7 +4,7 @@
 >
 > Who can execute the methods:
 >
-> - `placement.bind` — administrator
+> - `placement.bind` — administrator or an employee with permission to create applications
 > - `crm.item.get` — any user with permission to read the deal
 
 {% note tip "" %}
@@ -60,6 +60,8 @@ The handler URL must be accessible from an external network. Do not use `localho
 
 The `placement.bind` method works only within the application context. An inbound webhook is not suitable for registering a tab.
 
+The JS examples import `@bitrix24/b24jssdk` as a module, so build the page with a bundler such as Vite. The application ID and secret are written as strings in the server examples for clarity — on the server, keep them in environment variables or configuration, not in the code.
+
 ## 2. Register the Tab
 
 Register the handler using the `placement.bind` method. Pass the following parameters:
@@ -68,6 +70,8 @@ Register the handler using the `placement.bind` method. Pass the following param
 - `HANDLER` — the public URL of the page that will open in the tab
 - `TITLE` — the tab name
 - `LANG_ALL` — localized tab names
+
+In the Python and PHP examples, the SDK client is built on the application token in the same way as in the [How to Embed a Widget into a Lead as a Custom Field](./widget-as-field-in-lead-page.md) tutorial.
 
 {% include [Note on examples](../../../_includes/examples.md) %}
 
@@ -170,7 +174,7 @@ Register the handler using the `placement.bind` method. Pass the following param
             "placement.bind",
             &json!({
                 "PLACEMENT": "CRM_DEAL_DETAIL_TAB",
-                "HANDLER": "https://your-domain.example/deal-tab",
+                "HANDLER": "https://your-domain.example/deal-tab.php",
                 "TITLE": "Deal data"
             }),
         )
@@ -192,7 +196,7 @@ After registration, [complete the application installation](../../../settings/ap
 
 ## 3. Handle Tab Opening
 
-When a tab is opened, Bitrix24 sends data to the handler via a POST request. For a deal card, the main parameters look like this:
+When a tab is opened, Bitrix24 sends data to the handler via a POST request. `DOMAIN` and `PROTOCOL` arrive in the query string of the handler URL, and the other parameters arrive in the request body. For a deal card, the main parameters look like this:
 
 ```text
 PLACEMENT=CRM_DEAL_DETAIL_TAB
@@ -215,7 +219,7 @@ PLACEMENT_OPTIONS={"ID":"3473"}
 || **PROTOCOL**
 [`string`](../../../api-reference/data-types.md) | Protocol for accessing Bitrix24: `0` — HTTP, `1` — HTTPS ||
 || **AUTH_ID**
-[`string`](../../../api-reference/data-types.md) | OAuth token of the user who opened the tab. The PHP handler uses the token to call `crm.item.get` with this user's permissions ||
+[`string`](../../../api-reference/data-types.md) | OAuth token of the user who opened the tab. A server-side handler in PHP or Python uses the token to call `crm.item.get` with this user's permissions ||
 |#
 
 The full set of request service parameters is described on the [Tabs in CRM Cards](../../../api-reference/widgets/crm/detail-tab.md#handler-data) page.
@@ -294,6 +298,7 @@ The method is executed with the authorization of the user who opened the tab:
     ```python
     # pip install b24pysdk flask
     from flask import Flask, request
+    from markupsafe import escape
     from b24pysdk import BitrixApp, BitrixToken, Client
     from b24pysdk.errors import BitrixAPIError
     import json
@@ -305,7 +310,7 @@ The method is executed with the authorization of the user who opened the tab:
         client_secret="yyyyyyyy",
     )
 
-    @app.post("/deal-tab")
+    @app.post("/deal-tab.php")
     def deal_tab():
         placement = request.form.get("PLACEMENT", "")
         options = json.loads(request.form.get("PLACEMENT_OPTIONS", "{}") or "{}")
@@ -329,9 +334,10 @@ The method is executed with the authorization of the user who opened the tab:
                 bitrix_id=deal_id,
             ).response.result["item"]
         except BitrixAPIError as error:
-            return str(error)
+            return escape(str(error))
 
-        return f"{deal.get('title', 'Deal without title')} — stage: {deal.get('stageId', '')}"
+        # Escape the deal data before outputting it to HTML
+        return f"{escape(deal.get('title', 'Deal without title'))} — stage: {escape(deal.get('stageId', ''))}"
     ```
 
 
@@ -432,6 +438,18 @@ The identifier from `PLACEMENT_OPTIONS` can also be used for other actions: retr
 
 If the tab does not appear, check the handler registration using the [placement.get](../../../api-reference/widgets/placement-get.md) method. The response must contain the `CRM_DEAL_DETAIL_TAB` code and the handler page URL.
 
+## Errors and Diagnostics
+
+If the tab does not appear or a method returns an error, check the step where the failure occurred.
+
+- `WRONG_AUTH_TYPE` in `placement.bind` — the method was called through a webhook. Register the tab from the application, step 2
+- `ACCESS_DENIED` in `placement.bind` — the user who opened the registration page does not have permission to register application widgets. Open the page as an administrator and repeat step 2
+- `ERROR_PLACEMENT_NOT_FOUND` — the application does not have the `crm` scope, so the `CRM_DEAL_DETAIL_TAB` placement is unavailable to it. Add the scope in the application settings, step 1
+- `ERROR_WRONG_HANDLER_URL` — `HANDLER` contains `localhost` or an address without a domain. Specify a public HTTPS address, step 1
+- The tab is missing from the card, but `placement.get` returns it — the application installation is not complete. Complete the installation and refresh the deal card
+- The tab is empty or the browser reports that loading was refused — the server prohibits iframes with the `X-Frame-Options` or `Content-Security-Policy` header. Allow embedding, step 1
+- `NOT_FOUND` or `ACCESS_DENIED` in `crm.item.get` — `entityTypeId` contains the type of another object, or the user does not have permission to read the deal. Check `entityTypeId` against the tab code and the user's permissions, step 4
+
 ## Other CRM Cards
 
 You can follow the same scenario to add a tab to cards of other objects. Replace the code in `PLACEMENT` and specify the corresponding `entityTypeId` in `crm.item.get`.
@@ -445,7 +463,7 @@ You can follow the same scenario to add a tab to cards of other objects. Replace
 || Invoice | `CRM_SMART_INVOICE_DETAIL_TAB` | `31` ||
 |#
 
-For codes for commercial proposals and SPAs, see the description of the [CRM_XXX_DETAIL_TAB](../../../api-reference/widgets/crm/detail-tab.md) endpoint.
+For an estimate, use `CRM_QUOTE_DETAIL_TAB` and `entityTypeId` `7`. For an SPA, `entityTypeId` is part of the placement code `CRM_DYNAMIC_XXX_DETAIL_TAB`, where `XXX` is the type identifier. For details, see the description of the [CRM_XXX_DETAIL_TAB](../../../api-reference/widgets/crm/detail-tab.md) endpoint.
 
 ## Continue Learning
 

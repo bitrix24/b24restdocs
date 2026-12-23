@@ -449,14 +449,14 @@ HTTP Status: **200**
             "auditorsData": {
                 "61": {
                     "id": "61",
-                    "name": "Ivan Petrov",
+                    "name": "Klaus Weber",
                     "link": "\/company\/personal\/user\/61\/",
                     "icon": "https:\/\/mysite.com\/b17053\/resize_cache\/8674\/c0120a8d7c10d63c83e32398d1ec4d9e\/main\/7b5\/7b52e4c2304ec0520dab3d4261e9ca1f\/sp.jpg",
                     "workPosition": "Marketer"
                 },
                 "103": {
                     "id": "103",
-                    "name": "Svetlana Ivanova",
+                    "name": "Sabine Fischer",
                     "link": "\/company\/personal\/user\/103\/",
                     "icon": "https:\/\/mysite.com\/b17053\/resize_cache\/8644\/c0120a8d7c10d63c83e32398d1ec4d9e\/main\/45f\/45fff10d17d398a5583184c8350cd197\/buh.jpg",
                     "workPosition": "Accountant"

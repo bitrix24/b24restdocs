@@ -101,7 +101,9 @@ For a single property, pass a `{"value": ...}` object. The method does not save 
 For a multiple property, pass an array of values or of `{"value": ..., "valueId": ...}` objects:
 - the method updates a value with `valueId`
 - the method adds a value without `valueId`
-- the method deletes the values that are not in the array. An empty array clears the property
+- the method deletes the values that are not in the array. An empty array clears the property. The exception is "File" properties: values not passed in the request are retained, but their `valueId` values change
+
+The method overwrites a list property entirely: `valueId` is ignored, and the values get new identifiers after the update. The method treats a single-value list property with one list option as a checkbox and accepts only `Y` or `N` in `value`, any other value clears the property.
 
 Properties that are not passed keep their current values. The [catalog.product.sku.get](./catalog-product-sku-get.md) and [catalog.product.sku.list](./catalog-product-sku-list.md) methods return the `valueId` of property values ||
 |#

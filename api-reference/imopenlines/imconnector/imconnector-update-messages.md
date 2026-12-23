@@ -141,8 +141,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
           {
             "user": {
               "id": "ext-user-42",
-              "last_name": "Ivanov",
-              "name": "Ivan",
+              "last_name": "Weber",
+              "name": "Klaus",
               "picture": {"url": "https://example.com/u42.png"},
               "url": "https://example.com/users/42",
               "gender": "male",
@@ -213,8 +213,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
             {
               user: {
                 id: 'ext-user-42',
-                last_name: 'Ivanov',
-                name: 'Ivan',
+                last_name: 'Weber',
+                name: 'Klaus',
                 picture: { url: 'https://example.com/u42.png' },
                 url: 'https://example.com/users/42',
                 gender: 'male',
@@ -270,8 +270,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
                 {
                   user: {
                     id: 'ext-user-42',
-                    last_name: 'Ivanov',
-                    name: 'Ivan',
+                    last_name: 'Weber',
+                    name: 'Klaus',
                     picture: { url: 'https://example.com/u42.png' },
                     url: 'https://example.com/users/42',
                     gender: 'male',
@@ -325,8 +325,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
                 {
                     "user": {
                         "id": "ext-user-42",
-                        "last_name": "Ivanov",
-                        "name": "Ivan",
+                        "last_name": "Weber",
+                        "name": "Klaus",
                         "picture": {
                             "url": "https://example.com/u42.png",
                         },
@@ -375,8 +375,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
                 [
                     'user' => [
                           'id' => 'ext-user-42',
-                          'last_name' => 'Ivanov',
-                          'name' => 'Ivan',
+                          'last_name' => 'Weber',
+                          'name' => 'Klaus',
                           'picture' => ['url' => 'https://example.com/u42.png'],
                           'url' => 'https://example.com/users/42',
                           'gender' => 'male',
@@ -411,8 +411,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
                 {
                     user: {
                         id: 'ext-user-42',
-                        last_name: 'Ivanov',
-                        name: 'Ivan',
+                        last_name: 'Weber',
+                        name: 'Klaus',
                         picture: { url: 'https://example.com/u42.png' },
                         url: 'https://example.com/users/42',
                         gender: 'male',
@@ -450,8 +450,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
                 [
                     'user' => [
                         'id' => 'ext-user-42',
-                        'last_name' => 'Ivanov',
-                        'name' => 'Ivan',
+                        'last_name' => 'Weber',
+                        'name' => 'Klaus',
                         'picture' => ['url' => 'https://example.com/u42.png'],
                         'url' => 'https://example.com/users/42',
                         'gender' => 'male',
@@ -485,8 +485,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
     		{
     			"user": b24.Params{
     				"id":        "ext-user-42",
-    				"last_name": "Ivanov",
-    				"name":      "Ivan",
+    				"last_name": "Weber",
+    				"name":      "Klaus",
     				"picture": b24.Params{
     					"url": "https://example.com/u42.png",
     				},
@@ -532,8 +532,8 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
             {
                 "user": {
                     "id": "ext-user-42",
-                    "last_name": "Ivanov",
-                    "name": "Ivan",
+                    "last_name": "Weber",
+                    "name": "Klaus",
                     "picture": {"url": "https://example.com/u42.png"},
                     "url": "https://example.com/users/42",
                     "gender": "male",

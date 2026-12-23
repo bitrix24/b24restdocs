@@ -109,9 +109,9 @@ Data is transmitted as a POST request {.b24-info}
             },
             "USER": {
                 "ID": "27",
-                "NAME": "Svetlana Ivanova",
-                "FIRST_NAME": "Svetlana",
-                "LAST_NAME": "Ivanova",
+                "NAME": "Sabine Fischer",
+                "FIRST_NAME": "Sabine",
+                "LAST_NAME": "Fischer",
                 "WORK_POSITION": "",
                 "GENDER": "F",
                 "IS_BOT": "N",

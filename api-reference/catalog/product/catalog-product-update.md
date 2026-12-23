@@ -207,9 +207,12 @@ Value format:
 
 Pass a single property value as an object: a string instead of an object clears the property value.
 
-For a multiple property, values without `valueId` in the request are deleted. The exception is "File" properties: values that are not passed in the request are retained, but their `valueId` values change.
+For a multiple property, current values whose `valueId` is not in the request are deleted. A value with `valueId` is updated and keeps its identifier, and a value without `valueId` is added with a new identifier. Exceptions:
 
-For a property with the `BoolEnum` `userType`, pass `Y` or `N` in `value`.
+- a list property is overwritten entirely: the method deletes all current values and writes the passed list. `valueId` is ignored, and the values get new identifiers after the update. A list option of another property is not written and does not cause an error
+- a "File" property: values that are not passed in the request are retained, but their `valueId` values change
+
+For a property with the `BoolEnum` `userType`, pass `Y` or `N` in `value`. The method also treats a single-value list property with exactly one list option as a checkbox, even though [catalog.productProperty.list](../product-property/catalog-product-property-list.md) returns `userType: null` for it. Any value other than `Y` clears such a property.
 
 Changing values of "File" properties is described in the [How to Update and Delete Files](../../files/how-to-update-files.md) article ||
 |#

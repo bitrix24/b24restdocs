@@ -329,7 +329,7 @@ If the parameter is not passed or the value is not in the list, the activity get
     let params = json!({
         "ownerTypeId": 2,
         "ownerId": 1,
-        "deadline": "2030-03-01T12:00:00+03:00",
+        "deadline": "2030-03-01T10:00:00+01:00",
         "title": "Activity Title",
         "description": "Activity Description",
         "responsibleId": 5,

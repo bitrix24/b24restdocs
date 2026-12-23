@@ -118,7 +118,12 @@ Possible values:
 
 The value of a single property is an object `{"valueId": 4159, "value": "SRV-AC-03"}`, the value of a multiple property is an array of such objects. `valueId` is the identifier of the property value, you can retrieve it using the [catalog.product.service.get](./catalog-product-service-get.md) method.
 
-If `valueId` is not specified, the existing value is deleted and replaced with the new one from `value`. For a multiple property, all values for which `valueId` is not passed are deleted. The exception is properties of the "File" type: values not passed in the request are retained, but their `valueId` change ||
+If `valueId` is not specified, the existing value is deleted and replaced with the new one from `value`. For a multiple property, all current values whose `valueId` is not in the request are deleted. Exceptions:
+
+- the method overwrites a list property entirely: `valueId` is ignored, and the values get new identifiers after the update
+- a property of the "File" type: values not passed in the request are retained, but their `valueId` values change
+
+The method treats a single-value list property with one list option as a checkbox and accepts only `Y` or `N` in `value`, any other value clears the property ||
 |#
 
 {% note warning "Working with Service Prices" %}

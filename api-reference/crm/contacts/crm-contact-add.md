@@ -272,9 +272,9 @@ Import mode is disabled by default ||
         params: {
           fields: {
             HONORIFIC: 'HNR_RU_1',
-            NAME: 'Ivan',
-            SECOND_NAME: 'Ivanovich',
-            LAST_NAME: 'Ivanov',
+            NAME: 'John',
+            SECOND_NAME: 'Doe',
+            LAST_NAME: 'Smith',
             PHOTO: {
               fileData: document.getElementById('photo'),
             },
@@ -370,9 +370,9 @@ Import mode is disabled by default ||
             params: {
               fields: {
                 HONORIFIC: 'HNR_RU_1',
-                NAME: 'Ivan',
-                SECOND_NAME: 'Ivanovich',
-                LAST_NAME: 'Ivanov',
+                NAME: 'John',
+                SECOND_NAME: 'Doe',
+                LAST_NAME: 'Smith',
                 PHOTO: {
                   fileData: document.getElementById('photo'),
                 },

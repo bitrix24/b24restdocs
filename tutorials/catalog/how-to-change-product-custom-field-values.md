@@ -2,9 +2,12 @@
 
 > Scope: [`catalog`](../../api-reference/scopes/permissions.md)
 >
-> Who can execute the methods:
-> - [catalog.product.list](../../api-reference/catalog/product/catalog-product-list.md), [catalog.product.get](../../api-reference/catalog/product/catalog-product-get.md), [catalog.productProperty.list](../../api-reference/catalog/product-property/catalog-product-property-list.md), [catalog.productPropertyEnum.list](../../api-reference/catalog/product-property-enum/catalog-product-property-enum-list.md) — a user with catalog view permissions
-> - [catalog.product.update](../../api-reference/catalog/product/catalog-product-update.md) — an administrator or a user with product edit permissions
+> Who can execute the methods: to complete the entire scenario, you need the strictest of the listed permissions — "Edit product"
+>
+> - [catalog.product.list](../../api-reference/catalog/product/catalog-product-list.md) and [catalog.product.get](../../api-reference/catalog/product/catalog-product-get.md) — a user with one of the "View product catalog", "View catalog products", or "Edit selling price" permissions and permission to read products in the information block
+> - [catalog.productProperty.list](../../api-reference/catalog/product-property/catalog-product-property-list.md) — a user with permission to view the catalog
+> - [catalog.productPropertyEnum.list](../../api-reference/catalog/product-property-enum/catalog-product-property-enum-list.md) — a user with the "View product catalog" permission
+> - [catalog.product.update](../../api-reference/catalog/product/catalog-product-update.md) — a user with the "Edit product" permission and one of the following permissions: "View product catalog", "View catalog products", or "Edit selling price"
 
 {% note tip "" %}
 
@@ -15,9 +18,9 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Product custom fields in the catalog are stored as Commercial catalog properties. Property values can be changed using the [catalog.product.update](../../api-reference/catalog/product/catalog-product-update.md) method.
+Product custom fields in the catalog are stored as Commercial catalog properties. Property values can be changed using the [catalog.product.update](../../api-reference/catalog/product/catalog-product-update.md) method. As a result, the single-value list property of the product gets a new option, and the multiple-value one gets a new set of options. You can see this in the product card and in the response of the [catalog.product.get](../../api-reference/catalog/product/catalog-product-get.md) method.
 
-The scenario consists of five steps:
+The scenario consists of five steps. First, you need the product identifier and its current values, then the identifiers of the properties and their list options — only then can you build `fields` for the update.
 
 1. Find a product using the [catalog.product.list](../../api-reference/catalog/product/catalog-product-list.md) method
 2. Retrieve the product using the [catalog.product.get](../../api-reference/catalog/product/catalog-product-get.md) method
@@ -37,7 +40,7 @@ In this example, two properties are being changed:
 - a single-value list property `singlePropertyId`
 - a multiple-value list property `multiplePropertyId`
 
-You will obtain the property and list option identifiers in steps 3 and 4.
+Both properties and their list options must already exist in the catalog, and the single-value property must have at least two options. You will obtain the property and list option identifiers in steps 3 and 4.
 
 ## 1. Find a Product
 
@@ -250,11 +253,11 @@ Shortened response:
             },
             "property259": [
                 {
-                    "value": "435",
+                    "value": "439",
                     "valueId": "9744"
                 },
                 {
-                    "value": "437",
+                    "value": "443",
                     "valueId": "9745"
                 }
             ]
@@ -263,13 +266,13 @@ Shortened response:
 }
 ```
 
-Save `result.product.propertyN.valueId` for the single property and `result.product.propertyN[].valueId` for the multiple property. `valueId` is required in step 5 to update a populated property. If the property is currently empty and returns `null`, when filling it out for the first time, pass only `value`.
+`result.product.propertyN` contains the current property values: `value` is the list option identifier, and `valueId` is the identifier of the value record. The example passes `valueId` in step 5 in the method's format, but for list properties it does not affect the result. If the property is empty and returns `null`, pass only `value`.
 
 ## 3. Find Product Properties
 
-Call [catalog.productProperty.list](../../api-reference/catalog/product-property/catalog-product-property-list.md) using a filter for the `iblockId` from step 1. For list properties, the `propertyType` field is equal to `L`. The field `multiple` indicates whether the property is single or multiple.
+Call [catalog.productProperty.list](../../api-reference/catalog/product-property/catalog-product-property-list.md) using a filter for the `iblockId` from the "Prepare the Data" section. For list properties, the `propertyType` field is equal to `L`. The field `multiple` indicates whether the property is single or multiple.
 
-Properties with `userType = BoolEnum` are updated with `Y` or `N` values rather than list option identifiers:
+`catalog.product.update` treats a single-value list property with exactly one list option as a checkbox. `catalog.productProperty.list` returns `userType: null` for such a property, so you can recognize a checkbox only by the number of options in step 4. A checkbox is updated with `Y` or `N` values rather than a list option identifier: any other value clears the property.
 
 ```json
 {
@@ -281,7 +284,7 @@ Properties with `userType = BoolEnum` are updated with `Y` or `N` values rather 
 }
 ```
 
-Next, in the example, select properties where `userType` is not equal to `BoolEnum` to change standard list properties via list option identifiers.
+Next, the example uses standard list properties: a single-value one with two or more options and a multiple-value one. Their values are passed as list option identifiers.
 
 {% list tabs %}
 
@@ -301,7 +304,7 @@ Next, in the example, select properties where `userType` is not equal to `BoolEn
             start: 0,
         })
 
-        return result.productProperties.filter((property) => property.userType !== 'BoolEnum')
+        return result.productProperties
     }
     ```
 
@@ -321,10 +324,7 @@ Next, in the example, select properties where `userType` is not equal to `BoolEn
             "start": 0,
         })
 
-        return [
-            property for property in result["productProperties"]
-            if property.get("userType") != "BoolEnum"
-        ]
+        return result["productProperties"]
     ```
 
 
@@ -345,10 +345,7 @@ Next, in the example, select properties where `userType` is not equal to `BoolEn
             'start' => 0,
         ]);
 
-        return array_values(array_filter(
-            $result['productProperties'],
-            static fn(array $property): bool => ($property['userType'] ?? null) !== 'BoolEnum'
-        ));
+        return $result['productProperties'];
     }
     ```
 - Rust
@@ -392,7 +389,7 @@ Short response:
 }
 ```
 
-Retain `result.productProperties[].id` for properties where `userType` is not equal to `BoolEnum`. The property ID is required for the field name `propertyN` in the [catalog.product.update](../../api-reference/catalog/product/catalog-product-update.md) method, for example `property258`.
+Retain `result.productProperties[].id` of the selected properties. The property ID is required for the field name `propertyN` in the [catalog.product.update](../../api-reference/catalog/product/catalog-product-update.md) method, for example `property258`.
 
 ## 4. Retrieve List Property Values
 
@@ -494,7 +491,9 @@ Short response:
 }
 ```
 
-Retain `result.productPropertyEnums[].id` for the required list options. These identifiers must be passed in `value` when updating a list property.
+Retain `result.productPropertyEnums[].id` for the required list options. These identifiers must be passed in `value` when updating a list property. If a single-value property returns one option, it is a checkbox: choose another property or pass `Y` and `N`.
+
+The update method does not check that an option belongs to the property: an option identifier of another property does not cause an error and is not written, while the previous property values are deleted. Pass only the `id` values from the response for this property.
 
 ## 5. Update Property Values
 
@@ -509,7 +508,7 @@ For a single property, pass an object:
 }
 ```
 
-For a multiple property, pass an array of objects. If you need to retain an existing value string, pass it `valueId`. Multiple property values for which no  has been passed `valueId`, will be replaced.
+For a multiple property, pass an array of objects with all the options the product should keep. The method deletes the current values of the list property and writes the passed list entirely: an option that is not in the request is deleted, even if you previously passed its `valueId`.
 
 {% list tabs %}
 
@@ -654,16 +653,16 @@ Short response:
             "name": "Monitor",
             "property258": {
                 "value": "435",
-                "valueId": "9743"
+                "valueId": "9762"
             },
             "property259": [
                 {
                     "value": "439",
-                    "valueId": "9744"
+                    "valueId": "9763"
                 },
                 {
                     "value": "441",
-                    "valueId": "9745"
+                    "valueId": "9764"
                 }
             ]
         }
@@ -671,7 +670,7 @@ Short response:
 }
 ```
 
-Check the `result.element.propertyN` fields in the response. The value `value` must match the list option identifier that you passed in the request. Retain the new `valueId` from the response: it may change after the update and will be required for the next change to this property.
+Check the `result.element.propertyN` fields in the response. The `value` values must match the list option identifiers from the request. The `valueId` values in the response are new: the method wrote the values again.
 
 ## Launch the Scenario
 
@@ -682,6 +681,8 @@ After adding the functions from the previous steps, replace:
 - `multiplePropertyId` — the multiple list property identifier
 - `singleEnumId` — the new single property value
 - `multipleEnumIds` — the new multiple property values
+
+The example updates the first active product of the catalog from step 1 and overwrites the values of the selected properties. Run it on a test catalog or replace `products[0].id` with the identifier of a test product.
 
 {% list tabs %}
 
@@ -706,8 +707,16 @@ After adding the functions from the previous steps, replace:
     const multipleEnumValues = await getPropertyEnumValues(multiplePropertyId)
 
     console.log('Product properties:', properties)
-    console.log('Single property values:', singleEnumValues)
-    console.log('Multiple property values:', multipleEnumValues)
+
+    // The update method does not reject an option of another property, so check in advance
+    const singleIds = singleEnumValues.map((item) => Number(item.id))
+    const multipleIds = multipleEnumValues.map((item) => Number(item.id))
+    if (singleIds.length < 2) {
+        throw new Error('The single-value property has one option: it is a checkbox, pass Y or N')
+    }
+    if (!singleIds.includes(singleEnumId) || !multipleEnumIds.every((id) => multipleIds.includes(id))) {
+        throw new Error('The list option does not belong to the property')
+    }
 
     const fields = buildPropertyUpdateFields(
         product,
@@ -741,8 +750,14 @@ After adding the functions from the previous steps, replace:
     multiple_enum_values = get_property_enum_values(multiple_property_id)
 
     print("Product properties:", properties)
-    print("Single property values:", single_enum_values)
-    print("Multiple property values:", multiple_enum_values)
+
+    # The update method does not reject an option of another property, so check in advance
+    single_ids = {int(item["id"]) for item in single_enum_values}
+    multiple_ids = {int(item["id"]) for item in multiple_enum_values}
+    if len(single_ids) < 2:
+        raise RuntimeError("The single-value property has one option: it is a checkbox, pass Y or N")
+    if single_enum_id not in single_ids or not set(multiple_enum_ids) <= multiple_ids:
+        raise RuntimeError("The list option does not belong to the property")
 
     fields = build_property_update_fields(
         product,
@@ -778,8 +793,16 @@ After adding the functions from the previous steps, replace:
     $multipleEnumValues = getPropertyEnumValues($b24, $multiplePropertyId);
 
     print_r($properties);
-    print_r($singleEnumValues);
-    print_r($multipleEnumValues);
+
+    // The update method does not reject an option of another property, so check in advance
+    $singleIds = array_map('intval', array_column($singleEnumValues, 'id'));
+    $multipleIds = array_map('intval', array_column($multipleEnumValues, 'id'));
+    if (count($singleIds) < 2) {
+        throw new RuntimeException('The single-value property has one option: it is a checkbox, pass Y or N');
+    }
+    if (!in_array($singleEnumId, $singleIds, true) || array_diff($multipleEnumIds, $multipleIds)) {
+        throw new RuntimeException('The list option does not belong to the property');
+    }
 
     $fields = buildPropertyUpdateFields(
         $product,
@@ -806,19 +829,23 @@ If the method returns an error, check the request data.
 
 #|
 || **Code** | **Reason and action** ||
-|| `200040300010` | Insufficient permissions to read the trade catalog. Check user permissions and scope `catalog` ||
-|| `200040300040` | Insufficient permissions to read or change the product. Check user permissions for the catalog ||
-|| `100` | A required parameter was not passed. Check `id`, `fields`, `filter`, and `select` ||
-|| `0` | Catalog, product, property, or list value not found. Check `iblockId`, `productId`, `singlePropertyId`, `multiplePropertyId`, and value identifiers ||
+|| `200040300010` | No permission to view the product catalog. Check user permissions and scope `catalog` ||
+|| `200040300040`, `200040300043` | No permission to read or change the product. Check user permissions for the catalog ||
+|| `200040300000` | Information block not found. Check `iblockId` ||
+|| Empty code, `product does not exist.` | Product not found. Check `productId` from step 1 ||
+|| `0`, `Access Denied` | No permission to view the catalog in `catalog.productProperty.list` or `catalog.productPropertyEnum.list` ||
+|| `0`, `Required filter fields: iblockId` | `iblockId` was not passed in the `filter` of the `catalog.product.list` method ||
 |#
+
+If the method returns success, but `value` in `propertyN` is empty or wrong, an option of another property was passed or the property is a checkbox. Check the option identifiers and repeat the scenario from step 4.
 
 ## Key Considerations
 
 - `crm.product.*` methods are deprecated. For Commercial catalog products, use [catalog.product.*](../../api-reference/catalog/product/index.md) methods
 - To change a product price, use [catalog.price.*](../../api-reference/catalog/price/index.md) methods
 - To change product images, use [catalog.productImage.*](../../api-reference/catalog/product-image/index.md) methods or the `previewPicture` and `detailPicture` fields of the [catalog.product.update](../../api-reference/catalog/product/catalog-product-update.md) method
-- If a property value is passed without `valueId`, the method will write a new value. After updating, save the new `valueId` from the response
-- If not all current values of a multiple property are passed, existing values without `valueId` will be deleted
+- A list property from `fields` is overwritten entirely: pass all the options that should remain. Properties that are not in `fields` keep their values
+- To adapt the scenario to a string or number property, skip step 4 and pass the value itself in `value`. For such properties, `valueId` is taken into account: a value with `valueId` is updated and keeps its identifier, and the current values of a multiple property whose `valueId` is not in the request are deleted
 - List property values must be passed using identifiers from [catalog.productPropertyEnum.list](../../api-reference/catalog/product-property-enum/catalog-product-property-enum-list.md)
 
 ## Continue Learning

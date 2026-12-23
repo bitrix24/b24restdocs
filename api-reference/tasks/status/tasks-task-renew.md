@@ -433,14 +433,14 @@ HTTP Status: **200**
             "accomplicesData": {
                 "3": {
                     "id": "3",
-                    "name": "Andrew Karpov",
+                    "name": "Andreas Becker",
                     "link": "\/company\/personal\/user\/3\/",
                     "icon": "https:\/\/mysite.com\/b17053\/resize_cache\/249\/c0120a8d7c10d63c83e32398d1ec4d9e\/main\/cd526b0644e7ff4d794ea41cb36bc423\/odmin.png",
                     "workPosition": "System Administrator"
                 },
                 "11": {
                     "id": "11",
-                    "name": "Andrew Sergeev",
+                    "name": "Andreas Schmidt",
                     "link": "\/company\/personal\/user\/11\/",
                     "icon": "https:\/\/mysite.com\/b17053\/resize_cache\/231\/c0120a8d7c10d63c83e32398d1ec4d9e\/main\/026bf59e161a0bd50f401d3796800651\/66b.jpg",
                     "workPosition": "Specialist"
@@ -449,14 +449,14 @@ HTTP Status: **200**
             "auditorsData": {
                 "61": {
                     "id": "61",
-                    "name": "Ivan Petrov",
+                    "name": "Klaus Weber",
                     "link": "\/company\/personal\/user\/61\/",
                     "icon": "https:\/\/mysite.com\/b17053\/resize_cache\/8674\/c0120a8d7c10d63c83e32398d1ec4d9e\/main\/7b5\/7b52e4c2304ec0520dab3d4261e9ca1f\/sp.jpg",
                     "workPosition": "Marketer"
                 },
                 "103": {
                     "id": "103",
-                    "name": "Svetlana Ivanova",
+                    "name": "Sabine Fischer",
                     "link": "\/company\/personal\/user\/103\/",
                     "icon": "https:\/\/mysite.com\/b17053\/resize_cache\/8644\/c0120a8d7c10d63c83e32398d1ec4d9e\/main\/45f\/45fff10d17d398a5583184c8350cd197\/buh.jpg",
                     "workPosition": "Accountant"
