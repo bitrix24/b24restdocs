@@ -379,6 +379,18 @@ The formula for calculating the `start` parameter value:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 8907,
+        "filter": {">=CREATE_TIME": "2026-01-12"},
+        "order": {"NAME": "DESC"}
+    });
+    let result: Value = client.call_json("disk.folder.getChildren", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

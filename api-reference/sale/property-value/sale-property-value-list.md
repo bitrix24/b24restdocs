@@ -418,6 +418,28 @@ The formula for calculating the `start` parameter value:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "code",
+            "id",
+            "name",
+            "orderId",
+            "orderPropsId",
+            "orderPropsXmlId",
+            "value"
+        ],
+        "filter": {"=code": "FIO", "%value": "Boris", ">orderId": 1600},
+        "order": {"orderId": "desc"}
+    });
+    let page = client.call("sale.propertyvalue.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

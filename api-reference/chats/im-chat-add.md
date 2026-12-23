@@ -400,6 +400,23 @@ Chats with the `SONET_GROUP` binding are used as standard group and project chat
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "USERS": [103, 547],
+        "TYPE": "CHAT",
+        "TITLE": "Deal Chat",
+        "DESCRIPTION": "Discussing the deal here",
+        "COLOR": "PINK",
+        "MESSAGE": "Welcome to the deal chat",
+        "ENTITY_TYPE": "CRM",
+        "ENTITY_ID": "DEAL|1663"
+    });
+    let result: Value = client.call_json("im.chat.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

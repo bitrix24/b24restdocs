@@ -295,6 +295,14 @@ Default: `N` ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": [3, 7], "USER_DATA": "Y"});
+    let result: Value = client.call_json("im.department.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

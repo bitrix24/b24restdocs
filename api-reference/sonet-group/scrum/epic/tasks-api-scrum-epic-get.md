@@ -243,6 +243,14 @@ The method treats the strings `"false"` and `"N"` in `withFiles` as `true` and r
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("tasks.api.scrum.epic.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

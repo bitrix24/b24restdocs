@@ -285,6 +285,14 @@ If `extras` or the `leadCustomerType` key is not passed, the method retrieves th
         }
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "P", "userId": 1});
+        let result: Value = client.call_json("crm.lead.details.configuration.get", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Retrieve Shared Configuration of the Card
@@ -475,6 +483,14 @@ If `extras` or the `leadCustomerType` key is not passed, the method retrieves th
         for _, it := range items {
         	fmt.Println(it.Name, it.Title)
         }
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "C"});
+        let result: Value = client.call_json("crm.lead.details.configuration.get", &params).await?;
         ```
 
     {% endlist %}

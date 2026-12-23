@@ -289,6 +289,14 @@ The examples make kanban the default view of the deals section: the value `3` fr
     fmt.Println("Saved:", out.Item.ID, string(out.Item.Value))
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": "crm.deal.default_list_view", "value": 3});
+    let result: Value = client.call_json("crm.settings.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Example of Updating an Object Setting

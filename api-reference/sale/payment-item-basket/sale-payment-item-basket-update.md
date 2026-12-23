@@ -299,6 +299,14 @@ The `paymentId` and `basketId` fields cannot be changed: the method silently ign
     fmt.Println(item.BasketID, item.DateInsert)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1186, "fields": {"quantity": 1, "xmlId": "myNewXmlId"}});
+    let result: Value = client.call_json("sale.paymentitembasket.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

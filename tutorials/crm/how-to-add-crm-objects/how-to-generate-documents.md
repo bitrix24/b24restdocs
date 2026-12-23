@@ -653,6 +653,46 @@ The script sequentially creates the numerator, uploads the template, and builds 
         echo 'Document not created: ' . $e->getMessage();
     }
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    Set `DOCX_BASE64` to a small Base64-encoded DOCX test template. All employees will have access to the template.
+
+    ```rust
+    let file = std::env::var("DOCX_BASE64")?;
+    let number: Value = client
+        .call_json(
+            "crm.documentgenerator.numerator.add",
+            &json!({"fields": {"name": "Demo", "template": "{NUMBER}"}}),
+        )
+        .await?;
+    let numerator = number["numerator"].get("id").ok_or("Missing numerator")?;
+    let template: Value = client
+        .call_json(
+            "crm.documentgenerator.template.add",
+            &json!({
+                "fields": {
+                    "name": "Invoice",
+                    "region": "ru",
+                    "users": ["UA"],
+                    "entityTypeId": ["2"],
+                    "numeratorId": numerator,
+                    "file": ["template.docx", file]
+                }
+            }),
+        )
+        .await?;
+    let template_id = template["template"].get("id").ok_or("Missing template")?;
+    let result: Value = client
+        .call_json(
+            "crm.documentgenerator.document.add",
+            &json!({"templateId": template_id, "entityTypeId": 2, "entityId": 8287}),
+        )
+        .await?;
+    println!("{}", result["document"]["id"]);
+    ```
+
 {% endlist %}
 
 ## Continue Learning

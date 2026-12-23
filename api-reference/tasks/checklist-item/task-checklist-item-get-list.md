@@ -320,6 +320,14 @@ By default, the result is sorted by `SORT_INDEX`, then by `ID` in ascending orde
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"TASKID": 8017, "ORDER": {"IS_COMPLETE": "ASC"}});
+    let result: Value = client.call_json("task.checklistitem.getlist", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -240,6 +240,16 @@ The default value is `Y` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"IDS": [101, 102, 103], "ACTION": "Y"});
+    let page = client.call("im.notify.read.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -343,6 +343,14 @@ The examples retrieve the first two pipelines of an SPA with the type ID `1038`.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"pagination": {"limit": 2}});
+    let result: Value = client.call_json("crm.smartprocess1038.category.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

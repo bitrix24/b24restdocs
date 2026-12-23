@@ -308,6 +308,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.PublicURL)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 45});
+    let result: Value = client.call_json("crm.form.embedding.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

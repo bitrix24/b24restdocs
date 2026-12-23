@@ -229,6 +229,14 @@ If another operator is handling the dialog, a system message stating that the us
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043});
+    let result: Value = client.call_json("imopenlines.operator.another.finish", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

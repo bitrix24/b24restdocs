@@ -349,6 +349,20 @@ The rule also applies to contacts that are already linked: if you do not pass `S
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1,
+        "items": [
+            {"CONTACT_ID": 1010, "SORT": 10, "IS_PRIMARY": "Y"},
+            {"CONTACT_ID": 1020, "SORT": 20, "IS_PRIMARY": "N"}
+        ]
+    });
+    let result: Value = client.call_json("crm.lead.contact.items.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

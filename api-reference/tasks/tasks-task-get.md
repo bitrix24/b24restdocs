@@ -337,6 +337,26 @@ The `CHAT_ID` field, which is the chat ID for the [new task card](tasks-new.md),
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "taskId": 8017,
+        "select": [
+            "ID",
+            "TITLE",
+            "DESCRIPTION",
+            "CREATED_BY",
+            "RESPONSIBLE_ID",
+            "DEADLINE",
+            "UF_CRM_TASK",
+            "UF_TASK_WEBDAV_FILES"
+        ]
+    });
+    let result: Value = client.call_json("tasks.task.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

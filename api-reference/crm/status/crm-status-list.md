@@ -335,6 +335,14 @@ The method silently skips filter keys that are not in the list above: a lowercas
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"order": {"SORT": "ASC"}, "filter": {"ENTITY_ID": "DEAL_STAGE"}});
+    let result: Value = client.call_json("crm.status.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

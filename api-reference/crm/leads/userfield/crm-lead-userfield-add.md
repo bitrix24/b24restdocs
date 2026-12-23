@@ -770,6 +770,43 @@ By default `N` ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "LABEL": "Hello, world! Field",
+            "USER_TYPE_ID": "string",
+            "FIELD_NAME": "HELLO_WORLD",
+            "MULTIPLE": "Y",
+            "MANDATORY": "Y",
+            "SHOW_FILTER": "Y",
+            "SETTINGS": {
+                "DEFAULT_VALUE": "Hello, world! Default value",
+                "ROWS": 3
+            },
+            "SORT": 1000,
+            "EDIT_IN_LIST": "Y",
+            "LIST_FILTER_LABEL": "Hello, world! Filter",
+            "LIST_COLUMN_LABEL": {
+                "en": "Hello, World! Column",
+                "de": "Hallo, Welt! Spalte"
+            },
+            "EDIT_FORM_LABEL": {
+                "en": "Hello, World! Edit",
+                "de": "Hallo, Welt! Bearbeiten"
+            },
+            "ERROR_MESSAGE": {
+                "en": "Hello, World! Error",
+                "de": "Hallo, Welt! Fehler"
+            },
+            "HELP_MESSAGE": {"en": "Hello, World! Help", "de": "Hallo, Welt! Hilfe"}
+        }
+    });
+    let result: Value = client.call_json("crm.lead.userfield.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Example of Creating a Custom Field of Type List
@@ -1110,6 +1147,48 @@ By default `N` ||
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println("id:", newID)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "LABEL": "Custom field (list)",
+            "USER_TYPE_ID": "enumeration",
+            "FIELD_NAME": "ENUMERATION_EXAMPLE",
+            "MULTIPLE": "N",
+            "MANDATORY": "N",
+            "SHOW_FILTER": "Y",
+            "LIST": [
+                {
+                    "VALUE": "List item #1",
+                    "DEF": "Y",
+                    "XML_ID": "XML_ID_1",
+                    "SORT": 100
+                },
+                {
+                    "VALUE": "List item #2",
+                    "XML_ID": "XML_ID_2",
+                    "SORT": 200
+                },
+                {
+                    "VALUE": "List item #3",
+                    "XML_ID": "XML_ID_3",
+                    "SORT": 300
+                },
+                {
+                    "VALUE": "List item #4",
+                    "XML_ID": "XML_ID_4",
+                    "SORT": 400
+                }
+            ],
+            "SETTINGS": {"DISPLAY": "UI", "LIST_HEIGHT": 2},
+            "SORT": 2000
+        }
+    });
+    let result: Value = client.call_json("crm.lead.userfield.add", &params).await?;
     ```
 
 {% endlist %}

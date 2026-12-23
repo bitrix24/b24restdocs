@@ -317,6 +317,22 @@ The parameter code can be obtained using the [catalog.productPropertyFeature.get
     fmt.Println(item.FeatureID, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 101,
+        "fields": {
+            "propertyId": 901,
+            "moduleId": "iblock",
+            "featureId": "LIST_PAGE_SHOW",
+            "isEnabled": "N"
+        }
+    });
+    let result: Value = client.call_json("catalog.productPropertyFeature.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

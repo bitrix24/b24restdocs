@@ -409,6 +409,25 @@ For a custom item, the default is `Y` ||
     fmt.Println(item.ID, item.Name, item.Price)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "orderId": 923,
+            "productId": 0,
+            "name": "Oversized freight delivery",
+            "price": 1500,
+            "currency": "USD",
+            "quantity": 1,
+            "measureCode": "796",
+            "measureName": "pcs"
+        }
+    });
+    let result: Value = client.call_json("sale.basketitem.add", &params).await?;
+    ```
+
 {% endlist %}
 
 {% note tip "Typical use-cases and scenarios" %}

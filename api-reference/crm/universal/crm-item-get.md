@@ -339,6 +339,14 @@ Retrieve information about a lead with `id = 250`
     fmt.Println(item.ID, item.CreatedTime)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 1, "id": 250, "useOriginalUfNames": "N"});
+    let result: Value = client.call_json("crm.item.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -349,6 +349,21 @@ Or pass the value from the `next` key in the response. ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": ["id", "documentId"],
+        "filter": {"documentId": 7},
+        "order": {"id": "ASC"},
+        "start": 0
+    });
+    let page = client.call("catalog.documentcontractor.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

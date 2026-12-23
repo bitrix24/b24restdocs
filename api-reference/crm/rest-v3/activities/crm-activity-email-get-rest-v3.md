@@ -293,6 +293,14 @@ The examples retrieve the email with ID `1831`.
     fmt.Println(result.Item.ID, result.Item.Subject, result.Item.Direction)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 1831});
+    let result: Value = client.call_json("crm.activity.email.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

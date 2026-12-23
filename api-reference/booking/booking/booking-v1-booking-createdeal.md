@@ -242,6 +242,14 @@ The examples create a deal in the default pipeline for booking `25`.
     fmt.Println("deal created:", dealID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"bookingId": 25, "categoryId": 0});
+    let result: Value = client.call_json("booking.v1.booking.createDeal", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

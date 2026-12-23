@@ -401,6 +401,19 @@ Sorting by other fields is not supported — such fields are ignored by the meth
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"searchQuery": "car", "isMain": "Y", "typeId": 1},
+        "order": {"id": "ASC", "name": "DESC"}
+    });
+    let page = client.call("booking.v1.resource.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

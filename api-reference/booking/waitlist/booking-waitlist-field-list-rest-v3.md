@@ -253,6 +253,13 @@ The examples retrieve descriptions of the waitlist entry fields.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("booking.waitlist.field.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

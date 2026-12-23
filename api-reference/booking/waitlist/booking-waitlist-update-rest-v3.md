@@ -312,6 +312,18 @@ The examples change the comment of entry `597`.
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 597,
+        "fields": {"note": "W-test v3 Call back in the morning"},
+        "select": ["id", "note"]
+    });
+    let result: Value = client.call_json("booking.waitlist.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

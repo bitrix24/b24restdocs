@@ -223,6 +223,13 @@ No parameters.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.statuses().entity_types().await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

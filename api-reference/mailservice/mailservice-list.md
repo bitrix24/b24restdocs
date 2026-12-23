@@ -214,6 +214,13 @@ The method returns all active services in a single array sorted by the `SORT` fi
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("mailservice.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

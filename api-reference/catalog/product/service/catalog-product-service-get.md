@@ -274,6 +274,14 @@ To get service prices, use the methods [catalog.price.*](../../price/index.md).
     fmt.Println(item.Active, item.Available)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7623});
+    let result: Value = client.call_json("catalog.product.service.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -275,6 +275,22 @@ The event for invoking the command: [ONIMBOTV2COMMANDADD](../events/events.md#on
     fmt.Println(item.ID, item.BotID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "fields": {
+            "command": "help",
+            "title": {"en": "Show help", "de": "Hilfe anzeigen"},
+            "params": {"en": "query", "de": "Anfrage"}
+        }
+    });
+    let result: Value = client.call_json("imbot.v2.Command.register", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

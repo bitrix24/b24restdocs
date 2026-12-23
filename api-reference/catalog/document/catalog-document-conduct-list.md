@@ -227,6 +227,14 @@ The method processes documents one by one, like [catalog.document.conduct](./cat
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"documentIds": [142, 143, 144]});
+    let result: Value = client.call_json("catalog.document.conductList", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

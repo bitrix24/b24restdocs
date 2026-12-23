@@ -136,6 +136,14 @@ Use the following parameters:
     $chatId = $task['chatId'];
     $dialogId = 'chat' . $chatId;
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.get", &json!({"taskId": 3711, "select": ["ID", "CHAT_ID"]})).await?;
+    let chat_id = result.pointer("/task/chatId").ok_or("Missing chat ID")?;
+    let dialog_id = format!("chat{}", chat_id.to_string().trim_matches('"'));
+    ```
+
 {% endlist %}
 
 As a result, you get the task chat `chatId`. Convert the value `861` into `dialogId`: `chat861`.
@@ -241,6 +249,15 @@ Use the following parameters:
     $result = $response->getResponseData()->getResult();
     echo 'Comment created, MESSAGE_ID: ' . $result['messageId'];
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("im.v2.File.upload", &json!({
+        "dialogId": std::env::var("DIALOG_ID")?,
+        "fields": {"name": "file.pdf", "content": std::env::var("PDF_BASE64")?, "message": "Comment with a file"}
+    })).await?;
+    ```
+
 {% endlist %}
 
 The method returns the message identifier `messageId`, the chat identifier `chatId`, the dialog identifier `dialogId`, and file data in the `file` object.
@@ -354,6 +371,13 @@ Through REST, verify that the task is linked to the same chat where the file was
 
     print_r($file);
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.get", &json!({"taskId": 3711, "select": ["ID", "CHAT_ID"]})).await?;
+    let result2: Value = client.call_json("im.v2.File.download", &json!({"dialogId": std::env::var("DIALOG_ID")?, "fileId": std::env::var("FILE_ID")?.parse::<u64>()?})).await?;
+    ```
+
 {% endlist %}
 
 The scenario is successful if the task `chatId` matches the `result.chatId` value returned by [im.v2.File.upload](../../api-reference/chat-bots/chat-bots-v2/im.v2/files/file-upload.md), and the upload response contains the following fields:

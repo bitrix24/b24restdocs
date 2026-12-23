@@ -291,6 +291,14 @@ The examples retrieve the description of the stage field of an SPA with the type
     fmt.Println(out.Item.Name, out.Item.Type, out.Item.Editable)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "stageId"});
+    let result: Value = client.call_json("crm.smartprocess1038.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

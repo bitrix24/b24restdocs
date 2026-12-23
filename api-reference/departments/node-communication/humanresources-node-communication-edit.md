@@ -340,6 +340,21 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     fmt.Println(item.Success)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "nodeId": 15,
+        "communicationType": "CHAT",
+        "ids": [22],
+        "removeIds": [18],
+        "createDefault": false,
+        "withChildren": false
+    });
+    let result: Value = client.call_json("humanresources.node.communication.edit", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

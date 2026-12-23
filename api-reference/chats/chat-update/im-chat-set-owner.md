@@ -245,6 +245,14 @@ Participant identifiers are returned by the [im.chat.user.list](../chat-users/im
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2935, "USER_ID": 1271});
+    let result: Value = client.call_json("im.chat.setOwner", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

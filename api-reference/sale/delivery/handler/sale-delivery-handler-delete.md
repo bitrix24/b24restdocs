@@ -224,6 +224,14 @@ The method `sale.delivery.handler.delete` deletes the delivery service handler.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 14});
+    let result: Value = client.call_json("sale.delivery.handler.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

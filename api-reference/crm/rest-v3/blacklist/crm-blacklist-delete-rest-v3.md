@@ -258,6 +258,14 @@ The examples delete the exceptions list entry with the identifier `27`.
     fmt.Println("Deleted:", out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 27});
+    let result: Value = client.call_json("crm.blacklist.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

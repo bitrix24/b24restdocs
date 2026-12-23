@@ -303,6 +303,14 @@ If a duplicate system chat was created for the group using [im.chat.add](./im-ch
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ENTITY_TYPE": "CRM", "ENTITY_ID": "DEAL|1663"});
+    let result: Value = client.call_json("im.chat.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

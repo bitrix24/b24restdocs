@@ -283,6 +283,20 @@ In addition to `USER_TYPE_ID`, pass at least one parameter with new settings: `H
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "USER_TYPE_ID": "test_type",
+        "HANDLER": "https://app.example/handler/",
+        "TITLE": "Updated test type",
+        "DESCRIPTION": "Test userfield type for documentation with updated description",
+        "OPTIONS": {"height": 60}
+    });
+    let result: Value = client.call_json("userfieldtype.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response handling

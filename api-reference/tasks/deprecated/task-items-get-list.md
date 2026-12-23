@@ -278,6 +278,13 @@ Get a list of all tasks (by default, pagination will be applied with a limit of 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("task.items.getlist", &()).await?;
+    ```
+
 {% endlist %}
 
 Get a list of tasks with IDs 1, 2, 3, 4, 5, 6, selecting only the fields `ID` and `TITLE`. Pagination mode — 2 items per page, 2nd page. Sorting by `ID` — descending.
@@ -467,6 +474,19 @@ Get a list of tasks with IDs 1, 2, 3, 4, 5, 6, selecting only the fields `ID` an
     echo '<PRE>';
     print_r($result);
     echo '</PRE>';
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"ID": "desc"},
+        "filter": {"ID": [1, 2, 3, 4, 5, 6]},
+        "select": ["ID", "TITLE"],
+        "NAV_PARAMS": {"iNumPage": 2}
+    });
+    let result: Value = client.call_json("task.items.getlist", &params).await?;
     ```
 
 {% endlist %}

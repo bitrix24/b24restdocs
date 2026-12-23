@@ -574,6 +574,26 @@ Replace `DYNAMIC_177_STAGE_7` with the directory code of your own object from st
             print("\t".join(row))
     ```
 
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    This example processes the first page of each list.
+
+    ```rust
+    for directory in ["STATUS", "DEAL_STAGE", "DEAL_STAGE_10"] {
+        let stages: Value = client
+            .call_json(
+                "crm.status.list",
+                &json!({"filter": {"ENTITY_ID": directory}, "order": {"SORT": "ASC"}}),
+            )
+            .await?;
+        for stage in stages.as_array().ok_or("Expected stages")? {
+            println!("{} {}", stage["STATUS_ID"], stage["SEMANTICS"]);
+        }
+    }
+    ```
+
 {% endlist %}
 
 ## Continue Learning

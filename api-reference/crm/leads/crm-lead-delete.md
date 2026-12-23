@@ -232,6 +232,14 @@ The identifier can be obtained using the methods [crm.lead.list](./crm-lead-list
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "123"});
+    let result: Value = client.call_json("crm.lead.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

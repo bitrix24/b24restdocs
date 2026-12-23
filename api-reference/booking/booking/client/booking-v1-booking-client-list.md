@@ -254,6 +254,14 @@ The method returns all clients of the booking in a single response. It has no pa
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"bookingId": 123});
+    let result: Value = client.call_json("booking.v1.booking.client.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

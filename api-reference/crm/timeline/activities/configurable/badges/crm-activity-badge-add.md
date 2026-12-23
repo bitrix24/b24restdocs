@@ -276,6 +276,19 @@ In an object with translations, the keys can only be language codes that Bitrix2
     fmt.Println(item.Code, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "code": "missedCall",
+        "title": "Call Status",
+        "value": "Missed",
+        "type": "failure"
+    });
+    let result: Value = client.call_json("crm.activity.badge.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

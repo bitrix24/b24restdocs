@@ -388,6 +388,27 @@ The examples move waitlist entry `597` to a booking of resource `99` on January 
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "waitListId": 597,
+        "fields": {
+            "resourceIds": [99],
+            "datePeriod": {
+                "from": "2027-01-14T10:00:00+01:00",
+                "to": "2027-01-14T11:00:00+01:00",
+                "timeZoneFrom": "Europe/Berlin",
+                "timeZoneTo": "Europe/Berlin"
+            }
+        },
+        "allowOverbooking": false,
+        "select": ["id", "name", "resourceIds", "datePeriod", "source"]
+    });
+    let result: Value = client.call_json("booking.booking.createfromwaitlist", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

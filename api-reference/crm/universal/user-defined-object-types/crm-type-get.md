@@ -276,6 +276,14 @@ Get information about the SPA with `id = 16`.
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 16});
+    let result: Value = client.call_json("crm.type.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

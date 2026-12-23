@@ -287,6 +287,14 @@ You cannot change the payment or the shipment in an existing binding: the passed
     fmt.Println(item.DateInsert, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1181, "fields": {"xmlId": "erp-shipment-2471-v2"}});
+    let result: Value = client.call_json("sale.paymentitemshipment.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

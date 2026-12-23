@@ -277,6 +277,14 @@ If you remove the lead's primary contact, the first of the remaining contacts in
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1, "fields": {"CONTACT_ID": 1010}});
+    let result: Value = client.call_json("crm.lead.contact.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

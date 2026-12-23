@@ -303,6 +303,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"templateId": 117, "taskIds": [4399, 4405]});
+    let result: Value = client.call_json("tasks.template.relation.related.listbyids", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

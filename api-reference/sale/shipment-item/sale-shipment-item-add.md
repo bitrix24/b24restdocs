@@ -304,6 +304,16 @@ Can be used to synchronize the shipment table part item with a similar position 
     fmt.Println(item.BasketID, item.DateInsert)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {"orderDeliveryId": 33, "basketId": 18, "quantity": 1}
+    });
+    let result: Value = client.call_json("sale.shipmentitem.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

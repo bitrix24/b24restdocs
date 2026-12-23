@@ -262,6 +262,14 @@ If the parameter is not passed, the simple lead card is used ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"extras": {"leadCustomerType": 2}});
+    let result: Value = client.call_json("crm.lead.details.configuration.forceCommonScopeForAll", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

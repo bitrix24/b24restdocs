@@ -343,6 +343,18 @@ Additional fields, including `DOMAIN` and `OBJECT_ID`, are ignored ||
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1357,
+        "data": {"NAME": "Neuer Ordner"},
+        "rights": [{"TASK_ID": 71, "ACCESS_CODE": "U1271"}]
+    });
+    let result: Value = client.call_json("disk.storage.addFolder", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

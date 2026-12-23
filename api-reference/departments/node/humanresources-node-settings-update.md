@@ -341,6 +341,20 @@ The examples assign the head and the deputy head of department `15` to approve w
     fmt.Println(updated.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 15,
+        "fields": {
+            "businessProcAuthority": ["HEAD", "DEPUTY_HEAD"],
+            "reportsAuthority": ["HEAD"]
+        }
+    });
+    let result: Value = client.call_json("humanresources.node.settings.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

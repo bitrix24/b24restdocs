@@ -197,4 +197,12 @@ Development of this method has been halted. Please use [tasks.task.start](../../
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 3});
+    let result: Value = client.call_json("task.item.startexecution", &params).await?;
+    ```
+
 {% endlist %}

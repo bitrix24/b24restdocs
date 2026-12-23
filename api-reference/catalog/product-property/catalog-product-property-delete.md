@@ -221,6 +221,14 @@ The property's values for all products and variations, list values, section bind
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 659});
+    let result: Value = client.call_json("catalog.productProperty.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

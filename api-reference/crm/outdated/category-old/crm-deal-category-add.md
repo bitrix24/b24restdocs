@@ -180,4 +180,12 @@ To find out the required format for the fields, execute the method [`crm.dealcat
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"NAME": "New Direction", "SORT": "20"}});
+    let result: Value = client.call_json("crm.dealcategory.add", &params).await?;
+    ```
+
 {% endlist %}

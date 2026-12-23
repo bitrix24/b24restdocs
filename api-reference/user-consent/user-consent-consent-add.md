@@ -275,6 +275,21 @@ The identifier can be obtained using the methods [user.get](../user/user-get.md)
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "AGREEMENT_ID": 19,
+        "USER_ID": 123,
+        "IP": "192.168.1.100",
+        "URL": "https://example.com/contact-form",
+        "ORIGIN_ID": "my_contact_form",
+        "ORIGINATOR_ID": "user@example.com"
+    });
+    let result: Value = client.call_json("userconsent.consent.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

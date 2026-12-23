@@ -232,6 +232,14 @@ The method `crm.item.payment.product.setQuantity` changes the product quantity i
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1195, "quantity": 3});
+    let result: Value = client.call_json("crm.item.payment.product.setQuantity", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

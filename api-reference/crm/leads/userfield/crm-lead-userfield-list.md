@@ -407,6 +407,17 @@ Retrieve multiple required fields with labels in German. Sort them by type and s
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"MULTIPLE": "Y", "MANDATORY": "Y", "LANG": "de"},
+        "order": {"USER_TYPE_ID": "ASC", "SORT": "ASC"}
+    });
+    let result: Value = client.call_json("crm.lead.userfield.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

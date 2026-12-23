@@ -267,6 +267,14 @@ If an identifier of an existing field in the list is specified, its type will be
     fmt.Println(item.Sort, item.ActiveFrom)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"IBLOCK_TYPE_ID": "lists", "IBLOCK_ID": "123"});
+    let result: Value = client.call_json("lists.field.type.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

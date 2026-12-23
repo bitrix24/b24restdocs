@@ -580,6 +580,29 @@ When adding a lead, you cannot explicitly set the indicator for a repeat lead (t
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TITLE": "IP Titov",
+            "NAME": "Gleb",
+            "SECOND_NAME": "Egorovich",
+            "LAST_NAME": "Titov",
+            "STATUS_ID": "NEW",
+            "OPENED": "Y",
+            "ASSIGNED_BY_ID": 1,
+            "CURRENCY_ID": "USD",
+            "OPPORTUNITY": 12500,
+            "PHONE": [{"VALUE": "555888", "VALUE_TYPE": "WORK"}],
+            "WEB": [{"VALUE": "www.mysite.com", "VALUE_TYPE": "WORK"}]
+        },
+        "params": {"REGISTER_SONET_EVENT": "Y"}
+    });
+    let result: Value = client.call_json("crm.lead.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

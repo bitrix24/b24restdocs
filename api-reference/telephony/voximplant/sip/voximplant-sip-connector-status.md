@@ -216,6 +216,13 @@ No parameters.
     fmt.Println(item.FreeMinutes, item.Paid)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("voximplant.sip.connector.status", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

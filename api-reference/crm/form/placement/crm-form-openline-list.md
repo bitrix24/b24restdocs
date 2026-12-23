@@ -316,6 +316,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["formId", "=", 49]],
+        "order": {"id": "ASC"},
+        "pagination": {"limit": 3}
+    });
+    let result: Value = client.call_json("crm.form.openline.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

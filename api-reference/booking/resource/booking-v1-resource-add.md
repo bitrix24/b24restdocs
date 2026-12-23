@@ -580,6 +580,42 @@ A resource does not inherit notification configurations from its type: when a re
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Name",
+            "description": "Description",
+            "typeId": 1,
+            "isMain": "N",
+            "isOverbookingAllowed": "Y",
+            "isDealCreationEnabled": "Y",
+            "dealCategoryId": 0,
+            "isInfoNotificationOn": "Y",
+            "templateTypeInfo": "inanimate",
+            "isConfirmationNotificationOn": "Y",
+            "templateTypeConfirmation": "animate",
+            "isReminderNotificationOn": "N",
+            "templateTypeReminder": "base",
+            "isFeedbackNotificationOn": "Y",
+            "templateTypeFeedback": "inanimate",
+            "isDelayedNotificationOn": "Y",
+            "templateTypeDelayed": "inanimate",
+            "infoNotificationDelay": 60,
+            "reminderNotificationDelay": -1,
+            "delayedNotificationDelay": 300,
+            "delayedCounterDelay": 7200,
+            "confirmationNotificationDelay": 86400,
+            "confirmationNotificationRepetitions": 1,
+            "confirmationNotificationRepetitionsInterval": 3600,
+            "confirmationCounterDelay": 7200
+        }
+    });
+    let result: Value = client.call_json("booking.v1.resource.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

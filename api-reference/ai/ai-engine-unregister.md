@@ -233,6 +233,14 @@ The method searches for the service by `code` and its link to the current applic
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"code": "acme_gpt"});
+    let result: Value = client.call_json("ai.engine.unregister", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

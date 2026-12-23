@@ -221,6 +221,14 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"waitListId": 14});
+    let result: Value = client.call_json("booking.v1.waitlist.externalData.unset", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

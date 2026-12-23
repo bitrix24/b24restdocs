@@ -215,6 +215,13 @@ No parameters.
     fmt.Println(item.ManifestVersion, item.ManifestChangeDate)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("task.elapseditem.getmanifest", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

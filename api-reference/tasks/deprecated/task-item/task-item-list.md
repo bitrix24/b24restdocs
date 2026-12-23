@@ -279,6 +279,15 @@ Get the list of all tasks (pagination will default to 50 items per page).
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let page = client.call("task.item.list", &()).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 Get the list of tasks with IDs 1, 2, 3, 4, 5, 6, selecting only the fields `ID` and `TITLE`. Pagination mode — 2 items per page, 2nd page. Sorting by ID — descending.
@@ -507,6 +516,20 @@ Get the list of tasks with IDs 1, 2, 3, 4, 5, 6, selecting only the fields `ID` 
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape shown below on this page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"ID": "desc"},
+        "filter": {"ID": [1, 2, 3, 4, 5, 6]},
+        "params": {"NAV_PARAMS": {"nPageSize": 2, "iNumPage": 2}}
+    });
+    let page = client.call("task.item.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
     ```
 
 {% endlist %}

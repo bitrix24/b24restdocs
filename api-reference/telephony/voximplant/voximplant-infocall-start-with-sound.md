@@ -259,6 +259,18 @@ For a SIP line, the number is passed unchanged. For other lines, all characters 
     fmt.Println(item.Result, item.CallID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "FROM_LINE": std::env::var("B24_TEST_LINE")?,
+        "TO_NUMBER": std::env::var("B24_TEST_PHONE")?,
+        "URL": "https://example.com/sound/notice.mp3"
+    });
+    let result: Value = client.call_json("voximplant.infocall.startwithsound", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

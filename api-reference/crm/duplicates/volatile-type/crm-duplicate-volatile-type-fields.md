@@ -231,6 +231,14 @@ If the parameter is not specified or equals `0`, fields for all types are return
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 1});
+    let result: Value = client.call_json("crm.duplicate.volatileType.fields", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -298,6 +298,17 @@ The examples count numerators with the `{NUMBER}` template.
     fmt.Println(result.Result.Count.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "select": {"count": ["id"]},
+        "filter": [["template", "=", "{NUMBER}"]]
+    });
+    let result: Value = client.call_json("crm.document.template.numerator.aggregate", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

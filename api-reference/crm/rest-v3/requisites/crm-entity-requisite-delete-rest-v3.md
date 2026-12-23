@@ -271,6 +271,14 @@ The examples delete the company requisite with the ID `549`. For a contact, repl
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 549});
+    let result: Value = client.call_json("crm.company.requisite.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

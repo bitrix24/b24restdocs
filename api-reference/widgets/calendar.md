@@ -335,6 +335,22 @@ This placement does not support the `OPTIONS` parameter of the [placement.bind](
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CALENDAR_GRIDVIEW",
+        "HANDLER": "https://app.example/widgets/calendar-gridview-handler.php",
+        "TITLE": "Team workload",
+        "LANG_ALL": {
+            "en": {"TITLE": "Team workload"},
+            "de": {"TITLE": "Auslastung des Teams"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

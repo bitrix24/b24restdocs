@@ -459,6 +459,33 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(template.ID, template.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "title": "Weekly sales report",
+            "description": "Collect sales data for the week",
+            "creatorId": 1269,
+            "responsibleId": 1269,
+            "auditors": [{"id": 1}],
+            "priority": "high",
+            "deadlineAfterTs": 86400,
+            "tags": [{"name": "report"}],
+            "replicate": true,
+            "replicateParams": {
+                "period": "weekly",
+                "everyWeek": "1",
+                "weekDays": [5],
+                "time": "10:00",
+                "repeatTill": "endless"
+            }
+        }
+    });
+    let result: Value = client.call_json("tasks.template.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

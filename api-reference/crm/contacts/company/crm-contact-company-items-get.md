@@ -250,6 +250,14 @@ Example of retrieving all associated companies for a contact with `id = 54`
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 54});
+    let result: Value = client.call_json("crm.contact.company.items.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

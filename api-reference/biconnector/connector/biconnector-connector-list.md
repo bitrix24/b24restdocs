@@ -497,6 +497,23 @@ Return only the required fields:
     // on the page parameter, while 50 records keep arriving in the response.
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "select": ["id", "title", "urlCheck", "dateCreate"],
+        "filter": {"%=title": "MyConnector%", "!description": ""},
+        "order": {"dateCreate": "DESC"},
+        "page": 1
+    });
+    let result: Value = client.call_json("biconnector.connector.list", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    // If you received 50 records, increment page by one and repeat the request.
+    ```
+
 {% endlist %}
 
 ## Response Handling

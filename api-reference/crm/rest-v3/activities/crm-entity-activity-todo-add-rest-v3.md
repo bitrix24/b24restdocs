@@ -377,6 +377,23 @@ The examples create a high-importance activity "Call the client" in deal `10223`
     fmt.Println(result.Item.ID, result.Item.DeadlineTime)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "ownerId": 10223,
+            "deadlineTime": "2026-12-22T15:00:00+03:00",
+            "subject": "Call the client",
+            "description": "Confirm the delivery address",
+            "isImportant": true,
+            "pingOffsets": [15, 60]
+        }
+    });
+    let result: Value = client.call_json("crm.deal.activity.todo.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

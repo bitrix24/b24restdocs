@@ -278,6 +278,14 @@ The examples move booking `109` to the waitlist.
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"bookingId": 109, "select": ["id", "note"]});
+    let result: Value = client.call_json("booking.waitlist.createfrombooking", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

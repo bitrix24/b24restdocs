@@ -273,6 +273,14 @@ Fields that are not passed remain unchanged. The key value cannot be changed: to
     fmt.Println("key updated:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"id": 15, "fields": {"ACTIVE": "Y"}});
+    let result: Value = client.call_json("biconnector.key.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

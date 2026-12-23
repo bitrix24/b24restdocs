@@ -317,6 +317,14 @@ In cloud Bitrix24, the confirmation processing mode depends on the plan: check i
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"CODE": "rest_offline_extended"});
+    let result: Value = client.call_json("feature.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Registering the Handler
@@ -509,6 +517,14 @@ Register the offline handler using the [event.bind](./event-bind.md) method. Spe
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape from the method page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"event": "ONCRMDEALUPDATE", "event_type": "offline"});
+    let result: Value = client.call_json("event.bind", &params).await?;
     ```
 
 {% endlist %}
@@ -724,6 +740,14 @@ The [event.offline.get](./event-offline-get.md) method returns the first records
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape from the method page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"limit": 50});
+    let result: Value = client.call_json("event.offline.get", &params).await?;
     ```
 
 {% endlist %}
@@ -1033,6 +1057,26 @@ The reserved batch is stored for up to 30 days and is then automatically deleted
     );
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    if let Ok(id) = std::env::var("B24_PROCESSED_BATCH") {
+        // Supply process_id only after processing the whole batch successfully.
+        if id.trim().is_empty() {
+            return Err("Empty process_id".into());
+        }
+        let result: Value = client.call_json("event.offline.clear", &json!({
+            "process_id": id
+        })).await?;
+    } else {
+        let batch: Value = client.call_json("event.offline.get", &json!({
+            "clear": 0, "limit": 50
+        })).await?;
+        // Process batch["events"] and save batch["process_id"] for acknowledgement.
+    }
+    ```
+
 {% endlist %}
 
 The [event.offline.get](./event-offline-get.md) method supports parallel requests: each will receive its own set of records that do not overlap with others.
@@ -1231,6 +1275,17 @@ If events fail to process, mark them using the [event.offline.error](./event-off
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape from the method page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "process_id": std::env::var("B24_PROCESS_ID")?,
+        "message_id": [std::env::var("B24_MESSAGE_ID")?]
+    });
+    let result: Value = client.call_json("event.offline.error", &params).await?;
     ```
 
 {% endlist %}
@@ -1437,6 +1492,18 @@ Specify `auth_connector` when registering the handler:
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape from the method page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "event": "ONCRMDEALUPDATE",
+        "event_type": "offline",
+        "auth_connector": "my_connector"
+    });
+    let result: Value = client.call_json("event.bind", &params).await?;
     ```
 
 {% endlist %}
@@ -1653,6 +1720,18 @@ Pass the same `auth_connector` in modifying calls. Then Bitrix24 will not record
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape from the method page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "id": 1,
+        "fields": {"TITLE": "New Title"},
+        "auth_connector": "my_connector"
+    });
+    let result: Value = client.call_json("crm.deal.update", &params).await?;
     ```
 
 {% endlist %}

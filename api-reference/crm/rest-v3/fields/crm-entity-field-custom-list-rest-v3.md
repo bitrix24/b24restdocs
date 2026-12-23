@@ -328,6 +328,17 @@ The examples retrieve the names, types, and labels of the custom fields of an SP
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "select": ["id", "name", "userTypeId", "editFormLabel"],
+        "order": {"name": "asc"}
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

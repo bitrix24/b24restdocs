@@ -333,6 +333,20 @@ The examples copy an SPA item with the type ID `1038` and set a new name and amo
     fmt.Println(created.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 41,
+        "fields": {
+            "title": "Copy of the purchase request",
+            "opportunity": 3000
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.copy", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -474,6 +474,35 @@ The method skips other fields in `FIELDS` without an error. Parameter and key na
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "IBLOCK_TYPE_ID": "lists",
+        "IBLOCK_ID": 253,
+        "FIELDS": {
+            "NAME": "Contracts with counterparties",
+            "DESCRIPTION": "Register of contracts with suppliers and customers",
+            "SORT": 600,
+            "BIZPROC": "N"
+        },
+        "MESSAGES": {
+            "ELEMENTS_NAME": "Contracts",
+            "ELEMENT_NAME": "Contract",
+            "ELEMENT_ADD": "Create contract",
+            "ELEMENT_EDIT": "Edit contract",
+            "ELEMENT_DELETE": "Delete contract",
+            "SECTIONS_NAME": "Categories",
+            "SECTION_ADD": "Add category",
+            "SECTION_EDIT": "Edit category",
+            "SECTION_DELETE": "Delete category"
+        },
+        "RIGHTS": {"D15": "W"}
+    });
+    let result: Value = client.call_json("lists.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

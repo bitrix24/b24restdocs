@@ -342,6 +342,22 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Amount)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "docId": 325,
+            "storeTo": 17,
+            "elementId": 7573,
+            "amount": 3,
+            "purchasingPrice": 115
+        }
+    });
+    let result: Value = client.call_json("catalog.document.element.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -219,6 +219,13 @@ No parameters.
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.statuses().fields().await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

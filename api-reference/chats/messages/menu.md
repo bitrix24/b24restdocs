@@ -426,6 +426,31 @@ Default is `N` ||
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DIALOG_ID": "chat2725",
+        "MESSAGE": "Select an action from the menu",
+        "URL_PREVIEW": "Y",
+        "MENU": {
+            "ITEMS": [
+                {
+                    "TEXT": "Open Website",
+                    "LINK": "https://www.example.com/"
+                },
+                {
+                    "TEXT": "Send Text",
+                    "ACTION": "SEND",
+                    "ACTION_VALUE": "Done"
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("im.message.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## How to Update or Remove the Context Menu

@@ -360,6 +360,14 @@ Required if `EXTRANET` = `Y` is passed. Without it, the method returns the `no_s
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"EMAIL": "newuser1@example.com", "UF_DEPARTMENT": [1]});
+    let result: Value = client.call_json("user.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Invite an Extranet User
@@ -582,6 +590,18 @@ The user receives an invitation to workgroup `7`. The `UF_DEPARTMENT` department
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println("id:", newID)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "EMAIL": "partner@example.com",
+        "EXTRANET": "Y",
+        "SONET_GROUP_ID": [7]
+    });
+    let result: Value = client.call_json("user.add", &params).await?;
     ```
 
 {% endlist %}

@@ -217,6 +217,13 @@ No parameters.
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("disk.storage.getForApp", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -223,6 +223,14 @@ You can obtain the identifier using the [calendar.event.get](./calendar-event-ge
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"eventId": 651});
+    let result: Value = client.call_json("calendar.meeting.status.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

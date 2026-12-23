@@ -237,6 +237,14 @@ The identifier is returned by the [sign.b2e.provider.add](./sign-b2e-provider-ad
     fmt.Println("provider deleted:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"id": 42});
+    let result: Value = client.call_json("sign.b2e.provider.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

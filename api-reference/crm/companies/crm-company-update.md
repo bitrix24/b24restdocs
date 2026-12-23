@@ -375,6 +375,22 @@ Default is `Y` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 43,
+        "fields": {
+            "CURRENCY_ID": "EUR",
+            "REVENUE": 500000,
+            "EMPLOYEES": "EMPLOYEES_3"
+        },
+        "params": {"REGISTER_SONET_EVENT": "Y", "REGISTER_HISTORY_EVENT": "Y"}
+    });
+    let result: Value = client.call_json("crm.company.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

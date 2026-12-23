@@ -425,6 +425,21 @@ The examples retrieve the bookings of resource `99` that overlap January 13, 202
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "resourceIds": [99],
+        "withinFrom": "2027-01-13T00:00:00+01:00",
+        "withinTo": "2027-01-14T00:00:00+01:00",
+        "select": ["id", "name", "dateFrom", "dateTo", "isConfirmed"],
+        "order": {"dateFrom": "ASC"},
+        "pagination": {"limit": 20}
+    });
+    let result: Value = client.call_json("booking.booking.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

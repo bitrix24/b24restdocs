@@ -216,4 +216,14 @@ There is a system limitation on the field name - 20 characters. The custom field
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"order": {"SORT": "ASC"}, "filter": {"%NAME": "Estimate"}});
+    let page = client.call("crm.paysystem.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}

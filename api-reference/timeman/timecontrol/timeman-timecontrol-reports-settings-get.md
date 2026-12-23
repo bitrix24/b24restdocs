@@ -227,6 +227,13 @@ No parameters.
     fmt.Println(item.Active, item.UserID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("timeman.timecontrol.reports.settings.get", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

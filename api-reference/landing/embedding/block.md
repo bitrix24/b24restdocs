@@ -316,6 +316,20 @@ The examples register an item for the standard block `04.1.one_col_fix_with_titl
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "PLACEMENT": "LANDING_BLOCK_04.1.one_col_fix_with_title",
+            "PLACEMENT_HANDLER": "https://app.example/widgets/landing-block-handler.php",
+            "TITLE": "My Widget for the Block"
+        }
+    });
+    let result: Value = client.call_json("landing.repo.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## How to Update a Block from the Application {#refresh-block}

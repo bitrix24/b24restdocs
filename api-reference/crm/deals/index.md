@@ -321,6 +321,18 @@ Moving a deal triggers the event [onCrmDealMoveToCategory](./events/on-crm-deal-
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entityTypeId": 2,
+        "id": 233,
+        "fields": {"STAGE_ID": "EXECUTING", "categoryId": 0}
+    });
+    let result: Value = client.call_json("crm.item.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Deal Card

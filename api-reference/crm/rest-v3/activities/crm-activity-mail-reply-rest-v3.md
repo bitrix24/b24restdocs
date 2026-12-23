@@ -311,6 +311,18 @@ The examples reply to the email with the ID `747` and copy the manager.
     fmt.Println(result.ActivityID, result.To)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "activityId": 747,
+        "body": "Hello! Thank you for your email, we will reply by the end of the day.",
+        "cc": ["manager@example.com"]
+    });
+    let result: Value = client.call_json("crm.activity.mail.reply", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

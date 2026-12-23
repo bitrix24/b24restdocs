@@ -233,6 +233,14 @@ The method does not add subtasks to Favorites. To retrieve the list of tasks in 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 119});
+    let result: Value = client.call_json("tasks.task.favorite.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

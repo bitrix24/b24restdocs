@@ -514,6 +514,29 @@ The method returns only shipments of orders that the user can view in CRM. If th
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "orderId",
+            "accountNumber",
+            "deliveryId",
+            "statusId",
+            "deducted",
+            "priceDelivery"
+        ],
+        "filter": {"@orderId": [2069, 2070], ">=id": 2464},
+        "order": {"id": "desc"},
+        "start": 0
+    });
+    let page = client.call("sale.shipment.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Successful Response

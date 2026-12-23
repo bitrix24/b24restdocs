@@ -244,6 +244,14 @@ The identifier can be obtained using the method [disk.storage.getList](./disk-st
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1357});
+    let result: Value = client.call_json("disk.storage.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

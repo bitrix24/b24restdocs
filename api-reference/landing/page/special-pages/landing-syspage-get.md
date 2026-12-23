@@ -260,6 +260,14 @@ The filter is considered enabled if `true` is passed. By default, it is `false` 
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1390, "active": true});
+    let result: Value = client.call_json("landing.syspage.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

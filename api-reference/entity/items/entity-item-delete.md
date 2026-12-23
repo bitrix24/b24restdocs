@@ -238,6 +238,14 @@ Example of deleting an item, where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"ENTITY": "dish", "ID": 2333});
+    let result: Value = client.call_json("entity.item.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

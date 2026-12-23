@@ -273,6 +273,14 @@ You can retrieve the identifier using the [sale.shipmentproperty.list](./sale-sh
     fmt.Println(item.Active, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 22});
+    let result: Value = client.call_json("sale.shipmentproperty.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

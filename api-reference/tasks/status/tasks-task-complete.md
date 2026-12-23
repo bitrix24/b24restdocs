@@ -275,6 +275,14 @@ Without `params.PLATFORM`, the method does not check the result requirement and 
     fmt.Println(item.ID, item.Title, "status:", item.Status)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 1});
+    let result: Value = client.call_json("tasks.task.complete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

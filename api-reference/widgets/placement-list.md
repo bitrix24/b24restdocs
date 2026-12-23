@@ -247,6 +247,14 @@ Example of retrieving CRM placements, where:
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"SCOPE": "crm"});
+    let result: Value = client.call_json("placement.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

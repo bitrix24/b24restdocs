@@ -319,6 +319,22 @@ This placement does not support the `OPTIONS` parameter of the [placement.bind](
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "LEFT_MENU",
+        "HANDLER": "https://app.example/widgets/left-menu-handler.php",
+        "TITLE": "Supplier dashboard",
+        "LANG_ALL": {
+            "en": {"TITLE": "Supplier dashboard"},
+            "de": {"TITLE": "Lieferanten-Dashboard"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

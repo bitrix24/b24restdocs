@@ -270,6 +270,14 @@ The examples delete the recurring deal template `10231`. For another object type
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 10231});
+    let result: Value = client.call_json("crm.deal.recurring.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

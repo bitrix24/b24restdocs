@@ -331,6 +331,21 @@ The identifier of the view template can be obtained using the method [landing.te
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TITLE": "Spring Promotion",
+            "SITE_ID": 292,
+            "CODE": "spring-sale",
+            "DESCRIPTION": "Page for seasonal promotion"
+        }
+    });
+    let result: Value = client.call_json("landing.landing.add", &params).await?;
+    ```
+
 {% endlist %}
 
 {% note warning %}

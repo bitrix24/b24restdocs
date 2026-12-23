@@ -239,6 +239,14 @@ If the parameter is not provided or is empty, the method returns `isExisting` an
     fmt.Println(item.IsExisting, item.IsAvailable)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"name": "user.get"});
+    let result: Value = client.call_json("method.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

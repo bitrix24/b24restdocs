@@ -303,6 +303,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Read, item.Watch)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 8017});
+    let result: Value = client.call_json("tasks.task.access.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

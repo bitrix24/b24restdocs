@@ -208,6 +208,14 @@ Example of removing all linked contacts from an estimate with `id = 113`.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 113});
+    let result: Value = client.call_json("crm.quote.contact.items.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

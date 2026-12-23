@@ -278,6 +278,14 @@ Set a common detail form for deals in the pipeline with `id = 9`
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 2, "extras": {"dealCategoryId": 9}});
+    let result: Value = client.call_json("crm.item.details.configuration.forceCommonScopeForAll", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

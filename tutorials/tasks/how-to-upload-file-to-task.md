@@ -172,6 +172,16 @@ Uploading the file to Drive is required because the `UF_TASK_WEBDAV_FILES` field
         ],
     ).response.result
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("disk.folder.uploadFile", &json!({
+        "id": 1739,
+        "data": {"NAME": "ava555.jpg"},
+        "fileContent": ["avatar.jpg", std::env::var("JPEG_BASE64")?]
+    })).await?;
+    ```
+
 {% endlist %}
 
 As a result of uploading the file to Drive, you get two different file ID values:
@@ -247,6 +257,12 @@ Use the [tasks.task.files.attach](../../api-reference/tasks/tasks-task-files-att
         file_id=int(uploaded_file["ID"]),
     ).response.result
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.files.attach", &json!({"taskId": 3709, "fileId": std::env::var("DISK_FILE_ID")?.parse::<u64>()?})).await?;
+    ```
+
 {% endlist %}
 
 The response returns the link ID between the Drive file and the task: `423`. To verify the attachment using this ID, use the [disk.attachedObject.get](../../api-reference/disk/attached-object/disk-attached-object-get.md) method.
@@ -310,6 +326,12 @@ Pass `attachmentId` from the [tasks.task.files.attach](../../api-reference/tasks
 
     print(file)
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("disk.attachedObject.get", &json!({"id": std::env::var("ATTACHMENT_ID")?.parse::<u64>()?})).await?;
+    ```
+
 {% endlist %}
 
 The method returns the attached file data. The scenario is successful if:

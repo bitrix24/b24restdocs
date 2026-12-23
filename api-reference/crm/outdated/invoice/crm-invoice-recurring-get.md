@@ -159,6 +159,14 @@ This method returns the fields of the recurring invoice template settings by ID.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "your_recurring_invoice_id"});
+    let result: Value = client.call_json("crm.invoice.recurring.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Error Handling

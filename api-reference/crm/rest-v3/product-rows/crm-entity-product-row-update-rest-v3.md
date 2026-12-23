@@ -329,6 +329,18 @@ The examples change the price and quantity of a product item in an SPA item with
     fmt.Println(result.Item.ID, result.Item.Price, result.Item.Quantity)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 2411,
+        "fields": {"price": 4500, "quantity": 3},
+        "select": ["id", "productName", "price", "quantity", "sort"]
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.productrow.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

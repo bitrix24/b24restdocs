@@ -285,6 +285,17 @@ Can be obtained using the methods [booking.v1.booking.add](../booking-v1-booking
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "bookingId": 14,
+        "externalData": [{"moduleId": "crm", "entityTypeId": "DEAL", "value": "1"}]
+    });
+    let result: Value = client.call_json("booking.v1.booking.externalData.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -577,6 +577,85 @@ A notification about a new bug tracker ticket: who submitted it, where to go, th
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "dialogId": "chat20921",
+        "fields": {
+            "message": "You have a new notification",
+            "attach": [
+                {
+                    "USER": {
+                        "NAME": "Mantis Notifications",
+                        "AVATAR": "https://app.example/bitrix/images/mantis2.jpg",
+                        "LINK": "https://app.example/"
+                    }
+                },
+                {
+                    "LINK": {
+                        "NAME": "Open Mantis from external network",
+                        "LINK": "https://app.example/"
+                    }
+                },
+                {"DELIMITER": {"SIZE": 200, "COLOR": "#c6c6c6"}},
+                {
+                    "GRID": [
+                        {
+                            "NAME": "Project",
+                            "VALUE": "BUGS",
+                            "DISPLAY": "LINE",
+                            "WIDTH": 100
+                        },
+                        {
+                            "NAME": "Category",
+                            "VALUE": "im",
+                            "DISPLAY": "LINE",
+                            "WIDTH": 100
+                        }
+                    ]
+                },
+                {
+                    "GRID": [
+                        {
+                            "NAME": "Summary",
+                            "VALUE": "It is necessary to implement the ability to add structured entities to messages and notifications in the messenger.",
+                            "DISPLAY": "BLOCK"
+                        }
+                    ]
+                },
+                {"DELIMITER": {"SIZE": 200, "COLOR": "#c6c6c6"}},
+                {
+                    "GRID": [
+                        {
+                            "NAME": "New Request",
+                            "VALUE": "",
+                            "DISPLAY": "ROW",
+                            "WIDTH": 100
+                        },
+                        {
+                            "NAME": "Assigned To",
+                            "VALUE": "Eugene Shelenkov",
+                            "DISPLAY": "ROW",
+                            "WIDTH": 100
+                        },
+                        {
+                            "NAME": "Deadline",
+                            "VALUE": "11/04/2015 05:50:43 PM",
+                            "DISPLAY": "ROW",
+                            "WIDTH": 100
+                        }
+                    ]
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.Message.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Result: Bug Tracker Card {#example-bugtracker-result}
@@ -777,6 +856,35 @@ A short message with an image: a release announcement, a deployment status, or a
     } else {
         echo 'Message ID: ' . $result['result']['id'];
     }
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "dialogId": "chat20921",
+        "fields": {
+            "message": "You have a new notification",
+            "attach": {
+                "BLOCKS": [
+                    {
+                        "MESSAGE": "Colleagues, the update [B]im 16.0.0[/B] has been checked and is ready for deployment.[BR]A tag needs to be set.[BR]We no longer include it in the update."
+                    },
+                    {
+                        "IMAGE": [
+                            {
+                                "LINK": "https://app.example/bitrix/images/win.jpg"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.Message.send", &params).await?;
     ```
 
 {% endlist %}

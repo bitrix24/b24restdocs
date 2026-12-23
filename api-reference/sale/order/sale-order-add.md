@@ -433,6 +433,25 @@ Defaults to `N` ||
     fmt.Println(item.ID, item.AccountNumber, item.StatusID, item.Comments)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "lid": "s1",
+            "personTypeId": 1,
+            "currency": "USD",
+            "statusId": "N",
+            "userId": 1,
+            "responsibleId": 1,
+            "userDescription": "Call before delivery",
+            "comments": "Order from the website integration"
+        }
+    });
+    let result: Value = client.call_json("sale.order.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

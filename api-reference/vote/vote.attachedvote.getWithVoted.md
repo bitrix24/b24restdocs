@@ -314,6 +314,14 @@ By default, `false` ||
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"attachId": 1, "pageSize": 10});
+    let result: Value = client.call_json("vote.AttachedVote.getWithVoted", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

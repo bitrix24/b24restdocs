@@ -339,6 +339,14 @@ An administrator can retrieve information about any group on the account, even i
     fmt.Println(item.ID, item.Active)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"params": {"groupId": 622, "select": ["DEPARTMENTS", "TAGS"]}});
+    let result: Value = client.call_json("socialnetwork.api.workgroup.get", &params).await?;
+    ```
+
 {% endlist %}
 
 {% include [Footnote on examples](../../_includes/examples.md) %}

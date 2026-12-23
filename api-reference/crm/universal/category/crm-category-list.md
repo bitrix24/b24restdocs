@@ -285,6 +285,14 @@ Get the list of pipelines for deals.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 2});
+    let result: Value = client.call_json("crm.category.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -299,6 +299,14 @@ The method silently skips other fields. For example, `SORT` does not change the 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 5, "fields": {"TITLE": "New Stage", "COLOR": "FF5733"}});
+    let result: Value = client.call_json("task.stages.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

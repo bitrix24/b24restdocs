@@ -246,6 +246,14 @@ You can obtain the ID using the [user.get](../../../user/user-get.md) method. ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"USER_ID": [1269, 1271]});
+    let result: Value = client.call_json("voximplant.user.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

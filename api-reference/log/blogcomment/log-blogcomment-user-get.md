@@ -265,6 +265,14 @@ The user identifier can be obtained using the [user.get](../../user/user-get.md)
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"USER_ID": 28, "FIRST_ID": 215});
+    let result: Value = client.call_json("log.blogcomment.user.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

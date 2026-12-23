@@ -421,6 +421,23 @@ The parameter does not affect the result: the method always returns the channels
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "PARAMS": {
+            "select": ["ID", "LINE_NAME", "ACTIVE"],
+            "order": {"ID": "ASC"},
+            "filter": {"ACTIVE": "Y"},
+            "limit": 50,
+            "offset": 0
+        },
+        "OPTIONS": {"QUEUE": "Y", "CONFIG_QUEUE": "Y"}
+    });
+    let result: Value = client.call_json("imopenlines.config.list.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

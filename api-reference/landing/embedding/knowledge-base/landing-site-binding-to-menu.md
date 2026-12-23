@@ -261,6 +261,14 @@ Example of binding the Knowledge Base to a menu, where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 31, "menuCode": "crm_switcher:deal"});
+    let result: Value = client.call_json("landing.site.bindingToMenu", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

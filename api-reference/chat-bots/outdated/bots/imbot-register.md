@@ -283,6 +283,21 @@ The maximum number of bots for a single application: `5`
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CODE": "newbot",
+        "TYPE": "B",
+        "EVENT_HANDLER": "https://example.com/bot/events",
+        "OPENLINE": "N",
+        "PROPERTIES": {"NAME": "NewBot", "WORK_POSITION": "Support bot"},
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.register", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

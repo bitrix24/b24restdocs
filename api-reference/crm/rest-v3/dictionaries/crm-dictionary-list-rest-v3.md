@@ -636,6 +636,19 @@ The examples retrieve the first three deal types that can be deleted, in ascendi
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "select": ["id", "name", "sort"],
+        "filter": [["isSystem", "=", false]],
+        "order": {"sort": "ASC"},
+        "pagination": {"limit": 3}
+    });
+    let result: Value = client.call_json("crm.dictionary.dealtype.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

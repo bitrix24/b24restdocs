@@ -241,6 +241,14 @@ If the parameter is not passed, the payment gets the default payment system. The
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityId": 13123, "entityTypeId": 2});
+    let result: Value = client.call_json("crm.item.payment.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

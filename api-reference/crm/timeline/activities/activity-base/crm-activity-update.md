@@ -307,6 +307,20 @@ Field behavior during updates:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 999,
+        "fields": {
+            "RESPONSIBLE_ID": 1,
+            "DESCRIPTION": "New description of the activity"
+        }
+    });
+    let result: Value = client.call_json("crm.activity.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

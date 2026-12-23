@@ -265,6 +265,19 @@ The parameter is required for connectors registered with the `CHAT_GROUP` parame
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CONNECTOR": "connector",
+        "LINE": 105,
+        "CHAT_ID": "47e007b1-ee15-43db-bcba-1c26e5884d3f",
+        "NAME": "New Dialog Name"
+    });
+    let result: Value = client.call_json("imconnector.chat.name.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

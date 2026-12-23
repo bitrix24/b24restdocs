@@ -250,6 +250,14 @@ Required if `CHAT_ID` is not provided. If both parameters are passed, the method
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"DIALOG_ID": "chat1489"});
+    let result: Value = client.call_json("im.disk.folder.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

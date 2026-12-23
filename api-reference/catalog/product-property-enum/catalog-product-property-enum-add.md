@@ -314,6 +314,22 @@ The method only adds values for properties of type `L` (list). If a `propertyId`
     fmt.Println(item.Def, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "propertyId": 431,
+            "value": "Average",
+            "xmlId": "M",
+            "def": "Y",
+            "sort": 100
+        }
+    });
+    let result: Value = client.call_json("catalog.productPropertyEnum.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

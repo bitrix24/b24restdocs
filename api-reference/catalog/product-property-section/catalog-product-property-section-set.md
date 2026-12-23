@@ -325,6 +325,22 @@ The method saves `N` and any other value except `Y` as `null` ||
     fmt.Println(item.DisplayExpanded, item.DisplayType)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "propertyId": 901,
+        "fields": {
+            "smartFilter": "Y",
+            "displayType": "F",
+            "displayExpanded": "N",
+            "filterHint": "Filter hint"
+        }
+    });
+    let result: Value = client.call_json("catalog.productPropertySection.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

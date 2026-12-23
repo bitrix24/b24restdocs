@@ -197,6 +197,13 @@ No parameters.
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("messageservice.sender.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

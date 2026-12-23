@@ -426,6 +426,20 @@ The method does not change other settings keys, such as `SIZE`, `REGEXP`, `MIN_L
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 1325,
+        "DATA": {
+            "EDIT_FORM_LABEL": {"en": "Description of client request"},
+            "MANDATORY": "N"
+        }
+    });
+    let result: Value = client.call_json("task.item.userfield.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

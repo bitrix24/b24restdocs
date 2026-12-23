@@ -272,6 +272,14 @@ The payment system name in the `paySystemName` field of the payment is updated a
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1036, "fields": {"paid": "Y", "paySystemId": 110}});
+    let result: Value = client.call_json("crm.item.payment.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

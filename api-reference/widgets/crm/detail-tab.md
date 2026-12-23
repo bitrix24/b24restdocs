@@ -347,6 +347,22 @@ This placement does not support the `OPTIONS` parameters. The values passed are 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CRM_DEAL_DETAIL_TAB",
+        "HANDLER": "https://app.example/widgets/crm-detail-tab-handler.php",
+        "TITLE": "My deal tab",
+        "LANG_ALL": {
+            "en": {"TITLE": "My deal tab"},
+            "de": {"TITLE": "Mein Deal-Tab"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

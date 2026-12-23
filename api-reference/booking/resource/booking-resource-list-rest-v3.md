@@ -372,6 +372,18 @@ The examples search for resources whose name contains "W-test v3" and sort them 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "searchQuery": "W-test v3",
+        "select": ["id", "name", "typeId"],
+        "order": {"name": "ASC"}
+    });
+    let result: Value = client.call_json("booking.resource.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

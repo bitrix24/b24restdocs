@@ -235,6 +235,14 @@ Example of deleting a Sales Intelligence trace, where:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 125});
+    let result: Value = client.call_json("crm.tracking.trace.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

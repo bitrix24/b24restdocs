@@ -296,6 +296,20 @@ If a new payment has no bindings of its own, the [sale.payment.add](../payment/s
     fmt.Println(item.DateInsert, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "shipmentId": 2471,
+            "paymentId": 1025,
+            "xmlId": "erp-shipment-2471"
+        }
+    });
+    let result: Value = client.call_json("sale.paymentitemshipment.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -522,6 +522,29 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "type": "DEPARTMENT",
+        "name": "Marketing Department",
+        "parentId": 1,
+        "description": "Responsible for promotion",
+        "userIds": {"MEMBER_HEAD": [7], "MEMBER_EMPLOYEE": [12, 15]},
+        "moveUsersToNode": true,
+        "createChat": true,
+        "bindingChatIds": [31],
+        "createChannel": false,
+        "createCollab": false,
+        "settings": {
+            "BUSINESS_PROC_AUTHORITY": ["HEAD", "DEPUTY_HEAD"],
+            "REPORTS_AUTHORITY": ["HEAD"]
+        }
+    });
+    let result: Value = client.call_json("humanresources.node.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

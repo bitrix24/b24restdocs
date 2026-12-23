@@ -187,6 +187,19 @@ The request changes the body text font and enables the back-to-top button for th
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 333,
+        "fields": {
+            "ADDITIONAL_FIELDS": {"THEMEFONTS_CODE": "Roboto", "UP_SHOW": "Y"}
+        }
+    });
+    let result: Value = client.call_json("landing.site.update", &params).await?;
+    ```
+
 {% endlist %}
 
 The method returns `"result": true`. The response of the [landing.site.getadditionalfields](./landing-site-get-additional-fields.md) method for this website after recording contains the filled website fields and the `SETTINGS_*` fields with default values:

@@ -350,6 +350,22 @@ For publishing and unpublishing, use the methods [landing.landing.publication](.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "lid": 349,
+        "fields": {
+            "TITLE": "Spring Sale 2026",
+            "CODE": "spring-sale-2026",
+            "DESCRIPTION": "Updated description of the promotion page",
+            "XML_ID": "promo-2026-landing"
+        }
+    });
+    let result: Value = client.call_json("landing.landing.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

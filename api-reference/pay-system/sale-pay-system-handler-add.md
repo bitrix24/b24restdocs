@@ -969,6 +969,93 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NAME": "Handler.Rest FORM",
+        "CODE": "resthandlerform",
+        "SORT": 100,
+        "SETTINGS": {
+            "CURRENCY": ["USD"],
+            "CLIENT_TYPE": "b2c",
+            "FORM_DATA": {
+                "ACTION_URI": "http://example.com/payment_form.php",
+                "METHOD": "POST",
+                "FIELDS": {
+                    "phone": {
+                        "VISIBLE": "Y",
+                        "CODE": {"NAME": "Phone Number", "TYPE": "STRING"}
+                    },
+                    "selection": {
+                        "VISIBLE": "Y",
+                        "CODE": {
+                            "NAME": "Illusion of Choice",
+                            "INPUT": {"TYPE": "Y/N"}
+                        }
+                    },
+                    "paymentId": {"CODE": "PAYMENT_ID", "VISIBLE": "Y"},
+                    "serviceid": {"CODE": "REST_SERVICE_ID"}
+                }
+            },
+            "CODES": {
+                "REST_SERVICE_ID": {
+                    "NAME": "Store Number",
+                    "DESCRIPTION": "Store Number",
+                    "SORT": "100"
+                },
+                "REST_SERVICE_KEY": {
+                    "NAME": "Secret Key",
+                    "DESCRIPTION": "Secret Key",
+                    "SORT": "300"
+                },
+                "PAYMENT_ID": {
+                    "NAME": "Payment Number",
+                    "SORT": "400",
+                    "GROUP": "PAYMENT",
+                    "DEFAULT": {
+                        "PROVIDER_KEY": "PAYMENT",
+                        "PROVIDER_VALUE": "ACCOUNT_NUMBER"
+                    }
+                },
+                "PAYMENT_SHOULD_PAY": {
+                    "NAME": "Payment Amount",
+                    "SORT": "600",
+                    "GROUP": "PAYMENT",
+                    "DEFAULT": {
+                        "PROVIDER_KEY": "PAYMENT",
+                        "PROVIDER_VALUE": "SUM"
+                    }
+                },
+                "PS_CHANGE_STATUS_PAY": {
+                    "NAME": "Automatic Payment Status Change",
+                    "SORT": "700",
+                    "INPUT": {"TYPE": "Y/N"}
+                },
+                "PAYMENT_BUYER_ID": {
+                    "NAME": "Buyer Code",
+                    "SORT": "1000",
+                    "GROUP": "PAYMENT",
+                    "DEFAULT": {
+                        "PROVIDER_KEY": "ORDER",
+                        "PROVIDER_VALUE": "USER_ID"
+                    }
+                },
+                "PS_WORK_MODE": {
+                    "NAME": "Payment System Operating Mode",
+                    "SORT": "1100",
+                    "INPUT": {
+                        "TYPE": "ENUM",
+                        "OPTIONS": {"TEST": "Test", "REGULAR": "Live"}
+                    }
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.paysystem.handler.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Checkout Operating Mode {#checkout}
@@ -1460,6 +1547,49 @@ If nothing is returned, the default error `Error registering order in payment sy
     echo '<PRE>';
     print_r($result);
     echo '</PRE>';
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NAME": "Handler.Rest CHECKOUT",
+        "CODE": "resthandlercheckout",
+        "SORT": 100,
+        "SETTINGS": {
+            "CURRENCY": ["USD"],
+            "CLIENT_TYPE": "b2c",
+            "CHECKOUT_DATA": {
+                "ACTION_URI": "http://example.com/payment_checkout.php",
+                "FIELDS": {
+                    "serviceKey": {"CODE": "REST_SERVICE_KEY_CHECKOUT"},
+                    "serviceid": {"CODE": "REST_SERVICE_ID_CHECKOUT"}
+                }
+            },
+            "CODES": {
+                "REST_SERVICE_ID_CHECKOUT": {
+                    "NAME": "Store Number",
+                    "DESCRIPTION": "Store Number",
+                    "SORT": "100"
+                },
+                "REST_SERVICE_KEY_CHECKOUT": {
+                    "NAME": "Secret Key",
+                    "DESCRIPTION": "Secret Key",
+                    "SORT": "300"
+                },
+                "PS_WORK_MODE_CHECKOUT": {
+                    "NAME": "Payment System Operating Mode",
+                    "SORT": "1100",
+                    "INPUT": {
+                        "TYPE": "ENUM",
+                        "OPTIONS": {"TEST": "Test", "REGULAR": "Live"}
+                    }
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.paysystem.handler.add", &params).await?;
     ```
 
 {% endlist %}
@@ -1974,6 +2104,49 @@ document.addEventListener("DOMContentLoaded", function() {
     echo '<PRE>';
     print_r($result);
     echo '</PRE>';
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NAME": "Handler.Rest IFrame",
+        "CODE": "resthandleriframe",
+        "SORT": 100,
+        "SETTINGS": {
+            "CURRENCY": ["USD"],
+            "CLIENT_TYPE": "b2c",
+            "IFRAME_DATA": {
+                "ACTION_URI": "http://example.com/payment_iframe.php",
+                "FIELDS": {
+                    "serviceKey": {"CODE": "REST_SERVICE_KEY_IFRAME"},
+                    "serviceid": {"CODE": "REST_SERVICE_ID_IFRAME"}
+                }
+            },
+            "CODES": {
+                "REST_SERVICE_ID_IFRAME": {
+                    "NAME": "Store Number",
+                    "DESCRIPTION": "Store Number",
+                    "SORT": "100"
+                },
+                "REST_SERVICE_KEY_IFRAME": {
+                    "NAME": "Secret Key",
+                    "DESCRIPTION": "Secret Key",
+                    "SORT": "300"
+                },
+                "PS_WORK_MODE_IFRAME": {
+                    "NAME": "Payment System Operating Mode",
+                    "SORT": "1100",
+                    "INPUT": {
+                        "TYPE": "ENUM",
+                        "OPTIONS": {"TEST": "Test", "REGULAR": "Live"}
+                    }
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.paysystem.handler.add", &params).await?;
     ```
 
 {% endlist %}

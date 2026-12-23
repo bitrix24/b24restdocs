@@ -239,6 +239,14 @@ The identifier can be retrieved using the method [crm.item.list](../../universal
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("crm.lead.contact.items.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

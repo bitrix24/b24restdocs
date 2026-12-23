@@ -376,6 +376,30 @@ Default value: 86400 ||
     fmt.Println(id)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "company": "hr-company-001",
+            "crmCompanyId": 12,
+            "title": "Muller GmbH",
+            "data": {"taxId": "1234567890"},
+            "fields": [
+                {
+                    "field": "personal_number",
+                    "title": "Personnel Number",
+                    "type": "STRING",
+                    "entityType": "EMPLOYEE",
+                    "ttl": 86400
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("humanresources.hcmlink.company.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

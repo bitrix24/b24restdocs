@@ -254,6 +254,14 @@ The method `sale.basketproperties.get` retrieves a basket item property by its i
     fmt.Println(item.BasketID, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 17});
+    let result: Value = client.call_json("sale.basketproperties.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -358,6 +358,17 @@ The examples count SPA items with the type ID `1038` in pipeline `69` with an am
     fmt.Println(aggregate.Result.Count.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "select": {"count": ["id"]},
+        "filter": [["categoryId", "=", 69], ["opportunity", ">=", 10000]]
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.aggregate", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

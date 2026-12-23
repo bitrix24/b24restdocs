@@ -506,6 +506,26 @@ If `code` or `module` does not match the client type, for example, if `code` is 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {
+            "resourceId": [1],
+            "within": {"dateFrom": 1767225600, "dateTo": 1769904000},
+            "client": {
+                "entities": [{"code": "CONTACT", "module": "crm", "id": 1}]
+            }
+        },
+        "order": {"dateFrom": "ASC"},
+        "start": 0
+    });
+    let page = client.call("booking.v1.booking.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

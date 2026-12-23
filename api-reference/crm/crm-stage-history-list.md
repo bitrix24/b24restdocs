@@ -360,6 +360,21 @@ Get stage movement history for the deal with `ID=1`
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entityTypeId": 2,
+        "order": {"ID": "ASC"},
+        "filter": {"OWNER_ID": 1},
+        "select": ["ID", "STAGE_ID", "CREATED_TIME"]
+    });
+    let page = client.call("crm.stagehistory.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 Get stage movement history for the SPA with `entityTypeId=130` and element `OWNER_ID=29`
@@ -650,6 +665,21 @@ Get stage movement history for the SPA with `entityTypeId=130` and element `OWNE
     for _, it := range items {
     	fmt.Println(it.ID)
     }
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entityTypeId": 130,
+        "order": {"ID": "ASC"},
+        "filter": {"OWNER_ID": 29},
+        "select": ["ID", "STAGE_ID", "CREATED_TIME"]
+    });
+    let page = client.call("crm.stagehistory.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
     ```
 
 {% endlist %}

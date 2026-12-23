@@ -326,6 +326,23 @@ Only one measurement unit from the entire directory can have the value `Y`. If a
     fmt.Println(item.Code, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "code": 715,
+            "measureTitle": "Pair",
+            "symbol": "pair",
+            "symbolLetterIntl": "NPR",
+            "symbolIntl": "pr; 2",
+            "isDefault": "N"
+        }
+    });
+    let result: Value = client.call_json("catalog.measure.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

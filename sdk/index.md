@@ -14,6 +14,7 @@ The SDKs do not change the composition or the behavior of the methods: the compl
 || [CRest PHP SDK](./crest-php-sdk/index.md) | PHP, server | [Webhooks](../local-integrations/local-webhooks.md), [OAuth](../settings/oauth/index.md) | A quick API check or a simple local integration ||
 || [B24PySDK](./b24pysdk/index.md) | Python, server | [Webhooks](../local-integrations/local-webhooks.md), [OAuth](../settings/oauth/index.md) | An integration or automation in Python, including Django, FastAPI, and Flask ||
 || [B24GoSDK](./b24gosdk/index.md) | Go, server | [Webhooks](../local-integrations/local-webhooks.md), [OAuth](../settings/oauth/index.md) | A background service in Go with large exports and resilience to connection drops ||
+|| [B24RustSDK](./b24rustsdk/index.md) | Rust, server | [Webhooks](../local-integrations/local-webhooks.md), [OAuth](../settings/oauth/index.md) | An asynchronous Rust service for REST and REST 3.0 ||
 |#
 
 ## Key Considerations
@@ -82,6 +83,10 @@ Use B24GoSDK if you:
 - need [batch requests](../settings/how-to-call-rest-api/batch.md) and the export of large lists
 - need predictable behavior on connection drops and rate limits
 - need code without external dependencies
+
+## Rust SDK
+
+[B24RustSDK](./b24rustsdk/index.md) lets you call methods by name or use typed functions. It supports batch requests and pagination. The guide includes a project template for running examples from the `Rust` tab.
 
 ## Getting Started
 

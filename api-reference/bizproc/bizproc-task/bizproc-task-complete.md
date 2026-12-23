@@ -287,6 +287,19 @@ If `FIELDS` is not passed as an object, for example as a string or a number, the
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "TASK_ID": 1501,
+        "STATUS": 3,
+        "COMMENT": "Added",
+        "FIELDS": {"contractor": "C_607", "phone_number": "+19991234567"}
+    });
+    let result: Value = client.call_json("bizproc.task.complete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response handling

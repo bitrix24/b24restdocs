@@ -290,6 +290,19 @@ The identifier can be obtained using the [socialnetwork.api.workgroup.list](../.
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "IBLOCK_TYPE_ID": "lists",
+        "IBLOCK_ID": 47,
+        "ELEMENT_ID": 6999,
+        "FIELD_ID": 1005
+    });
+    let result: Value = client.call_json("lists.element.get.file.url", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

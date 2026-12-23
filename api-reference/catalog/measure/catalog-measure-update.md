@@ -312,6 +312,21 @@ You cannot pass `Y` again to the unit that is already the default one: the metho
     fmt.Println(item.Code, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 8,
+        "fields": {
+            "symbol": "pair",
+            "symbolLetterIntl": "nrp",
+            "symbolIntl": "pr. 2"
+        }
+    });
+    let result: Value = client.call_json("catalog.measure.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

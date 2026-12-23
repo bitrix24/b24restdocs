@@ -288,6 +288,14 @@ Pass only the fields you want to change: fields that are not passed keep their c
     fmt.Println(item.CatalogGroupID, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 6, "fields": {"name": "Base Price"}});
+    let result: Value = client.call_json("catalog.priceTypeLang.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

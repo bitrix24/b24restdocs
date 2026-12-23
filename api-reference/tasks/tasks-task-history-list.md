@@ -288,6 +288,18 @@ The method returns the entire task history in a single request and does not supp
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "taskId": 8137,
+        "filter": {"FIELD": "COMMENT"},
+        "order": {"CREATED_DATE": "ASC"}
+    });
+    let result: Value = client.call_json("tasks.task.history.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

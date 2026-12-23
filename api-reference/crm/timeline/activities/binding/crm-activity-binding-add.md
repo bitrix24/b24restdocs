@@ -264,6 +264,14 @@ The ID can be retrieved with the [crm.item.list](../../../universal/crm-item-lis
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"activityId": 999, "entityTypeId": 2, "entityId": 1});
+    let result: Value = client.call_json("crm.activity.binding.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

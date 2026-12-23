@@ -188,6 +188,17 @@ Logging is possible if the `USE_SUBSCRIPTION` parameter is set to `'Y'` during t
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "event_token": std::env::var("B24_EVENT_TOKEN")?,
+        "log_message": "Please wait for answer!"
+    });
+    let result: Value = client.call_json("bizproc.activity.log", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

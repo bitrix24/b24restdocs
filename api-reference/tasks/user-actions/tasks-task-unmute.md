@@ -235,6 +235,14 @@ If "Mute" mode is already off, the method does not return an error.
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 8017});
+    let result: Value = client.call_json("tasks.task.unmute", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

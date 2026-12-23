@@ -279,6 +279,14 @@ A call to the new API differs by the `/api/` parameter added to the request:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["name", "type", "editableGroups"]});
+    let result: Value = client.call_json("catalog.pricetype.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

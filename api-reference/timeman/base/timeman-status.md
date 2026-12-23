@@ -249,6 +249,14 @@ To pass the ID of another employee, the "Anybody's Clock-in And Clock-out" or "E
     fmt.Println(item.Status, item.TimeStart)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"USER_ID": 503});
+    let result: Value = client.call_json("timeman.status", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response handling

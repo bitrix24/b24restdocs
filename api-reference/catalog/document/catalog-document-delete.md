@@ -223,6 +223,14 @@ Document products are deleted together with the document. A processed document c
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 142});
+    let result: Value = client.call_json("catalog.document.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

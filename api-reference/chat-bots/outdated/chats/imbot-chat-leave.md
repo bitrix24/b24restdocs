@@ -165,6 +165,18 @@ If this parameter is not provided, the method searches for the first bot registe
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CHAT_ID": 13,
+        "BOT_ID": 39,
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.chat.leave", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

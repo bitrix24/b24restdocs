@@ -1202,6 +1202,48 @@ The handler returns `{ "message": "Lead created", "id": 3465 }` to the page. The
     </form>`
     ```
 
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    This example covers the server logic after form validation.
+
+    ```rust
+    let created: Value = client
+        .call_json(
+            "crm.item.add",
+            &json!({
+                "entityTypeId": 1,
+                "fields": {
+                    "title": "Website",
+                    "name": "Alex",
+                    "companyTitle": "Demo",
+                    "fm": [
+                        {
+                            "typeId": "EMAIL",
+                            "valueType": "WORK",
+                            "value": "demo@example.com"
+                        },
+                        {
+                            "typeId": "PHONE",
+                            "valueType": "WORK",
+                            "value": "+12025550123"
+                        }
+                    ]
+                }
+            }),
+        )
+        .await?;
+    let id = created["item"]["id"].as_u64().ok_or("Missing item ID")?;
+    let saved: Value = client
+        .call_json(
+            "crm.item.get",
+            &json!({"entityTypeId": 1, "id": id}),
+        )
+        .await?;
+    println!("{}", saved["item"]["id"]);
+    ```
+
 {% endlist %}
 
 ## Verify the Result

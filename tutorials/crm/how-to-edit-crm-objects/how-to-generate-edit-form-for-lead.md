@@ -929,6 +929,31 @@ Save the code to the generator file: JavaScript — `form.mjs`, PHP — `index.p
             });
         </script>
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    Load one form field. Escape the values in your HTML template.
+
+    ```rust
+    let kind = 1;
+    let id: u64 = std::env::var("CRM_ITEM_ID")?.parse()?;
+    let metadata: Value = client
+        .call_json("crm.item.fields", &json!({"entityTypeId": kind}))
+        .await?;
+    let data: Value = client
+        .call_json(
+            "crm.item.get",
+            &json!({"entityTypeId": kind, "id": id}),
+        )
+        .await?;
+    let label = metadata["fields"]["title"]["title"]
+        .as_str()
+        .ok_or("Missing label")?;
+    let value = data["item"]["title"].as_str().unwrap_or_default();
+    let form = json!({"label":label,"value":value});
+    ```
+
 {% endlist %}
 
 ## 3. Save the Form Data
@@ -1286,6 +1311,22 @@ Save the handler to a file: JavaScript — `save-form.mjs`, PHP — `auto_form.p
             echo json_encode(['error' => $error->getMessage()], JSON_UNESCAPED_UNICODE);
         }
     ```
+- Rust
+
+    Check permissions and form data before updating allowed fields.
+
+    ```rust
+    let id: u64 = std::env::var("CRM_ITEM_ID")?.parse()?;
+    let input = "Alex Demo";
+    let result: Value = client
+        .call_json(
+            "crm.item.update",
+            &json!({"entityTypeId": 1, "id": id, "fields": {"title": input}}),
+        )
+        .await?;
+    println!("{}", result["item"]["id"]);
+    ```
+
 {% endlist %}
 
 ## Verify the Result

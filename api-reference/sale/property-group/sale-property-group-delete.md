@@ -239,6 +239,14 @@ Before deleting, check the group's properties using the [sale.property.list](../
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("sale.propertygroup.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

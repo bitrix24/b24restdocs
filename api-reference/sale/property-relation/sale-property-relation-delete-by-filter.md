@@ -272,6 +272,14 @@ The method removes one relation that exactly matches all three fields. You can g
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"entityId": 6, "entityType": "D", "propertyId": 40}});
+    let result: Value = client.call_json("sale.propertyRelation.deleteByFilter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

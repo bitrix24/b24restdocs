@@ -250,6 +250,14 @@ Example of removing an estimate-contact link, where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 113, "fields": {"CONTACT_ID": 2647}});
+    let result: Value = client.call_json("crm.quote.contact.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

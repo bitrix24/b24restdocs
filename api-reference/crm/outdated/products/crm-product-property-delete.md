@@ -166,4 +166,12 @@ The method `crm.product.property.delete` removes a product property.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "your_property_id"});
+    let result: Value = client.call_json("crm.product.property.delete", &params).await?;
+    ```
+
 {% endlist %}

@@ -408,6 +408,23 @@ The placement supports no other parameters. The icon name cannot be set: it is t
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "IMMOBILE_CONTEXT_MENU",
+        "HANDLER": "https://app.example/widgets/immobile-context-menu-handler.php",
+        "TITLE": "Reply templates",
+        "LANG_ALL": {
+            "en": {"TITLE": "Reply templates"},
+            "de": {"TITLE": "Antwortvorlagen"}
+        },
+        "OPTIONS": {"context": "CHAT;LINES", "role": "USER", "extranet": "N"}
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Relationship with Other Objects

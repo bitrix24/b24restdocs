@@ -142,6 +142,15 @@ If you change the filter, check the field name and operation prefix: the method 
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("bizproc.workflow.instances", &json!({
+        "select": ["ID", "STARTED"],
+        "filter": {"<STARTED": "2025-01-01T00:00:00Z"}
+    })).await?;
+    ```
+
 {% endlist %}
 
 Store the `ID` values of the workflows that need to be deleted or stopped.
@@ -215,6 +224,13 @@ The examples below delete the first workflow in the list without asking for conf
         log.Fatal(err)
     }
     log.Println(isKilled)
+    ```
+
+- Rust
+
+    ```rust
+    // Confirm a single workflow ID. Deletion is irreversible.
+    let result: Value = client.call_json("bizproc.workflow.kill", &json!({"ID": std::env::var("CONFIRMED_WORKFLOW_ID")?})).await?;
     ```
 
 {% endlist %}
@@ -650,6 +666,12 @@ Through REST, repeat the [bizproc.workflow.instances](../../api-reference/bizpro
     for _, instance := range checkInstances {
         log.Println(instance.ID)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("bizproc.workflow.instances", &json!({"select": ["ID"], "filter": {"<STARTED": "2025-01-01T00:00:00Z"}})).await?;
     ```
 
 {% endlist %}

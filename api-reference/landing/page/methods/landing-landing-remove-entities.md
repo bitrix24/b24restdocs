@@ -398,6 +398,23 @@ The example removes the blocks from `blocks` entirely and clears the image bindi
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "lid": 648,
+        "data": {
+            "blocks": [12167, 123],
+            "images": [
+                {"block": 12269, "image": 6866},
+                {"block": 12268, "image": 6861}
+            ]
+        }
+    });
+    let result: Value = client.call_json("landing.landing.removeEntities", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

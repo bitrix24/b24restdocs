@@ -501,6 +501,34 @@ The example creates a deactivated form that creates a lead from a name and phone
     fmt.Println(data.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "name": "Consultation Request",
+            "active": false,
+            "crm": {"entityScheme": 1},
+            "fields": [
+                {
+                    "name": "LEAD_NAME",
+                    "type": "string",
+                    "label": "Name",
+                    "required": true
+                },
+                {
+                    "name": "LEAD_PHONE",
+                    "type": "phone",
+                    "label": "Phone",
+                    "required": true
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.form.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

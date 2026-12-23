@@ -220,6 +220,13 @@ The method does not support filtering, sorting, or pagination: passed parameters
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("userconsent.agreement.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

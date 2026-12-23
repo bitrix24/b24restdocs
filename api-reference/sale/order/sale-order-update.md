@@ -430,6 +430,21 @@ Order topic ||
     fmt.Println(item.ID, item.AccountNumber, item.StatusID, item.Comments)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 300,
+        "fields": {
+            "statusId": "P",
+            "responsibleId": 1,
+            "comments": "Payment received, the order has been sent for picking"
+        }
+    });
+    let result: Value = client.call_json("sale.order.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

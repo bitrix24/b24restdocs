@@ -229,6 +229,14 @@ The identifier can be obtained using the [crm.currency.list](./crm-currency-list
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "IDR"});
+    let result: Value = client.call_json("crm.currency.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

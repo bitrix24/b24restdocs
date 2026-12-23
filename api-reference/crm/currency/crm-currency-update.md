@@ -329,6 +329,14 @@ Refer to the [crm_currency_localization](../data-types.md#crm_currency_localizat
         fmt.Println("done:", ok)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"ID": "CNY", "fields": {"AMOUNT": 15.3449}});
+        let result: Value = client.call_json("crm.currency.update", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Changing the localizations of the currency (using the example of the US dollar)
@@ -673,6 +681,36 @@ Refer to the [crm_currency_localization](../data-types.md#crm_currency_localizat
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println("done:", ok)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "ID": "USD",
+            "fields": {
+                "LANG": {
+                    "en": {
+                        "DECIMALS": 2,
+                        "DEC_POINT": ".",
+                        "FORMAT_STRING": "$#",
+                        "FULL_NAME": "US Dollar",
+                        "HIDE_ZERO": "Y",
+                        "THOUSANDS_VARIANT": "S"
+                    },
+                    "de": {
+                        "DECIMALS": 2,
+                        "DEC_POINT": ".",
+                        "FORMAT_STRING": "# $",
+                        "FULL_NAME": "US-Dollar",
+                        "HIDE_ZERO": "Y",
+                        "THOUSANDS_VARIANT": "C"
+                    }
+                }
+            }
+        });
+        let result: Value = client.call_json("crm.currency.update", &params).await?;
         ```
 
     {% endlist %}

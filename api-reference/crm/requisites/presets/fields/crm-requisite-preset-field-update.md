@@ -321,6 +321,22 @@ The alternative name is displayed in various forms for filling out requisites. D
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 1,
+        "preset": {"ID": 27},
+        "fields": {
+            "FIELD_NAME": "RQ_NAME",
+            "FIELD_TITLE": "Name",
+            "IN_SHORT_LIST": "Y"
+        }
+    });
+    let result: Value = client.call_json("crm.requisite.preset.field.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -283,6 +283,17 @@ The method works only in the context of an [application](../../../settings/app-i
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"id": 4});
+    let result: Value = client.call_json("biconnector.source.delete", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    ```
+
 {% endlist %}
 
 ## Response handling

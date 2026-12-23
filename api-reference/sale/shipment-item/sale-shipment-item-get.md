@@ -250,6 +250,14 @@ Can be retrieved using the [sale.shipmentitem.list](./sale-shipment-item-list.md
     fmt.Println(item.BasketID, item.DateInsert)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7});
+    let result: Value = client.call_json("sale.shipmentitem.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

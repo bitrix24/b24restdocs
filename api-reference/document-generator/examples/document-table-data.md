@@ -302,6 +302,21 @@ The step is performed once per template: a repeated call creates another templat
     $templateId = (int)$templateResponse->getResponseData()->getResult()['template']['id'];
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Product Specification",
+            "file": ["specification.docx", std::env::var("B24_FILE_BASE64")?],
+            "numeratorId": 1,
+            "region": "uk"
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.template.add", &params).await?;
+    ```
+
 {% endlist %}
 
 Save `template.id` from the response — this is the `templateId` for steps 2 and 3. The response example is abbreviated; a complete description of the fields is available on the page of the [documentgenerator.template.add](../templates/document-generator-template-add.md) method.
@@ -407,6 +422,14 @@ Use the [documentgenerator.template.getfields](../templates/document-generator-t
     // the keys of templateFields are the template placeholder codes
     $templateFields = $fieldsResponse->getResponseData()->getResult()['templateFields'];
     print_r(array_keys($templateFields));
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 203});
+    let result: Value = client.call_json("documentgenerator.template.getfields", &params).await?;
     ```
 
 {% endlist %}
@@ -629,6 +652,45 @@ Use the [documentgenerator.document.add](../document-generator-document-add.md) 
     } catch (Throwable $e) {
         echo $e->getMessage();
     }
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "templateId": 203,
+        "value": "ORDER_1024",
+        "values": {
+            "Table": [
+                {
+                    "Name": "Coffee machine",
+                    "Price": "€499.00",
+                    "Image": "https://myrestapp.example/upload/product-1.png"
+                },
+                {
+                    "Name": "Coffee grinder",
+                    "Price": "€129.00",
+                    "Image": "https://myrestapp.example/upload/product-2.png"
+                }
+            ],
+            "TableItemName": "Table.Item.Name",
+            "TableItemImage": "Table.Item.Image",
+            "TableItemPrice": "Table.Item.Price",
+            "TableIndex": "Table.INDEX"
+        },
+        "fields": {
+            "Table": {
+                "PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\ArrayDataProvider",
+                "OPTIONS": {
+                    "ITEM_NAME": "Item",
+                    "ITEM_PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\HashDataProvider"
+                }
+            },
+            "TableItemImage": {"TYPE": "IMAGE"}
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.document.add", &params).await?;
     ```
 
 {% endlist %}

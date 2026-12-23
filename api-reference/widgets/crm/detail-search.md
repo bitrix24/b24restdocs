@@ -440,6 +440,22 @@ Fields of the `crmShowCreatedEntity` command:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CRM_DETAIL_SEARCH",
+        "HANDLER": "https://app.example/widgets/crm-detail-search-handler.php",
+        "TITLE": "Registry search",
+        "LANG_ALL": {
+            "en": {"TITLE": "Registry search"},
+            "de": {"TITLE": "Registersuche"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

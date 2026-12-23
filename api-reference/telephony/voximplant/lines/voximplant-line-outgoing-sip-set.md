@@ -228,6 +228,14 @@ You can obtain the ID using [voximplant.sip.get](../sip/voximplant-sip-get.md). 
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CONFIG_ID": 9});
+    let result: Value = client.call_json("voximplant.line.outgoing.sip.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -261,6 +261,14 @@ The identifier can be obtained using the method [disk.storage.getChildren](../st
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 8968, "newName": "Neuer Ordnername"});
+    let result: Value = client.call_json("disk.folder.rename", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

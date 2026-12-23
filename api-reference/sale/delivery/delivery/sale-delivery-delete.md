@@ -234,6 +234,14 @@ All profiles of the service are deleted along with it. To delete only one profil
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 196});
+    let result: Value = client.call_json("sale.delivery.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

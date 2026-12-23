@@ -225,6 +225,14 @@ The identifier can be obtained using the [imopenlines.session.open](./imopenline
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043});
+    let result: Value = client.call_json("imopenlines.session.start", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

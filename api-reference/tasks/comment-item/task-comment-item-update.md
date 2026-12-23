@@ -272,6 +272,23 @@ The field is completely overwritten. To add a file to already uploaded ones, pas
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    For the new task form, use [im.message.update](../../chats/messages/im-message-update.md).
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "TASKID": 8017,
+        "ITEMID": 3167,
+        "FIELDS": {
+            "POST_MESSAGE": "Comment updated",
+            "UF_FORUM_MESSAGE_DOC": ["n4755"]
+        }
+    });
+    let result: Value = client.call_json("task.commentitem.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -214,6 +214,13 @@ No parameters.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("voximplant.tts.voices.get", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

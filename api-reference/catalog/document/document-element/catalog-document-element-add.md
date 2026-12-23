@@ -324,6 +324,22 @@ The method does not check that the warehouses exist and match the document type.
     fmt.Println(item.ID, item.DocID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "docId": 371,
+            "elementId": 6595,
+            "storeTo": 43,
+            "amount": 15,
+            "purchasingPrice": 1250.5
+        }
+    });
+    let result: Value = client.call_json("catalog.document.element.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

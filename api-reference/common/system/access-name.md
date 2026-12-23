@@ -249,6 +249,14 @@ If the parameter is not provided, is empty, or is passed as a string instead of 
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ACCESS": ["G2", "AU"]});
+    let result: Value = client.call_json("access.name", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

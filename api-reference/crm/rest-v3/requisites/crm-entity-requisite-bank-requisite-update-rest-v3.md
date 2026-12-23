@@ -319,6 +319,20 @@ The examples add a comment and a bank address to bank detail `23`. For a contact
     fmt.Println(result.Item.ID, result.Item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 23,
+        "fields": {
+            "comments": "For supplier payments",
+            "bankAddress": "Kurfürstendamm 21, 10719 Berlin, Germany"
+        }
+    });
+    let result: Value = client.call_json("crm.company.requisite.bankrequisite.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

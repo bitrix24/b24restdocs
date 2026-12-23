@@ -168,4 +168,13 @@ See the description of [listing methods](../../../../settings/how-to-call-rest-a
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let page = client.call("crm.catalog.list", &()).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}

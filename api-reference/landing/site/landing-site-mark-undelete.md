@@ -244,6 +244,14 @@ After the call, the site gets `DELETED = "N"` and remains unpublished with `ACTI
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 157});
+    let result: Value = client.call_json("landing.site.markUnDelete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

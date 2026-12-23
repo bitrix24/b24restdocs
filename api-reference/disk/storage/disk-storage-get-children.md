@@ -380,6 +380,18 @@ The formula for calculating the `start` parameter value:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1357,
+        "filter": {"NAME": "%Folder%"},
+        "order": {"NAME": "DESC"}
+    });
+    let result: Value = client.call_json("disk.storage.getChildren", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

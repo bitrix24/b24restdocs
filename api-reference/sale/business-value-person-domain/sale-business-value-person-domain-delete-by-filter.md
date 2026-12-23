@@ -264,6 +264,14 @@ If the domain does not match, the method returns the error `201440400003` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"personTypeId": 3, "domain": "I"}});
+    let result: Value = client.call_json("sale.businessValuePersonDomain.deleteByFilter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

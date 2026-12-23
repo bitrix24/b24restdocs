@@ -158,4 +158,12 @@ The method `crm.productsection.get` [returns the product section](./crm-product-
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 51});
+    let result: Value = client.call_json("crm.productsection.get", &params).await?;
+    ```
+
 {% endlist %}

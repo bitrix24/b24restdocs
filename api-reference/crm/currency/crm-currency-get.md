@@ -270,6 +270,14 @@ The code can be obtained using the [crm.currency.list](./crm-currency-list.md) m
     fmt.Println(item.Currency, item.AmountCnt)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "USD"});
+    let result: Value = client.call_json("crm.currency.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -311,6 +311,19 @@ The cURL examples pass the `Idempotency-Key` header so that a repeated request d
     fmt.Println(item.ID, item.ObjectID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "templateId": 115,
+        "itemId": 153,
+        "name": "notes.txt",
+        "content": "VGVzdCBmaWxlIGZvciBjaGVja2xpc3QgZG9jcw=="
+    });
+    let result: Value = client.call_json("tasks.template.checklist.item.attachment.upload", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -222,6 +222,14 @@ Deletion is irreversible: the property's value options, its bindings, and its va
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 57});
+    let result: Value = client.call_json("sale.property.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

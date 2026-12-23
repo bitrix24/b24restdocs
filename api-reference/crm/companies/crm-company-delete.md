@@ -210,6 +210,14 @@ The method `crm.company.delete` removes a company.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 50});
+    let result: Value = client.call_json("crm.company.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

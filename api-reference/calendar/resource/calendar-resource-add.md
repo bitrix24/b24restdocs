@@ -222,6 +222,14 @@ The method only creates the resource. To let clients book it, select the resourc
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"name": "My resource title"});
+    let result: Value = client.call_json("calendar.resource.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -250,6 +250,14 @@ Required only for administrators when requesting others' personal settings. If n
         }
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "P", "userId": 6});
+        let result: Value = client.call_json("crm.company.details.configuration.get", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Retrieve shared card configuration
@@ -469,6 +477,14 @@ Required only for administrators when requesting others' personal settings. If n
         for _, it := range items {
         	fmt.Println(it.Name, it.Title)
         }
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "C"});
+        let result: Value = client.call_json("crm.company.details.configuration.get", &params).await?;
         ```
 
     {% endlist %}

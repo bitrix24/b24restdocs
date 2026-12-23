@@ -275,6 +275,14 @@ The examples retrieve resource type `59`.
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 59});
+    let result: Value = client.call_json("booking.resourcetype.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

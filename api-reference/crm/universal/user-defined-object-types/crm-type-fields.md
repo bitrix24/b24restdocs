@@ -226,6 +226,13 @@ Get information about the SPA fields
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("crm.type.fields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

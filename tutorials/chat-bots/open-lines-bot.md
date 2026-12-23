@@ -243,6 +243,22 @@ The registration is performed once. In the Python and PHP examples the SDKs thro
 
     $botId = (int)$result['bot']['id'];
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("imbot.v2.Bot.register", &json!({
+        "fields": {
+            "code": "open_line_bot",
+            "botToken": std::env::var("BOT_TOKEN")?,
+            "type": "bot",
+            "isSupportOpenline": true,
+            "eventMode": "webhook",
+            "webhookUrl": std::env::var("HANDLER_URL")?,
+            "properties": {"name": "Support line", "workPosition": "First line", "color": "green"}
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 In a successful response, retain `result.bot.id`: you need it when the webhook manages several bots. The `isSupportOpenline` field confirms that the bot is accepted as an Open Channels bot. The example is shortened, the full response format is on the [imbot.v2.Bot.register](../../api-reference/chat-bots/chat-bots-v2/imbot.v2/bots/bot-register.md) page.
@@ -468,6 +484,12 @@ The method works with the current channel session, it does not need `CLIENT_ID`.
         ]);
     }
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("imopenlines.bot.session.message.send", &json!({"CHAT_ID": std::env::var("CHAT_ID")?.parse::<u64>()?, "NAME": "DEFAULT", "MESSAGE": "Hello!"})).await?;
+    ```
+
 {% endlist %}
 
 The `true` response confirms that the call is executed. The method does not return a confirmation that the message appeared in the chat, so check the result in the channel chat.
@@ -602,6 +624,18 @@ The bot replies to all the other messages with a hint.
         sendReply($chatId, 'Hello! Describe your question or type "operator" to connect an employee');
     }
     ```
+- Rust
+
+    ```rust
+    // Transfer the conversation to a manager.
+    let result: Value = client.call_json("imopenlines.bot.session.transfer", &json!({
+        "CHAT_ID": std::env::var("CHAT_ID")?.parse::<u64>()?,
+        "USER_ID": std::env::var("OPERATOR_ID")?.parse::<u64>()?,
+        "LEAVE": "Y",
+        "CLIENT_ID": std::env::var("BOT_TOKEN")?
+    })).await?;
+    ```
+
 {% endlist %}
 
 Successful response of each session management method:

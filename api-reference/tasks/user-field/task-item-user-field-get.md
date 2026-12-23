@@ -256,6 +256,14 @@ The identifier of the task's custom field can be obtained when [creating the fie
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1325});
+    let result: Value = client.call_json("task.item.userfield.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

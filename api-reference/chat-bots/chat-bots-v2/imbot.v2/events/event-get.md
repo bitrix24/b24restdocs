@@ -288,6 +288,19 @@ The method returns events of this user only. A single `offset` confirms both bot
     fmt.Println(item.NextOffset, item.HasMore)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "offset": 1000,
+        "limit": 50
+    });
+    let result: Value = client.call_json("imbot.v2.Event.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -232,6 +232,14 @@ Deleting a price type also deletes the product prices of this type, its bindings
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 2});
+    let result: Value = client.call_json("catalog.priceType.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

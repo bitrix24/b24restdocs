@@ -233,6 +233,13 @@ To find out which user opened the application in the Bitrix24 frame, call the me
     fmt.Println(item.ID, item.Active)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.user().current().await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

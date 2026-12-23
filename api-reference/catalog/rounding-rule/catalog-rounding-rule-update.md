@@ -321,6 +321,22 @@ Possible values: `0.0001`, `0.001`, `0.005`, `0.01`, `0.02`, `0.05`, `0.1`, `0.2
     fmt.Println(item.CatalogGroupID, item.CreatedBy)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1,
+        "fields": {
+            "catalogGroupId": 14,
+            "price": 1500,
+            "roundType": 2,
+            "roundPrecision": 10
+        }
+    });
+    let result: Value = client.call_json("catalog.roundingRule.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

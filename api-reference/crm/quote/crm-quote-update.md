@@ -351,6 +351,21 @@ Example of updating an estimate:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 43,
+        "fields": {
+            "STATUS_ID": "SENT",
+            "COMMENTS": "Conditions and deadlines clarified"
+        },
+        "params": {"REGISTER_HISTORY_EVENT": "Y"}
+    });
+    let result: Value = client.call_json("crm.quote.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

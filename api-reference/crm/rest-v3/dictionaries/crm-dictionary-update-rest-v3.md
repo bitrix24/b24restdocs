@@ -313,6 +313,17 @@ The examples rename the `SUBSCRIPTION` deal type to "Annual subscription" and ch
     fmt.Println(updated.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": "SUBSCRIPTION",
+        "fields": {"name": "Annual subscription", "sort": 65}
+    });
+    let result: Value = client.call_json("crm.dictionary.dealtype.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

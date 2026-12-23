@@ -284,6 +284,14 @@ The examples delete the `UF_CRM_CONTRACT_NUMBER` field of the SPA with the type 
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 6008209});
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

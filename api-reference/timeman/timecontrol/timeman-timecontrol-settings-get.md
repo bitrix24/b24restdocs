@@ -221,6 +221,13 @@ No parameters.
     fmt.Println(item.Active, item.MinimumIdleForReport)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("timeman.timecontrol.settings.get", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

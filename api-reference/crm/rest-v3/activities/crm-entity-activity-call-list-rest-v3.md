@@ -415,6 +415,26 @@ The examples retrieve incoming calls of an SPA item with the type ID `1038`, new
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["ownerId", "=", 41], ["direction", "=", "incoming"]],
+        "select": [
+            "id",
+            "startTime",
+            "duration",
+            "outcome",
+            "phoneNumber",
+            "record.downloadUrl"
+        ],
+        "order": {"startTime": "desc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.activity.call.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

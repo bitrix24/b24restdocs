@@ -322,6 +322,15 @@ The method does not return the total number of keys. To get the next page, incre
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"filter": {"ACTIVE": "Y"}, "order": {"ID": "DESC"}, "limit": 5});
+    let result: Value = client.call_json("biconnector.key.list", &params).await?;
+    // For the next page, increase offset by limit.
+    ```
+
 {% endlist %}
 
 ## Response Handling

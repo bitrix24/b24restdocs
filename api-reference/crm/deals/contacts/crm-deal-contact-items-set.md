@@ -377,6 +377,21 @@ Set the following linked contacts for the deal with `id = 1875`:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1875,
+        "items": [
+            {"CONTACT_ID": 55, "IS_PRIMARY": "Y", "SORT": 100},
+            {"CONTACT_ID": 54, "SORT": 200},
+            {"CONTACT_ID": 56, "SORT": 400}
+        ]
+    });
+    let result: Value = client.call_json("crm.deal.contact.items.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

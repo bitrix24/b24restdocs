@@ -590,6 +590,55 @@ The script retrieves the identifier of the system vendor category and creates a 
         echo 'Vendor not created: ' . $e->getMessage();
     }
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    ```rust
+    let data: Value = client
+        .call_json("crm.category.list", &json!({"entityTypeId": 3}))
+        .await?;
+    let category = data["categories"]
+        .as_array()
+        .ok_or("Expected categories")?
+        .iter()
+        .find(|c| c["code"] == "CATALOG_CONTRACTOR_CONTACT")
+        .and_then(|c| c["id"].as_u64())
+        .ok_or("No contractor category")?;
+    let created: Value = client
+        .call_json(
+            "crm.item.add",
+            &json!({
+                "entityTypeId": 3,
+                "fields": {
+                    "name": "Alex",
+                    "categoryId": category,
+                    "fm": [
+                        {
+                            "typeId": "EMAIL",
+                            "valueType": "WORK",
+                            "value": "demo@example.com"
+                        },
+                        {
+                            "typeId": "PHONE",
+                            "valueType": "WORK",
+                            "value": "+12025550123"
+                        }
+                    ]
+                }
+            }),
+        )
+        .await?;
+    let id = created["item"]["id"].as_u64().ok_or("Missing item ID")?;
+    let saved: Value = client
+        .call_json(
+            "crm.item.get",
+            &json!({"entityTypeId": 3, "id": id}),
+        )
+        .await?;
+    println!("{}", saved["item"]["id"]);
+    ```
+
 {% endlist %}
 
 ## Continue Learning

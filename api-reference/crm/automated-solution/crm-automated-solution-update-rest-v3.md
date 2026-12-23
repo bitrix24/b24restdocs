@@ -324,6 +324,20 @@ The examples change the description of the digital workspace with `id = 15` and 
     fmt.Println(updated.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 15,
+        "fields": {
+            "description": "Vendor requests, contracts, and invoices",
+            "primarySmartProcessTypeIds": [1038, 1046]
+        }
+    });
+    let result: Value = client.call_json("crm.automatedsolution.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

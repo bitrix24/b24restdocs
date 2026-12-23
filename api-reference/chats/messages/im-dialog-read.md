@@ -260,6 +260,14 @@ The [im.chat.get](../im-chat-get.md) method returns the chat identifier. The [us
     fmt.Println(item.DialogID, item.ChatID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"DIALOG_ID": "chat1489", "MESSAGE_ID": 84875});
+    let result: Value = client.call_json("im.dialog.read", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

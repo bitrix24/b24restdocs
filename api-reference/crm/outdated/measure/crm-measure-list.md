@@ -196,6 +196,20 @@ See the description of [list methods](../../../../settings/how-to-call-rest-api/
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"ID": "ASC"},
+        "filter": {"IS_DEFAULT": "Y"},
+        "select": ["ID", "CODE", "STAGE_ID", "SYMBOL_INTL", "SYMBOL_INTL"]
+    });
+    let page = client.call("crm.measure.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

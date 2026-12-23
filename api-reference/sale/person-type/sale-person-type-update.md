@@ -305,6 +305,14 @@ Can be used to synchronize the current payer type with a similar position in an 
     fmt.Println(item.Active, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 12, "fields": {"name": "Legal entity"}});
+    let result: Value = client.call_json("sale.persontype.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

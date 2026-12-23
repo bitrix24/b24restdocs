@@ -248,6 +248,14 @@ To obtain the connection identifier, use methods that return attached files. For
     fmt.Println(item.ID, item.ObjectID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 495});
+    let result: Value = client.call_json("disk.attachedObject.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

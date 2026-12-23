@@ -160,6 +160,24 @@ Register the handler using the `placement.bind` method. Pass the following param
         echo $exception->getMessage();
     }
     ```
+- Rust
+
+    Use a client with the OAuth session of your app.
+
+    ```rust
+    let bound: Value = client
+        .call_json(
+            "placement.bind",
+            &json!({
+                "PLACEMENT": "CRM_DEAL_DETAIL_TAB",
+                "HANDLER": "https://your-domain.example/deal-tab",
+                "TITLE": "Deal data"
+            }),
+        )
+        .await?;
+    println!("{bound}");
+    ```
+
 {% endlist %}
 
 If the handler is successfully registered, the method will return `true`.

@@ -290,6 +290,14 @@ Example of a call by attached poll ID.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"attachId": 1});
+    let result: Value = client.call_json("vote.AttachedVote.get", &params).await?;
+    ```
+
 {% endlist %}
 
 Example of a call through the item that contains the poll.
@@ -524,6 +532,18 @@ Example of a call through the item that contains the poll.
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape shown below on this page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "moduleId": "Im",
+        "entityType": "Bitrix\\Vote\\Attachment\\ImMessageConnector",
+        "entityId": 13
+    });
+    let result: Value = client.call_json("vote.AttachedVote.get", &params).await?;
     ```
 
 {% endlist %}

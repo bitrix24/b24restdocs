@@ -292,6 +292,14 @@ The new API call differs by adding the `/api/` parameter to the request:
     fmt.Println(result.Item.Name, result.Item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "uuid"});
+    let result: Value = client.call_json("syncconnector.followup.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

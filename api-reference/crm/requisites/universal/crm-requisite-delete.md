@@ -228,6 +228,14 @@ The identifier can be obtained using the [crm.requisite.list](./crm-requisite-li
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 27});
+    let result: Value = client.call_json("crm.requisite.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

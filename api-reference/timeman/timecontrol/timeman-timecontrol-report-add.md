@@ -268,6 +268,19 @@ Default value is `N` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "REPORT_ID": 123,
+        "TEXT": "Worked on the project",
+        "TYPE": "WORK",
+        "CALENDAR": "Y"
+    });
+    let result: Value = client.call_json("timeman.timecontrol.report.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

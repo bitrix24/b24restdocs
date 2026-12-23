@@ -302,6 +302,17 @@ Example of adding a deal-contact link, where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1875,
+        "fields": {"CONTACT_ID": 55, "IS_PRIMARY": "Y", "SORT": 1000}
+    });
+    let result: Value = client.call_json("crm.deal.contact.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

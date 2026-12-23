@@ -234,6 +234,14 @@ The task identifier can be obtained when [creating a new task](./tasks-task-add.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskIdFrom": 100, "taskIdTo": 101});
+    let result: Value = client.call_json("task.dependence.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -457,6 +457,17 @@ The example retrieves fields that are both multiple and mandatory. `LANG` in the
 
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"MULTIPLE": "Y", "MANDATORY": "Y", "LANG": "de"},
+        "order": {"USER_TYPE_ID": "ASC", "SORT": "ASC"}
+    });
+    let result: Value = client.call_json("crm.quote.userfield.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

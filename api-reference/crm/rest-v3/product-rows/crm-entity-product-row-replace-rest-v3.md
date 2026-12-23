@@ -395,6 +395,21 @@ The examples leave two product items in an SPA item with the type ID `1038`: a c
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "ownerId": 37,
+        "items": [
+            {"productId": 6461, "price": 100.5, "quantity": 1},
+            {"productName": "Delivery", "price": 700, "quantity": 1}
+        ],
+        "select": ["id", "productId", "productName", "price", "quantity"]
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.productrow.replace", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

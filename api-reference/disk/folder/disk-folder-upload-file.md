@@ -385,6 +385,20 @@ Default is `false` ||
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 8930,
+        "data": {"NAME": "test.png"},
+        "fileContent": ["test.png", std::env::var("B24_FILE_BASE64")?],
+        "generateUniqueName": true,
+        "rights": [{"TASK_ID": 75, "ACCESS_CODE": "U1271"}]
+    });
+    let result: Value = client.call_json("disk.folder.uploadFile", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Uploading a File via URL {#uploadurl}
@@ -587,6 +601,14 @@ Default is `false` ||
         // The response arrives as json.RawMessage — unmarshal it
         // into a struct matching the response shape shown below on this page.
         fmt.Printf("%s\n", res.Result)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"id": 8930});
+        let result: Value = client.call_json("disk.folder.uploadFile", &params).await?;
         ```
 
     {% endlist %}

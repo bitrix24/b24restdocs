@@ -321,6 +321,17 @@ Three cases where the behavior differs from what you might expect.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DIALOG_ID": "chat2725",
+        "MESSAGE": "[B]Important[/B][BR]Visit [URL=https://bitrix24.com]the website[/URL][BR][SEND=/help]Help[/SEND]"
+    });
+    let result: Value = client.call_json("im.message.add", &params).await?;
+    ```
+
 {% endlist %}
 
 {% note warning "" %}

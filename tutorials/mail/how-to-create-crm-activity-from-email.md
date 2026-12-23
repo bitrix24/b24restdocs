@@ -175,6 +175,13 @@ Call the method with the parameter:
     mailbox_id = mailboxes_result["items"][0]["id"]
     ```
 
+- Rust
+
+    ```rust
+    // REST v3
+    let result: Value = client.call_json("mail.mailbox.list", &json!({"pagination": {"page": 1, "limit": 20, "offset": 0}})).await?;
+    ```
+
 {% endlist %}
 
 As a result, you receive a list of mailboxes. For the next step, save the `id` of the mailbox where you need to find the incoming e-mail.
@@ -275,6 +282,19 @@ Use the method with the parameters:
     message_id = messages_result["items"][0]["id"]
     ```
 
+- Rust
+
+    ```rust
+    // REST v3
+    let result: Value = client.call_json("mail.message.list", &json!({
+        "mailboxId": std::env::var("MAILBOX_ID")?.parse::<u64>()?,
+        "searchQuery": "contract",
+        "dateFrom": "2026-08-01T00:00:00+02:00",
+        "dateTo": "2026-08-31T23:59:59+02:00",
+        "pagination": {"page": 1, "limit": 20, "offset": 0}
+    })).await?;
+    ```
+
 {% endlist %}
 
 As a result, you receive a list of e-mails. For the next step, save the `id` of the required e-mail in the `messageId` variable.
@@ -336,6 +356,13 @@ Use the method with the parameter:
     ).response.result
 
     print(create_result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v3
+    let result: Value = client.call_json("mail.message.createcrmactivity", &json!({"messageId": std::env::var("MESSAGE_ID")?.parse::<u64>()?})).await?;
     ```
 
 {% endlist %}
@@ -419,6 +446,16 @@ Use the method with the parameters:
     ).response.result
 
     print(message_result["item"]["bindings"])
+    ```
+
+- Rust
+
+    ```rust
+    // REST v3
+    let result: Value = client.call_json("mail.message.get", &json!({
+        "id": std::env::var("MESSAGE_ID")?.parse::<u64>()?,
+        "select": ["id", "subject", "from", "to", "bindings", "url"]
+    })).await?;
     ```
 
 {% endlist %}

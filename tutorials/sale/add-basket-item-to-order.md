@@ -179,6 +179,12 @@ Request the most recent order. To select a specific order, replace the filter, f
     orderID, currency := out.Orders[0].ID, out.Orders[0].Currency
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("sale.order.list", &json!({"select": ["id", "accountNumber", "currency"], "order": {"id": "desc"}})).await?;
+    ```
+
 {% endlist %}
 
 Response:
@@ -515,6 +521,24 @@ Pass the product identifier in `productId` and set the price manually. The name,
     }
     ```
 
+- Rust
+
+    ```rust
+    // Check the test order ID and currency before adding the item.
+    let result: Value = client.call_json("sale.basketitem.add", &json!({
+        "fields": {
+            "orderId": 891,
+            "productId": 7075,
+            "quantity": 4,
+            "currency": "EUR",
+            "customPrice": "Y",
+            "basePrice": 1030,
+            "price": 1100,
+            "discountPrice": -70
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 Response:
@@ -713,6 +737,35 @@ For a one-time service or contract work there is no product in the catalog, so p
     print_r($result->getId());
     echo '</PRE>';
     ```
+- Rust
+
+    ```rust
+    // Check the test order ID and currency before adding the item.
+    let result: Value = client.call_json("sale.basketitem.add", &json!({
+        "fields": {
+            "orderId": 891,
+            "productId": 0,
+            "name": "Equipment setup",
+            "quantity": 2,
+            "currency": "EUR",
+            "customPrice": "Y",
+            "basePrice": 1000,
+            "price": 900,
+            "discountPrice": 100,
+            "canBuy": "Y",
+            "weight": 40,
+            "measureCode": "796",
+            "measureName": "pcs",
+            "sort": 400,
+            "xmlId": "service-setup-1",
+            "dimensions": "a:3:{s:5:\"WIDTH\";i:244;s:6:\"HEIGHT\";i:100;s:6:\"LENGTH\";i:31;}",
+            "vatRate": 0.1,
+            "vatIncluded": "Y",
+            "productXmlId": "service-setup"
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 Response:
@@ -814,6 +867,24 @@ The line items of an order are returned by the method [sale.basketitem.list](../
     print_r($result->getBasketItems());
     echo '</PRE>';
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("sale.basketitem.list", &json!({
+        "select": [
+            "id",
+            "productId",
+            "name",
+            "quantity",
+            "basePrice",
+            "price",
+            "discountPrice",
+            "customPrice"
+        ],
+        "filter": {"=orderId": 891}
+    })).await?;
+    ```
+
 {% endlist %}
 
 Response:

@@ -333,6 +333,24 @@ The examples set a schedule for resource `99` from 9:00 to 18:00 Berlin time, Mo
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "resourceId": 99,
+        "slots": [
+            {
+                "from": 540,
+                "to": 1080,
+                "weekDays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+                "timezone": "Europe/Berlin"
+            }
+        ]
+    });
+    let result: Value = client.call_json("booking.resource.slots.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

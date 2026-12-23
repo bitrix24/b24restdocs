@@ -306,6 +306,22 @@ For `SONET_GROUP_DETAIL_TAB`, the context includes the key:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "SONET_GROUP_DETAIL_TAB",
+        "HANDLER": "https://app.example/widgets/sonet-group-detail-tab-handler.php",
+        "TITLE": "My group section",
+        "LANG_ALL": {
+            "en": {"TITLE": "My group section"},
+            "de": {"TITLE": "Mein Gruppenbereich"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

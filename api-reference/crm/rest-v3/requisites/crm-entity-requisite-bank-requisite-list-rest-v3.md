@@ -355,6 +355,19 @@ The examples retrieve the bank details of the company requisite `549`. For a con
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": ["requisiteId", "=", 549],
+        "select": ["id", "requisiteId", "name", "bankName", "iban", "bic"],
+        "order": {"name": "asc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.company.requisite.bankrequisite.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

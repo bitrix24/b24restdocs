@@ -224,6 +224,14 @@ You can retrieve the identifier using the [sale.shipmentproperty.list](./sale-sh
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 57});
+    let result: Value = client.call_json("sale.shipmentproperty.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

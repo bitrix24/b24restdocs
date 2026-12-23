@@ -487,6 +487,34 @@ Default is `false` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "lid": 311,
+        "block": 6058,
+        "data": {
+            ".landing-block-node-text": "New block text",
+            ".landing-block-node-img": {
+                "src": "https://app.example/bitrix/images/landing/business/1920x1280/img12.jpg",
+                "alt": "New banner"
+            },
+            ".landing-block-node-link": {
+                "text": "Read more",
+                "href": "https://app.example",
+                "target": "_blank"
+            },
+            ".landing-block-node-icon": ["fa", "fa-telegram"],
+            ".landing-block-node-embed": {
+                "src": "//www.youtube.com/embed/q4d8g9Dn3ww?autoplay=1&controls=0&loop=1&mute=1&rel=0",
+                "source": "https://app.example/watch?v=q4d8g9Dn3ww"
+            }
+        }
+    });
+    let result: Value = client.call_json("landing.block.updatenodes", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Updating Component Parameters

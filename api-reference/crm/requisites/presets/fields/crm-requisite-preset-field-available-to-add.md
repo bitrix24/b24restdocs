@@ -244,6 +244,14 @@ Returns the fields available for addition to the specified requisite template. T
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"preset": {"ID": 27}});
+    let result: Value = client.call_json("crm.requisite.preset.field.availabletoadd", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

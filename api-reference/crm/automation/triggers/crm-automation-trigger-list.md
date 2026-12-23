@@ -196,6 +196,13 @@ No parameters. The method returns the whole list at once, without pagination: it
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("crm.automation.trigger.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

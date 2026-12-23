@@ -199,4 +199,12 @@ The development of this method has been halted. Please use [tasks.task.defer](..
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"TASKID": 13});
+    let result: Value = client.call_json("task.item.defer", &params).await?;
+    ```
+
 {% endlist %}

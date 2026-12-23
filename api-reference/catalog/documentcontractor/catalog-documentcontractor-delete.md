@@ -222,6 +222,14 @@ The method `catalog.documentcontractor.delete` removes the vendor from the inven
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("catalog.documentcontractor.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

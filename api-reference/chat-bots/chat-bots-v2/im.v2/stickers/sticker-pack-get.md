@@ -281,6 +281,14 @@ The method `im.v2.Sticker.Pack.get` returns a sticker pack and all its stickers 
     fmt.Println(item.Pack.ID, item.Pack.Name, len(item.Stickers))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7, "type": "custom"});
+    let result: Value = client.call_json("im.v2.Sticker.Pack.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

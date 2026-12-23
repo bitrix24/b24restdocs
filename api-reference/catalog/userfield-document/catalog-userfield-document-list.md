@@ -340,6 +340,21 @@ If `start` exceeds the number of records found, the method returns an empty `doc
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": ["documentType", "documentId", "field7097"],
+        "filter": {"documentType": "A", "documentId": 351},
+        "order": {"documentId": "ASC"},
+        "start": 0
+    });
+    let page = client.call("catalog.userfield.document.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

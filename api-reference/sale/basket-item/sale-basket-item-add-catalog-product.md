@@ -352,6 +352,21 @@ The full list of fields, with required and read-only flags, is returned by the [
     fmt.Println(item.BasePrice, item.CanBuy)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "orderId": 5147,
+            "quantity": 1,
+            "productId": 4347,
+            "currency": "USD"
+        }
+    });
+    let result: Value = client.call_json("sale.basketitem.addCatalogProduct", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

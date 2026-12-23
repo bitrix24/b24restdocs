@@ -240,6 +240,14 @@ The user identifier can be obtained using the [user.get](../user/user-get.md) me
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 77, "USER_ID": 1269});
+    let result: Value = client.call_json("sonet_group.setowner", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

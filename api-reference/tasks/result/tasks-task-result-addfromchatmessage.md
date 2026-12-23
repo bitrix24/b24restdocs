@@ -303,6 +303,14 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/tasks.task.res
     fmt.Println(item.ID, item.TaskID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"fields": {"messageId": 335}});
+    let result: Value = client.call_json("tasks.task.result.addfromchatmessage", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

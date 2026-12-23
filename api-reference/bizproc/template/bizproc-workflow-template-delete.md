@@ -158,6 +158,14 @@ It allows you to remove templates that were created using the method [bizproc.wo
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"ID": 525});
+    let result: Value = client.call_json("bizproc.workflow.template.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

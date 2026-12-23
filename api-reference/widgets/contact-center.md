@@ -329,6 +329,22 @@ This placement does not support the `OPTIONS` parameter of the [placement.bind](
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CONTACT_CENTER",
+        "HANDLER": "https://app.example/widgets/contact-center-handler.php",
+        "TITLE": "My communication channel",
+        "LANG_ALL": {
+            "en": {"TITLE": "My communication channel"},
+            "de": {"TITLE": "Mein Kommunikationskanal"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

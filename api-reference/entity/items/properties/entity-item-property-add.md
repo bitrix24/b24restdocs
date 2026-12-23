@@ -272,6 +272,20 @@ Example of adding a property where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ENTITY": "dish",
+        "PROPERTY": "new_prop",
+        "NAME": "New Property",
+        "TYPE": "S",
+        "SORT": 100
+    });
+    let result: Value = client.call_json("entity.item.property.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

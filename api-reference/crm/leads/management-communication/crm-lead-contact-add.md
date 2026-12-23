@@ -297,6 +297,17 @@ The value `Y` makes the added contact primary instead of the previous one: the f
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1,
+        "fields": {"CONTACT_ID": 1010, "SORT": 10, "IS_PRIMARY": "Y"}
+    });
+    let result: Value = client.call_json("crm.lead.contact.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -400,6 +400,30 @@ The value is calculated using the formula `start = (N-1) * 50`, where `N` is the
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "accountNumber",
+            "statusId",
+            "price",
+            "currency",
+            "payed",
+            "dateInsert",
+            "userId"
+        ],
+        "filter": {"<id": 1000, "@personTypeId": [3, 4], "payed": "N"},
+        "order": {"id": "desc"},
+        "start": 0
+    });
+    let page = client.call("sale.order.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -332,6 +332,29 @@ This placement does not support the `OPTIONS` parameter of the [placement.bind](
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "TELEPHONY_ANALYTICS_MENU",
+        "HANDLER": "https://app.example/widgets/telephony-analytics-handler.php",
+        "TITLE": "External telephony report",
+        "GROUP_NAME": "My telephony",
+        "LANG_ALL": {
+            "en": {
+                "TITLE": "External telephony report",
+                "GROUP_NAME": "My telephony"
+            },
+            "de": {
+                "TITLE": "Bericht zur externen Telefonie",
+                "GROUP_NAME": "Meine Telefonie"
+            }
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

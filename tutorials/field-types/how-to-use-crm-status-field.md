@@ -153,6 +153,20 @@ Pass in `fields`:
     print(field_id)
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.userfield.add", &json!({
+        "fields": {
+            "FIELD_NAME": "CLIENT_INDUSTRY",
+            "USER_TYPE_ID": "crm_status",
+            "MULTIPLE": "N",
+            "EDIT_FORM_LABEL": {"en": "Client industry"},
+            "SETTINGS": {"ENTITY_TYPE": "INDUSTRY"}
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 The method returns the identifier of the created field.
@@ -235,6 +249,12 @@ The [crm.status.entity.items](../../api-reference/crm/status/crm-status-entity-i
     )["result"]
 
     print(items)
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.status.entity.items", &json!({"entityId": "INDUSTRY"})).await?;
     ```
 
 {% endlist %}
@@ -365,6 +385,18 @@ The [crm.item.update](../../api-reference/crm/universal/crm-item-update.md) meth
     print(item["UF_CRM_CLIENT_INDUSTRY"])
     ```
 
+- Rust
+
+    ```rust
+    // Check the deal ID and field values in your test account.
+    let result: Value = client.call_json("crm.item.update", &json!({
+        "entityTypeId": 2,
+        "id": 8417,
+        "useOriginalUfNames": "Y",
+        "fields": {"UF_CRM_CLIENT_INDUSTRY": "IT"}
+    })).await?;
+    ```
+
 {% endlist %}
 
 Abbreviated response:
@@ -459,6 +491,12 @@ The [crm.item.get](../../api-reference/crm/universal/crm-item-get.md) method ret
     })["result"]["item"]
 
     print(item["UF_CRM_CLIENT_INDUSTRY"])
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.item.get", &json!({"entityTypeId": 2, "id": 8417, "useOriginalUfNames": "Y"})).await?;
     ```
 
 {% endlist %}

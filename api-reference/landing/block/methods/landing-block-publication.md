@@ -260,6 +260,14 @@ The block identifier can be retrieved with the [landing.block.getlist](./landing
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"block": 6058});
+    let result: Value = client.call_json("landing.block.publication", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

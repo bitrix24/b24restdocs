@@ -232,6 +232,14 @@ The method returns only companies from the general category. Retrieve companies 
     fmt.Println(item.ID, item.CompanyType)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 12});
+    let result: Value = client.call_json("crm.company.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

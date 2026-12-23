@@ -246,6 +246,14 @@ You can also unpublish a site with the [landing.site.publication](./landing-site
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1688});
+    let result: Value = client.call_json("landing.site.unpublic", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

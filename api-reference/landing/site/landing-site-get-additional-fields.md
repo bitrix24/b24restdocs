@@ -258,6 +258,14 @@ The site identifier can be obtained using the method [landing.site.getList](./la
     fmt.Println(item.CookiesUse, item.CookiesAgreementID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 205});
+    let result: Value = client.call_json("landing.site.getadditionalfields", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

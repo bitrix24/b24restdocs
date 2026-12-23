@@ -296,6 +296,17 @@ It is mandatory to follow the specified order of parameters in the request as sh
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "TASKID": 691,
+        "ARFIELDS": {"SECONDS": 113, "COMMENT_TEXT": "comment text"}
+    });
+    let result: Value = client.call_json("task.elapseditem.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

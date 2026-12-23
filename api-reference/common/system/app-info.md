@@ -223,6 +223,13 @@ No parameters.
     fmt.Println(item.ID, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.application().info().await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

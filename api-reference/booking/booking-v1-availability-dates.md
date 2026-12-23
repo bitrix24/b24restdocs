@@ -292,6 +292,19 @@ The examples find dates with available time of resource `15` from December 21, 2
     fmt.Println("available dates:", dates)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "dateFrom": "2026-12-21",
+        "dateTo": "2027-01-31",
+        "timezone": "Europe/Berlin",
+        "resourceIds": [15]
+    });
+    let result: Value = client.call_json("booking.v1.availability.dates", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

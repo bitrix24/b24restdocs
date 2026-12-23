@@ -339,6 +339,17 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Name, item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "name": "recordId",
+        "select": ["name", "type", "title", "filterable", "sortable"]
+    });
+    let result: Value = client.call_json("timeman.record.comment.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

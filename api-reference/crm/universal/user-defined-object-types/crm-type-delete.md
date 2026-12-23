@@ -225,6 +225,14 @@ Delete the SPA with `id = 16`
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 16});
+    let result: Value = client.call_json("crm.type.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

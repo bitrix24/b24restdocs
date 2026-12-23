@@ -323,6 +323,22 @@ The examples make contact `5049` the only client of booking `105`.
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "bookingId": 105,
+        "clients": [
+            {
+                "id": 5049,
+                "type": {"module": "crm", "code": "CONTACT"}
+            }
+        ]
+    });
+    let result: Value = client.call_json("booking.booking.client.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -466,6 +466,24 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 9,
+        "fields": {
+            "name": "Template Editors",
+            "permissions": {
+                "SETTINGS": {"MODIFY": ""},
+                "TEMPLATES": {"MODIFY": "A"},
+                "DOCUMENTS": {"MODIFY": "X", "VIEW": "X"}
+            }
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.role.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

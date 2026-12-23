@@ -279,6 +279,14 @@ The examples delete an activity in an SPA item with the type ID `1038`. For a di
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 8465});
+    let result: Value = client.call_json("crm.smartprocess1038.activity.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

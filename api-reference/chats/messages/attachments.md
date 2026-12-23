@@ -351,6 +351,27 @@ In the `im.message.*` methods, the attachment is passed in the `ATTACH` paramete
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DIALOG_ID": "chat2725",
+        "MESSAGE": "Card",
+        "ATTACH": {
+            "ID": 1,
+            "COLOR_TOKEN": "primary",
+            "BLOCKS": [
+                {"MESSAGE": "[B]New Request[/B]"},
+                {
+                    "LINK": {"NAME": "Open", "LINK": "https://example.com"}
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("im.message.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

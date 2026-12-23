@@ -235,6 +235,14 @@ The identifier can be obtained using the [sonet_group.get](./sonet-group-get.md)
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 77});
+    let result: Value = client.call_json("sonet_group.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response handling

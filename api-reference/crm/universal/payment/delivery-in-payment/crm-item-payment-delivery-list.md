@@ -330,6 +330,14 @@ The method does not support the `start` parameter: all payment items are returne
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"paymentId": 1040, "filter": {"@id": [1201], ">=quantity": 1}});
+    let result: Value = client.call_json("crm.item.payment.delivery.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

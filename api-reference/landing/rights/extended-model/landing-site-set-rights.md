@@ -333,6 +333,17 @@ If access is needed only for authorized users, use `AU`. The code `UA` opens acc
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 645,
+        "rights": {"AU": ["read"], "U3": ["read", "edit", "sett", "public"]}
+    });
+    let result: Value = client.call_json("landing.site.setRights", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

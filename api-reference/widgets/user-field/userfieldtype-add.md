@@ -314,6 +314,20 @@ The method retains all supplied translations. [userfieldtype.list](./userfieldty
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "USER_TYPE_ID": "test_type",
+        "HANDLER": "https://app.example/handler/",
+        "TITLE": "Updated test type",
+        "DESCRIPTION": "Test userfield type for documentation with updated description",
+        "OPTIONS": {"height": 60}
+    });
+    let result: Value = client.call_json("userfieldtype.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

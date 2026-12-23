@@ -250,6 +250,14 @@ The site and its pages remain in the database. To restore the site, use the [lan
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 143});
+    let result: Value = client.call_json("landing.site.markDelete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

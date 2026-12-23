@@ -349,6 +349,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": ["taskId", 101],
+        "select": ["taskId", "dependentId", "type", "creatorId"],
+        "pagination": {"limit": 10, "offset": 0}
+    });
+    let result: Value = client.call_json("tasks.task.gantt.link.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

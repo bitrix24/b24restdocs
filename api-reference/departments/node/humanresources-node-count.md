@@ -220,6 +220,13 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Departments, item.Teams)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0 · OAuth
+    let result: Value = client.call_json("humanresources.node.count", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -506,6 +506,22 @@ The examples create the "Contract number" string field for an SPA with the type 
     fmt.Println(created.Item.ID, created.Item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "name": "UF_CRM_CONTRACT_NUMBER",
+            "userTypeId": "string",
+            "editFormLabel": {"en": "Contract number", "de": "Vertragsnummer"},
+            "showFilter": "E",
+            "settings": {"maxLength": 50}
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

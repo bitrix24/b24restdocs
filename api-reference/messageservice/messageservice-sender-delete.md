@@ -220,6 +220,14 @@ The provider code can be obtained using the [messageservice.sender.list](./messa
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"CODE": "provider1"});
+    let result: Value = client.call_json("messageservice.sender.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

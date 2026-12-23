@@ -278,6 +278,24 @@ Any value other than `Y` is treated as `N` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "TYPE_ID": "ERP",
+            "NAME": "ERP activity",
+            "ICON_FILE": [
+                "icon.png",
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+            ],
+            "IS_CONFIGURABLE_TYPE": "N"
+        }
+    });
+    let result: Value = client.call_json("crm.activity.type.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

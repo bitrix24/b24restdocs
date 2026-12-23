@@ -247,6 +247,18 @@ The method does not check the order of statuses and sets any of them ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CODE": "provider1",
+        "MESSAGE_ID": "65575980fa531ac284c2ee68f81ebebd",
+        "STATUS": "delivered"
+    });
+    let result: Value = client.call_json("messageservice.message.status.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

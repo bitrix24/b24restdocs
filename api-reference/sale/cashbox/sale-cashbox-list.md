@@ -392,6 +392,20 @@ Possible values for `order`:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "SELECT": ["ID", "NAME"],
+        "FILTER": {"=NAME": "My Rest-Cash Register", ">ID": 9},
+        "ORDER": {"ID": "DESC"}
+    });
+    let page = client.call("sale.cashbox.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

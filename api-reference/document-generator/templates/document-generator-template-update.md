@@ -382,6 +382,23 @@ To learn how to prepare a file and choose a transfer format, see [How to Upload 
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 385,
+        "fields": {
+            "name": "SUPPLY_CONTRACT_NEW Template",
+            "numeratorId": 3,
+            "code": "REST_TEMPLATE_NEW",
+            "users": ["U1269"],
+            "sort": 700
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.template.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

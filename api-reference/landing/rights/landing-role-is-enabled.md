@@ -212,6 +212,13 @@ No parameters.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("landing.role.isEnabled", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -298,6 +298,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["name", "type", "editable"]});
+    let result: Value = client.call_json("catalog.contractor.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

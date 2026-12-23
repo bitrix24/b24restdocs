@@ -369,6 +369,19 @@ Example of retrieving sections from the storage, where:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ENTITY": "dish",
+        "SORT": {"NAME": "ASC"},
+        "FILTER": {"ACTIVE": "Y"},
+        "start": 0
+    });
+    let result: Value = client.call_json("entity.section.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

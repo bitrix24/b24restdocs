@@ -411,6 +411,28 @@ You can check how the property was defined using the [catalog.product.getFieldsB
     defer deleteProperty(ctx, core, gallery)
     ```
 
+- Rust
+
+    ```rust
+    // Example for color. Create the remaining properties from the table.
+    let result: Value = client.call_json("catalog.productProperty.add", &json!({
+        "fields": {
+            "iblockId": 23,
+            "name": "Color",
+            "code": "COLOR",
+            "propertyType": "L",
+            "listType": "L",
+            "multiple": "N",
+            "active": "Y",
+            "sort": 100
+        }
+    })).await?;
+    let property_id = result.pointer("/productProperty/id").ok_or("Missing property ID")?;
+    let result2: Value = client.call_json("catalog.productPropertyEnum.add", &json!({
+        "fields": {"propertyId": property_id, "value": "Blue", "xmlId": "BLUE", "sort": 100}
+    })).await?;
+    ```
+
 {% endlist %}
 
 After completing the first step, save the property and list value identifiers. They will be required when creating the product.
@@ -700,6 +722,23 @@ To run the example, create a folder `pictures` next to the example file and add 
     if err := json.Unmarshal(raw, &productID); err != nil {
     	return fmt.Errorf("parse product ID: %w", err)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("catalog.product.add", &json!({
+        "fields": {
+            "iblockId": 23,
+            "name": "Printed T-shirt",
+            "active": "Y",
+            "sort": 100,
+            "property431": 1739,
+            "property432": [1741, 1742],
+            "property433": {"value": {"fileData": ["certificate.pdf", std::env::var("PDF_BASE64")?]}},
+            "property434": [{"value": {"fileData": ["gallery-1.jpg", std::env::var("JPEG_BASE64")?]}}]
+        }
+    })).await?;
     ```
 
 {% endlist %}
@@ -1215,6 +1254,19 @@ In the examples below, replace `1267` with the `element.id` value obtained in th
 ", method, err)
     	}
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("catalog.price.add", &json!({
+        "fields": {
+            "productId": std::env::var("PRODUCT_ID")?.parse::<u64>()?,
+            "catalogGroupId": 1,
+            "price": 4900,
+            "currency": "EUR"
+        }
+    })).await?;
     ```
 
 {% endlist %}

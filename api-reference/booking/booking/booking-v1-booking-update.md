@@ -386,6 +386,31 @@ For a group session booking — one with `groupId` set — you cannot change `vi
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 10,
+        "fields": {
+            "name": "Name",
+            "description": "Description",
+            "resourceIds": [1, 2, 3],
+            "datePeriod": {
+                "from": {
+                    "timestamp": 1723446900,
+                    "timezone": "Europe/Berlin"
+                },
+                "to": {
+                    "timestamp": 1723447800,
+                    "timezone": "Europe/Berlin"
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("booking.v1.booking.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

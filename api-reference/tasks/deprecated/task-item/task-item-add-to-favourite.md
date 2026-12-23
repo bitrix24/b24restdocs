@@ -241,4 +241,12 @@ Maintaining the order of parameters in the request is mandatory. If violated, th
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"TASK_ID": 10, "PARAMS": {"AFFECT_CHILDREN": "Y"}});
+    let result: Value = client.call_json("task.item.addtofavorite", &params).await?;
+    ```
+
 {% endlist %}

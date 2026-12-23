@@ -316,6 +316,14 @@ Examples: `chat1435`, `sg103` ||
     fmt.Println(item.ID, item.ParentChatID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"DIALOG_ID": "chat1435"});
+    let result: Value = client.call_json("im.dialog.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

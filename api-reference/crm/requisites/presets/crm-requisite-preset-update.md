@@ -279,6 +279,17 @@ Values of the form `#CRM_REQUISITE_PRESET_DEF_...` are reserved in CRM for ident
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 347,
+        "fields": {"NAME": "Smith LLC (archive)", "ACTIVE": "N"}
+    });
+    let result: Value = client.call_json("crm.requisite.preset.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

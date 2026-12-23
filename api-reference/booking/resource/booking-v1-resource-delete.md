@@ -224,6 +224,14 @@ Can be obtained from the methods [booking.v1.resource.add](./booking-v1-resource
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("booking.v1.resource.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

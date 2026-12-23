@@ -227,6 +227,14 @@ You can obtain the identifiers of delivery services using the [sale.delivery.ext
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 134});
+    let result: Value = client.call_json("sale.delivery.extra.service.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

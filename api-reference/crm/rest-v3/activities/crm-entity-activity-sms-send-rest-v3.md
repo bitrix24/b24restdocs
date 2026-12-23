@@ -370,6 +370,22 @@ The examples send an SMS to a deal contact through an application SMS provider. 
     fmt.Println(result.Item.ID, result.Item.MessageID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "ownerId": 741,
+            "body": "Your order #1075 is ready for pickup",
+            "to": std::env::var("B24_TEST_SMS_TO")?,
+            "senderId": "rest",
+            "from": std::env::var("B24_TEST_SMS_FROM")?
+        }
+    });
+    let result: Value = client.call_json("crm.deal.activity.sms.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

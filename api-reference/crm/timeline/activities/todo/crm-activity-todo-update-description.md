@@ -261,6 +261,19 @@ The method does not limit the description length. An empty string `""` clears th
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 999,
+        "ownerTypeId": 2,
+        "ownerId": 1,
+        "value": "New activity description"
+    });
+    let result: Value = client.call_json("crm.activity.todo.updateDescription", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

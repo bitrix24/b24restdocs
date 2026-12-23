@@ -325,6 +325,14 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     fmt.Println(item.Name, item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "userId", "select": ["name", "type", "title"]});
+    let result: Value = client.call_json("humanresources.node.member.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

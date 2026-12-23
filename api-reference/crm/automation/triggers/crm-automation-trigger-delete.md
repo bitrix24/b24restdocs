@@ -213,6 +213,14 @@ The method does not remove the trigger's binding to a stage or status — remove
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"CODE": "call_done"});
+    let result: Value = client.call_json("crm.automation.trigger.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

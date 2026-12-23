@@ -229,6 +229,14 @@ To temporarily revoke access by a key without deleting it, disable the key with 
     fmt.Println("key deleted:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("biconnector.key.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

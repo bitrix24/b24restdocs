@@ -266,6 +266,14 @@ Defaults to 0
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"limit": 2, "offset": 0});
+    let result: Value = client.call_json("sign.b2e.mysafe.tail", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

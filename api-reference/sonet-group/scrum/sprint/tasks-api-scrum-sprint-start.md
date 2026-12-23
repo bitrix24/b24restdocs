@@ -264,6 +264,14 @@ You can obtain the identifier using the [tasks.api.scrum.sprint.list](./tasks-ap
     fmt.Println(item.ID, item.GroupID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 2});
+    let result: Value = client.call_json("tasks.api.scrum.sprint.start", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

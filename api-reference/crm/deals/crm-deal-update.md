@@ -514,6 +514,29 @@ For example, the field `PARENT_ID_153` — link to the smart process `entityType
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 123,
+        "FIELDS": {
+            "TITLE": "New Deal Title!",
+            "TYPE_ID": "GOODS",
+            "STAGE_ID": "WON",
+            "IS_RECCURING": "Y",
+            "IS_RETURN_CUSTOMER": "Y",
+            "OPPORTUNITY": 9999.99,
+            "IS_MANUAL_OPPORTUNITY": "Y",
+            "ASSIGNED_BY_ID": 1,
+            "UF_CRM_1725365197310": "String",
+            "PARENT_ID_1032": 1
+        },
+        "PARAMS": {"REGISTER_SONET_EVENT": "N", "REGISTER_HISTORY_EVENT": "N"}
+    });
+    let result: Value = client.call_json("crm.deal.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Method Explanation

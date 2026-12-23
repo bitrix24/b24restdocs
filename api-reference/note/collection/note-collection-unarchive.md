@@ -260,6 +260,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 49});
+    let result: Value = client.call_json("note.collection.unarchive", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

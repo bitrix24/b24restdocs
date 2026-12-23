@@ -477,6 +477,33 @@ Pass the business hours `WORKTIME_FROM` and `WORKTIME_TO` with a dot separating 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CONFIG_ID": 15,
+        "PARAMS": {
+            "LINE_NAME": "Online Store Support Line (VIP)",
+            "QUEUE": [
+                {"ENTITY_TYPE": "user", "ENTITY_ID": "1"},
+                {"ENTITY_TYPE": "user", "ENTITY_ID": "15"},
+                {"ENTITY_TYPE": "user", "ENTITY_ID": "23"}
+            ],
+            "QUEUE_TYPE": "strictly",
+            "QUEUE_TIME": 45,
+            "NO_ANSWER_TIME": 120,
+            "WELCOME_MESSAGE": "Y",
+            "WELCOME_MESSAGE_TEXT": "Hello! We will respond within a couple of minutes",
+            "WORKTIME_ENABLE": "Y",
+            "WORKTIME_FROM": "9",
+            "WORKTIME_TO": "21",
+            "WORKTIME_TIMEZONE": "Europe/Berlin"
+        }
+    });
+    let result: Value = client.call_json("imopenlines.config.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

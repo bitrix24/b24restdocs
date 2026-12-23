@@ -383,6 +383,19 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "mailboxId": 1,
+        "searchQuery": "contract",
+        "hasAttachments": true,
+        "pagination": {"page": 1, "limit": 20, "offset": 0}
+    });
+    let result: Value = client.call_json("mail.message.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -205,6 +205,13 @@ No parameters.
     fmt.Println(item.ServerAddress, item.PublicPath)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("imopenlines.config.path.get", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

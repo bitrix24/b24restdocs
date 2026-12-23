@@ -371,6 +371,20 @@ Retrieve companies:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ORDER": {"DATE_CREATE": "ASC"},
+        "FILTER": {"COMPANY_TYPE": "CUSTOMER", ">=DATE_CREATE": "2025-01-01"},
+        "SELECT": ["TITLE", "ASSIGNED_BY_ID", "PHONE"]
+    });
+    let page = client.call("crm.company.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -268,6 +268,14 @@ The method always returns the fields of a simple product. The `productType` key 
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"filter": {"iblockId": 25}});
+    let result: Value = client.call_json("catalog.product.getFieldsByFilter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

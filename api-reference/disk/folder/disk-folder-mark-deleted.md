@@ -264,6 +264,14 @@ You cannot move the root folder of the storage to the trash.
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 8996});
+    let result: Value = client.call_json("disk.folder.markDeleted", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

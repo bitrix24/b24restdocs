@@ -415,6 +415,19 @@ The examples retrieve a deal's outgoing emails, newest first. For another object
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["ownerId", "=", 741], ["direction", "=", "outgoing"]],
+        "select": ["id", "subject", "from", "to", "createdTime", "isCompleted"],
+        "order": {"createdTime": "desc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.deal.activity.email.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

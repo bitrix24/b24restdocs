@@ -230,6 +230,14 @@ The identifier can be obtained using the method [tasks.api.scrum.sprint.list](./
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 2});
+    let result: Value = client.call_json("tasks.api.scrum.sprint.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -231,6 +231,13 @@ The method `im.counters.get` retrieves the counters for unread messages and noti
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("im.counters.get", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -535,6 +535,25 @@ Identifiers in `update` and `delete` that do not belong to this dataset are skip
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "id": 10,
+        "add": [
+            {"type": "int", "name": "NAME", "externalCode": "NAME"},
+            {"type": "int", "name": "ID", "externalCode": "ID"}
+        ],
+        "update": [{"id": 12, "visible": false}, {"id": 13, "visible": true}],
+        "delete": [14, 15]
+    });
+    let result: Value = client.call_json("biconnector.dataset.fields.update", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    ```
+
 {% endlist %}
 
 ## Response Handling

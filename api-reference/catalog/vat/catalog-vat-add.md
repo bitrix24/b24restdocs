@@ -306,6 +306,16 @@ Default is `100`
     fmt.Println(item.Active, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {"name": "VAT 7%", "rate": 7, "sort": 500, "active": "Y"}
+    });
+    let result: Value = client.call_json("catalog.vat.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

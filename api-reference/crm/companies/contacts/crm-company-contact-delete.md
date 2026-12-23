@@ -275,6 +275,14 @@ If such a binding is removed, the contact's `COMPANY_ID` field switches to anoth
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 32, "fields": {"CONTACT_ID": 54}});
+    let result: Value = client.call_json("crm.company.contact.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

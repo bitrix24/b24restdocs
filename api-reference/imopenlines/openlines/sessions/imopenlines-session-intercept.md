@@ -227,6 +227,14 @@ The method also returns `true` when the dialogue does not pass to the user: if t
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043});
+    let result: Value = client.call_json("imopenlines.session.intercept", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

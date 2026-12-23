@@ -222,6 +222,14 @@ The `crm.requisite.userfield.delete` method deletes a custom requisite field tog
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 235});
+    let result: Value = client.call_json("crm.requisite.userfield.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

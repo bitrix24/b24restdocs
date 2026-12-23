@@ -165,4 +165,12 @@ This method creates a new invoice from the recurring invoice template.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "your_recurring_invoice_id"});
+    let result: Value = client.call_json("crm.invoice.recurring.expose", &params).await?;
+    ```
+
 {% endlist %}

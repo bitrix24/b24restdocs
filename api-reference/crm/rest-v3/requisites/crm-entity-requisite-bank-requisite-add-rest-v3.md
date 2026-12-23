@@ -362,6 +362,25 @@ The examples add a bank account to the company requisite with the ID `549`. For 
     fmt.Println(result.Item.ID, result.Item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "requisiteId": 549,
+            "name": "Main account",
+            "bankName": "Berliner Handelsbank AG",
+            "bankRoutingNumber": "37040044",
+            "bankAccountHolderName": "Müller GmbH",
+            "bankAccountNumber": "0532013000",
+            "iban": "DE89370400440532013000",
+            "bic": "COBADEFFXXX"
+        }
+    });
+    let result: Value = client.call_json("crm.company.requisite.bankrequisite.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

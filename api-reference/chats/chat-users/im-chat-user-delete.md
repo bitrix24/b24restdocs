@@ -245,6 +245,14 @@ The identifier can be obtained using the [im.chat.user.list](./im-chat-user-list
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2935, "USER_ID": 1291});
+    let result: Value = client.call_json("im.chat.user.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

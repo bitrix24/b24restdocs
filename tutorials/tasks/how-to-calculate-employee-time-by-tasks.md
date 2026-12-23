@@ -240,6 +240,23 @@ If you need to build a report only for tasks where an employee is an accomplice,
         return tasks
     ```
 
+- Rust
+
+    ```rust
+    // Example for one page.
+    let result: Value = client.call_json("tasks.task.list", &json!({
+        "order": {"ID": "asc"},
+        "filter": {
+            "GROUP_ID": 15,
+            "REAL_STATUS": 5,
+            ">=CLOSED_DATE": "2026-08-01",
+            "<=CLOSED_DATE": "2026-08-31"
+        },
+        "select": ["ID", "TITLE", "GROUP_ID", "CLOSED_DATE"],
+        "start": 0
+    })).await?;
+    ```
+
 {% endlist %}
 
 After this step, save the task array. For the next step, you need each task's `id`. Task participant roles are not required for the calculation: the report is built from time tracking records, not from `RESPONSIBLE_ID`, `ACCOMPLICES`, or `AUDITORS`.
@@ -579,6 +596,24 @@ If the report is required for all employees, do not pass `USER_ID` in the filter
         return rows
     ```
 
+- Rust
+
+    ```rust
+    // Example for one page.
+    let params = json!({
+        "0": std::env::var("TASK_ID")?.parse::<u64>()?,
+        "1": {"ID": "asc"},
+        "2": {},
+        "3": ["ID", "TASK_ID", "USER_ID", "SECONDS", "MINUTES", "COMMENT_TEXT", "CREATED_DATE"],
+        "4": {"NAV_PARAMS": {"nPageSize": 50, "iNumPage": 1}}
+    });
+    let result: Value = client.call_json("task.elapseditem.getlist", &params).await?;
+    let seconds: u64 = result.as_array().ok_or("Missing entries")?.iter()
+        .map(|row| row["SECONDS"].to_string().trim_matches('"').parse::<u64>())
+        .collect::<Result<Vec<_>, _>>()?.into_iter().sum();
+    println!("{} s", seconds);
+    ```
+
 {% endlist %}
 
 After this step, save `USER_ID` from each time tracking record. These identifiers are required to retrieve employee names.
@@ -747,6 +782,13 @@ The [user.get](../../api-reference/user/user-get.md) method retrieves user data 
 
     weber_report = add_user_names(build_employee_time_report(37))
     print(weber_report)
+    ```
+
+- Rust
+
+    ```rust
+    // Example for one page.
+    let result: Value = client.call_json("user.get", &json!({"FILTER": {"@ID": [1, 2]}, "SELECT": ["ID", "NAME", "LAST_NAME"]})).await?;
     ```
 
 {% endlist %}

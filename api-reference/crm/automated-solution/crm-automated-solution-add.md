@@ -254,6 +254,14 @@ Only a CRM administrator can add an SPA without a primary workspace, that is, an
         fmt.Println(item.ID, item.Title)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"fields": {"title": "HR", "typeIds": [1, 2, 3]}});
+        let result: Value = client.call_json("crm.automatedsolution.add", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Create a digital workspace without SPAs
@@ -437,6 +445,14 @@ Only a CRM administrator can add an SPA without a primary workspace, that is, an
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println(item.ID, item.Title)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"fields": {"title": "HR"}});
+        let result: Value = client.call_json("crm.automatedsolution.add", &params).await?;
         ```
 
     {% endlist %}

@@ -744,6 +744,35 @@ Repeat the scenario from the step that returned the error. Step 1 does not creat
     }
     ```
 
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    ```rust
+    let types: Value = client
+        .call_json(
+            "crm.type.list",
+            &json!({"filter": {"title": "Equipment purchase"}}),
+        )
+        .await?;
+    let kind = types["types"][0]["entityTypeId"]
+        .as_u64()
+        .ok_or("SPA not found")?;
+    let comment: Value = client
+        .call_json(
+            "crm.timeline.comment.add",
+            &json!({
+                "fields": {
+                    "ENTITY_ID": 19,
+                    "ENTITY_TYPE": format!("DYNAMIC_{kind}"),
+                    "COMMENT": "Confirm by email"
+                }
+            }),
+        )
+        .await?;
+    println!("{comment}");
+    ```
+
 {% endlist %}
 
 ## Continue Learning

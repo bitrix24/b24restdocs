@@ -188,6 +188,31 @@ Perform REST calls on the server side to avoid exposing the webhook in the brows
     $traceId = $response->getResponseData()->getResult()[0];
     echo 'Trace ID: ' . $traceId;
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    For testing, set `CRM_TRACE` to the trace string from the browser.
+
+    ```rust
+    let trace = std::env::var("CRM_TRACE")?;
+    let contact = 46;
+    let deal = 6917;
+    let id: Value = client
+        .call_json(
+            "crm.tracking.trace.add",
+            &json!({
+                "TRACE": trace,
+                "ENTITIES": [
+                    {"TYPE": "CONTACT", "ID": contact},
+                    {"TYPE": "DEAL", "ID": deal}
+                ]
+            }),
+        )
+        .await?;
+    println!("{id}");
+    ```
+
 {% endlist %}
 
 This method also works for objects created via the universal [crm.item.add](../../../api-reference/crm/universal/crm-item-add.md) method: a trace can be linked to them after creation.

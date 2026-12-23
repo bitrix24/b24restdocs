@@ -231,6 +231,14 @@ To delete a Voximplant telephony call, the user must be an administrator of at l
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 999});
+    let result: Value = client.call_json("crm.activity.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -212,6 +212,14 @@ Only a type registered by the current application can be deleted. The icon file 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"TYPE_ID": "ERP"});
+    let result: Value = client.call_json("crm.activity.type.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

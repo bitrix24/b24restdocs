@@ -146,6 +146,18 @@ Register the provider using [messageservice.sender.add](../../api-reference/mess
     print_r($result);
     echo '</PRE>';
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("messageservice.sender.add", &json!({
+        "CODE": "provider1",
+        "TYPE": "SMS",
+        "HANDLER": std::env::var("HANDLER_URL")?,
+        "NAME": "SMS provider"
+    })).await?;
+    ```
+
 {% endlist %}
 
 If the provider is successfully registered, the method returns `true`.
@@ -368,6 +380,17 @@ When the external service confirms delivery, the application can show the status
     print_r($result);
     echo '</PRE>';
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("messageservice.message.status.update", &json!({
+        "CODE": "provider1",
+        "MESSAGE_ID": std::env::var("MESSAGE_ID")?,
+        "STATUS": "delivered"
+    })).await?;
+    ```
+
 {% endlist %}
 
 If the status is successfully updated, the method returns `true`.

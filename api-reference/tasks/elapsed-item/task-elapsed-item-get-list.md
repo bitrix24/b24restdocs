@@ -459,6 +459,21 @@ Before the name of the filtered field, you can specify the type of filtering:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    // Numeric keys specify argument positions.
+    let params = json!({
+        "0": 3839,
+        "1": {"ID": "asc"},
+        "2": {"USER_ID": 1},
+        "3": ["ID", "TASK_ID", "USER_ID", "SECONDS", "MINUTES", "COMMENT_TEXT", "CREATED_DATE"],
+        "4": {"NAV_PARAMS": {"nPageSize": 2, "iNumPage": 1}}
+    });
+    let result: Value = client.call_json("task.elapseditem.getlist", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

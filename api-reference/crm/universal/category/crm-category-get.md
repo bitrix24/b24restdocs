@@ -269,6 +269,14 @@ How to get information about the pipeline with `id` = `1`, located in deals.
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 2, "id": 1});
+    let result: Value = client.call_json("crm.category.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

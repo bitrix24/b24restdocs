@@ -273,6 +273,14 @@ If `extras` or the `leadCustomerType` key is not passed, the method resets the s
         fmt.Println("done:", ok)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "P", "userId": 1});
+        let result: Value = client.call_json("crm.lead.details.configuration.reset", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Resetting General Card Settings
@@ -448,6 +456,14 @@ If `extras` or the `leadCustomerType` key is not passed, the method resets the s
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println("done:", ok)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "C"});
+        let result: Value = client.call_json("crm.lead.details.configuration.reset", &params).await?;
         ```
 
     {% endlist %}

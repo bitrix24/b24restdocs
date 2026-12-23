@@ -260,6 +260,14 @@ If you pass the identifier of a block from another page, a deleted block, or a n
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 351, "block": 6428});
+    let result: Value = client.call_json("landing.landing.showblock", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -403,6 +403,26 @@ Example of adding a document template where:
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "REST Proposal Template",
+            "file": ["template.docx", std::env::var("B24_FILE_BASE64")?],
+            "numeratorId": 49,
+            "region": "de",
+            "entityTypeId": ["2", "2_category_0"],
+            "users": ["UA"],
+            "active": "Y",
+            "withStamps": "N",
+            "sort": 500
+        }
+    });
+    let result: Value = client.call_json("crm.documentgenerator.template.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

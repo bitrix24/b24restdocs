@@ -271,6 +271,18 @@ At least one field must be provided for modification: `NAME` or `CRM_AUTO_CREATE
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NUMBER": "14151234567",
+        "NAME": "Support Line",
+        "CRM_AUTO_CREATE": "N"
+    });
+    let result: Value = client.call_json("telephony.externalLine.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

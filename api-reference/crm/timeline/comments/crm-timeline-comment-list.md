@@ -457,6 +457,27 @@ The formula for calculating the `start` parameter value:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"ENTITY_ID": 10, "ENTITY_TYPE": "deal"},
+        "select": [
+            "ID",
+            "CREATED",
+            "ENTITY_ID",
+            "ENTITY_TYPE",
+            "AUTHOR_ID",
+            "COMMENT"
+        ],
+        "start": 50
+    });
+    let page = client.call("crm.timeline.comment.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

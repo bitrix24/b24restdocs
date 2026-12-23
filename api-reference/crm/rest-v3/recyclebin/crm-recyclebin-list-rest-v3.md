@@ -405,6 +405,29 @@ The examples retrieve deals and SPA items with the type ID `1038` deleted since 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [
+            ["entityTypeId", "in", [2, 1038]],
+            ["deletedTime", ">=", "2026-11-01T00:00:00+01:00"]
+        ],
+        "select": [
+            "recordId",
+            "entityTypeId",
+            "id",
+            "title",
+            "deletedTime",
+            "deletedById"
+        ],
+        "order": {"deletedTime": "desc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.recyclebin.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

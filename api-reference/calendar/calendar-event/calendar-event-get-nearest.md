@@ -288,6 +288,21 @@ If `forCurrentUser: true` is passed, or `type` and `ownerId` are not specified, 
         fmt.Printf("%s\n", res.Result)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "type": "user",
+            "ownerId": 2,
+            "days": 10,
+            "forCurrentUser": true,
+            "maxEventsCount": 100,
+            "detailUrl": "/company/personal/user/#user_id#/calendar/"
+        });
+        let result: Value = client.call_json("calendar.event.get.nearest", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Get events from the Company Calendar.
@@ -500,6 +515,18 @@ If `forCurrentUser: true` is passed, or `type` and `ownerId` are not specified, 
         // The response arrives as json.RawMessage — unmarshal it
         // into a struct matching the response shape shown below on this page.
         fmt.Printf("%s\n", res.Result)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "type": "company_calendar",
+            "ownerId": 0,
+            "forCurrentUser": false
+        });
+        let result: Value = client.call_json("calendar.event.get.nearest", &params).await?;
         ```
 
     {% endlist %}

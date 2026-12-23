@@ -236,6 +236,14 @@ The task identifier can be obtained when [creating a new task](./tasks-task-add.
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 8017});
+    let result: Value = client.call_json("tasks.task.disapprove", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

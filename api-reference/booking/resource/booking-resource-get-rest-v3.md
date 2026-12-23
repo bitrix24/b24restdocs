@@ -296,6 +296,30 @@ The examples retrieve resource `99` with the fields from `select`.
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 99,
+        "select": [
+            "id",
+            "name",
+            "typeId",
+            "slotSize",
+            "ownChannel",
+            "isMain",
+            "unavailableFrom",
+            "unavailableUntil",
+            "isOverbookingAllowed",
+            "isDealCreationEnabled",
+            "dealCategoryId",
+            "skuIds"
+        ]
+    });
+    let result: Value = client.call_json("booking.resource.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

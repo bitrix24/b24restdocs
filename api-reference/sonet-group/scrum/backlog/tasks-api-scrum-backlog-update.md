@@ -288,6 +288,14 @@ The method returns the passed `createdBy` value but does not store it when updat
     fmt.Println(item.ID, item.GroupID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1, "fields": {"groupId": 125, "createdBy": 6}});
+    let result: Value = client.call_json("tasks.api.scrum.backlog.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

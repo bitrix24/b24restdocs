@@ -235,6 +235,14 @@ The `crm.timeline.item.pin` method pins an entry in a CRM item timeline.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 999, "ownerTypeId": 2, "ownerId": 10});
+    let result: Value = client.call_json("crm.timeline.item.pin", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

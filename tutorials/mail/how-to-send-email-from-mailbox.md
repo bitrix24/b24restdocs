@@ -166,6 +166,13 @@ Call the method with the parameter:
     sender = senders_result["items"][0]
     ```
 
+- Rust
+
+    ```rust
+    // REST v3
+    let result: Value = client.call_json("mail.mailbox.senders", &json!({"pagination": {"page": 1, "limit": 20, "offset": 0}})).await?;
+    ```
+
 {% endlist %}
 
 As a result, you receive a list of available senders. For the next step, save `sender.email` — this address will be passed in `from`.
@@ -238,6 +245,16 @@ Use the method with the parameters:
     ).response.result
 
     recipient_email = recipients_result["items"][0]["email"] if recipients_result["items"] else "client@example.com"
+    ```
+
+- Rust
+
+    ```rust
+    // REST v3
+    let result: Value = client.call_json("mail.recipient.listcontacts", &json!({
+        "query": "client@example.com",
+        "pagination": {"page": 1, "limit": 20, "offset": 0}
+    })).await?;
     ```
 
 {% endlist %}
@@ -314,6 +331,18 @@ The following request sends a real e-mail. Debug the tutorial using a test addre
     ).response.result
 
     print(send_result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v3
+    let result: Value = client.call_json("mail.message.send", &json!({
+        "from": std::env::var("SENDER_EMAIL")?,
+        "to": [std::env::var("RECIPIENT_EMAIL")?],
+        "subject": "Commercial proposal",
+        "body": "Hello. I am sending the materials."
+    })).await?;
     ```
 
 {% endlist %}

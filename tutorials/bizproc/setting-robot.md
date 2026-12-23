@@ -223,6 +223,29 @@ To make parameters configurable through the application, pass `USE_PLACEMENT = '
 
     var_dump($response->getResponseData()->getResult()[0]); // The SDK returns a scalar result as an array
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("bizproc.robot.add", &json!({
+        "CODE": "robot",
+        "HANDLER": "https://your-domain.example/robot-handler.php",
+        "AUTH_USER_ID": 1,
+        "NAME": "Embedded Automation rule example",
+        "USE_PLACEMENT": "Y",
+        "PLACEMENT_HANDLER": "https://your-domain.example/robot-settings.php",
+        "PROPERTIES": {
+            "string": {"Name": "Parameter 1", "Type": "string"},
+            "stringm": {
+                "Name": "Parameter 2",
+                "Type": "string",
+                "Multiple": "Y",
+                "Default": ["value 1", "value 2"]
+            }
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 A successful call returns `true`.
@@ -323,6 +346,13 @@ Retrieve the list of application Automation rules:
     // Application Automation rule list
     $codes = $b24->getBizProcScope()->robot()->list()->getRobots();
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("bizproc.robot.list", &json!({})).await?;
+    ```
+
 {% endlist %}
 
 The `bizproc.robot.list` method returns an array of application Automation rule codes.

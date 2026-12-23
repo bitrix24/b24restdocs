@@ -237,6 +237,13 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(mode.Enabled)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("crm.lead.disable", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -229,6 +229,14 @@ Document products are deleted together with the documents.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"documentIds": [142, 143, 144]});
+    let result: Value = client.call_json("catalog.document.deleteList", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

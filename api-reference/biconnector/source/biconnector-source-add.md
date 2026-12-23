@@ -403,6 +403,27 @@ The [biconnector.source.get](./biconnector-source-get.md) and [biconnector.sourc
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "title": "CRM Source",
+            "description": "CRM data source",
+            "connectorId": 123,
+            "settings": {
+                "login": "admin",
+                "password": std::env::var("B24_PASSWORD")?
+            }
+        }
+    });
+    let result: Value = client.call_json("biconnector.source.add", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    ```
+
 {% endlist %}
 
 ## Response Handling

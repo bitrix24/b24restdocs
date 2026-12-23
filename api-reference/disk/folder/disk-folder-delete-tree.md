@@ -234,6 +234,14 @@ You cannot delete the root folder of the storage
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 8942});
+    let result: Value = client.call_json("disk.folder.deleteTree", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

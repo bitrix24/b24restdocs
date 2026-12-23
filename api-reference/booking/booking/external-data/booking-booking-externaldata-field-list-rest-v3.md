@@ -253,6 +253,13 @@ The examples retrieve descriptions of the booking related object fields.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("booking.booking.externaldata.field.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

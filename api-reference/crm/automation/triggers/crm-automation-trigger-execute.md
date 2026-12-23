@@ -248,6 +248,14 @@ Triggers are available for leads, deals, estimates, invoices, and SPAs. If you p
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"CODE": "call_done", "OWNER_TYPE_ID": 2, "OWNER_ID": 6});
+    let result: Value = client.call_json("crm.automation.trigger.execute", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

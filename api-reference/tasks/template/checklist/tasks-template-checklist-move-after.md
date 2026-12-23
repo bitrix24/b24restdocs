@@ -303,6 +303,14 @@ You can move an item to a different level: it becomes a sibling of the `afterIte
     fmt.Println(item.ID, item.UserID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"templateId": 139, "checkListItemId": 25, "afterItemId": 29});
+    let result: Value = client.call_json("tasks.template.checklist.moveAfter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

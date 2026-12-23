@@ -329,6 +329,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Value, item.Sort)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 1789, "fields": {"value": "Lemon", "sort": 350}});
+    let result: Value = client.call_json("catalog.product.property.enum.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

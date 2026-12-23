@@ -252,6 +252,14 @@ The activity identifier comes in the response of the [crm.activity.configurable.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 999});
+    let result: Value = client.call_json("crm.activity.configurable.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

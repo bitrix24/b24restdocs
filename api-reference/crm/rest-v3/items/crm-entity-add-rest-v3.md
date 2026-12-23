@@ -352,6 +352,21 @@ The examples create an SPA item with the type ID `1038`. For a different object 
     fmt.Println(created.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "title": "Purchase request",
+            "assignedById": 1,
+            "opportunity": 150000,
+            "currencyId": "EUR"
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

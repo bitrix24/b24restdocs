@@ -265,6 +265,18 @@ Default — `Y` ||
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NUMBER": "14151234567",
+        "NAME": "Main External Line",
+        "CRM_AUTO_CREATE": "Y"
+    });
+    let result: Value = client.call_json("telephony.externalLine.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -229,6 +229,14 @@ The identifier can be obtained using the method [disk.storage.getChildren](../st
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 9035});
+    let result: Value = client.call_json("disk.file.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

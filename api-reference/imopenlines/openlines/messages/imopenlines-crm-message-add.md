@@ -273,6 +273,20 @@ You can obtain the chat ID using the method [imopenlines.crm.chat.get](../chats/
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CRM_ENTITY_TYPE": "lead",
+        "CRM_ENTITY": 1195,
+        "USER_ID": 27,
+        "CHAT_ID": 1341,
+        "MESSAGE": "Message text"
+    });
+    let result: Value = client.call_json("imopenlines.crm.message.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

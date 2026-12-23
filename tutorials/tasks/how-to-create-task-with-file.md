@@ -171,6 +171,16 @@ Uploading the file to Drive is required because the `UF_TASK_WEBDAV_FILES` field
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("disk.folder.uploadFile", &json!({
+        "id": 1739,
+        "data": {"NAME": "ava555.jpg"},
+        "fileContent": ["avatar.jpg", std::env::var("JPEG_BASE64")?]
+    })).await?;
+    ```
+
 {% endlist %}
 
 As a result of uploading the file to Drive, you get two different file ID values:
@@ -291,6 +301,18 @@ Use the [tasks.task.add](../../api-reference/tasks/tasks-task-add.md) method wit
     if err := json.Unmarshal(res.Result, &out); err != nil {
         return fmt.Errorf("decode created task: %w", err)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.add", &json!({
+        "fields": {
+            "TITLE": "task for test",
+            "RESPONSIBLE_ID": 1,
+            "UF_TASK_WEBDAV_FILES": ["n6687"]
+        }
+    })).await?;
     ```
 
 {% endlist %}
@@ -437,6 +459,14 @@ The [tasks.task.get](../../api-reference/tasks/tasks-task-get.md) method returns
     if err := json.Unmarshal(res.Result, &attachment); err != nil {
         return fmt.Errorf("decode attached file: %w", err)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.get", &json!({"taskId": 3711, "select": ["ID", "TITLE", "UF_TASK_WEBDAV_FILES"]})).await?;
+    let attachment_id = result.pointer("/task/ufTaskWebdavFiles/0").ok_or("No file")?;
+    let result2: Value = client.call_json("disk.attachedObject.get", &json!({"id": attachment_id})).await?;
     ```
 
 {% endlist %}

@@ -246,6 +246,29 @@ An attachment is passed in the full form — an object with a color and the `BLO
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "dialogId": "chat20921",
+        "fields": {
+            "message": "Attachment with primary color",
+            "attach": {
+                "COLOR_TOKEN": "primary",
+                "BLOCKS": [
+                    {
+                        "MESSAGE": "The API will be available in the update [B]im 24.0.0[/B]"
+                    }
+                ]
+            }
+        }
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.Message.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Short Form ATTACH

@@ -242,6 +242,14 @@ If the `options` parameter is not passed, the request parameters themselves are 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"options": {"data": "value", "data2": "value2"}});
+    let result: Value = client.call_json("user.option.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

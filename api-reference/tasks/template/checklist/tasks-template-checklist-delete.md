@@ -249,6 +249,14 @@ The method deletes the item together with all nested items and their participant
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"templateId": 139, "checkListItemId": 29});
+    let result: Value = client.call_json("tasks.template.checklist.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

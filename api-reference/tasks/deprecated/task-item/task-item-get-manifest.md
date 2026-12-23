@@ -189,4 +189,11 @@ Development of this method has been discontinued. Use [tasks.task.getFields](../
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("task.item.getmanifest", &()).await?;
+    ```
+
 {% endlist %}

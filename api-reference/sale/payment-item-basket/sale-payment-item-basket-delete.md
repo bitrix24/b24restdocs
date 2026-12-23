@@ -224,6 +224,14 @@ The method `sale.paymentitembasket.delete` removes the binding of a cart item to
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1186});
+    let result: Value = client.call_json("sale.paymentitembasket.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

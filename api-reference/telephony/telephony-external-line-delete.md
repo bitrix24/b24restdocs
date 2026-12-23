@@ -231,6 +231,14 @@ If the line was created automatically by the [telephony.externalCall.register](.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"NUMBER": "14151234567"});
+    let result: Value = client.call_json("telephony.externalLine.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

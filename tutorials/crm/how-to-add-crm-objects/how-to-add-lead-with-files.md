@@ -777,6 +777,33 @@ If the lead is created successfully, the method returns its identifier. Retain t
         echo json_encode(['message' => 'Lead not added: ' . $e->getMessage()]);
     }
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    Replace the field codes and sample Base64 strings with values for your validated files.
+
+    ```rust
+    let lead: Value = client
+        .call_json(
+            "crm.lead.add",
+            &json!({
+                "fields": {
+                    "TITLE": "Website",
+                    "NAME": "Alex",
+                    "UF_CRM_LEAD_FILE": {
+                        "fileData": ["note.txt", "SGVsbG8="]
+                    },
+                    "UF_CRM_LEAD_FILES": [
+                        {"fileData": ["demo.txt", "RGVtbw=="]}
+                    ]
+                }
+            }),
+        )
+        .await?;
+    println!("{lead}");
+    ```
+
 {% endlist %}
 
 ## Verify the Result

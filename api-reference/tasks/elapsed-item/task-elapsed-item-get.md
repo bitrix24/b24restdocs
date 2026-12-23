@@ -262,6 +262,14 @@ It is mandatory to follow the specified order of parameters in the request as sh
     fmt.Println(item.ID, item.TaskID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"TASKID": 691, "ITEMID": 1});
+    let result: Value = client.call_json("task.elapseditem.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

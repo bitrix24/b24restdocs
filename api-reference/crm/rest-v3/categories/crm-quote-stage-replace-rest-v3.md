@@ -402,6 +402,20 @@ The examples set three in-progress estimate stages: they retain "Sent to client"
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "stages": [
+            {"stageId": "SENT", "name": "Sent to client"},
+            {"stageId": "UC_9AD50Y", "name": "Price review"},
+            {"name": "Signing", "color": "#FFA900"}
+        ]
+    });
+    let result: Value = client.call_json("crm.quote.stage.replace", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

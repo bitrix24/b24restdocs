@@ -266,6 +266,22 @@ The request retrieves the first two pages of the knowledge base with the identif
     );
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "scope": "KNOWLEDGE",
+        "params": {
+            "select": ["ID", "TITLE", "SITE_ID"],
+            "filter": {"SITE_ID": 45},
+            "order": {"ID": "asc"},
+            "limit": 2
+        }
+    });
+    let result: Value = client.call_json("landing.landing.getList", &params).await?;
+    ```
+
 {% endlist %}
 
 Response with knowledge base pages:

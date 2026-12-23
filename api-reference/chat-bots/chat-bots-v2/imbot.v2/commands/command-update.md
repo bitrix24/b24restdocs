@@ -264,6 +264,21 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
     fmt.Println(item.ID, item.BotID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "commandId": 42,
+        "fields": {
+            "title": {"en": "Updated help", "de": "Aktualisierte Hilfe"}
+        }
+    });
+    let result: Value = client.call_json("imbot.v2.Command.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Example 2. Deleting a Translation
@@ -463,6 +478,19 @@ Update `de` and remove `en`. To delete, pass `null` as the value.
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println(item.ID, item.BotID)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "commandId": 42,
+        "fields": {"title": {"de": "Hilfe", "en": null}}
+    });
+    let result: Value = client.call_json("imbot.v2.Command.update", &params).await?;
     ```
 
 {% endlist %}

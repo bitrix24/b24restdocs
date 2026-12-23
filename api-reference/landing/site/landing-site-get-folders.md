@@ -367,6 +367,17 @@ The method does not accept dates in ISO 8601 format and field names that are not
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "siteId": 1817,
+        "filter": {"PARENT_ID": 0, "=DELETED": "N", "ACTIVE": "Y"}
+    });
+    let result: Value = client.call_json("landing.site.getFolders", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -303,6 +303,22 @@ There is no default value: if the parameter is missing or has any other value, t
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NAME": "My Mail Service",
+        "ACTIVE": "Y",
+        "SERVER": "imap.my-mail.com",
+        "PORT": 993,
+        "ENCRYPTION": "Y",
+        "LINK": "https://app.example/",
+        "SORT": 500
+    });
+    let result: Value = client.call_json("mailservice.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

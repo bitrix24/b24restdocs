@@ -262,6 +262,14 @@ The identifier can be obtained using the [crm.requisite.list](./crm-requisite-li
     fmt.Println(item.ID, item.EntityTypeID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 27});
+    let result: Value = client.call_json("crm.requisite.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

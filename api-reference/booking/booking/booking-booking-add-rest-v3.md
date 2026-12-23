@@ -508,6 +508,33 @@ The examples book contact `5049` for resource `99` on January 13, 2027, from 10:
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "resourceIds": [99],
+            "name": "W-test v3 Consultation",
+            "description": "Initial appointment",
+            "datePeriod": {
+                "from": "2027-01-13T10:00:00+01:00",
+                "to": "2027-01-13T11:00:00+01:00",
+                "timeZoneFrom": "Europe/Berlin",
+                "timeZoneTo": "Europe/Berlin"
+            }
+        },
+        "clients": [
+            {
+                "id": 5049,
+                "type": {"module": "crm", "code": "CONTACT"}
+            }
+        ],
+        "allowOverbooking": false
+    });
+    let result: Value = client.call_json("booking.booking.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

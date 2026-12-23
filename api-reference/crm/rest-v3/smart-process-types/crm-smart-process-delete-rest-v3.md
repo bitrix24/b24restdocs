@@ -261,6 +261,14 @@ The examples delete the SPA type with `entityTypeId = 1038`. Substitute your typ
     fmt.Println("Deleted:", deleted.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"entityTypeId": 1038});
+    let result: Value = client.call_json("crm.smartprocess.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

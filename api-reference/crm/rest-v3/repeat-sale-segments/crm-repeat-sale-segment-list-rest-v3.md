@@ -326,6 +326,14 @@ The examples retrieve the IDs and names of the first 10 segments.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["id", "title"], "pagination": {"limit": 10}});
+    let result: Value = client.call_json("crm.repeatsale.segment.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

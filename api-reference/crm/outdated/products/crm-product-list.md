@@ -219,4 +219,18 @@ See the description of [list methods](../../../common/index.md).
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"NAME": "ASC"},
+        "filter": {"CATALOG_ID": "your_catalog_id"},
+        "select": ["ID", "NAME", "CURRENCY_ID", "PRICE"]
+    });
+    let page = client.call("crm.product.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}

@@ -247,6 +247,14 @@ The deletion cannot be undone: the file is deleted from Bitrix24.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"productId": 1, "id": 1});
+    let result: Value = client.call_json("catalog.productImage.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

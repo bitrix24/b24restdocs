@@ -231,6 +231,14 @@ Deleting a binding does not delete the payment or the shipment. When a payment i
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1182});
+    let result: Value = client.call_json("sale.paymentitemshipment.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

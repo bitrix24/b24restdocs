@@ -223,6 +223,14 @@ To retrieve the rate identifiers, use the [catalog.vat.list](./catalog-vat-list.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 37});
+    let result: Value = client.call_json("catalog.vat.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

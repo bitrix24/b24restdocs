@@ -238,6 +238,14 @@ The method does not check whether the code exists and does not return an error f
     fmt.Println(item.Value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CODE": "rest_offline_extended"});
+    let result: Value = client.call_json("feature.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

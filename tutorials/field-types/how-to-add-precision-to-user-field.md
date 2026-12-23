@@ -250,6 +250,21 @@ To create a custom field, use the [userfieldconfig.add](../../api-reference/crm/
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("userfieldconfig.add", &json!({
+        "moduleId": "crm",
+        "field": {
+            "entityId": "CRM_DEAL",
+            "fieldName": "UF_CRM_DEAL_NEW_DOUBLE_FIELD",
+            "userTypeId": "double",
+            "editFormLabel": {"de": "Number with rounding", "en": "PRECISION double"},
+            "settings": {"PRECISION": 3}
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 As a result, you will receive the data for the created field.
@@ -439,6 +454,12 @@ The method returns fields in UPPER_SNAKE case — keep this in mind when [ compa
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.userfield.list", &json!({"filter": {"LANG": "de", "USER_TYPE_ID": "double"}})).await?;
+    ```
+
 {% endlist %}
 
 As a result, we obtain all numeric deal fields along with their names.
@@ -623,6 +644,20 @@ See the full set of type configurations in the `settings` of any `userfieldconfi
     if err := json.Unmarshal(res.Result, &updated); err != nil {
     	return fmt.Errorf("parse the updated field: %w", err)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let fields: Value = client.call_json("crm.deal.userfield.list", &json!({"filter": {"FIELD_NAME": "UF_CRM_DEAL_NEW_DOUBLE_FIELD"}})).await?;
+    let field = fields.get(0).ok_or("Missing field")?;
+    let mut settings = field["SETTINGS"].as_object().ok_or("Missing settings")?.clone();
+    settings.insert("PRECISION".into(), json!(3));
+    let result: Value = client.call_json("userfieldconfig.update", &json!({
+        "moduleId": "crm",
+        "id": field["ID"],
+        "field": {"settings": settings}
+    })).await?;
     ```
 
 {% endlist %}

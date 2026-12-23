@@ -259,6 +259,14 @@ Example of unbinding the Knowledge Base from the menu, where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 31, "menuCode": "crm_switcher:deal"});
+    let result: Value = client.call_json("landing.site.unbindingFromMenu", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -288,6 +288,14 @@ The method returns all task results in one response and has no pagination.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 8017});
+    let result: Value = client.call_json("tasks.task.result.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

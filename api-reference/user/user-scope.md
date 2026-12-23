@@ -85,6 +85,13 @@ To see the actual list of fields for the granted version, call the [user.fields]
     https://**put_your_bitrix24_address**/rest/user.fields
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.user().fields().await?;
+    ```
+
 {% endlist %}
 
 The method returns field codes and their names — only those permitted by the granted version. The composition of the response identifies the version:

@@ -243,6 +243,14 @@ The [landing.landing.getList](./landing-landing-get-list.md) method with the `DE
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 2227});
+    let result: Value = client.call_json("landing.landing.markUnDelete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

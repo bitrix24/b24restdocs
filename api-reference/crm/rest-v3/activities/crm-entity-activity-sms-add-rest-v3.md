@@ -360,6 +360,22 @@ The examples save in a deal an SMS that was sent to a deal contact through an ex
     fmt.Println(result.Item.ID, result.Item.Body)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "ownerId": 741,
+            "body": "Your order #1075 is ready for pickup",
+            "to": "+49300000011",
+            "toEntityTypeId": 3,
+            "toEntityId": 2297
+        }
+    });
+    let result: Value = client.call_json("crm.deal.activity.sms.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

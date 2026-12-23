@@ -264,6 +264,14 @@ You can obtain the document ID after [creating a document](./document-generator-
     fmt.Println(item.DownloadUrl, item.PublicUrl)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 51});
+    let result: Value = client.call_json("documentgenerator.document.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

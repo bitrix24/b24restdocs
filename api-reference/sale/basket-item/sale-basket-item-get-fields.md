@@ -218,6 +218,13 @@ No parameters.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("sale.basketitem.getFields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

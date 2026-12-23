@@ -191,6 +191,18 @@ If the parameter is not provided, the method searches for the first bot register
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CHAT_ID": 2725,
+        "COLOR": "PINK",
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.chat.updateColor", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

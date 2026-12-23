@@ -377,6 +377,23 @@ The examples add a street address to a contact. For a company, replace the metho
     fmt.Println(result.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "contactId": 3219,
+            "typeId": 1,
+            "address1": "Friedrichstraße 1",
+            "city": "Berlin",
+            "postalCode": "10117",
+            "country": "Germany"
+        }
+    });
+    let result: Value = client.call_json("crm.contact.address.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

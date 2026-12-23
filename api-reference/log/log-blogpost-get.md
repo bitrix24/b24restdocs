@@ -305,6 +305,14 @@ Pass `FIRST_ID` or `LAST_ID` to enable cursor mode. In this mode, the `start` pa
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"POST_ID": 217});
+    let result: Value = client.call_json("log.blogpost.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

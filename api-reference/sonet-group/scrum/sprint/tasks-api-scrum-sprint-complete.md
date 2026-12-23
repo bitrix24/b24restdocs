@@ -256,6 +256,14 @@ You can obtain the identifier using the [socialnetwork.api.workgroup.list](../..
     fmt.Println(item.ID, item.GroupID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("tasks.api.scrum.sprint.complete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

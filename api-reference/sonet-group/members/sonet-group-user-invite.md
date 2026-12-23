@@ -248,6 +248,14 @@ The identifiers can be obtained using the [user.get](../../user/user-get.md) met
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 69, "USER_ID": 1271, "MESSAGE": "Join the project"});
+    let result: Value = client.call_json("sonet_group.user.invite", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response handling

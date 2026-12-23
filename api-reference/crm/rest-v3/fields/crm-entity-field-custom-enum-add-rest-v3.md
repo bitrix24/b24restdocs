@@ -355,6 +355,21 @@ The examples add the "Urgent" option to the "Priority" field of an SPA with the 
     fmt.Println(out.Item.ID, out.Item.Value)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "fieldId": 6008205,
+            "value": "Urgent",
+            "sort": 5,
+            "xmlId": "URGENT"
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.enum.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

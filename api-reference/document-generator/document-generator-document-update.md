@@ -398,6 +398,26 @@ For `NAME`:
     fmt.Println(item.DownloadUrl, item.PublicUrl)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 51,
+        "values": {
+            "DocumentNumber": "DC-2026-001",
+            "CurrentDate": "2026-03-20T00:00:00+02:00",
+            "ClientName": "Müller GmbH",
+            "ClientPhone": "+49 30 12345678",
+            "Total": "130000",
+            "Comment": "Payment within 3 business days after signing",
+            "UserName": "Klaus Weber"
+        },
+        "stampsEnabled": 1
+    });
+    let result: Value = client.call_json("documentgenerator.document.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

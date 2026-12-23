@@ -274,6 +274,14 @@ If set to `true`, the new page is created as non-system (`SYS = N`)
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 1688, "toSiteId": 305, "toFolderId": 95});
+    let result: Value = client.call_json("landing.landing.copy", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -401,6 +401,24 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Sort, item.IsMandatory)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 6008091,
+        "fields": {
+            "sort": 150,
+            "isMandatory": true,
+            "editFormLabel": {
+                "de": "Code im externen System",
+                "en": "External system code"
+            }
+        }
+    });
+    let result: Value = client.call_json("forum.message.field.custom.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -243,6 +243,14 @@ The identifier can be obtained using the [sonet_group.get](../sonet-group-get.md
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 69});
+    let result: Value = client.call_json("sonet_group.user.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

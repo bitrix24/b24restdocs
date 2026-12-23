@@ -312,6 +312,14 @@ The examples select requisite `549` and its bank details `23` in an SPA item wit
     fmt.Println(result.Item.RequisiteID, result.Item.BankRequisiteID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 43, "fields": {"requisiteId": 549, "bankRequisiteId": 23}});
+    let result: Value = client.call_json("crm.smartprocess1038.clientrequisite.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

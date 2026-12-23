@@ -228,6 +228,14 @@ The identifier can be obtained using the methods [crm.lead.userfield.add](./crm-
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 432});
+    let result: Value = client.call_json("crm.lead.userfield.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

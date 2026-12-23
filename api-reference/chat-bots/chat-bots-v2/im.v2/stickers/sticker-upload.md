@@ -304,6 +304,20 @@ The examples pass a 1 × 1 pixel PNG image in `content` to keep the Base64 strin
     fmt.Println(item.Token, item.UUID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "thumbs-up.png",
+            "type": "image/png",
+            "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+        }
+    });
+    let result: Value = client.call_json("im.v2.Sticker.upload", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

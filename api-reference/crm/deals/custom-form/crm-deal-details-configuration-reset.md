@@ -302,6 +302,14 @@ Reset the personal configuration of the deal card for the user with `id = 1` in 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"scope": "P", "userId": 1, "extras": {"dealCategoryId": 32}});
+    let result: Value = client.call_json("crm.deal.details.configuration.reset", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

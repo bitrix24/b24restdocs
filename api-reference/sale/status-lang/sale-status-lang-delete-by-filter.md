@@ -312,6 +312,14 @@ To ensure the method works correctly, please provide any non-empty value for thi
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"statusId": "RD", "lid": "la", "name": "-"}});
+    let result: Value = client.call_json("sale.statusLang.deleteByFilter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

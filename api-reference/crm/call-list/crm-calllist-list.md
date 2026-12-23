@@ -357,6 +357,19 @@ The method does not return `total` and `next`. Request the next pages until the 
     // with start = 50, 100, and so on, until fewer than 50 records are returned.
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "SELECT": ["ID", "CREATED_BY_ID"],
+        "FILTER": {"ENTITY_TYPE_ID": 3},
+        "ORDER": {"ID": "DESC"}
+    });
+    let result: Value = client.call_json("crm.calllist.list", &params).await?;
+    // If you received 50 records, increase start by 50 and repeat the request.
+    ```
+
 {% endlist %}
 
 ## Response Handling

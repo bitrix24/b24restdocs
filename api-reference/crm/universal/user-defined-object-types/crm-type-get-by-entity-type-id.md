@@ -286,6 +286,14 @@ Retrieve information about the SPA with `entityTypeId = 2024`.
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 2024});
+    let result: Value = client.call_json("crm.type.getByEntityTypeId", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

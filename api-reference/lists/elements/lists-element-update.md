@@ -366,6 +366,23 @@ In addition to `NAME`, pass all fields marked as required in the list. The types
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "IBLOCK_TYPE_ID": "lists",
+        "IBLOCK_ID": 47,
+        "ELEMENT_CODE": "laptop_purchase",
+        "FIELDS": {
+            "NAME": "Laptop purchase for the sales department",
+            "PROPERTY_951": ["15"],
+            "PROPERTY_1003": "2024-12-31 23:59:59"
+        }
+    });
+    let result: Value = client.call_json("lists.element.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -346,6 +346,16 @@ There is no `GOAL` field in `filter`, `order`, and `select`: with it, the method
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"filter": {"GROUP_ID": 1, "STATUS": "active"}});
+    let page = client.call("tasks.api.scrum.sprint.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

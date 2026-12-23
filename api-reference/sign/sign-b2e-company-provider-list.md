@@ -304,6 +304,15 @@ You must provide either the `companyUuid` or `companyCrmId` parameter.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"companyCrmId": 12, "limit": 2, "offset": 0});
+    let result: Value = client.call_json("sign.b2e.company.provider.list", &params).await?;
+    // For the next page, increase offset by limit.
+    ```
+
 {% endlist %}
 
 ## Response Handling

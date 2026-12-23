@@ -298,6 +298,14 @@ The examples retrieve the description of the `allowedStagesId` field for a deal.
     fmt.Println(out.Item.Name, out.Item.Type, out.Item.Description)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "allowedStagesId"});
+    let result: Value = client.call_json("crm.deal.permissions.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -253,6 +253,14 @@ Retrieve a set of additional content blocks for the timeline record with `id = 8
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 2, "entityId": 4, "timelineId": 8});
+    let result: Value = client.call_json("crm.timeline.layout.blocks.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

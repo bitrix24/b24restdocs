@@ -431,6 +431,33 @@ Possible values:
     fmt.Println(result.Status, result.Errors)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "company": "hr-company-001",
+        "data": [
+            {
+                "employee": "employee-001",
+                "person": "person-001",
+                "userId": 25,
+                "data": {
+                    "firstName": "Klaus",
+                    "lastName": "Weber",
+                    "patronymicName": "Klaus",
+                    "position": "Manager"
+                }
+            }
+        ],
+        "job": {
+            "id": 101,
+            "fields": {"status": "DONE", "total": 1, "sent": 1}
+        }
+    });
+    let result: Value = client.call_json("humanresources.hcmlink.employee.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

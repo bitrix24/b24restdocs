@@ -240,6 +240,14 @@ Property identifiers can be obtained using the [catalog.productProperty.list](..
     fmt.Println(item.DisplayExpanded, item.DisplayType)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"propertyId": 901});
+    let result: Value = client.call_json("catalog.productPropertySection.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

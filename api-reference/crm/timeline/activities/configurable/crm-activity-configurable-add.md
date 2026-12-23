@@ -730,6 +730,69 @@ All fields inside `fields` are optional. A field you do not pass gets its defaul
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ownerTypeId": 1,
+        "ownerId": 999,
+        "fields": {
+            "typeId": "CONFIGURABLE",
+            "completed": true,
+            "deadline": "2025-02-01T12:00:00+03:00",
+            "pingOffsets": [60, 300],
+            "isIncomingChannel": "N",
+            "responsibleId": 1,
+            "badgeCode": "CUSTOM"
+        },
+        "layout": {
+            "icon": {"code": "call-completed"},
+            "header": {"title": "Incoming call"},
+            "body": {
+                "logo": {"code": "call-incoming"},
+                "blocks": {
+                    "responsible": {
+                        "type": "lineOfBlocks",
+                        "properties": {
+                            "blocks": {
+                                "client": {
+                                    "type": "link",
+                                    "properties": {
+                                        "text": "Klaus Weber",
+                                        "bold": true,
+                                        "action": {
+                                            "type": "redirect",
+                                            "uri": "/crm/lead/details/789/"
+                                        }
+                                    }
+                                },
+                                "phone": {
+                                    "type": "text",
+                                    "properties": {"value": "+49 999 888 7777"}
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "footer": {
+                "buttons": {
+                    "startCall": {
+                        "title": "About the client",
+                        "action": {
+                            "type": "openRestApp",
+                            "actionParams": {"clientId": 456}
+                        },
+                        "type": "primary"
+                    }
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("crm.activity.configurable.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

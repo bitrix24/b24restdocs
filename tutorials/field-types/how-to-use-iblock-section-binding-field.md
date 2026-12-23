@@ -169,6 +169,13 @@ Save the following from the responses:
     print(catalogs["catalogs"])
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("lists.get", &json!({"IBLOCK_TYPE_ID": "lists"})).await?;
+    let result2: Value = client.call_json("catalog.catalog.list", &json!({})).await?;
+    ```
+
 {% endlist %}
 
 Abbreviated response of [lists.get](../../api-reference/lists/lists/lists-get.md):
@@ -322,6 +329,29 @@ Save the identifiers of the created fields from the response: they let you read 
     )
 
     print(list_field_id, catalog_field_id)
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.userfield.add", &json!({
+        "fields": {
+            "FIELD_NAME": "UF_CRM_IBS_LIST",
+            "USER_TYPE_ID": "iblock_section",
+            "MULTIPLE": "N",
+            "EDIT_FORM_LABEL": {"en": "List section"},
+            "SETTINGS": {"IBLOCK_ID": 123, "DISPLAY": "UI"}
+        }
+    })).await?;
+    let result2: Value = client.call_json("crm.deal.userfield.add", &json!({
+        "fields": {
+            "FIELD_NAME": "UF_CRM_IBS_CAT",
+            "USER_TYPE_ID": "iblock_section",
+            "MULTIPLE": "Y",
+            "EDIT_FORM_LABEL": {"en": "Catalog sections"},
+            "SETTINGS": {"IBLOCK_ID": 25, "DISPLAY": "UI"}
+        }
+    })).await?;
     ```
 
 {% endlist %}
@@ -499,6 +529,16 @@ If the list has just been created, it has no sections and the method returns an 
     ]
 
     print(list_section_id, catalog_section_ids)
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("lists.section.get", &json!({"IBLOCK_TYPE_ID": "lists", "IBLOCK_ID": 123})).await?;
+    let result2: Value = client.call_json("catalog.section.list", &json!({
+        "select": ["id", "iblockId", "name", "iblockSectionId"],
+        "filter": {"iblockId": 25}
+    })).await?;
     ```
 
 {% endlist %}
@@ -694,6 +734,20 @@ Bitrix24 does not validate the identifiers you pass: the method accepts a nonexi
     )
     ```
 
+- Rust
+
+    ```rust
+    // Check the deal ID and field values in your test account.
+    // Use only validated list and catalog IDs.
+    let result: Value = client.call_json("crm.deal.update", &json!({
+        "id": 8419,
+        "fields": {
+            "UF_CRM_IBS_LIST": std::env::var("SECTION_ID")?.parse::<u64>()?,
+            "UF_CRM_IBS_CAT": [21, 22]
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 Abbreviated response:
@@ -811,6 +865,12 @@ Section names are not stored in the deal. Retrieve the list section with the [li
 
     print(list_section_names[0]["NAME"] if list_section_names else None)
     print(catalog_section_names["sections"])
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.get", &json!({"id": 8419})).await?;
     ```
 
 {% endlist %}

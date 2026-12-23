@@ -259,6 +259,14 @@ The method `task.stages.get` retrieves Kanban stages or "My Planner" stages. If 
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityId": 0});
+    let result: Value = client.call_json("task.stages.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -412,6 +412,20 @@ To get only online stores, pass the key with the `@` operator in the filter: `{"
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "params": {
+            "select": ["ID", "TITLE", "TYPE"],
+            "filter": {"@TYPE": ["STORE", "SMN"], "=DELETED": "N"},
+            "order": {"ID": "DESC"}
+        }
+    });
+    let result: Value = client.call_json("landing.site.getList", &params).await?;
+    ```
+
 {% endlist %}
 
 To get knowledge bases, pass the top-level `scope` parameter in the same request. In this case, you do not need a type filter: with `scope`, the method returns sites of this type only. Request body:

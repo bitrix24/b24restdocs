@@ -405,6 +405,21 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Title, item.Address)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 51,
+        "fields": {
+            "title": "Friedrichstrasse 51 Warehouse",
+            "phone": "+49 30 1111111",
+            "schedule": "Mon–Sat 9:00–20:00"
+        }
+    });
+    let result: Value = client.call_json("catalog.store.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

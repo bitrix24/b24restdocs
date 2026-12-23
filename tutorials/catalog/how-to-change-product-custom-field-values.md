@@ -151,6 +151,17 @@ Call [catalog.product.list](../../api-reference/catalog/product/catalog-product-
         return $result['products'];
     }
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("catalog.product.list", &json!({
+        "select": ["id", "iblockId", "name"],
+        "filter": {"iblockId": 23, "active": "Y"},
+        "order": {"id": "ASC"},
+        "start": 0
+    })).await?;
+    ```
+
 {% endlist %}
 
 Shortened response:
@@ -216,6 +227,12 @@ Call [catalog.product.get](../../api-reference/catalog/product/catalog-product-g
         return $result['product'];
     }
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("catalog.product.get", &json!({"id": std::env::var("PRODUCT_ID")?.parse::<u64>()?})).await?;
+    ```
+
 {% endlist %}
 
 Shortened response:
@@ -334,6 +351,17 @@ Next, in the example, select properties where `userType` is not equal to `BoolEn
         ));
     }
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("catalog.productProperty.list", &json!({
+        "select": ["id", "iblockId", "name", "propertyType", "userType", "multiple"],
+        "filter": {"iblockId": 23, "propertyType": "L"},
+        "order": {"id": "ASC"},
+        "start": 0
+    })).await?;
+    ```
+
 {% endlist %}
 
 Short response:
@@ -429,6 +457,17 @@ Call [catalog.productPropertyEnum.list](../../api-reference/catalog/product-prop
         return $result['productPropertyEnums'];
     }
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("catalog.productPropertyEnum.list", &json!({
+        "select": ["id", "propertyId", "value", "sort"],
+        "filter": {"propertyId": 258},
+        "order": {"id": "ASC"},
+        "start": 0
+    })).await?;
+    ```
+
 {% endlist %}
 
 Short response:
@@ -585,6 +624,23 @@ For a multiple property, pass an array of objects. If you need to retain an exis
         return $result['element'];
     }
     ```
+- Rust
+
+    ```rust
+    let current: Value = client.call_json("catalog.product.get", &json!({"id": std::env::var("PRODUCT_ID")?.parse::<u64>()?})).await?;
+    let product = current.get("product").ok_or("Missing product")?;
+    let result: Value = client.call_json("catalog.product.update", &json!({
+        "id": std::env::var("PRODUCT_ID")?.parse::<u64>()?,
+        "fields": {
+            "property258": {"valueId": product["property258"]["valueId"], "value": 435},
+            "property259": [
+                {"valueId": product["property259"][0]["valueId"], "value": 439},
+                {"valueId": product["property259"][1]["valueId"], "value": 441}
+            ]
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 Short response:

@@ -435,6 +435,33 @@ The value for the next page is returned in the `next` field of the response ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "orderDeliveryId",
+            "basketId",
+            "quantity",
+            "xmlId",
+            "dateInsert",
+            "reservedQuantity"
+        ],
+        "filter": {
+            "<id": 10,
+            "@orderDeliveryId": [2431, 2430],
+            "basketId": 2716
+        },
+        "order": {"id": "desc"},
+        "start": 0
+    });
+    let page = client.call("sale.shipmentitem.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -232,6 +232,14 @@ The identifier can be obtained using the methods [crm.deal.recurring.list](./crm
     fmt.Println("method response:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("crm.deal.recurring.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

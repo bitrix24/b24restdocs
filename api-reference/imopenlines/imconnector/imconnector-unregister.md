@@ -202,6 +202,14 @@ This method works only in the context of the [application](../../../settings/app
     fmt.Println(item.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"ID": "myconnector"});
+    let result: Value = client.call_json("imconnector.unregister", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

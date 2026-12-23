@@ -346,6 +346,22 @@ Identifiers for the pages `LANDING_ID_INDEX`, `LANDING_ID_404`, and `LANDING_ID_
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 206,
+        "fields": {
+            "TITLE": "Support portal",
+            "CODE": "support-portal",
+            "DESCRIPTION": "Updated site description",
+            "LANDING_ID_INDEX": 987
+        }
+    });
+    let result: Value = client.call_json("landing.site.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

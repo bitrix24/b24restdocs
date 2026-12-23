@@ -398,6 +398,19 @@ The examples retrieve up to 20 uncompleted To-do activities of deal `10223`, sor
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["ownerId", "=", 10223], ["isCompleted", "=", false]],
+        "select": ["id", "subject", "deadlineTime"],
+        "order": {"deadlineTime": "ASC"},
+        "pagination": {"limit": 20}
+    });
+    let result: Value = client.call_json("crm.deal.activity.todo.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

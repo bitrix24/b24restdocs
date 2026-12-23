@@ -362,6 +362,20 @@ Example of creating a Sales Intelligence trace, where:
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "TRACE": "{\"tags\":{\"list\":{\"utm_source\":\"google-maps\"}}}",
+        "ENTITIES": [
+            {"TYPE": "CONTACT", "ID": 17},
+            {"TYPE": "LEAD", "ID": 1000739}
+        ]
+    });
+    let result: Value = client.call_json("crm.tracking.trace.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

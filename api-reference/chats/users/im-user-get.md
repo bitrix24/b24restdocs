@@ -273,6 +273,14 @@ Currently, the `avatar_hr` field is always returned, regardless of the parameter
     fmt.Println(item.ID, item.Active)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 5, "AVATAR_HR": "Y"});
+    let result: Value = client.call_json("im.user.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

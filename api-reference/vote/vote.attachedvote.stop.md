@@ -271,6 +271,14 @@ There are three ways to call the method.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"attachId": 1});
+    let result: Value = client.call_json("vote.AttachedVote.stop", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -232,6 +232,14 @@ You can pass the ID of a template that is already marked as deleted. If no docum
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 59});
+    let result: Value = client.call_json("documentgenerator.template.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

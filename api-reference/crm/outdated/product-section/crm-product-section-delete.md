@@ -159,4 +159,12 @@ The method `crm.productsection.delete` removes a product category from the catal
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 51});
+    let result: Value = client.call_json("crm.productsection.delete", &params).await?;
+    ```
+
 {% endlist %}

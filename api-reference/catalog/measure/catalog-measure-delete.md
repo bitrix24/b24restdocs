@@ -222,6 +222,14 @@ If products use the unit, assign them a different unit before deleting it. Delet
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 6});
+    let result: Value = client.call_json("catalog.measure.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

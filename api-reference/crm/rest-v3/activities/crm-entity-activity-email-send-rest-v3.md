@@ -385,6 +385,22 @@ The examples send an email to a customer from a deal. For another object type, r
     fmt.Println(result.Item.ID, result.Item.Subject)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "ownerId": 741,
+            "subject": "Sales Proposal",
+            "to": ["client@example.com"],
+            "body": "Hello! Here is our sales proposal.",
+            "from": "sales@example.com"
+        }
+    });
+    let result: Value = client.call_json("crm.deal.activity.email.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

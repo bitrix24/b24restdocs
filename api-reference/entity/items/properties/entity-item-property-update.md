@@ -280,6 +280,20 @@ Example of updating a property where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ENTITY": "dish",
+        "PROPERTY": "new_prop",
+        "PROPERTY_NEW": "updated_prop",
+        "NAME": "Updated Property",
+        "SORT": 200
+    });
+    let result: Value = client.call_json("entity.item.property.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

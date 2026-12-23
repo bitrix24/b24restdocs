@@ -503,6 +503,35 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Title, item.Address)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "title": "Friedrichstrasse Warehouse",
+            "address": "Friedrichstraße 51, 10117 Berlin, Germany",
+            "description": "Pickup warehouse",
+            "phone": "+49 30 0000000",
+            "email": "store@example.com",
+            "schedule": "Mon–Fri 9:00–18:00",
+            "gpsN": 52.51735,
+            "gpsS": 13.38886,
+            "sort": 200,
+            "xmlId": "store-berlin-51",
+            "code": "berlin_51",
+            "issuingCenter": true,
+            "image": {
+                "upload": {
+                    "name": "store.png",
+                    "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4o6FBEmIY1TCqYfhqAAAyBCwQhvh37QAAAABJRU5ErkJggg=="
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("catalog.store.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

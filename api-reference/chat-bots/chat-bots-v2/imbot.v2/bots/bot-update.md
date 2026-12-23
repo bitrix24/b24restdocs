@@ -350,6 +350,18 @@ When calling `Bot.update`, the bot's subscriptions to events `ONIMBOTV2*` are au
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "fields": {"properties": {"name": "Updated Bot"}, "isHidden": true}
+    });
+    let result: Value = client.call_json("imbot.v2.Bot.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

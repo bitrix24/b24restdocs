@@ -225,6 +225,14 @@ If the application already has a trigger with this `CODE`, the method updates it
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"CODE": "call_done", "NAME": "Call completed"});
+    let result: Value = client.call_json("crm.automation.trigger.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

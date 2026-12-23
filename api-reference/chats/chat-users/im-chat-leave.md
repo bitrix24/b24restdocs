@@ -240,6 +240,14 @@ You cannot leave the General chat or workgroup and project chats. The owner of a
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2935});
+    let result: Value = client.call_json("im.chat.leave", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

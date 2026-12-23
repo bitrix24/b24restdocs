@@ -647,6 +647,50 @@ The script finds a custom deal field by its name, reads the date of a completed 
         echo 'The payment date is not written: ' . $e->getMessage();
     }
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    To compare dates with different UTC offsets, run `cargo add chrono@0.4.42 --no-default-features --features std`.
+
+    ```rust
+    let id = 6917;
+    let meta: Value = client
+        .call_json("crm.item.fields", &json!({"entityTypeId": 2}))
+        .await?;
+    let (field, _) = meta["fields"]
+        .as_object()
+        .ok_or("Expected fields")?
+        .iter()
+        .find(|(_, f)| {
+            f["title"] == "Payment date" && matches!(f["type"].as_str(), Some("date" | "datetime"))
+        })
+        .ok_or("Missing payment date field")?;
+    let data: Value = client
+        .call_json(
+            "crm.item.payment.list",
+            &json!({"entityTypeId": 2, "entityId": id}),
+        )
+        .await?;
+    let payments = data
+        .as_array()
+        .ok_or("Expected payments")?
+        .iter()
+        .filter(|p| p["paid"] == "Y");
+    let dates = payments
+        .filter_map(|p| p["datePaid"].as_str().filter(|s| !s.is_empty()))
+        .map(chrono::DateTime::parse_from_rfc3339)
+        .collect::<Result<Vec<_>, _>>()?;
+    let date = dates.iter().max().ok_or("No payment date")?.to_rfc3339();
+    let saved: Value = client
+        .call_json(
+            "crm.item.update",
+            &json!({"entityTypeId": 2, "id": id, "fields": {(field):date}}),
+        )
+        .await?;
+    println!("{}", saved["item"][field]);
+    ```
+
 {% endlist %}
 
 ## Continue Learning

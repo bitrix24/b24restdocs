@@ -260,6 +260,14 @@ By default, `['*', 'UF_*']` is used — select all fields and custom fields ||
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"templateId": 139});
+    let result: Value = client.call_json("tasks.template.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

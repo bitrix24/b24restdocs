@@ -361,6 +361,22 @@ For example, if you pass ` H1 `, the method will save the tag as `h1`. If anothe
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "lid": 311,
+        "block": 6058,
+        "data": {
+            ".landing-block-node-title@0": "h1",
+            ".landing-block-node-text@2": "p"
+        },
+        "preventHistory": true
+    });
+    let result: Value = client.call_json("landing.block.changeNodeName", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -284,6 +284,14 @@ The method `sale.payment.get` retrieves the values of all payment fields by `Id`
     fmt.Println(item.AccountNumber, item.Comments)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 6});
+    let result: Value = client.call_json("sale.payment.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

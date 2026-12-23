@@ -220,6 +220,14 @@ The `crm.requisite.preset.delete` method deletes a requisites template by its ID
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 347});
+    let result: Value = client.call_json("crm.requisite.preset.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

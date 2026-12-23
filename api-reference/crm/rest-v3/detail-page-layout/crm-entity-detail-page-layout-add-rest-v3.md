@@ -490,6 +490,32 @@ The examples create an additional card view for an SPA with the type ID `1038` i
     fmt.Println(created.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "categoryId": 0,
+        "fields": {
+            "name": "Procurement team card",
+            "configuration": [
+                {
+                    "name": "main",
+                    "title": "About the request",
+                    "elements": [
+                        {"name": "TITLE"},
+                        {"name": "STAGE_ID"},
+                        {"name": "OPPORTUNITY_WITH_CURRENCY"},
+                        {"name": "ASSIGNED_BY_ID"}
+                    ]
+                }
+            ],
+            "audience": [{"type": "department", "id": 47}]
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.detailpagelayout.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

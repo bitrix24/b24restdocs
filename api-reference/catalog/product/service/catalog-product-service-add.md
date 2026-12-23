@@ -486,6 +486,36 @@ To set the service price, use the [catalog.price.*](../../price/index.md) method
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "iblockId": 25,
+            "name": "Air conditioner installation",
+            "code": "ac_installation",
+            "xmlId": "srv-ac-01",
+            "sort": 200,
+            "vatId": 9,
+            "vatIncluded": "Y",
+            "measure": 9,
+            "previewText": "Installation of a split system up to 3.5 kW",
+            "detailText": "<p>Installation of the indoor and outdoor units</p>",
+            "detailTextType": "html",
+            "previewPicture": {
+                "fileData": [
+                    "ac.png",
+                    "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGPQqDiBFTEMLQkAAtVaAcSRe60AAAAASUVORK5CYII="
+                ]
+            },
+            "property301": "SRV-AC-01",
+            "property303": "Klima Service GmbH"
+        }
+    });
+    let result: Value = client.call_json("catalog.product.service.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

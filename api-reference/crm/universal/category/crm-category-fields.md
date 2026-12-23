@@ -249,6 +249,14 @@ The `crm.category.fields` method retrieves information about the pipeline fields
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 2});
+    let result: Value = client.call_json("crm.category.fields", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

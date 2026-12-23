@@ -248,6 +248,14 @@ The identifier can be obtained using the [crm.currency.list](../crm-currency-lis
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "USD"});
+    let result: Value = client.call_json("crm.currency.localizations.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

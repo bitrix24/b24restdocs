@@ -336,6 +336,21 @@ Create a new default pipeline in the SPA with `entityTypeId = 1152`.
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entityTypeId": 1152,
+        "fields": {
+            "name": "New Default Pipeline",
+            "sort": 50,
+            "isDefault": "Y"
+        }
+    });
+    let result: Value = client.call_json("crm.category.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

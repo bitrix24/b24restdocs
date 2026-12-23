@@ -381,6 +381,33 @@ The example retrieves draft stock adjustment documents whose name contains "Surp
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "docType",
+            "docNumber",
+            "title",
+            "status",
+            "dateDocument",
+            "total"
+        ],
+        "filter": {
+            "docType": "S",
+            "status": "N",
+            "%title": "Surplus stock adjustment"
+        },
+        "order": {"id": "desc"},
+        "start": 0
+    });
+    let page = client.call("catalog.document.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -299,6 +299,14 @@ An array of strings — site IDs, for example `["s1"]`. The current site of a gr
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 77, "NAME": "New project title"});
+    let result: Value = client.call_json("sonet_group.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

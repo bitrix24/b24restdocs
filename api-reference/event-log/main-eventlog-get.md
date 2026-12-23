@@ -288,6 +288,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.TimestampX)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 1250});
+    let result: Value = client.call_json("main.eventlog.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

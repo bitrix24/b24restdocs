@@ -443,6 +443,23 @@ The method has no standard REST pagination: it ignores the `start` parameter, an
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "params": {
+            "select": ["ID", "TITLE", "SITE_ID", "DATE_MODIFY"],
+            "filter": {"SITE_ID": 205, "=DELETED": "N"},
+            "order": {"ID": "DESC"},
+            "get_urls": true,
+            "get_preview": true,
+            "check_area": true
+        }
+    });
+    let result: Value = client.call_json("landing.landing.getList", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

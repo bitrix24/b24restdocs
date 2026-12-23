@@ -479,6 +479,21 @@ To retrieve the bindings of one payment, filter by `paymentId`; to retrieve the 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": ["id", "shipmentId", "paymentId", "xmlId", "dateInsert"],
+        "filter": {"paymentId": 1025},
+        "order": {"shipmentId": "desc"},
+        "start": 0
+    });
+    let page = client.call("sale.paymentitemshipment.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

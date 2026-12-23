@@ -313,6 +313,14 @@ The examples retrieve the templates for company requisites. For a contact, repla
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"order": {"sort": "asc"}});
+    let result: Value = client.call_json("crm.company.requisite.preset.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

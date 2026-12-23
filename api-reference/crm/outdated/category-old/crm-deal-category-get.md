@@ -169,4 +169,12 @@ This method returns the deal direction by its identifier.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "1"});
+    let result: Value = client.call_json("crm.dealcategory.get", &params).await?;
+    ```
+
 {% endlist %}

@@ -450,6 +450,23 @@ Fields of the `crmShowCreatedEntity` command:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CRM_REQUISITE_AUTOCOMPLETE",
+        "HANDLER": "https://app.example/widgets/crm-requisite-autocomplete-handler.php",
+        "TITLE": "Requisite search",
+        "LANG_ALL": {
+            "de": {"TITLE": "Requisite search"},
+            "en": {"TITLE": "Requisite search"}
+        },
+        "OPTIONS": {"countries": "1,14"}
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

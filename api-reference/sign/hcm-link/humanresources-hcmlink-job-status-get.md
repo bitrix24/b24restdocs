@@ -212,6 +212,14 @@ The ID is passed in the `jobId` field of the `OnHumanResourcesHcmLinkEmployeeLis
     fmt.Println(result.Alive)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"id": 101});
+    let result: Value = client.call_json("humanresources.hcmlink.job.status.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

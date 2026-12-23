@@ -226,6 +226,14 @@ Example of deleting a document template where:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 41});
+    let result: Value = client.call_json("crm.documentgenerator.template.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

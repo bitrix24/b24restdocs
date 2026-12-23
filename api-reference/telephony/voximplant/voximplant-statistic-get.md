@@ -486,6 +486,21 @@ If the call is linked to several matching objects, the record may be returned se
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "FILTER": {
+            "ID": [1, 7],
+            ">=CALL_START_DATE": "2025-01-01T00:00:00+01:00"
+        },
+        "SORT": "ID",
+        "ORDER": "ASC"
+    });
+    let result: Value = client.call_json("voximplant.statistic.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

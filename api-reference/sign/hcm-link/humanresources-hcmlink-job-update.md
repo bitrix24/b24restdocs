@@ -287,6 +287,22 @@ Pass the response to such a job using the [humanresources.hcmlink.field.value.se
     fmt.Println(updated)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "id": 101,
+        "fields": {
+            "status": "DONE",
+            "total": 10,
+            "sent": 10,
+            "data": {"batch": "2026-08-06"}
+        }
+    });
+    let result: Value = client.call_json("humanresources.hcmlink.job.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

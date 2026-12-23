@@ -235,6 +235,13 @@ The new API call differs by adding the `/api/` parameter to the request:
     fmt.Println(result.Enabled, result.Mode)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("catalog.document.mode.statusdetails", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

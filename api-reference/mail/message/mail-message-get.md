@@ -387,6 +387,31 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.MailboxID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 15,
+        "select": [
+            "id",
+            "mailboxId",
+            "mailboxEmail",
+            "subject",
+            "from",
+            "to",
+            "cc",
+            "date",
+            "isSeen",
+            "hasAttachments",
+            "url",
+            "bindings",
+            "body"
+        ]
+    });
+    let result: Value = client.call_json("mail.message.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -308,6 +308,17 @@ The retrieval returns data no older than 7 days ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "SKIP_OPENLINES": "Y",
+        "LAST_UPDATE": "2026-02-25T18:30:00+01:00"
+    });
+    let result: Value = client.call_json("im.recent.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

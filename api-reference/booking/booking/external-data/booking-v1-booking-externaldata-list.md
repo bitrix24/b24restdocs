@@ -242,6 +242,16 @@ Can be obtained using the methods [booking.v1.booking.add](../booking-v1-booking
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"bookingId": 123});
+    let page = client.call("booking.v1.booking.externalData.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

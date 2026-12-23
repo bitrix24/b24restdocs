@@ -517,6 +517,54 @@ Column names and external codes must not repeat within one request: on a repeate
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "sourceId": 3,
+            "name": "sales_orders",
+            "verboseName": "Orders",
+            "externalName": "Sales orders",
+            "externalCode": "sales_orders",
+            "description": "Table description",
+            "fields": [
+                {"type": "int", "name": "ID", "externalCode": "ID"},
+                {
+                    "type": "string",
+                    "name": "NAME",
+                    "externalCode": "NAME"
+                },
+                {
+                    "type": "string",
+                    "name": "SURNAME",
+                    "externalCode": "SURNAME"
+                },
+                {
+                    "type": "double",
+                    "name": "SCORE",
+                    "externalCode": "SCORE"
+                },
+                {
+                    "type": "date",
+                    "name": "DATA",
+                    "externalCode": "DATA"
+                },
+                {
+                    "type": "datetime",
+                    "name": "TIME",
+                    "externalCode": "TIME"
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("biconnector.table.add", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    ```
+
 {% endlist %}
 
 ## Response Handling

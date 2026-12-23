@@ -334,6 +334,16 @@ The examples add the "Subscription" deal type with the ID `SUBSCRIPTION`. For a 
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {"id": "SUBSCRIPTION", "name": "Subscription", "sort": 60}
+    });
+    let result: Value = client.call_json("crm.dictionary.dealtype.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

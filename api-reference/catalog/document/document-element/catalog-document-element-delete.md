@@ -221,6 +221,14 @@ The identifier can be retrieved using the [catalog.document.element.list](./cata
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 101});
+    let result: Value = client.call_json("catalog.document.element.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

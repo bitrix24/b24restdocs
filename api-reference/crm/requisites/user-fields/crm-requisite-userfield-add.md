@@ -420,6 +420,28 @@ Settings for other types are described in the [crm.userfield.settings.fields](..
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "USER_TYPE_ID": "string",
+            "ENTITY_ID": "CRM_REQUISITE",
+            "SORT": 100,
+            "MULTIPLE": "N",
+            "MANDATORY": "N",
+            "SHOW_FILTER": "Y",
+            "SHOW_IN_LIST": "Y",
+            "EDIT_FORM_LABEL": "Contract number",
+            "LIST_COLUMN_LABEL": "Contract number",
+            "LIST_FILTER_LABEL": "Contract number",
+            "FIELD_NAME": "CONTRACT_NUMBER"
+        }
+    });
+    let result: Value = client.call_json("crm.requisite.userfield.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

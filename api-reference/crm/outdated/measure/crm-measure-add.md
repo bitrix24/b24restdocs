@@ -215,6 +215,23 @@ To find out the required format of the fields, execute the method [crm.measure.f
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "CODE": "212",
+            "MEASURE_TITLE": "Watt",
+            "SYMBOL_RUS": "W",
+            "SYMBOL_INTL": "W",
+            "SYMBOL_LETTER_INTL": "WTT",
+            "IS_DEFAULT": "N"
+        }
+    });
+    let result: Value = client.call_json("crm.measure.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

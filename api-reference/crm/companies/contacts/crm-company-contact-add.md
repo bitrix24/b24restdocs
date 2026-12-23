@@ -298,6 +298,17 @@ If `SORT` is not passed, the method substitutes `i + 10`, where `i` is the maxim
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 32,
+        "fields": {"CONTACT_ID": 54, "IS_PRIMARY": "Y", "SORT": 1000}
+    });
+    let result: Value = client.call_json("crm.company.contact.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

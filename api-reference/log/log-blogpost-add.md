@@ -457,6 +457,24 @@ Possible values:
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "POST_TITLE": "New Regulation",
+        "POST_MESSAGE": "From November 1, the approval process is updated.",
+        "DEST": ["UA"],
+        "TAGS": "regulation,approval,update",
+        "IMPORTANT": "Y",
+        "FILES": [
+            ["first-image.jpg", std::env::var("B24_FILE_BASE64")?],
+            ["second-image.jpg", std::env::var("B24_FILE_BASE64")?]
+        ]
+    });
+    let result: Value = client.call_json("log.blogpost.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

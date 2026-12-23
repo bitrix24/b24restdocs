@@ -205,6 +205,13 @@ No parameters.
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.currencies().base_get().await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

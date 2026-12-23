@@ -233,6 +233,14 @@ In the new messenger interface, only the `online` status is displayed. The statu
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"STATUS": "dnd"});
+    let result: Value = client.call_json("im.user.status.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

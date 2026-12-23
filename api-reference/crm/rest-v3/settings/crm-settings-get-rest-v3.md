@@ -287,6 +287,14 @@ The examples retrieve the `crm.deal.default_list_view` setting — the default v
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": "crm.deal.default_list_view"});
+    let result: Value = client.call_json("crm.settings.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

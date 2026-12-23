@@ -381,6 +381,26 @@ Default is `Y` ||
     fmt.Println(item.Active, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Children's Toys",
+            "iblockId": 14,
+            "iblockSectionId": 13,
+            "sort": "100",
+            "active": "Y",
+            "code": "toys",
+            "xmlId": "myXmlId",
+            "description": "Products for children - toys",
+            "descriptionType": "text"
+        }
+    });
+    let result: Value = client.call_json("catalog.section.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

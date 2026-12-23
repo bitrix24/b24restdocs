@@ -475,6 +475,32 @@ Update contact with `id = 43`
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 43,
+        "FIELDS": {
+            "NAME": "John",
+            "BIRTHDATE": "11.11.1999",
+            "TYPE_ID": "RECOMMENDATION",
+            "SOURCE_ID": "WEB",
+            "POST": "Network Administrator",
+            "COMMENTS": "New comment",
+            "OPENED": "N",
+            "EXPORT": "Y",
+            "ASSIGNED_BY_ID": 1,
+            "COMPANY_ID": 13,
+            "COMPANY_IDS": [13, 15],
+            "UF_CRM_1720697698689": "Example of a new value for a custom field of type \"String\"",
+            "PARENT_ID_1224": 14
+        },
+        "PARAMS": {"REGISTER_SONET_EVENT": "N", "REGISTER_HISTORY_EVENT": "N"}
+    });
+    let result: Value = client.call_json("crm.contact.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Working with Multiple Fields

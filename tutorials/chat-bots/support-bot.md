@@ -154,6 +154,13 @@ Pass the connector code into the `CODE` parameter of the [imopenlines.network.jo
         return;
     }
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imopenlines.network.join", &json!({"CODE": std::env::var("CONNECTOR_CODE")?})).await?;
+    ```
+
 {% endlist %}
 
 Successful response:
@@ -234,6 +241,13 @@ Pass the same connector code, the User ID, and the text to the [imopenlines.netw
         echo $e->getMessage();
     }
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imopenlines.network.message.add", &json!({"CODE": std::env::var("CONNECTOR_CODE")?, "MESSAGE": "Hello!", "USER_ID": std::env::var("USER_ID")?.parse::<u64>()?})).await?;
+    ```
+
 {% endlist %}
 
 Successful response:

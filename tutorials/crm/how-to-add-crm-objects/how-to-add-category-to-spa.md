@@ -972,6 +972,60 @@ The script creates a funnel in a smart process, renames the first pre-installed 
             . ' | Failure: ' . ($columns['Failure'][$i] ?? '') . "\n";
     }
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    ```rust
+    let types: Value = client
+        .call_json(
+            "crm.type.list",
+            &json!({"filter": {"title": "Equipment purchase"}}),
+        )
+        .await?;
+    let kind = types["types"][0]["entityTypeId"]
+        .as_u64()
+        .ok_or("SPA not found")?;
+    let created: Value = client
+        .call_json(
+            "crm.category.add",
+            &json!({"entityTypeId": kind, "fields": {"name": "Demo", "sort": 100}}),
+        )
+        .await?;
+    let category = created["category"]["id"]
+        .as_u64()
+        .ok_or("Missing category")?;
+    let directory = format!("DYNAMIC_{kind}_STAGE_{category}");
+    let stages: Value = client
+        .call_json(
+            "crm.status.list",
+            &json!({"filter": {"ENTITY_ID": directory}, "order": {"SORT": "ASC"}}),
+        )
+        .await?;
+    let first = stages[0].get("ID").ok_or("Missing stage")?;
+    let _: Value = client
+        .call_json(
+            "crm.status.update",
+            &json!({"id": first, "fields": {"NAME": "Start"}}),
+        )
+        .await?;
+    let stage: Value = client
+        .call_json(
+            "crm.status.add",
+            &json!({
+                "fields": {
+                    "ENTITY_ID": directory,
+                    "STATUS_ID": format!("DT{kind}_{category}:MY_STAGE"),
+                    "NAME": "Rejected",
+                    "SORT": 60,
+                    "SEMANTICS": "F"
+                }
+            }),
+        )
+        .await?;
+    println!("{stage}");
+    ```
+
 {% endlist %}
 
 ## Continue Learning

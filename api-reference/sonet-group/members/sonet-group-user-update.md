@@ -268,6 +268,14 @@ If a user has been invited to the group but has not yet accepted the invitation,
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 69, "USER_ID": [1271, 1272], "ROLE": "E"});
+    let result: Value = client.call_json("sonet_group.user.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

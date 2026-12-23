@@ -230,6 +230,14 @@ You can retrieve the identifier with the [log.blogpost.get](./log-blogpost-get.m
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"POST_ID": 211});
+    let result: Value = client.call_json("log.blogpost.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

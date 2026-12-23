@@ -521,6 +521,41 @@ For acceptable formatting, refer to the article [Formatting](../../chats/message
     fmt.Println(item.Success)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CONNECTOR": "myconnector",
+        "LINE": 107,
+        "MESSAGES": [
+            {
+                "user": {
+                    "id": "ext-user-42",
+                    "last_name": "Ivanov",
+                    "name": "Ivan",
+                    "picture": {"url": "https://example.com/u42.png"},
+                    "url": "https://example.com/users/42",
+                    "gender": "male",
+                    "email": "ivan@example.com",
+                    "phone": "+19990000000"
+                },
+                "message": {
+                    "id": "ext-msg-1001",
+                    "date": 1773266050,
+                    "text": "Good afternoon, we clarified the details"
+                },
+                "chat": {
+                    "id": "channel-123",
+                    "name": "Support Channel",
+                    "url": "https://example.com/chats/123"
+                }
+            }
+        ]
+    });
+    let result: Value = client.call_json("imconnector.update.messages", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

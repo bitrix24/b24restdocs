@@ -313,6 +313,21 @@ Ranges work only if price ranges are enabled in Bitrix24. The ranges of all prod
     fmt.Println(item.CatalogGroupID, item.Currency)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "catalogGroupId": 1,
+            "currency": "EUR",
+            "price": 2000,
+            "productId": 1
+        }
+    });
+    let result: Value = client.call_json("catalog.price.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

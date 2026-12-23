@@ -235,6 +235,14 @@ The method `userfieldconfig.getTypes` returns a set of available user field type
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"moduleId": "crm"});
+    let result: Value = client.call_json("userfieldconfig.getTypes", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

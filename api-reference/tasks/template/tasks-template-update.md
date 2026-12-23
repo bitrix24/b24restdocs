@@ -318,6 +318,23 @@ If you pass `REPLICATE: "Y"` without a schedule in `REPLICATE_PARAMS`, the metho
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "templateId": 139,
+        "fields": {
+            "TITLE": "Preparation of weekly project status and approval",
+            "DESCRIPTION": "Updated task template for preparing weekly project status and final approval before sending",
+            "PRIORITY": 1,
+            "TASK_CONTROL": "Y",
+            "UF_CRM_TASK": ["L_1179", "D_1833"]
+        }
+    });
+    let result: Value = client.call_json("tasks.template.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -268,6 +268,14 @@ The method does not return `total` and `next`. The method checks permissions for
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"LIST_ID": 13, "FILTER": {"STATUS": "IN_WORK"}});
+    let result: Value = client.call_json("crm.calllist.items.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

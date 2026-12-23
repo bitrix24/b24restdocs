@@ -256,6 +256,14 @@ The examples delete resource type `59`.
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 59});
+    let result: Value = client.call_json("booking.resourcetype.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

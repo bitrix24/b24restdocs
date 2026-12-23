@@ -173,6 +173,14 @@ The method `crm.vat.get` returns the parameters of the VAT rate by its ID.
     fmt.Println(item.ID, item.Active)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7});
+    let result: Value = client.call_json("crm.vat.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

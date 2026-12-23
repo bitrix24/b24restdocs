@@ -280,6 +280,14 @@ You can retrieve the identifier using the [catalog.catalog.list](../../catalog/c
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"filter": {"iblockId": 27}});
+    let result: Value = client.call_json("catalog.product.offer.getFieldsByFilter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

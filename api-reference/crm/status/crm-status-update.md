@@ -282,6 +282,14 @@ The method does not check the stage order when `SORT` is changed. If you place a
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 123, "fields": {"NAME": "New name", "COLOR": "#00A9F4"}});
+    let result: Value = client.call_json("crm.status.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -222,6 +222,14 @@ You can get the identifier using the [catalog.catalog.list](./catalog-catalog-li
     fmt.Println("variation catalog:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 27});
+    let result: Value = client.call_json("catalog.catalog.isOffers", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

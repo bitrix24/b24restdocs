@@ -266,6 +266,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"templateIds": [119, 121]});
+    let result: Value = client.call_json("tasks.template.relation.child.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

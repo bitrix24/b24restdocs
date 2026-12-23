@@ -273,6 +273,14 @@ It can be retrieved with the [crm.item.productrow.list](./crm-item-productrow-li
     fmt.Println(item.ID, item.OwnerID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 17622});
+    let result: Value = client.call_json("crm.item.productrow.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response on Success

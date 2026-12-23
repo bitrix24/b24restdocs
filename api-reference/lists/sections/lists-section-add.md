@@ -378,6 +378,26 @@ User properties ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "IBLOCK_TYPE_ID": "lists",
+        "IBLOCK_ID": 95,
+        "IBLOCK_SECTION_ID": 0,
+        "SECTION_CODE": "marketing_documents",
+        "FIELDS": {
+            "NAME": "Marketing Department Documents",
+            "EXTERNAL_ID": "ext_marketing_docs_001",
+            "XML_ID": "xml_marketing_docs_001",
+            "SORT": 500,
+            "ACTIVE": "Y"
+        }
+    });
+    let result: Value = client.call_json("lists.section.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

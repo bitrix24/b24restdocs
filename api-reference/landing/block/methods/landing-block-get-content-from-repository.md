@@ -247,6 +247,14 @@ The method only works with supported code formats. If a code in the format `<nam
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"code": "01.big_with_text"});
+    let result: Value = client.call_json("landing.block.getContentFromRepository", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

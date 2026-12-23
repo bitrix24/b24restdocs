@@ -140,4 +140,11 @@ No parameters required.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("crm.product.property.fields", &()).await?;
+    ```
+
 {% endlist %}

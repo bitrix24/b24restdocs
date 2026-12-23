@@ -221,6 +221,14 @@ The `voteHead` field in `sessionStat` is returned as `null` if the plan or user 
     fmt.Println(string(res.Result))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"sessionId": [1024, 1025, 999999]});
+    let result: Value = client.call_json("imopenlines.v2.Session.Stat.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

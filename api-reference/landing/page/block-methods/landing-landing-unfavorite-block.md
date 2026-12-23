@@ -241,6 +241,14 @@ If you pass the identifier of a regular block on the page or a non-existent iden
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"blockId": 28619});
+    let result: Value = client.call_json("landing.landing.unFavoriteBlock", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

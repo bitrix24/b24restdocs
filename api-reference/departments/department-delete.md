@@ -230,6 +230,14 @@ The identifier can be retrieved using [department.get](./department-get.md) ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 18});
+    let result: Value = client.call_json("department.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

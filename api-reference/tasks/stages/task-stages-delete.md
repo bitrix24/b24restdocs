@@ -242,6 +242,14 @@ The system type of a stage is returned by the [task.stages.get](./task-stages-ge
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 5});
+    let result: Value = client.call_json("task.stages.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

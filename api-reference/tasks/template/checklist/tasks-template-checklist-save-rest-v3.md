@@ -367,6 +367,26 @@ In the example, item `159` is saved with new text, two new subitems are added to
     fmt.Println(item.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "templateId": 129,
+        "items": [
+            {"id": 159, "title": "Stage 2"},
+            {"title": "Step 1", "parentId": 159},
+            {
+                "title": "Step 2",
+                "parentId": 159,
+                "isImportant": true,
+                "accomplices": [{"id": 1269}]
+            }
+        ]
+    });
+    let result: Value = client.call_json("tasks.template.checklist.save", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

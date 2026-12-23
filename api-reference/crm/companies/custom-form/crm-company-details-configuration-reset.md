@@ -231,6 +231,14 @@ If not specified, the `id` of the current user is used.
         fmt.Println("done:", ok)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "P", "userId": 1});
+        let result: Value = client.call_json("crm.company.details.configuration.reset", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Reset General Card Settings
@@ -431,6 +439,14 @@ If not specified, the `id` of the current user is used.
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println("done:", ok)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "C"});
+        let result: Value = client.call_json("crm.company.details.configuration.reset", &params).await?;
         ```
 
     {% endlist %}

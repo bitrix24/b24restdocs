@@ -246,6 +246,14 @@ The file is saved in the *Saved Files* folder. If the folder does not exist, the
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"FILE_ID": 5155});
+    let result: Value = client.call_json("im.disk.file.save", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

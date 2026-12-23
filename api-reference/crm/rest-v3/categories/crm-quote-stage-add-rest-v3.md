@@ -331,6 +331,14 @@ The examples add the in-progress stage "Terms review". It is placed last before 
     fmt.Println(stage.StageID, stage.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"fields": {"name": "Terms review", "color": "#AABBCC"}});
+    let result: Value = client.call_json("crm.quote.stage.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

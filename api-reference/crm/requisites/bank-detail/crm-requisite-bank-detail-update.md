@@ -342,6 +342,22 @@ Currently, the field does not actually affect anything ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 357,
+        "fields": {
+            "NAME": "Ltd. Superbank (do not use)",
+            "COMMENTS": "Outdated",
+            "SORT": 10000,
+            "ACTIVE": "N"
+        }
+    });
+    let result: Value = client.call_json("crm.requisite.bankdetail.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

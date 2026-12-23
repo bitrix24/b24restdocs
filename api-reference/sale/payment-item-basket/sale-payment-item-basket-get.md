@@ -249,6 +249,14 @@ The method `sale.paymentitembasket.get` retrieves the values of all fields for t
     fmt.Println(item.BasketID, item.DateInsert)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1186});
+    let result: Value = client.call_json("sale.paymentitembasket.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

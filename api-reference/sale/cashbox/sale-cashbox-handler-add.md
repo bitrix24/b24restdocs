@@ -640,6 +640,52 @@ Default value: `N`
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CODE": "restcashbox01",
+        "NAME": "REST-Cashbox 01",
+        "SORT": 100,
+        "SUPPORTS_FFD105": "Y",
+        "SETTINGS": {
+            "PRINT_URL": "http://example.com/rest_print.php",
+            "CHECK_URL": "http://example.com/rest_check.php",
+            "HTTP_VERSION": "1.1",
+            "CONFIG": {
+                "AUTH": {
+                    "LABEL": "Authorization",
+                    "ITEMS": {
+                        "KEYWORD": {"TYPE": "STRING", "LABEL": "Password"},
+                        "PREFERENCE": {
+                            "TYPE": "ENUM",
+                            "LABEL": "Multiple Choice",
+                            "REQUIRED": "Y",
+                            "OPTIONS": {
+                                "FIRST": "First",
+                                "SECOND": "Second",
+                                "THIRD": "Third"
+                            }
+                        }
+                    }
+                },
+                "INTERACTION": {
+                    "LABEL": "Interaction Settings with Cashbox",
+                    "ITEMS": {
+                        "MODE": {
+                            "TYPE": "ENUM",
+                            "LABEL": "Cashbox Operating Mode",
+                            "OPTIONS": {"ACTIVE": "live", "TEST": "test"}
+                        }
+                    }
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.cashbox.handler.add", &params).await?;
+    ```
+
 {% endlist %}
 
 {% note tip "Typical use-cases and scenarios" %}

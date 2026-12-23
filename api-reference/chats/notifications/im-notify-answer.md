@@ -245,6 +245,14 @@ If the author of the notification is a user, the method adds a mention of the au
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"NOTIFY_ID": 270, "ANSWER_TEXT": "I will participate"});
+    let result: Value = client.call_json("im.notify.answer", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

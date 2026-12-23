@@ -315,6 +315,21 @@ The step is performed once per template: a repeated call creates another templat
     $templateId = (int)$templateResponse->getResponseData()->getResult()['template']['id'];
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Conference Program",
+            "file": ["program.docx", std::env::var("B24_FILE_BASE64")?],
+            "numeratorId": 1,
+            "region": "uk"
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.template.add", &params).await?;
+    ```
+
 {% endlist %}
 
 Save `template.id` from the response — this is the `templateId` for steps 2 and 3. The response example is abbreviated; a complete description of the fields is available on the page of the [documentgenerator.template.add](../templates/document-generator-template-add.md) method.
@@ -420,6 +435,14 @@ Use the [documentgenerator.template.getfields](../templates/document-generator-t
     // the keys of templateFields are the template placeholder codes
     $templateFields = $fieldsResponse->getResponseData()->getResult()['templateFields'];
     print_r(array_keys($templateFields));
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 203});
+    let result: Value = client.call_json("documentgenerator.template.getfields", &params).await?;
     ```
 
 {% endlist %}
@@ -782,6 +805,96 @@ For example, for the second event `N` = `2`: the `Event2Speakers` list and the `
     } catch (Throwable $e) {
         echo $e->getMessage();
     }
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "templateId": 203,
+        "value": "EVENTS_2026",
+        "values": {
+            "Title": "Digital Office Conference Program",
+            "Description": "<b>Talks and speakers schedule</b>",
+            "Events": [
+                {
+                    "Title": "Sales automation",
+                    "Description": "How to set up automation rules and triggers in the pipeline",
+                    "SpeakerName": "{Event1SpeakersSpeakerName}",
+                    "SpeakerCompany": "{Event1SpeakersSpeakerCompany}",
+                    "SpeakerPosition": "{Event1SpeakersSpeakerPosition}"
+                },
+                {
+                    "Title": "Working with documents",
+                    "Description": "How to create contracts and invoices from templates",
+                    "SpeakerName": "{Event2SpeakersSpeakerName}",
+                    "SpeakerCompany": "{Event2SpeakersSpeakerCompany}",
+                    "SpeakerPosition": "{Event2SpeakersSpeakerPosition}"
+                }
+            ],
+            "EventsEventTitle": "Events.Event.Title",
+            "EventsEventDescription": "Events.Event.Description",
+            "EventsEventSpeakerName": "Events.Event.SpeakerName",
+            "EventsEventSpeakerCompany": "Events.Event.SpeakerCompany",
+            "EventsEventSpeakerPosition": "Events.Event.SpeakerPosition",
+            "Event1Speakers": [
+                {
+                    "Name": "John Smith",
+                    "Company": "Alpha Soft Ltd.",
+                    "Position": "Lead Developer"
+                },
+                {
+                    "Name": "Emily Johnson",
+                    "Company": "Alpha Soft Ltd.",
+                    "Position": "Product Manager"
+                }
+            ],
+            "Event1SpeakersSpeakerName": "Event1Speakers.Speaker.Name",
+            "Event1SpeakersSpeakerCompany": "Event1Speakers.Speaker.Company",
+            "Event1SpeakersSpeakerPosition": "Event1Speakers.Speaker.Position",
+            "Event2Speakers": [
+                {
+                    "Name": "David Brown",
+                    "Company": "Vector Inc.",
+                    "Position": "Head of Department"
+                }
+            ],
+            "Event2SpeakersSpeakerName": "Event2Speakers.Speaker.Name",
+            "Event2SpeakersSpeakerCompany": "Event2Speakers.Speaker.Company",
+            "Event2SpeakersSpeakerPosition": "Event2Speakers.Speaker.Position"
+        },
+        "fields": {
+            "Events": {
+                "PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\ArrayDataProvider",
+                "OPTIONS": {
+                    "ITEM_NAME": "Event",
+                    "ITEM_PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\HashDataProvider"
+                }
+            },
+            "Event1Speakers": {
+                "PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\ArrayDataProvider",
+                "OPTIONS": {
+                    "ITEM_NAME": "Speaker",
+                    "ITEM_PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\HashDataProvider"
+                }
+            },
+            "Event2Speakers": {
+                "PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\ArrayDataProvider",
+                "OPTIONS": {
+                    "ITEM_NAME": "Speaker",
+                    "ITEM_PROVIDER": "Bitrix\\DocumentGenerator\\DataProvider\\HashDataProvider"
+                }
+            },
+            "Event1SpeakersSpeakerName": {"TITLE": "Speaker name"},
+            "Event1SpeakersSpeakerCompany": {"TITLE": "Speaker company"},
+            "Event1SpeakersSpeakerPosition": {"TITLE": "Speaker position"},
+            "Event2SpeakersSpeakerName": {"TITLE": "Speaker name"},
+            "Event2SpeakersSpeakerCompany": {"TITLE": "Speaker company"},
+            "Event2SpeakersSpeakerPosition": {"TITLE": "Speaker position"}
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.document.add", &params).await?;
     ```
 
 {% endlist %}

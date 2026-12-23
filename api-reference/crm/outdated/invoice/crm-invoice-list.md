@@ -192,6 +192,28 @@ This example outputs data to the console. If you need to display data differentl
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"DATE_INSERT": "ASC"},
+        "filter": {">PRICE": 100},
+        "select": [
+            "ID",
+            "ACCOUNT_NUMBER",
+            "ORDER_TOPIC",
+            "DATE_INSERT",
+            "STATUS_ID",
+            "PRICE",
+            "CURRENCY_ID"
+        ]
+    });
+    let page = client.call("crm.invoice.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Fields Returned by the Method

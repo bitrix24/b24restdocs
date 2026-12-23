@@ -415,6 +415,27 @@ The [biconnector.source.get](./biconnector-source-get.md) and [biconnector.sourc
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "id": 4,
+        "fields": {
+            "title": "New source name",
+            "description": "Updated source description",
+            "settings": {
+                "login": "new_admin",
+                "password": std::env::var("B24_PASSWORD")?
+            }
+        }
+    });
+    let result: Value = client.call_json("biconnector.source.update", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    ```
+
 {% endlist %}
 
 ## Response Handling

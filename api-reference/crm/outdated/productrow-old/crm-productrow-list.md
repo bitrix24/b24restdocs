@@ -234,4 +234,14 @@ See the description of [list methods](../../../../settings/how-to-call-rest-api/
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"filter": {"OWNER_TYPE": "D", "OWNER_ID": "1"}});
+    let page = client.call("crm.productrow.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}

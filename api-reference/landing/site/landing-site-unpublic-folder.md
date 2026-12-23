@@ -255,6 +255,14 @@ The method also unpublishes parent folders. Published folders at the same level 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"folderId": 737});
+    let result: Value = client.call_json("landing.site.unPublicFolder", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -240,6 +240,14 @@ The examples return resource `15` to the weekly template on December 31, 2026, a
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"resourceId": 15, "dates": ["2026-12-31", "2027-01-01"]});
+    let result: Value = client.call_json("booking.v1.resource.dateslots.unset", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

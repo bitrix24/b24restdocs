@@ -271,6 +271,51 @@ Register a handler using [sale.cashbox.handler.add](../../api-reference/sale/cas
    print_r($result->getId());
    echo '</PRE>';
    ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("sale.cashbox.handler.add", &json!({
+        "CODE": "my_rest_cashbox",
+        "NAME": "My REST cash register",
+        "SORT": 100,
+        "SETTINGS": {
+            "PRINT_URL": "https://cashbox.example/rest_print.php",
+            "CHECK_URL": "https://cashbox.example/rest_check.php",
+            "CONFIG": {
+                "AUTH": {
+                    "LABEL": "Authorization",
+                    "ITEMS": {
+                        "LOGIN": {"TYPE": "STRING", "REQUIRED": "Y", "LABEL": "Login"},
+                        "PASSWORD": {"TYPE": "STRING", "REQUIRED": "Y", "LABEL": "Password"}
+                    }
+                },
+                "COMPANY": {
+                    "LABEL": "Organization data",
+                    "ITEMS": {
+                        "INN": {
+                            "TYPE": "STRING",
+                            "REQUIRED": "Y",
+                            "LABEL": "Tax ID of the organization"
+                        }
+                    }
+                },
+                "INTERACTION": {
+                    "LABEL": "Cash register interaction settings",
+                    "ITEMS": {
+                        "MODE": {
+                            "TYPE": "ENUM",
+                            "REQUIRED": "N",
+                            "LABEL": "Cash register operating mode",
+                            "OPTIONS": {"ACTIVE": "production", "TEST": "test"}
+                        }
+                    }
+                }
+            }
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 If the handler is added successfully, the method returns its identifier. Store the `result` value: you will need it to find the handler in the list.
@@ -409,6 +454,27 @@ Add a cashbox using [sale.cashbox.add](../../api-reference/sale/cashbox/sale-cas
    print_r($result->getId());
    echo '</PRE>';
    ```
+- Rust
+
+    ```rust
+    // Verify the cash register handler URLs before supplying credentials.
+    // OAuth · REST v1
+    let result: Value = client.call_json("sale.cashbox.add", &json!({
+        "REST_CODE": "my_rest_cashbox",
+        "NAME": "REST cash register",
+        "NUMBER_KKM": "1",
+        "OFD": "bx_firstofd",
+        "EMAIL": std::env::var("CASHBOX_EMAIL")?,
+        "USE_OFFLINE": "Y",
+        "ACTIVE": "Y",
+        "SETTINGS": {
+            "AUTH": {"LOGIN": std::env::var("CASHBOX_LOGIN")?, "PASSWORD": std::env::var("CASHBOX_PASSWORD")?},
+            "COMPANY": {"INN": std::env::var("COMPANY_INN")?},
+            "INTERACTION": {"MODE": "ACTIVE"}
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 If the cashbox is added successfully, the method returns its identifier. Store the `result` value: you will need it to verify the cashbox in the list.
@@ -705,6 +771,23 @@ Prepare the fields for `sale.cashbox.check.apply`.
    print_r($result->isSuccess());
    echo '</PRE>';
    ```
+- Rust
+
+    ```rust
+    // Use the receipt data returned by the cash register.
+    // OAuth · REST v1
+    let result: Value = client.call_json("sale.cashbox.check.apply", &json!({
+        "UUID": std::env::var("RECEIPT_UUID")?,
+        "PRINT_END_TIME": std::env::var("RECEIPT_PRINT_END_TIME")?,
+        "REG_NUMBER_KKT": std::env::var("RECEIPT_REG_NUMBER_KKT")?,
+        "FISCAL_DOC_ATTR": std::env::var("RECEIPT_FISCAL_DOC_ATTR")?,
+        "FISCAL_DOC_NUMBER": std::env::var("RECEIPT_FISCAL_DOC_NUMBER")?,
+        "FISCAL_RECEIPT_NUMBER": std::env::var("RECEIPT_FISCAL_RECEIPT_NUMBER")?,
+        "FN_NUMBER": std::env::var("RECEIPT_FN_NUMBER")?,
+        "SHIFT_NUMBER": std::env::var("RECEIPT_SHIFT_NUMBER")?
+    })).await?;
+    ```
+
 {% endlist %}
 
 If the receipt is successfully saved, the method returns `true`.
@@ -775,6 +858,17 @@ Through REST, check the handler and the cash register using the [sale.cashbox.ha
     print_r($handlerResponse->getResponseData()->getResult());
     print_r($cashboxResponse->getResponseData()->getResult());
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("sale.cashbox.handler.list", &json!({})).await?;
+    let result2: Value = client.call_json("sale.cashbox.list", &json!({
+        "SELECT": ["ID", "NAME", "NUMBER_KKM", "ACTIVE", "ENABLED"],
+        "FILTER": {"=NAME": "REST cash register"}
+    })).await?;
+    ```
+
 {% endlist %}
 
 The `sale.cashbox.handler.list` method returns all REST cash register handlers. Find the handler with `CODE: "my_rest_cashbox"` in the response: its `ID` matches the `result` value from step 1, and `SETTINGS` contains the `PRINT_URL` and `CHECK_URL` addresses. A fragment of the response, with the `CONFIG` block shortened:

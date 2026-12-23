@@ -339,6 +339,22 @@ The button name is set by the `TITLE` parameter, and its translations by `LANG_A
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "TASK_ROBOT_DESIGNER_TOOLBAR",
+        "HANDLER": "https://app.example/widgets/task-robot-designer-handler.php",
+        "TITLE": "My task automation",
+        "LANG_ALL": {
+            "en": {"TITLE": "My task automation"},
+            "de": {"TITLE": "Meine Aufgabenautomatisierung"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

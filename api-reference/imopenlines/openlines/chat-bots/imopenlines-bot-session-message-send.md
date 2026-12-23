@@ -254,6 +254,18 @@ If `NAME=DEFAULT` is passed with an empty `MESSAGE`, no new message will be adde
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CHAT_ID": 112,
+        "NAME": "DEFAULT",
+        "MESSAGE": "Hello! How can I assist you?"
+    });
+    let result: Value = client.call_json("imopenlines.bot.session.message.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

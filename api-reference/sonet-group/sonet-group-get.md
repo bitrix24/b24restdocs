@@ -379,6 +379,14 @@ Possible values:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ORDER": {"NAME": "ASC"}, "FILTER": {"%NAME": "Pro"}});
+    let result: Value = client.call_json("sonet_group.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

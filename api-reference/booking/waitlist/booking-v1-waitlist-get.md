@@ -236,6 +236,14 @@ The method `booking.v1.waitlist.get` returns a waitlist record by its identifier
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("booking.v1.waitlist.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

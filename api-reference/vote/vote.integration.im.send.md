@@ -412,6 +412,37 @@ By default, `0` ||
     fmt.Println(item.MessageID, item.VoteID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "chatId": 2988,
+        "IM_MESSAGE_VOTE_DATA": {
+            "QUESTIONS": [
+                {
+                    "QUESTION": "When shall we hold the team meeting?",
+                    "FIELD_TYPE": 0,
+                    "ANSWERS": [
+                        {
+                            "MESSAGE": "Tuesday"
+                        },
+                        {
+                            "MESSAGE": "Wednesday"
+                        },
+                        {
+                            "MESSAGE": "Thursday"
+                        }
+                    ]
+                }
+            ],
+            "ANONYMITY": 1,
+            "OPTIONS": 1
+        }
+    });
+    let result: Value = client.call_json("vote.Integration.Im.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

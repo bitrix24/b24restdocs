@@ -242,6 +242,14 @@ This method adds a task to the Scrum kanban.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"sprintId": 5, "taskId": 751, "stageId": 58});
+    let result: Value = client.call_json("tasks.api.scrum.kanban.addTask", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

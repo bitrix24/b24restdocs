@@ -105,6 +105,12 @@ To retrieve the SPA ID, use the [crm.type.list](../../api-reference/crm/universa
         filter: ['title' => 'Equipment procurement'] // smart process name
     );
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.type.list", &json!({"filter": {"title": "Equipment procurement"}})).await?;
+    ```
+
 {% endlist %}
 
 As a result, you will receive an `id` — this is the sequential number of the SPA in Bitrix24. In the example `id`: `7`.
@@ -267,6 +273,25 @@ To create a custom field, use the [userfieldconfig.add](../../api-reference/crm/
         ]
     );
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("userfieldconfig.add", &json!({
+        "moduleId": "crm",
+        "field": {
+            "entityId": "CRM_7",
+            "fieldName": "UF_CRM_7_NEW_REST_LIST",
+            "userTypeId": "enumeration",
+            "multiple": "Y",
+            "editFormLabel": {"de": "List of characteristics", "en": "List of characteristics"},
+            "enum": [
+                {"value": "Characteristic 1", "def": "N", "sort": 100},
+                {"value": "Characteristic 2", "def": "Y", "sort": 200}
+            ]
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 As a result, you will receive the data for the created field. Retain the `id` — you will need it to modify the field using the [userfieldconfig.update](../../api-reference/crm/universal/userfieldconfig/userfieldconfig-update.md) method or to delete it using the [userfieldconfig.delete](../../api-reference/crm/universal/userfieldconfig/userfieldconfig-delete.md) method.
@@ -389,6 +414,12 @@ Through REST, the set of smart process fields is returned by the [userfieldconfi
         ]
     )->getResponseData()->getResult();
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("userfieldconfig.list", &json!({"moduleId": "crm", "filter": {"entityId": "CRM_7"}})).await?;
+    ```
+
 {% endlist %}
 
 The scenario is complete if the `fields` array contains an object with `fieldName`: `UF_CRM_7_NEW_REST_LIST`, its `userTypeId` equals `enumeration`, and `multiple` equals `Y`.

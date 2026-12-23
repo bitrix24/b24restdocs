@@ -579,6 +579,35 @@ To set the product price, use the [catalog.price.*](../price/index.md) methods.
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "iblockId": 25,
+            "name": "Basic T-shirt",
+            "code": "tshirt-basic",
+            "iblockSectionId": 41,
+            "iblockSection": [41, 39],
+            "vatId": 1,
+            "vatIncluded": "Y",
+            "measure": 9,
+            "weight": 200,
+            "previewText": "Cotton T-shirt",
+            "previewPicture": {
+                "fileData": [
+                    "photo.png",
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+                ]
+            },
+            "property301": "TS-001",
+            "property305": ["Cotton", "Polyester"]
+        }
+    });
+    let result: Value = client.call_json("catalog.product.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

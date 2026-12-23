@@ -321,6 +321,23 @@ Any other value causes the `BX_INVALID_VALUE` error ||
     fmt.Println(item.Def, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1739,
+        "fields": {
+            "propertyId": 431,
+            "value": "Medium",
+            "xmlId": "M",
+            "def": "N",
+            "sort": 110
+        }
+    });
+    let result: Value = client.call_json("catalog.productPropertyEnum.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

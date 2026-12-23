@@ -222,6 +222,14 @@ Only a workplace that is not primary for any SPA can be deleted. SPAs additional
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 5});
+    let result: Value = client.call_json("crm.automatedsolution.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

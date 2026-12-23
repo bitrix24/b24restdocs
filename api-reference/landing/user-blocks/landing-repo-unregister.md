@@ -241,6 +241,14 @@ Example of deleting a block, where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"code": "myblockx"});
+    let result: Value = client.call_json("landing.repo.unregister", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

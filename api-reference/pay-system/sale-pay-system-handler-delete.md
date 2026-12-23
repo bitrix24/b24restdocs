@@ -225,6 +225,14 @@ This method deletes the REST handler for the payment system.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1});
+    let result: Value = client.call_json("sale.paysystem.handler.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

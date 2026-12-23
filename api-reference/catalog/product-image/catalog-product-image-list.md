@@ -318,6 +318,25 @@ If `select` is not passed, all fields are returned ||
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "productId": 1,
+        "select": [
+            "id",
+            "name",
+            "productId",
+            "type",
+            "createTime",
+            "downloadUrl",
+            "detailUrl"
+        ]
+    });
+    let result: Value = client.call_json("catalog.productImage.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

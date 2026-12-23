@@ -226,6 +226,14 @@ All nested sections of the section and the products that are not bound to other 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 31});
+    let result: Value = client.call_json("catalog.section.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

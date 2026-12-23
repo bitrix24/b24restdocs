@@ -246,6 +246,14 @@ The user identifier can be obtained using the [get user list](../user/user-get.m
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 8017, "users": [503, 547]});
+    let result: Value = client.call_json("tasks.task.getaccess", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

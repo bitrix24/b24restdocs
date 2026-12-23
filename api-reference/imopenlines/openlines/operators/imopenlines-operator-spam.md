@@ -229,6 +229,14 @@ The method returns `true` right after the access check. If the chat has no activ
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043});
+    let result: Value = client.call_json("imopenlines.operator.spam", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

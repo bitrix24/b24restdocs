@@ -254,6 +254,14 @@ The site ID can be obtained using the method [landing.site.getList](../../site/l
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"landingUrl": "/catalog/sale/", "siteId": 1817});
+    let result: Value = client.call_json("landing.landing.resolveIdByPublicUrl", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -567,6 +567,43 @@ For a multiple field, multiple `DEF = Y` is allowed. For a non-multiple field, t
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 536,
+        "fields": {
+            "MANDATORY": "N",
+            "SHOW_FILTER": "N",
+            "SETTINGS": {
+                "DEFAULT_VALUE": "Hello, world! Default value (changed)",
+                "ROWS": 10
+            },
+            "SORT": 2000,
+            "EDIT_IN_LIST": "N",
+            "LIST_FILTER_LABEL": "Hello, world! Filter (changed)",
+            "LIST_COLUMN_LABEL": {
+                "en": "Hello, World! Column (changed)",
+                "de": "Hallo, Welt! Spalte (geändert)"
+            },
+            "EDIT_FORM_LABEL": {
+                "en": "Hello, World! Edit (changed)",
+                "de": "Hallo, Welt! Bearbeiten (geändert)"
+            },
+            "ERROR_MESSAGE": {
+                "en": "Hello, World! Error (changed)",
+                "de": "Hallo, Welt! Fehler (geändert)"
+            },
+            "HELP_MESSAGE": {
+                "en": "Hello, World! Help (changed)",
+                "de": "Hallo, Welt! Hilfe (geändert)"
+            }
+        }
+    });
+    let result: Value = client.call_json("crm.contact.userfield.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Example of Modifying a List Type Custom Field
@@ -831,6 +868,37 @@ Modify the list as follows. Replace `536` with the identifier of a list-type cus
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println("done:", ok)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 536,
+        "fields": {
+            "MANDATORY": "N",
+            "SHOW_FILTER": "Y",
+            "LIST": [
+                {"ID": 115, "DEL": "Y"},
+                {"ID": 116, "DEL": "Y"},
+                {
+                    "ID": 117,
+                    "XML_ID": "XML_ID_3",
+                    "VALUE": "List item #3 (changed)",
+                    "SORT": 50
+                },
+                {
+                    "VALUE": "List item #5",
+                    "XML_ID": "XML_ID_5",
+                    "SORT": 500
+                }
+            ],
+            "SETTINGS": {"DISPLAY": "DIALOG", "LIST_HEIGHT": 3},
+            "SORT": 1000
+        }
+    });
+    let result: Value = client.call_json("crm.contact.userfield.update", &params).await?;
     ```
 
 {% endlist %}

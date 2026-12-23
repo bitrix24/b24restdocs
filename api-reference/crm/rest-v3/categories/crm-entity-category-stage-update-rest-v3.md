@@ -344,6 +344,17 @@ The examples change the name and color of the `DT1038_127:UC_WUHOJE` stage of an
     fmt.Println(updated.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": "DT1038_127:UC_WUHOJE",
+        "fields": {"name": "Contract review", "color": "#2FC6F6"}
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.category.stage.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

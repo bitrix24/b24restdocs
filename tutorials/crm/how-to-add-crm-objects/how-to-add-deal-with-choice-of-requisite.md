@@ -80,6 +80,24 @@ To generate the fields, we use two methods:
         order: [], filter: [], select: ["ID", "NAME"]
     )->getRequisitePresets();
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    ```rust
+    let fields: Value = client.call_json("crm.address.fields", &json!({})).await?;
+    let presets: Value = client
+        .call_json(
+            "crm.requisite.preset.list",
+            &json!({"select": ["ID", "NAME"]}),
+        )
+        .await?;
+    for preset in presets.as_array().ok_or("Expected presets")? {
+        println!("{} {}", preset["ID"], preset["NAME"]);
+    }
+    println!("{}", fields["CITY"]["title"]);
+    ```
+
 {% endlist %}
 
 The [crm.requisite.preset.list](../../../api-reference/crm/requisites/presets/crm-requisite-preset-list.md) method returns an array of objects, not identifier-name pairs. For the drop-down list, iterate over this array and take `ID` and `NAME` from each object.
@@ -1157,6 +1175,64 @@ If the deal was created but the requisite was not linked to it, the company has 
         echo json_encode(['message' => 'not added: ' . $e->getMessage()]);
     }
     ```
+- Rust
+
+    Set `CRM_PRESET_ID` to the selected preset ID. The example uses sample form data.
+
+    ```rust
+    let preset_id: u64 = std::env::var("CRM_PRESET_ID")?.parse()?;
+    let owner: Value = client
+        .call_json(
+            "crm.company.add",
+            &json!({"fields": {"TITLE": "Demo", "COMPANY_TYPE": "CUSTOMER"}}),
+        )
+        .await?;
+    let requisite: Value = client
+        .call_json(
+            "crm.requisite.add",
+            &json!({
+                "fields": {
+                    "ENTITY_TYPE_ID": 4,
+                    "ENTITY_ID": owner,
+                    "PRESET_ID": preset_id,
+                    "NAME": "Demo",
+                    "ACTIVE": "Y"
+                }
+            }),
+        )
+        .await?;
+    let added: Value = client
+        .call_json(
+            "crm.address.add",
+            &json!({
+                "fields": {
+                    "TYPE_ID": 1,
+                    "ENTITY_TYPE_ID": 8,
+                    "ENTITY_ID": requisite,
+                    "CITY": "Kaliningrad",
+                    "ADDRESS_1": "Demo 1"
+                }
+            }),
+        )
+        .await?;
+    if added != true {
+        return Err("Address was not saved".into());
+    }
+    let deal: Value = client
+        .call_json(
+            "crm.deal.add",
+            &json!({"fields": {"TITLE": "Demo", "COMPANY_ID": owner}}),
+        )
+        .await?;
+    let link: Value = client
+        .call_json(
+            "crm.requisite.link.get",
+            &json!({"ENTITY_TYPE_ID": 2, "ENTITY_ID": deal}),
+        )
+        .await?;
+    println!("{}", link["REQUISITE_ID"]);
+    ```
+
 {% endlist %}
 
 ## Continue Learning

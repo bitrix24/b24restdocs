@@ -316,6 +316,27 @@ Example of adding a section, where:
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ENTITY": "dish",
+        "NAME": "Test Section",
+        "SECTION": 671,
+        "ACTIVE": "Y",
+        "SORT": 500,
+        "CODE": "test-section",
+        "DESCRIPTION": "Description of the test section",
+        "PICTURE": ["section.jpg", std::env::var("B24_BASE64_SECTION_IMAGE")?],
+        "DETAIL_PICTURE": [
+            "section-detail.jpg",
+            std::env::var("B24_BASE64_SECTION_DETAIL_IMAGE")?
+        ]
+    });
+    let result: Value = client.call_json("entity.section.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

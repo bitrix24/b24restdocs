@@ -336,6 +336,14 @@ The method does not accept other keys in `FILTER` and returns the `INVALID_FILTE
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"QUERY": "test", "TYPE": "all", "FILTER": {"STORAGE_ID": 1}});
+    let result: Value = client.call_json("disk.file.search", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

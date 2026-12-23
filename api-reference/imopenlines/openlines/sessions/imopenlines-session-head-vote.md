@@ -260,6 +260,18 @@ After saving, the dialog operator receives a notification with the rating or com
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "SESSION_ID": 1743,
+        "RATING": 5,
+        "COMMENT": "Excellent handling"
+    });
+    let result: Value = client.call_json("imopenlines.session.head.vote", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

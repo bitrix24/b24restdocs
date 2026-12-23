@@ -222,6 +222,14 @@ The stage will not be deleted if it contains tasks.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"stageId": 65});
+    let result: Value = client.call_json("tasks.api.scrum.kanban.deleteStage", &params).await?;
+    ```
+
 {% endlist %}
 
 

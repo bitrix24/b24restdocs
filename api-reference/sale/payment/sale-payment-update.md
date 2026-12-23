@@ -516,6 +516,34 @@ Pass only the fields to change in `fields`, plus the required `paySystemId`: it 
     fmt.Println(item.AccountNumber, item.Comments)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 144,
+        "fields": {
+            "paySystemId": 1,
+            "paid": "Y",
+            "datePaid": "2024-04-10T10:00:00",
+            "empPaidId": 1,
+            "psStatus": "Y",
+            "psSum": 100,
+            "psCurrency": "USD",
+            "psResponseDate": "2024-04-10T10:00:00",
+            "sum": 100,
+            "companyId": 1,
+            "responsibleId": 1,
+            "empResponsibleId": 1,
+            "isReturn": "N",
+            "externalPayment": "N",
+            "psInvoiceId": "1",
+            "marked": "N"
+        }
+    });
+    let result: Value = client.call_json("sale.payment.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

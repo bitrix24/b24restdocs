@@ -384,6 +384,30 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 143,
+        "fields": {
+            "title": "Monthly sales report",
+            "priority": "high",
+            "replicateParams": {
+                "period": "monthly",
+                "monthlyType": "1",
+                "monthlyDayNum": "25",
+                "monthlyMonthNum1": "1",
+                "time": "09:00",
+                "repeatTill": "times",
+                "times": "6"
+            },
+            "permissions": [{"accessCode": "U29", "permission": "read_only"}]
+        }
+    });
+    let result: Value = client.call_json("tasks.template.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -340,6 +340,18 @@ How to update a pipeline with `id = 4` in an SPA with `entityTypeId = 1152`
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entityTypeId": 1152,
+        "id": 4,
+        "fields": {"name": "New Pipeline Name", "sort": 1000, "isDefault": "Y"}
+    });
+    let result: Value = client.call_json("crm.category.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

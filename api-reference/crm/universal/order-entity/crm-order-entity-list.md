@@ -452,6 +452,20 @@ Get the IDs of orders linked to three deals:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": ["orderId", "ownerId"],
+        "filter": {"=ownerTypeId": 2, "@ownerId": [6938, 6937, 6933]},
+        "order": {"orderId": "asc"}
+    });
+    let page = client.call("crm.orderentity.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

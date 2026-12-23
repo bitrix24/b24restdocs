@@ -118,6 +118,12 @@ Read the deal with the [crm.item.get](../../api-reference/crm/universal/crm-item
 
     $file = $item['ufCrm_1688736288'];
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.item.get", &json!({"entityTypeId": 2, "id": 6533})).await?;
+    ```
+
 {% endlist %}
 
 The file field returns three values:
@@ -254,6 +260,16 @@ Upload the file with the [disk.folder.uploadFile](../../api-reference/disk/folde
         ['contract.pdf', $fileContent]
     )->getFile();
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("disk.folder.uploadFile", &json!({
+        "id": 1739,
+        "data": {"NAME": "contract.pdf"},
+        "fileContent": ["contract.pdf", std::env::var("PDF_BASE64")?]
+    })).await?;
+    ```
+
 {% endlist %}
 
 The response returns two different identifiers, and it is important not to mix them up:
@@ -322,6 +338,12 @@ Attach the file with the [tasks.task.files.attach](../../api-reference/tasks/tas
         ]
     )->getResponseData()->getResult();
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.files.attach", &json!({"taskId": 3709, "fileId": std::env::var("DISK_FILE_ID")?.parse::<u64>()?})).await?;
+    ```
+
 {% endlist %}
 
 The method returns `attachmentId`, the identifier of the link between the Drive file and the task.
@@ -381,6 +403,12 @@ Through REST, pass `attachmentId` to the `id` parameter of the [disk.attachedObj
 
     print_r($check);
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("disk.attachedObject.get", &json!({"id": std::env::var("ATTACHMENT_ID")?.parse::<u64>()?})).await?;
+    ```
+
 {% endlist %}
 
 The scenario is successful if:

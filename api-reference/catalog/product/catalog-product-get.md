@@ -293,6 +293,14 @@ To get product prices, use the methods [catalog.price.*](../price/index.md).
     fmt.Println(item.Active, item.Available)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1243});
+    let result: Value = client.call_json("catalog.product.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -234,6 +234,16 @@ The method works only with group chats: for a private dialog it returns the `DIA
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2935});
+    let page = client.call("im.chat.user.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -355,6 +355,14 @@ The read methods [user.get](./user-get.md) and [user.current](./user-current.md)
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1, "NAME": "Administrator", "LAST_NAME": "SomeLastName"});
+    let result: Value = client.call_json("user.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

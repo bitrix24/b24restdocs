@@ -223,6 +223,14 @@ When processing is canceled, product stock in warehouses returns to the previous
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 142});
+    let result: Value = client.call_json("catalog.document.cancel", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

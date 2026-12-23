@@ -266,6 +266,14 @@ The file name must be provided along with the extension corresponding to its for
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 8964, "newName": "New File Name.png"});
+    let result: Value = client.call_json("disk.file.rename", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

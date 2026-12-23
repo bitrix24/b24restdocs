@@ -302,6 +302,14 @@ The `productId` and `catalogGroupId` fields cannot be changed: if you pass them 
     fmt.Println(item.CatalogGroupID, item.Currency)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1, "fields": {"currency": "USD", "price": 5000}});
+    let result: Value = client.call_json("catalog.price.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling
