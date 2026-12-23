@@ -258,6 +258,14 @@ The page identifier can be obtained using the [landing.landing.getList](./landin
     fmt.Println(item.FontsCode, item.GacounterUse)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 349});
+    let result: Value = client.call_json("landing.landing.getadditionalfields", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

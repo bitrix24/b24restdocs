@@ -353,6 +353,14 @@ The method automatically selects full-text search or a beginning-of-string searc
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"FILTER": {"FIND": "Klaus"}});
+    let result: Value = client.call_json("user.search", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -400,6 +400,27 @@ If `start` is greater than the number of found items, the method returns an empt
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "docId",
+            "elementId",
+            "amount",
+            "storeFrom",
+            "storeTo"
+        ],
+        "filter": {"docId": 371},
+        "order": {"id": "ASC"}
+    });
+    let page = client.call("catalog.document.element.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

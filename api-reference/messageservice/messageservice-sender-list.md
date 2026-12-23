@@ -197,6 +197,15 @@ No parameters.
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let page = client.call("messageservice.sender.list", &()).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

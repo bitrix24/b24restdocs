@@ -293,6 +293,20 @@ The method changes only the custom fields that are passed. The method skips keys
     fmt.Println(item.DocumentID, item.DocumentType)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "documentId": 351,
+        "fields": {
+            "documentType": "A",
+            "field7097": "Delivery under contract No. 15"
+        }
+    });
+    let result: Value = client.call_json("catalog.userfield.document.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

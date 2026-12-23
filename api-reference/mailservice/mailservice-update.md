@@ -318,6 +318,23 @@ You can obtain the identifier using the [mailservice.list](./mailservice-list.md
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 31,
+        "NAME": "Updated Mail Service",
+        "ACTIVE": "N",
+        "SERVER": "imap.my2-mail.com",
+        "PORT": 993,
+        "ENCRYPTION": "Y",
+        "LINK": "https://app.example/",
+        "SORT": 600
+    });
+    let result: Value = client.call_json("mailservice.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

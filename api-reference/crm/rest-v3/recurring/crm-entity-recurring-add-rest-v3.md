@@ -441,6 +441,29 @@ The examples create a "Monthly service" deal template for 5,000 euros: a deal is
     fmt.Println(result.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "title": "Monthly service",
+            "opportunity": 5000,
+            "currencyId": "EUR",
+            "schedule": {
+                "mode": "repeat",
+                "startDate": "2027-01-01",
+                "interval": {"unit": "month", "value": 1},
+                "end": {"mode": "never"}
+            },
+            "onCreate": {
+                "closeDate": {"mode": "offset", "unit": "day", "value": 14}
+            }
+        }
+    });
+    let result: Value = client.call_json("crm.deal.recurring.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

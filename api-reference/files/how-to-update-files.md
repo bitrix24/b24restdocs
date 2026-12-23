@@ -215,6 +215,19 @@ The method works only in the application context and only with the templates cre
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ID": 525,
+        "FIELDS": {
+            "TEMPLATE_DATA": ["bp-379.bpt", std::env::var("B24_FILE_BASE64")?]
+        }
+    });
+    let result: Value = client.call_json("bizproc.workflow.template.update", &params).await?;
+    ```
+
 {% endlist %}
 
 The response returns the identifier of the updated template.
@@ -477,6 +490,23 @@ The request sets the field as a whole. A file whose `ID` is not in the array is 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 29,
+        "entityTypeId": 177,
+        "fields": {
+            "ufCrm_7_1739432938": [
+                {"id": 30577},
+                ["myNewFile.pdf", std::env::var("B24_FILE_BASE64")?]
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.item.update", &params).await?;
+    ```
+
 {% endlist %}
 
 The method returns an `item` object with the fields of the item. The response is shortened, only the file field is shown: the retained file 30577 and the new file with its own `id`, while file 30581 is no longer in the field.
@@ -710,6 +740,17 @@ Field `FILES` overwrites the comment attachments entirely. All the files that ar
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 62589,
+        "fields": {"COMMENT": "Comment was changed", "FILES": []}
+    });
+    let result: Value = client.call_json("crm.timeline.comment.update", &params).await?;
+    ```
+
 {% endlist %}
 
 The response returns the identifier of the updated comment.
@@ -913,6 +954,19 @@ Pass a field with the `_DEL` suffix, for example `PROPERTY_1075_DEL`, to the [li
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "IBLOCK_TYPE_ID": "lists",
+        "IBLOCK_ID": 37,
+        "ELEMENT_ID": 6783,
+        "FIELDS": {"NAME": "rest files", "PROPERTY_1075_DEL": {"3693": "Y"}}
+    });
+    let result: Value = client.call_json("lists.element.update", &params).await?;
+    ```
+
 {% endlist %}
 
 The method returns `true`.
@@ -1085,6 +1139,18 @@ The method requires a title or a message text: if `POST_TITLE` or `POST_MESSAGE`
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape shown below on this page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "POST_ID": 211,
+        "POST_TITLE": "New Regulations",
+        "FILES": {"437": "del"}
+    });
+    let result: Value = client.call_json("log.blogpost.update", &params).await?;
     ```
 
 {% endlist %}
@@ -1364,6 +1430,19 @@ The example below only deletes value `3705`.
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape shown below on this page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 541,
+        "fields": {
+            "property1077": [{"value": {"remove": "Y"}, "valueId": "3705"}]
+        }
+    });
+    let result: Value = client.call_json("catalog.product.update", &params).await?;
     ```
 
 {% endlist %}

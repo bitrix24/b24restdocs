@@ -724,6 +724,39 @@ If not provided, the default value is `N` ||
     fmt.Println(item.Active, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "personTypeId": 3,
+            "propsGroupId": 6,
+            "name": "Phone (for contacting the courier)",
+            "type": "STRING",
+            "code": "PHONE",
+            "active": "Y",
+            "util": "N",
+            "userProps": "Y",
+            "isFiltered": "N",
+            "sort": 500,
+            "description": "property description",
+            "required": "Y",
+            "multiple": "N",
+            "settings": {"multiline": "Y", "maxlength": 100},
+            "xmlId": "",
+            "defaultValue": "",
+            "isProfileName": "Y",
+            "isPayer": "Y",
+            "isEmail": "N",
+            "isPhone": "N",
+            "isZip": "N",
+            "isAddress": "N"
+        }
+    });
+    let result: Value = client.call_json("sale.property.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

@@ -351,6 +351,14 @@ The response does not contain a ready-made cursor for the next page: calculate `
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"LAST_ID": 1500, "LAST_TYPE": 3, "LIMIT": 20});
+    let result: Value = client.call_json("im.notify.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

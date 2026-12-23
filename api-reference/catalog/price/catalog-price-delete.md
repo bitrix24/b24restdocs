@@ -221,6 +221,14 @@ The method `catalog.price.delete` removes the product price.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("catalog.price.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

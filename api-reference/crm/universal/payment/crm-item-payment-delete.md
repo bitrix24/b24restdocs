@@ -223,6 +223,14 @@ The `crm.item.payment.delete` method deletes an unpaid payment. A paid payment c
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1035});
+    let result: Value = client.call_json("crm.item.payment.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

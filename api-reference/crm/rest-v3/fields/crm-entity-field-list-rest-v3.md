@@ -296,6 +296,14 @@ The examples retrieve the names, titles, types, and attributes of the fields of 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["name", "type", "title", "multiple", "editable"]});
+    let result: Value = client.call_json("crm.smartprocess1038.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

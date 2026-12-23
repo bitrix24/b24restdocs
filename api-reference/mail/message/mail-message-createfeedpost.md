@@ -269,6 +269,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Success, item.PostID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"messageId": 15, "title": "Contract discussion"});
+    let result: Value = client.call_json("mail.message.createfeedpost", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

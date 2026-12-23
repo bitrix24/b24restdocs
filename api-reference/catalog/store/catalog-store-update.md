@@ -353,6 +353,21 @@ You cannot change or delete the warehouse image `imageId` with this method: the 
     fmt.Println(item.ID, item.DateModify)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 37,
+        "fields": {
+            "schedule": "Mon-Sun 10:00-22:00",
+            "phone": "+49 30 2128 2851",
+            "issuingCenter": "N"
+        }
+    });
+    let result: Value = client.call_json("catalog.store.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

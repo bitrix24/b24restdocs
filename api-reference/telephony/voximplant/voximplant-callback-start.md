@@ -274,6 +274,19 @@ A list of available voices can be obtained using the [voximplant.tts.voices.get]
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "FROM_LINE": "reg151083",
+        "TO_NUMBER": "+19991234567",
+        "TEXT_TO_PRONOUNCE": "You have received a callback request",
+        "VOICE": "internalfemale"
+    });
+    let result: Value = client.call_json("voximplant.callback.start", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

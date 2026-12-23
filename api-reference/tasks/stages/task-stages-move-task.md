@@ -274,6 +274,14 @@ If you pass neither `before` nor `after`, the task is placed in the stage accord
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1, "stageId": 2, "before": 3});
+    let result: Value = client.call_json("task.stages.movetask", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

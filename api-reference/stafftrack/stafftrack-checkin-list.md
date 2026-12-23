@@ -406,6 +406,20 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "userId": 15,
+        "dateFrom": "2026-11-09",
+        "dateTo": "2026-11-13",
+        "filter": [["kind", "in", ["manual", "merged"]]],
+        "pagination": {"limit": 2}
+    });
+    let result: Value = client.call_json("stafftrack.checkin.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

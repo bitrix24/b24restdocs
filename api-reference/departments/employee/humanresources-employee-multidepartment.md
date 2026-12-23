@@ -250,6 +250,13 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     fmt.Println(item.Total)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0 · OAuth
+    let result: Value = client.call_json("humanresources.employee.multidepartment", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

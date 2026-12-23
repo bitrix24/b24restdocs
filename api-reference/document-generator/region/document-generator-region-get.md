@@ -248,6 +248,14 @@ You can obtain the identifier after [creating a region](./document-generator-reg
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "1"});
+    let result: Value = client.call_json("documentgenerator.region.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

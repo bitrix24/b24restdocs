@@ -319,6 +319,29 @@ The examples retrieve an Open Channel chat of an SPA item with the type ID `1038
     fmt.Println(result.Item.ID, result.Item.ConnectorID, result.Item.ChatID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 8135,
+        "select": [
+            "id",
+            "direction",
+            "lineId",
+            "lineName",
+            "connectorId",
+            "sessionId",
+            "chatId",
+            "clientVote",
+            "isCompleted",
+            "startTime",
+            "bindings"
+        ]
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.activity.openline.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

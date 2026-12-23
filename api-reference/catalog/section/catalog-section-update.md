@@ -345,6 +345,22 @@ Can be used to synchronize the current catalog section with a similar position i
     fmt.Println(item.Active, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 32,
+        "fields": {
+            "iblockId": 14,
+            "name": "Children's Toys",
+            "description": "<H1>Children's Toys</H1> <p>Products for kids</p>",
+            "descriptionType": "html"
+        }
+    });
+    let result: Value = client.call_json("catalog.section.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -257,6 +257,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 51});
+    let result: Value = client.call_json("catalog.store.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

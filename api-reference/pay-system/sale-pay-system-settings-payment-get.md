@@ -245,6 +245,14 @@ This method returns the payment system settings for a specific payment.
     fmt.Println(item.RestServiceIDIframe, item.RestServiceKeyIframe)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"PAYMENT_ID": 10, "PAY_SYSTEM_ID": 11});
+    let result: Value = client.call_json("sale.paysystem.settings.payment.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

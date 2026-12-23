@@ -414,6 +414,26 @@ The examples retrieve deal comments, newest first. For another object type, repl
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["ownerId", "=", 741]],
+        "select": [
+            "id",
+            "ownerTypeId",
+            "ownerId",
+            "text",
+            "authorId",
+            "createdTime"
+        ],
+        "order": {"createdTime": "desc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.deal.timeline.comment.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -329,6 +329,23 @@ The examples add a legal address to the company requisite `549`. For a contact, 
     fmt.Println(result.ID.RequisiteID, result.ID.TypeID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "requisiteId": 549,
+            "typeId": 6,
+            "address1": "Friedrichstraße 10",
+            "city": "Berlin",
+            "postalCode": "10117",
+            "country": "Germany"
+        }
+    });
+    let result: Value = client.call_json("crm.company.requisite.address.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

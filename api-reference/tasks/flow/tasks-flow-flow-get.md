@@ -273,6 +273,14 @@ The identifier is returned by the [tasks.flow.Flow.create](./tasks-flow-flow-cre
     fmt.Println(item.ID, item.CreatorID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"flowId": 517});
+    let result: Value = client.call_json("tasks.flow.Flow.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

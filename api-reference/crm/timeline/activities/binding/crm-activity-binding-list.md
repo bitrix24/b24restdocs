@@ -250,6 +250,16 @@ The ID can be retrieved with the [crm.activity.list](../activity-base/crm-activi
 
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"activityId": 999});
+    let page = client.call("crm.activity.binding.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

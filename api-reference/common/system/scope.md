@@ -210,6 +210,13 @@ When passed in form-data, the string `false` enables the full list, so to retrie
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.application().scopes(true).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

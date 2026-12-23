@@ -389,6 +389,27 @@ The method does not validate the value against the setting type; for example, an
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 196,
+        "CONFIG": [
+            {
+                "CODE": "SETTING_1",
+                "VALUE": "New SETTING_1 string value"
+            },
+            {"CODE": "SETTING_2", "VALUE": "N"},
+            {"CODE": "SETTING_3", "VALUE": 999.99},
+            {"CODE": "SETTING_4", "VALUE": "Option2Code"},
+            {"CODE": "SETTING_5", "VALUE": "03/25/2023"},
+            {"CODE": "SETTING_6", "VALUE": "0000144962"}
+        ]
+    });
+    let result: Value = client.call_json("sale.delivery.config.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

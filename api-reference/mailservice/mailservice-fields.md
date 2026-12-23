@@ -196,6 +196,13 @@ No parameters.
     fmt.Println(labels["NAME"], labels["SERVER"])
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("mailservice.fields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

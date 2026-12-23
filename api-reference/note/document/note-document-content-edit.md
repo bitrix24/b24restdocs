@@ -249,6 +249,23 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(result.Item.Changed, result.Item.Markdown)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 42,
+        "edits": [
+            {
+                "old": "Old text",
+                "new": "New text",
+                "replaceAll": false
+            }
+        ]
+    });
+    let result: Value = client.call_json("note.document.content.edit", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

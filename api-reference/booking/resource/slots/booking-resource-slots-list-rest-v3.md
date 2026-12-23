@@ -277,6 +277,14 @@ The examples retrieve the schedule of resource `99`.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"resourceId": 99});
+    let result: Value = client.call_json("booking.resource.slots.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

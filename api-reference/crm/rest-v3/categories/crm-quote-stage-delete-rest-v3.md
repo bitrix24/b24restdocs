@@ -266,6 +266,14 @@ The examples delete the `UC_9AD50Y` stage.
     fmt.Println(deleted.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": "UC_9AD50Y"});
+    let result: Value = client.call_json("crm.quote.stage.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -483,6 +483,31 @@ The value must be greater than or equal to `0`. A string is converted to a numbe
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "IM_TEXTAREA",
+        "HANDLER": "https://app.example/widgets/im-textarea-handler.php",
+        "TITLE": "My toolbar item",
+        "LANG_ALL": {
+            "de": {"TITLE": "Mein Toolbar-Element"},
+            "en": {"TITLE": "My toolbar item"}
+        },
+        "OPTIONS": {
+            "iconName": "fa-paperclip",
+            "context": "ALL",
+            "role": "USER",
+            "extranet": "N",
+            "color": "LIGHT_BLUE",
+            "width": 400,
+            "height": 400
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Typical Errors

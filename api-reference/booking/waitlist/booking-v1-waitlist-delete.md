@@ -222,6 +222,14 @@ A deleted entry disappears from [booking.v1.waitlist.list](./booking-v1-waitlist
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("booking.v1.waitlist.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

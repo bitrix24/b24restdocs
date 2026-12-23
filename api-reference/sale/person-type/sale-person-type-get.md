@@ -211,6 +211,14 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 42});
+    let result: Value = client.call_json("sale.persontype.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

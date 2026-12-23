@@ -365,6 +365,21 @@ The examples add the "Document review" stage to pipeline `127` of an SPA with th
     fmt.Println(stage.StageID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "categoryId": 127,
+            "name": "Document review",
+            "color": "#39A8EF",
+            "sort": 25
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.category.stage.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

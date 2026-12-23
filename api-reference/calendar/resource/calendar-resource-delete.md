@@ -227,6 +227,14 @@ You can obtain the identifier using the resource creation method [calendar.resou
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"resourceId": 521});
+    let result: Value = client.call_json("calendar.resource.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

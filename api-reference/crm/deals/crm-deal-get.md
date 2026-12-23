@@ -267,6 +267,14 @@ The identifier can be obtained using the methods [crm.deal.list](./crm-deal-list
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 410});
+    let result: Value = client.call_json("crm.deal.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

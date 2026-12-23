@@ -425,6 +425,30 @@ You cannot set the warehouse image `imageId` with this method: the method reject
     fmt.Println(item.ID, item.Address)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "address": "Tiergartenstraße 17, 10785 Berlin, Germany",
+            "title": "Tiergarten Warehouse",
+            "active": "Y",
+            "description": "Main retail warehouse",
+            "gpsN": 52.51463,
+            "gpsS": 13.35011,
+            "phone": "+49 30 2128 2850",
+            "schedule": "Mon-Fri 9:00-20:00, Sat-Sun 11:00-18:00",
+            "email": "store-kgd@example.com",
+            "issuingCenter": "Y",
+            "sort": 200,
+            "code": "store_kgd",
+            "xmlId": "store-kgd-01"
+        }
+    });
+    let result: Value = client.call_json("catalog.store.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -300,6 +300,14 @@ Pass one of the parameters. If several are passed, the method uses the first one
     fmt.Println(item.ID, item.ParentChatID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"USER_CODE": "livechat|1|1373|211"});
+    let result: Value = client.call_json("imopenlines.dialog.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

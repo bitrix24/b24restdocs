@@ -249,6 +249,14 @@ The method locates the item by `ITEMID` and does not verify that the item belong
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"TASKID": 8017, "ITEMID": 433});
+    let result: Value = client.call_json("task.checklistitem.complete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

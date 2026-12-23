@@ -299,6 +299,14 @@ The examples retrieve the German "Unternehmen" template with the ID `1`. On your
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("crm.company.requisite.preset.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

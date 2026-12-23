@@ -279,6 +279,22 @@ The identifier should be taken from the external system. If none is available, u
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CONNECTOR": "myconnector",
+        "LINE": 107,
+        "DATA": {
+            "ID": "channel-123",
+            "URL": "https://example.com/chats/123",
+            "NAME": "Support Channel"
+        }
+    });
+    let result: Value = client.call_json("imconnector.connector.data.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

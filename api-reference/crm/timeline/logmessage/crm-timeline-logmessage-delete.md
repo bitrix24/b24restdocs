@@ -221,6 +221,14 @@ You can obtain identifiers using the [`crm.timeline.logmessage.list`](./crm-time
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("crm.timeline.logmessage.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

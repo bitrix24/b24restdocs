@@ -332,6 +332,64 @@ To find out the required format of the fields, execute the method [crm.invoice.f
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "ORDER_TOPIC": "Invoice for legal entity",
+            "STATUS_ID": "P",
+            "DATE_INSERT": "2030-03-01T12:00:00+03:00",
+            "PAY_VOUCHER_DATE": "2030-03-01T12:00:00+03:00",
+            "PAY_VOUCHER_NUM": "876",
+            "DATE_MARKED": "2030-03-01T12:00:00+03:00",
+            "REASON_MARKED": "Invoice paid immediately.",
+            "COMMENTS": "manager's comment",
+            "USER_DESCRIPTION": "comment for the client",
+            "DATE_BILL": "2030-03-01T12:00:00+03:00",
+            "DATE_PAY_BEFORE": "2030-03-01T12:00:00+03:00",
+            "RESPONSIBLE_ID": 1,
+            "UF_DEAL_ID": 10,
+            "UF_COMPANY_ID": 5,
+            "UF_CONTACT_ID": 2,
+            "PERSON_TYPE_ID": 2,
+            "PAY_SYSTEM_ID": 6,
+            "INVOICE_PROPERTIES": {
+                "COMPANY": "Tech Innovations LLC",
+                "COMPANY_ADR": "543000 Berlin, Peschanskaya St., 15, Office 55 (legal)",
+                "INN": "",
+                "KPP": "",
+                "CONTACT_PERSON": "Boris Sokolov",
+                "EMAIL": "pr@logistics-north.com",
+                "PHONE": "+1 (495) 234-54-32",
+                "FAX": "",
+                "ZIP": "",
+                "CITY": "",
+                "LOCATION": "",
+                "ADDRESS": ""
+            },
+            "PRODUCT_ROWS": [
+                {
+                    "ID": 0,
+                    "PRODUCT_ID": 438,
+                    "PRODUCT_NAME": "Product 01",
+                    "QUANTITY": 1,
+                    "PRICE": 100
+                },
+                {
+                    "ID": 0,
+                    "PRODUCT_ID": 515,
+                    "PRODUCT_NAME": "Product 77",
+                    "QUANTITY": 1,
+                    "PRICE": 118
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.invoice.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Example 2
@@ -602,6 +660,59 @@ To find out the required format of the fields, execute the method [crm.invoice.f
     echo '<PRE>';
     print_r($result);
     echo '</PRE>';
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "ORDER_TOPIC": "Invoice for individual",
+            "STATUS_ID": "P",
+            "DATE_INSERT": "2030-03-01T12:00:00+03:00",
+            "PAY_VOUCHER_DATE": "2030-03-01T12:00:00+03:00",
+            "PAY_VOUCHER_NUM": "876",
+            "DATE_MARKED": "2030-03-01T12:00:00+03:00",
+            "REASON_MARKED": "paid",
+            "COMMENTS": "comment",
+            "USER_DESCRIPTION": "comment for the client",
+            "DATE_BILL": "2030-03-01T12:00:00+03:00",
+            "DATE_PAY_BEFORE": "2030-03-01T12:00:00+03:00",
+            "RESPONSIBLE_ID": 1,
+            "UF_DEAL_ID": 8,
+            "UF_COMPANY_ID": 0,
+            "UF_CONTACT_ID": 3,
+            "PERSON_TYPE_ID": 1,
+            "PAY_SYSTEM_ID": 6,
+            "INVOICE_PROPERTIES": {
+                "FIO": "Gleb Titov",
+                "EMAIL": "boss@yt-soft.net",
+                "PHONE": "",
+                "ZIP": "",
+                "CITY": "",
+                "LOCATION": "",
+                "ADDRESS": ""
+            },
+            "PRODUCT_ROWS": [
+                {
+                    "ID": 0,
+                    "PRODUCT_ID": 438,
+                    "PRODUCT_NAME": "Product 01",
+                    "QUANTITY": 1,
+                    "PRICE": 100
+                },
+                {
+                    "ID": 0,
+                    "PRODUCT_ID": 515,
+                    "PRODUCT_NAME": "Product 77",
+                    "QUANTITY": 1,
+                    "PRICE": 118
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.invoice.add", &params).await?;
     ```
 
 {% endlist %}

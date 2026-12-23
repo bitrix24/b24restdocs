@@ -348,6 +348,22 @@ The page is added to the menu only if `TITLE` is provided and the page is not be
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "siteId": 157,
+        "code": "krayt.monotovar@KraytPetShop",
+        "fields": {
+            "TITLE": "Spring Promotion",
+            "DESCRIPTION": "SEO description of the promotion page",
+            "FOLDER_ID": 95
+        }
+    });
+    let result: Value = client.call_json("landing.landing.addByTemplate", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

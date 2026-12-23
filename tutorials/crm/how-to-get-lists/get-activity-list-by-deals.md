@@ -1210,6 +1210,58 @@ The Go example is self-contained: before step 2 it creates two deals of its own 
     }
     ```
 
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    This example processes the first page of each list.
+
+    ```rust
+    let user: Value = client.call_json("user.current", &json!({})).await?;
+    let deals: Value = client
+        .call_json(
+            "crm.item.list",
+            &json!({
+                "entityTypeId": 2,
+                "filter": {"assignedById": user["ID"]},
+                "select": ["id"]
+            }),
+        )
+        .await?;
+    let bindings: Vec<_> = deals["items"]
+        .as_array()
+        .ok_or("Expected items")?
+        .iter()
+        .map(|d| json!({"OWNER_TYPE_ID":2,"OWNER_ID":d["id"]}))
+        .collect();
+    if bindings.is_empty() {
+        return Ok(());
+    }
+    let activities: Value = client
+        .call_json(
+            "crm.activity.list",
+            &json!({
+                "filter": {"BINDINGS": bindings, "COMPLETED": "N"},
+                "select": ["ID", "SUBJECT", "RESPONSIBLE_ID"]
+            }),
+        )
+        .await?;
+    let ids: Vec<_> = activities
+        .as_array()
+        .ok_or("Expected rows")?
+        .iter()
+        .filter_map(|row| row.get("RESPONSIBLE_ID"))
+        .collect();
+    if !ids.is_empty() {
+        let users: Value = client
+            .call_json("user.get", &json!({"FILTER": {"ID": ids}}))
+            .await?;
+        for user in users.as_array().ok_or("Expected users")? {
+            println!("{}", user["ID"]);
+        }
+    }
+    ```
+
 {% endlist %}
 
 ## Continue Learning

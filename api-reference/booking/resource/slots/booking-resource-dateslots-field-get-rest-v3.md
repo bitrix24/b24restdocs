@@ -276,6 +276,14 @@ The examples retrieve the description of the `date` field.
     fmt.Println(out.Item.Name, out.Item.Description)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "date"});
+    let result: Value = client.call_json("booking.resource.dateslots.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

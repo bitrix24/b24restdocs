@@ -301,6 +301,16 @@ To retrieve the full list, repeat the call with `OFFSET` set to `next` from the 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"USER_DATA": "Y", "OFFSET": 0, "LIMIT": 5});
+    let page = client.call("im.department.colleagues.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

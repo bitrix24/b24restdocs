@@ -325,6 +325,22 @@ The item name in the menu is set by the `TITLE` parameter, and its translations 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "TASK_LIST_CONTEXT_MENU",
+        "HANDLER": "https://app.example/widgets/task-list-context-menu-handler.php",
+        "TITLE": "My task menu item",
+        "LANG_ALL": {
+            "en": {"TITLE": "My task menu item"},
+            "de": {"TITLE": "Mein Aufgabenmenüpunkt"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

@@ -249,6 +249,14 @@ The item identifier can be obtained when [adding a new item](./task-checklist-it
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"TASKID": 13, "ITEMID": 475});
+    let result: Value = client.call_json("task.checklistitem.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -367,6 +367,23 @@ Example of uploading a document where:
     fmt.Println(item.ChangeStampsEnabled, item.ChangeStampsDisabledReason)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "entityTypeId": 2,
+            "entityId": 101,
+            "fileContent": std::env::var("B24_FILE_BASE64")?,
+            "region": "ru",
+            "title": "Product demonstration",
+            "number": "2026-001"
+        }
+    });
+    let result: Value = client.call_json("crm.documentgenerator.document.upload", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

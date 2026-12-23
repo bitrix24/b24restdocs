@@ -684,6 +684,35 @@ Each field type has its own set of keys in `settings`.
     fmt.Println(item.ID, item.EntityID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "moduleId": "crm",
+        "field": {
+            "entityId": "CRM_7",
+            "fieldName": "UF_CRM_7_NEW_REST_LIST_2026",
+            "userTypeId": "enumeration",
+            "multiple": "Y",
+            "editFormLabel": {"en": "List of characteristics"},
+            "enum": [
+                {
+                    "value": "Characteristic 1",
+                    "def": "N",
+                    "sort": 100
+                },
+                {
+                    "value": "Characteristic 2",
+                    "def": "Y",
+                    "sort": 200
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("userfieldconfig.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

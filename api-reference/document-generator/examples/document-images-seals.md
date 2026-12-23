@@ -304,6 +304,21 @@ Run this step once per template: a repeated call creates another template. If th
     $templateId = (int)$templateResponse->getResponseData()->getResult()['template']['id'];
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Completion Certificate with Stamp",
+            "file": ["act.docx", std::env::var("B24_FILE_BASE64")?],
+            "numeratorId": 1,
+            "region": "uk"
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.template.add", &params).await?;
+    ```
+
 {% endlist %}
 
 Save `template.id` from the response — this is the `templateId` for steps 2 and 3. The response example is abbreviated; a complete description of the fields is available on the page of the [documentgenerator.template.add](../templates/document-generator-template-add.md) method.
@@ -411,6 +426,14 @@ Use the [documentgenerator.template.getfields](../templates/document-generator-t
     // the templateFields keys are the template placeholder codes
     $templateFields = $fieldsResponse->getResponseData()->getResult()['templateFields'];
     print_r(array_keys($templateFields));
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 203});
+    let result: Value = client.call_json("documentgenerator.template.getfields", &params).await?;
     ```
 
 {% endlist %}
@@ -578,6 +601,23 @@ Use the [documentgenerator.document.add](../document-generator-document-add.md) 
     } catch (Throwable $e) {
         echo $e->getMessage();
     }
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "templateId": 203,
+        "value": "ORDER_1024",
+        "stampsEnabled": 1,
+        "values": {
+            "Stamp": "https://myrestapp.example/upload/stamp.png",
+            "Image": "https://myrestapp.example/upload/image.jpg"
+        },
+        "fields": {"Stamp": {"TYPE": "STAMP"}, "Image": {"TYPE": "IMAGE"}}
+    });
+    let result: Value = client.call_json("documentgenerator.document.add", &params).await?;
     ```
 
 {% endlist %}

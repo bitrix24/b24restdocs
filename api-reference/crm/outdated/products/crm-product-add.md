@@ -191,4 +191,19 @@ If the generated symbolic code exceeds 100 characters, it will be automatically 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "NAME": "Plastic Chair",
+            "CURRENCY_ID": "USD",
+            "PRICE": 4900,
+            "SORT": 500
+        }
+    });
+    let result: Value = client.call_json("crm.product.add", &params).await?;
+    ```
+
 {% endlist %}

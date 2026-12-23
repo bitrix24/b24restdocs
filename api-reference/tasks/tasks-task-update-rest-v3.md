@@ -361,6 +361,22 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 11,
+        "fields": {
+            "title": "Task Title",
+            "deadline": "2025-12-31T23:59:59+02:00",
+            "responsibleId": 1,
+            "crmItemIds": ["L_1000959"]
+        }
+    });
+    let result: Value = client.call_json("tasks.task.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -227,6 +227,14 @@ The method `sale.basketproperties.delete` deletes a basket item property in an o
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 17});
+    let result: Value = client.call_json("sale.basketproperties.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

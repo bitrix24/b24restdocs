@@ -244,6 +244,14 @@ Delete the item with `id = 1` of the SPA with `entityTypeId = 1268`
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 1268, "id": 1});
+    let result: Value = client.call_json("crm.item.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

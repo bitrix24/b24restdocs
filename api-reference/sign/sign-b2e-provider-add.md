@@ -305,6 +305,23 @@ Pass full addresses with the `http` or `https` scheme. Required fields cannot be
     fmt.Println("provider ID:", id)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "fields": {
+            "title": "Test provider name",
+            "description": "Brief text about provider",
+            "iconUri": "https://app.example/bitrix/icon.png",
+            "companyRegUri": "https://app.example/bitrix/register/",
+            "documentSignUri": "https://app.example/bitrix/sign/",
+            "publicKeyUri": "https://app.example/bitrix/public.key"
+        }
+    });
+    let result: Value = client.call_json("sign.b2e.provider.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

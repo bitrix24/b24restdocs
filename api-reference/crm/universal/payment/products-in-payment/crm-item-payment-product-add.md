@@ -243,6 +243,14 @@ If the product has already been fully allocated to other payments, the method re
     fmt.Println("item ID:", id)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"paymentId": 1039, "rowId": 17587, "quantity": 2});
+    let result: Value = client.call_json("crm.item.payment.product.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

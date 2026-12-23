@@ -430,6 +430,21 @@ Each array item can contain `OWNER_TYPE_ID` — the object type identifier, `OWN
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"ID": "DESC"},
+        "filter": {"OWNER_TYPE_ID": 3, "OWNER_ID": 102},
+        "select": ["*", "COMMUNICATIONS"],
+        "start": 0
+    });
+    let page = client.call("crm.activity.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 {% note tip "Typical use-cases and scenarios" %}
@@ -954,6 +969,21 @@ When using multiple pairs in `BINDINGS`, duplication may occur in the results. F
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"ID": "DESC"},
+        "filter": {"BINDINGS": [{"OWNER_TYPE_ID": 2}, {"OWNER_TYPE_ID": 3}]},
+        "select": ["*", "COMMUNICATIONS"],
+        "start": 0
+    });
+    let page = client.call("crm.activity.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ### Retrieving COMMUNICATIONS {#example-communications}
@@ -1283,6 +1313,20 @@ When using multiple pairs in `BINDINGS`, duplication may occur in the results. F
     if res.Total != nil {
     	fmt.Println("total:", *res.Total)
     }
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"ID": "20"},
+        "select": ["*", "COMMUNICATIONS"],
+        "start": 0
+    });
+    let page = client.call("crm.activity.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
     ```
 
 {% endlist %}
@@ -1651,6 +1695,20 @@ HTTP status: **200**
     if res.Total != nil {
     	fmt.Println("total:", *res.Total)
     }
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"ID": "101121"},
+        "select": ["*", "STORAGE_ELEMENT_IDS"],
+        "start": 0
+    });
+    let page = client.call("crm.activity.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
     ```
 
 {% endlist %}

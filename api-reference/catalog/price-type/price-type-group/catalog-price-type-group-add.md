@@ -292,6 +292,14 @@ Before adding, check for an existing record using the [catalog.priceTypeGroup.li
     fmt.Println(item.Access, item.CatalogGroupID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"catalogGroupId": 9, "groupId": 23, "access": "Y"}});
+    let result: Value = client.call_json("catalog.priceTypeGroup.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

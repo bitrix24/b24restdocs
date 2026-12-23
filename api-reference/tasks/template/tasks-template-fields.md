@@ -218,6 +218,13 @@ No parameters.
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("tasks.template.fields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

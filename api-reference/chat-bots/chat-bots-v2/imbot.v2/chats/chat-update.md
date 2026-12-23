@@ -248,6 +248,19 @@ Pass the same `botToken` that you specified when registering the bot ||
     fmt.Println(item.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "dialogId": "chat5",
+        "fields": {"title": "New Title", "color": "azure"}
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

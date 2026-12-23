@@ -296,6 +296,14 @@ You can retrieve parent product identifiers using the [catalog.product.sku.list]
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7679});
+    let result: Value = client.call_json("catalog.product.sku.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

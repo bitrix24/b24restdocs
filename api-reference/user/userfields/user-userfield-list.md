@@ -404,6 +404,16 @@ A key can be assigned an additional prefix to specify the filter behavior. Possi
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"order": {"id": "desc"}, "filter": {"id": 13}});
+    let page = client.call("user.userfield.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

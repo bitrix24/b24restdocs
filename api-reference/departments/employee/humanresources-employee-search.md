@@ -352,6 +352,25 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "name": "John",
+        "select": [
+            "userId",
+            "name",
+            "workPosition",
+            "avatar",
+            "url",
+            "departments",
+            "teams"
+        ]
+    });
+    let result: Value = client.call_json("humanresources.employee.search", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

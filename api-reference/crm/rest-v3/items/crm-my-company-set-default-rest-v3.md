@@ -260,6 +260,14 @@ The examples set my company `3` as the default one.
     fmt.Println(result.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 3});
+    let result: Value = client.call_json("crm.mycompany.setdefault", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -270,6 +270,14 @@ Set a common deal detail form for all users in the Sales Funnel with `id = 32`
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"extras": {"dealCategoryId": 32}});
+    let result: Value = client.call_json("crm.deal.details.configuration.forceCommonScopeForAll", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

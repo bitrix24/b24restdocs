@@ -222,6 +222,14 @@ Example of deleting a storage where `ENTITY` is the identifier `dish_v2`.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"ENTITY": "dish_v2"});
+    let result: Value = client.call_json("entity.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

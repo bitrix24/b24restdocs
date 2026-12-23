@@ -308,6 +308,17 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Name, item.Type, item.RequiredGroups)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "name": "code",
+        "select": ["name", "type", "title", "requiredGroups", "editableGroups"]
+    });
+    let result: Value = client.call_json("catalog.measure.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

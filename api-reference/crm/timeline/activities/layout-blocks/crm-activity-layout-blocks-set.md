@@ -586,6 +586,58 @@ Install a set of four additional content blocks in the activity with `id = 8`, l
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "entityTypeId": 2,
+        "entityId": 4,
+        "activityId": 8,
+        "layout": {
+            "blocks": {
+                "block_1": {
+                    "type": "text",
+                    "properties": {
+                        "value": "Hello!\nWe are starting.",
+                        "multiline": true,
+                        "bold": true,
+                        "color": "base_90"
+                    }
+                },
+                "block_2": {
+                    "type": "largeText",
+                    "properties": {
+                        "value": "Hello!\nWe are starting.\nWe are continuing.\nWe are still working on this.\nWe are continuing.\nWe are close to the result.\nGoodbye."
+                    }
+                },
+                "block_3": {
+                    "type": "link",
+                    "properties": {
+                        "text": "Open deal",
+                        "bold": true,
+                        "action": {
+                            "type": "redirect",
+                            "uri": "/crm/deal/details/123/"
+                        }
+                    }
+                },
+                "block_4": {
+                    "type": "withTitle",
+                    "properties": {
+                        "title": "Title",
+                        "block": {
+                            "type": "text",
+                            "properties": {"value": "Some value"}
+                        }
+                    }
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("crm.activity.layout.blocks.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

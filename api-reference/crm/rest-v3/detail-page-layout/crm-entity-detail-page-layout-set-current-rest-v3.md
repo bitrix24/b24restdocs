@@ -288,6 +288,14 @@ The examples make the additional view `17` current for the card of an SPA with t
     fmt.Println(answer.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"categoryId": 0, "layoutId": "17"});
+    let result: Value = client.call_json("crm.smartprocess1038.detailpagelayout.setcurrent", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

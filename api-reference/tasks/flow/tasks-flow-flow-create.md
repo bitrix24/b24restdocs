@@ -482,6 +482,25 @@ Default is `null`, no notification ||
     fmt.Println(item.ID, item.CreatorID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "flowData": {
+            "name": "Unique Flow Name",
+            "description": "Flow description",
+            "plannedCompletionTime": 7200,
+            "distributionType": "manually",
+            "responsibleList": [["user", "3"]],
+            "taskCreators": [["meta-user", "all-users"]],
+            "matchWorkTime": 1,
+            "notifyAtHalfTime": 0
+        }
+    });
+    let result: Value = client.call_json("tasks.flow.Flow.create", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

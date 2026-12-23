@@ -274,6 +274,18 @@ Pass parameter names in uppercase: `CRM_ENTITY_TYPE`, not `crm_entity_type`. The
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CRM_ENTITY_TYPE": "lead",
+        "CRM_ENTITY": 1205,
+        "ACTIVE_ONLY": "N"
+    });
+    let result: Value = client.call_json("imopenlines.crm.chat.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

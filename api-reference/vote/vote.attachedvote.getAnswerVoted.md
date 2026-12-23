@@ -338,6 +338,14 @@ Request the next page only if the response contains `next`. If the requested pag
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"attachId": 1, "answerId": 1});
+    let result: Value = client.call_json("vote.AttachedVote.getAnswerVoted", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

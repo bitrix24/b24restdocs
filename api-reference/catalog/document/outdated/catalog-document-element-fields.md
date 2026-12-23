@@ -201,6 +201,13 @@ No parameters.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("catalog.document.element.fields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

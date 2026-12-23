@@ -470,6 +470,40 @@ Allowed values are described in the [reference](../data-types.md#crm_currency_lo
         fmt.Println("result:", value)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "fields": {
+                "CURRENCY": "CNY",
+                "BASE": "N",
+                "AMOUNT": 0.122,
+                "AMOUNT_CNT": 1,
+                "SORT": 9000,
+                "LANG": {
+                    "ru": {
+                        "DECIMALS": 2,
+                        "DEC_POINT": ".",
+                        "FORMAT_STRING": "# CNY",
+                        "FULL_NAME": "yuan",
+                        "HIDE_ZERO": "Y",
+                        "THOUSANDS_VARIANT": "S"
+                    },
+                    "en": {
+                        "DECIMALS": 2,
+                        "DEC_POINT": ",",
+                        "FORMAT_STRING": "# CNY",
+                        "FULL_NAME": "yuan",
+                        "HIDE_ZERO": "Y",
+                        "THOUSANDS_VARIANT": "D"
+                    }
+                }
+            }
+        });
+        let result: Value = client.call_json("crm.currency.add", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Creating the Indonesian rupiah
@@ -833,6 +867,39 @@ Allowed values are described in the [reference](../data-types.md#crm_currency_lo
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println("result:", value)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "fields": {
+                "CURRENCY": "IDR",
+                "AMOUNT": 0.5405,
+                "AMOUNT_CNT": 10000,
+                "SORT": 8000,
+                "LANG": {
+                    "ru": {
+                        "DECIMALS": 2,
+                        "DEC_POINT": ".",
+                        "FORMAT_STRING": "Rp#",
+                        "FULL_NAME": "rupiah",
+                        "HIDE_ZERO": "Y",
+                        "THOUSANDS_VARIANT": "C"
+                    },
+                    "en": {
+                        "DECIMALS": 2,
+                        "DEC_POINT": ".",
+                        "FORMAT_STRING": "Rp#",
+                        "FULL_NAME": "rupee",
+                        "HIDE_ZERO": "Y",
+                        "THOUSANDS_VARIANT": "C"
+                    }
+                }
+            }
+        });
+        let result: Value = client.call_json("crm.currency.add", &params).await?;
         ```
 
     {% endlist %}

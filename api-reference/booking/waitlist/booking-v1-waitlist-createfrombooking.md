@@ -230,6 +230,14 @@ To return the client from the waitlist to the schedule, create a booking using t
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"bookingId": 5});
+    let result: Value = client.call_json("booking.v1.waitlist.createfrombooking", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

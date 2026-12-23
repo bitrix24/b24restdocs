@@ -251,6 +251,14 @@ You can retrieve the identifier using the [catalog.priceType.list](./catalog-pri
     fmt.Println(item.Base, item.CreatedBy)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("catalog.priceType.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

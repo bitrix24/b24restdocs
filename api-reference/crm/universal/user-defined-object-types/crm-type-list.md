@@ -352,6 +352,25 @@ The formula for calculating the `start` parameter value:
         echo '</PRE>';
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "filter": [
+                {
+                    "logic": "OR",
+                    "0": {"%title": "5"},
+                    "1": {"%title": "0"}
+                }
+            ],
+            "order": {"id": "DESC"}
+        });
+        let page = client.call("crm.type.list", &params).await?;
+        let result: Value = page.decode()?;
+        let next = page.next;
+        ```
+
     {% endlist %}
 
 2. Get a list of SPAs where:
@@ -653,6 +672,23 @@ The formula for calculating the `start` parameter value:
         for _, it := range items {
         	fmt.Println(it.ID)
         }
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "filter": {
+                "isAutomationEnabled": "Y",
+                "isBizProcEnabled": "Y",
+                "isCategoriesEnabled": "Y",
+                "isClientEnabled": "Y"
+            }
+        });
+        let page = client.call("crm.type.list", &params).await?;
+        let result: Value = page.decode()?;
+        let next = page.next;
         ```
 
     {% endlist %}

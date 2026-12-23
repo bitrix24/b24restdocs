@@ -242,6 +242,14 @@ Default is `auto`. The value is case-insensitive. The method treats an unknown v
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"MESSAGE_ID": 34247, "ACTION": "plus"});
+    let result: Value = client.call_json("im.message.like", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -220,6 +220,14 @@ The method `sale.cashbox.delete` deletes a cash register.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1});
+    let result: Value = client.call_json("sale.cashbox.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -277,6 +277,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"templateId": 117, "taskIds": [4399, 4401]});
+    let result: Value = client.call_json("tasks.template.relation.related.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

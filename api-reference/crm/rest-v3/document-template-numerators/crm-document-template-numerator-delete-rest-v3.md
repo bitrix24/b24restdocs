@@ -255,6 +255,14 @@ The examples delete the `1109` numerator.
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 1109});
+    let result: Value = client.call_json("crm.document.template.numerator.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

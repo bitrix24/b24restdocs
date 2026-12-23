@@ -290,6 +290,14 @@ You can obtain the identifiers of languages using the method [catalog.priceTypeL
     fmt.Println(item.CatalogGroupID, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"catalogGroupId": 1, "lang": "en", "name": "PRICE"}});
+    let result: Value = client.call_json("catalog.priceTypeLang.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

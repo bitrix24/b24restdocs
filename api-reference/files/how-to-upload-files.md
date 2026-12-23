@@ -248,6 +248,20 @@ Pass a Base64 string in the `file` field. The filename is not passed in this for
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Template example",
+            "file": std::env::var("B24_FILE_BASE64")?,
+            "code": "example_template_code"
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.template.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ### "Filename — Base64" Array {#array}
@@ -394,6 +408,18 @@ Pass an array of two items: the first is the filename with its extension, and th
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println(item.ID, item.Name)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DOCUMENT_TYPE": ["lists", "BizprocDocument", "iblock_164"],
+        "NAME": "App template",
+        "TEMPLATE_DATA": ["bp-379.bpt", std::env::var("B24_FILE_BASE64")?]
+    });
+    let result: Value = client.call_json("bizproc.workflow.template.add", &params).await?;
     ```
 
 {% endlist %}
@@ -564,6 +590,22 @@ Pass an object with the `fileData` key. The key contains an array consisting of 
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "iblockId": "24",
+            "name": "Product example",
+            "previewPicture": {
+                "fileData": ["example.jpg", std::env::var("B24_FILE_BASE64")?]
+            }
+        }
+    });
+    let result: Value = client.call_json("catalog.product.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Parameter fileContent {#filecontent}
@@ -707,6 +749,17 @@ Pass a separate `fileContent` parameter containing an array of the filename and 
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 4,
+        "fileContent": ["1.gif", std::env::var("B24_FILE_BASE64")?]
+    });
+    let result: Value = client.call_json("disk.file.uploadversion", &params).await?;
+    ```
+
 {% endlist %}
 
 ### FILENAME and FILE_CONTENT Parameters {#filename}
@@ -843,6 +896,18 @@ If `FILENAME` is passed without `FILE_CONTENT`, the method will return `uploadUr
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println(item.ID, item.Name)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CALL_ID": "externalCall.716f1cb73def9700a23842adf9c4c568.1773130779",
+        "FILENAME": "call-001.mp3",
+        "FILE_CONTENT": std::env::var("B24_FILE_BASE64")?
+    });
+    let result: Value = client.call_json("telephony.externalCall.attachRecord", &params).await?;
     ```
 
 {% endlist %}
@@ -1051,6 +1116,27 @@ Pass an array where each item is an array consisting of the filename and the Bas
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println(item.ID, item.Name)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entityTypeId": 2,
+        "fields": {
+            "title": "New deal (specifically for REST method examples)",
+            "ufCrm_123456": [
+                [
+                    "green_pixel.png",
+                    std::env::var("B24_FILE_BASE64")?
+                ],
+                ["blue_pixel.png", std::env::var("B24_FILE_BASE64")?],
+                ["red_pixel.png", std::env::var("B24_FILE_BASE64")?]
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.item.add", &params).await?;
     ```
 
 {% endlist %}
@@ -1278,6 +1364,31 @@ Pass an array of objects. Each object contains the `value` field with the `fileD
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "iblockId": 1,
+            "name": "Product example",
+            "PROPERTY_1077": [
+                {
+                    "value": {
+                        "fileData": ["blue_pixel.txt", "YmFzZSDRgtC10YHRgg=="]
+                    }
+                },
+                {
+                    "value": {
+                        "fileData": ["red_pixel.txt", "YmFzZSDRgtC10YHRgg=="]
+                    }
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("catalog.product.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ### Array of fileData Objects {#multiple-filedata}
@@ -1476,6 +1587,26 @@ Pass an array of objects, where each object contains the `fileData` key with the
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println(item.ID, item.Name)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TITLE": "Lead example",
+            "UF_CRM_1711610801": [
+                {
+                    "fileData": ["file1.png", std::env::var("B24_FILE_BASE64")?]
+                },
+                {
+                    "fileData": ["file2.png", std::env::var("B24_FILE_BASE64")?]
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.lead.add", &params).await?;
     ```
 
 {% endlist %}

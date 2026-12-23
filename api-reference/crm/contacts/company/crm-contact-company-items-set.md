@@ -384,6 +384,21 @@ Set the following associated companies for the contact with `id = 82`:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 82,
+        "items": [
+            {"COMPANY_ID": 8, "IS_PRIMARY": "Y", "SORT": 100},
+            {"COMPANY_ID": 9, "SORT": 200},
+            {"COMPANY_ID": 10, "SORT": 400}
+        ]
+    });
+    let result: Value = client.call_json("crm.contact.company.items.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

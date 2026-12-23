@@ -300,6 +300,17 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": ["fieldId", 6008093],
+        "select": ["id", "value", "isDefault", "sort", "xmlId"]
+    });
+    let result: Value = client.call_json("forum.message.field.custom.enum.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

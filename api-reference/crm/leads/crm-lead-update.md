@@ -555,6 +555,30 @@ When modifying a lead, you cannot explicitly set the repeat lead indicator (the 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1608,
+        "fields": {
+            "TITLE": "IP Titov",
+            "NAME": "Gleb",
+            "SECOND_NAME": "Yegorovich",
+            "LAST_NAME": "Titov",
+            "STATUS_ID": "NEW",
+            "OPENED": "Y",
+            "ASSIGNED_BY_ID": 1,
+            "CURRENCY_ID": "USD",
+            "OPPORTUNITY": 12500,
+            "PHONE": [{"VALUE": "555888", "VALUE_TYPE": "WORK"}],
+            "WEB": [{"VALUE": "www.mysite.com", "VALUE_TYPE": "WORK"}]
+        },
+        "params": {"REGISTER_SONET_EVENT": "Y"}
+    });
+    let result: Value = client.call_json("crm.lead.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -287,6 +287,16 @@ Status and active session count data may be updated at different times. For a re
     fmt.Println(string(res.Result))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"configId": 3, "status": "online", "limit": 50});
+    let page = client.call("imopenlines.v2.Operator.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

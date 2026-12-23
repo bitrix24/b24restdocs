@@ -281,6 +281,14 @@ The examples delete pipeline `105` of an SPA with the type ID `1038`. For a diff
     fmt.Println(deleted.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 105});
+    let result: Value = client.call_json("crm.smartprocess1038.category.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

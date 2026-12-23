@@ -492,6 +492,21 @@ The examples create the "W-test v3 Room 1" resource of type `59` with a booking 
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "name": "W-test v3 Room 1",
+            "typeId": 59,
+            "description": "First floor",
+            "slotSize": 30
+        }
+    });
+    let result: Value = client.call_json("booking.resource.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

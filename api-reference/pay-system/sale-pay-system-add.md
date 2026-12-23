@@ -509,6 +509,29 @@ If not provided, defaults to `N` ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NAME": "Card Payment",
+        "DESCRIPTION": "Easily pay for purchases with a card.",
+        "XML_ID": "my_ps_id",
+        "PERSON_TYPE_ID": 1,
+        "BX_REST_HANDLER": "resthandlercode",
+        "ACTIVE": "Y",
+        "ENTITY_REGISTRY_TYPE": "ORDER",
+        "LOGOTYPE": "/* base64 image */",
+        "NEW_WINDOW": "N",
+        "SETTINGS": {
+            "REST_SERVICE_ID": {"TYPE": "VALUE", "VALUE": "SERVICE ID VALUE"},
+            "REST_SERVICE_KEY": {"TYPE": "VALUE", "VALUE": "KEY ID VALUE"},
+            "PAYMENT_ID": {"TYPE": "PAYMENT", "VALUE": "ACCOUNT_NUMBER"}
+        }
+    });
+    let result: Value = client.call_json("sale.paysystem.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

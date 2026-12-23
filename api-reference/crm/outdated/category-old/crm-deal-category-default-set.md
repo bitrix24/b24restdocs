@@ -162,4 +162,12 @@ This method records the settings for the default deal category.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"name": ""});
+    let result: Value = client.call_json("crm.dealcategory.default.set", &params).await?;
+    ```
+
 {% endlist %}

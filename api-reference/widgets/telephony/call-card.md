@@ -420,6 +420,22 @@ The handler can do more than read the context: it can also work with the call ca
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CALL_CARD",
+        "HANDLER": "https://app.example/widgets/call-card-handler.php",
+        "TITLE": "Customer profile",
+        "LANG_ALL": {
+            "en": {"TITLE": "Customer profile"},
+            "de": {"TITLE": "Kundenprofil"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 If the registration succeeds, the method returns `result: true`. For the tab to appear in the call card, complete the application installation and reload the Bitrix24 page.

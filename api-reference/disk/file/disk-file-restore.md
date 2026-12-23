@@ -262,6 +262,14 @@ If there is already a file with the same name in the folder, a number will be au
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 9037});
+    let result: Value = client.call_json("disk.file.restore", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

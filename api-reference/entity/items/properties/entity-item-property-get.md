@@ -244,6 +244,14 @@ Example of retrieving a list of properties for items, where `ENTITY` is the iden
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"ENTITY": "dish"});
+    let result: Value = client.call_json("entity.item.property.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

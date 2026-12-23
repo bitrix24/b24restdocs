@@ -336,6 +336,14 @@ If `edit_mode` is on, the method will return the HTML of the draft. ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 2215, "params": {"edit_mode": true, "get_content": true}});
+    let result: Value = client.call_json("landing.block.getlist", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

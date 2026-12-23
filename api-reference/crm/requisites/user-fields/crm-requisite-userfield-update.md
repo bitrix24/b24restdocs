@@ -334,6 +334,21 @@ Options not passed in `LIST` remain unchanged. For more details, see the [crm.us
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 235,
+        "fields": {
+            "EDIT_FORM_LABEL": "Category",
+            "LIST_COLUMN_LABEL": "Category",
+            "LIST_FILTER_LABEL": "Category"
+        }
+    });
+    let result: Value = client.call_json("crm.requisite.userfield.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

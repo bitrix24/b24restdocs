@@ -377,6 +377,19 @@ The method does not support filtering by identifier: to retrieve a single type b
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"searchQuery": "res", "moduleId": "booking"},
+        "order": {"id": "ASC", "name": "DESC", "code": "DESC"}
+    });
+    let page = client.call("booking.v1.resourceType.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

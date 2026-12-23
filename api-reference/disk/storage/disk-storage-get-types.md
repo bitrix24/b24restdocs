@@ -203,6 +203,13 @@ No parameters.
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("disk.storage.getTypes", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

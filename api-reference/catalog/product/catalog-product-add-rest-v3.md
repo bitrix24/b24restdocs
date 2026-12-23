@@ -524,6 +524,29 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "iblockId": 25,
+            "name": "Basic T-shirt",
+            "code": "tshirt-basic",
+            "iblockSectionId": 41,
+            "vatId": 1,
+            "vatIncluded": "Y",
+            "measure": 9,
+            "previewText": "Cotton T-shirt",
+            "properties": {
+                "PROPERTY_301": "TS-001",
+                "PROPERTY_305": ["Cotton", "Polyester"]
+            }
+        }
+    });
+    let result: Value = client.call_json("catalog.product.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

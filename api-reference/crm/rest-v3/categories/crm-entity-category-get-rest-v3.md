@@ -298,6 +298,14 @@ The examples retrieve pipeline `105` of an SPA with the type ID `1038`. For a di
     fmt.Println(category.Name, category.IsDefault)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 105});
+    let result: Value = client.call_json("crm.smartprocess1038.category.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

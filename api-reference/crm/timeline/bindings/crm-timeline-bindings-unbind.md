@@ -299,6 +299,16 @@ If the type code is not supported or there is no smart process with such `entity
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {"OWNER_ID": 1110, "ENTITY_ID": 10, "ENTITY_TYPE": "deal"}
+    });
+    let result: Value = client.call_json("crm.timeline.bindings.unbind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

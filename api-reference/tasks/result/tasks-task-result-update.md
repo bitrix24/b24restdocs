@@ -302,6 +302,17 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.TaskID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 17,
+        "fields": {"text": "Task has been completed and verified"}
+    });
+    let result: Value = client.call_json("tasks.task.result.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

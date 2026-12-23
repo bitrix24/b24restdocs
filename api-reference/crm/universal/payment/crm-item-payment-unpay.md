@@ -223,6 +223,14 @@ The `crm.item.payment.unpay` method removes the paid mark from a payment: it set
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1038});
+    let result: Value = client.call_json("crm.item.payment.unpay", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

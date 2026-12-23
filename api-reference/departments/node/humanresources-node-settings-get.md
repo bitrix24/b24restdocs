@@ -285,6 +285,14 @@ The examples retrieve the settings of department `15`.
     fmt.Println(settings.Item.BusinessProcAuthority, settings.Item.ReportsAuthority)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("humanresources.node.settings.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

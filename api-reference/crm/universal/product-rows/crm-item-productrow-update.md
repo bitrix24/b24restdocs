@@ -402,6 +402,27 @@ When `productId` is changed, the unit of measurement from the catalog is not sub
     fmt.Println(item.ID, item.OwnerID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 17648,
+        "fields": {
+            "productId": 9621,
+            "price": 90000,
+            "quantity": 3,
+            "discountTypeId": 2,
+            "discountRate": 10,
+            "taxRate": 22,
+            "taxIncluded": "Y",
+            "measureCode": 796,
+            "sort": 20
+        }
+    });
+    let result: Value = client.call_json("crm.item.productrow.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response on Success

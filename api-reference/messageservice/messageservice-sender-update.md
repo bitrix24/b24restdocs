@@ -277,6 +277,19 @@ The request must include `CODE` and at least one of the parameters `HANDLER`, `N
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CODE": "provider1",
+        "HANDLER": "https://provider.example/api/new-handler",
+        "NAME": "Provider 1 Updated",
+        "DESCRIPTION": "Updated description"
+    });
+    let result: Value = client.call_json("messageservice.sender.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

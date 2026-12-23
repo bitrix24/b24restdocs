@@ -250,6 +250,16 @@ The method does not return the total number of numberers or the `next` value. To
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"start": 0});
+    let page = client.call("documentgenerator.numerator.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

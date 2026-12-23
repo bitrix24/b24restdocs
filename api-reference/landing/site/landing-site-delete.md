@@ -248,6 +248,14 @@ You can delete only a site that has no pages outside the trash. Before deleting 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 206});
+    let result: Value = client.call_json("landing.site.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

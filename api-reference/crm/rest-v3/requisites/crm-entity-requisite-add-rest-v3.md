@@ -380,6 +380,24 @@ The examples add a company requisite to the company with the ID `3167`. The exam
     fmt.Println(result.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "companyId": 3167,
+            "presetId": 1,
+            "name": "Main requisite",
+            "companyTitle": "Müller GmbH",
+            "inn": "21/815/08150",
+            "vatNumber": "DE123456789",
+            "usrle": "HRB 123456"
+        }
+    });
+    let result: Value = client.call_json("crm.company.requisite.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

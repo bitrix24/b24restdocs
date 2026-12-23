@@ -223,6 +223,21 @@ If not passed, the current value is retained ||
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ID": 525,
+        "FIELDS": {
+            "NAME": "Display Time",
+            "DESCRIPTION": "Template shows a message with local and server time",
+            "AUTO_EXECUTE": "0"
+        }
+    });
+    let result: Value = client.call_json("bizproc.workflow.template.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

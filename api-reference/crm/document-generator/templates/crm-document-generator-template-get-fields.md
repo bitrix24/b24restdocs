@@ -295,6 +295,19 @@ Example of retrieving document template fields, where:
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1,
+        "entityTypeId": 2,
+        "entityId": 123,
+        "values": {"DocumentNumber": "2026-001"}
+    });
+    let result: Value = client.call_json("crm.documentgenerator.template.getfields", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

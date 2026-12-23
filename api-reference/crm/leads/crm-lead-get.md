@@ -269,6 +269,14 @@ The identifier can be obtained using the methods [crm.lead.list](./crm-lead-list
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 123});
+    let result: Value = client.call_json("crm.lead.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

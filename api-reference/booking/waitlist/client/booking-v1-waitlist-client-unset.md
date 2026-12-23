@@ -233,6 +233,14 @@ The examples remove the client links of entry `13`. Replace the identifier with 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"waitListId": 13});
+    let result: Value = client.call_json("booking.v1.waitlist.client.unset", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -230,6 +230,14 @@ Products of a deleted shipment remain in the order unallocated, in the system sh
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 2461});
+    let result: Value = client.call_json("sale.shipment.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

@@ -234,6 +234,14 @@ The method does not check that the delivery document exists: for a nonexistent `
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1201, "deliveryId": 4073});
+    let result: Value = client.call_json("crm.item.payment.delivery.setDelivery", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

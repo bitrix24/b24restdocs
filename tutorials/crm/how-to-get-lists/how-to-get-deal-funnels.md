@@ -581,6 +581,35 @@ The example outputs a table for each deal pipeline. The table shows the stage id
     }
     ```
 
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    This example processes the first page of each list.
+
+    ```rust
+    let data: Value = client
+        .call_json("crm.category.list", &json!({"entityTypeId": 2}))
+        .await?;
+    for category in data["categories"].as_array().ok_or("Expected categories")? {
+        let id = category["id"].as_u64().ok_or("Missing ID")?;
+        let directory = if id == 0 {
+            "DEAL_STAGE".to_owned()
+        } else {
+            format!("DEAL_STAGE_{id}")
+        };
+        let stages: Value = client
+            .call_json(
+                "crm.status.list",
+                &json!({"filter": {"ENTITY_ID": directory}, "order": {"SORT": "ASC"}}),
+            )
+            .await?;
+        for stage in stages.as_array().ok_or("Expected stages")? {
+            println!("{} {}", stage["STATUS_ID"], stage["SEMANTICS"]);
+        }
+    }
+    ```
+
 {% endlist %}
 
 ## If the Result Is Empty or an Error Occurs

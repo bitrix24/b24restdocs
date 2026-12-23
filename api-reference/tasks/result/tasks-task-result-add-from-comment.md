@@ -253,6 +253,14 @@ You can retrieve it when [adding a new comment](../comment-item/task-comment-ite
     fmt.Println(item.ID, item.TaskID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"commentId": 3199});
+    let result: Value = client.call_json("tasks.task.result.addFromComment", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

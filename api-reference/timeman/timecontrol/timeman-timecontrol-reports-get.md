@@ -330,6 +330,20 @@ If not specified, the time from the module settings is used. ||
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "USER_ID": 3,
+        "MONTH": 5,
+        "YEAR": 2025,
+        "IDLE_MINUTES": 15,
+        "WORKDAY_HOURS": 8
+    });
+    let result: Value = client.call_json("timeman.timecontrol.reports.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

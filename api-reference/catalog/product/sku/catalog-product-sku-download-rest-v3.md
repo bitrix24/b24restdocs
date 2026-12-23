@@ -315,6 +315,20 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(result.File.Src)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "productId": 7553,
+            "fieldName": "DETAIL_PICTURE",
+            "fileId": 39455
+        }
+    });
+    let result: Value = client.call_json("catalog.product.sku.download", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

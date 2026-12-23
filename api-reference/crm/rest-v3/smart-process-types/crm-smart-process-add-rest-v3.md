@@ -389,6 +389,23 @@ The examples create the "Supplier Requests" type with pipelines, stages, and the
     fmt.Println("entityTypeId:", created.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "title": "Supplier Requests",
+            "code": "supplier_requests",
+            "description": "Requests for product supplies",
+            "isCategoriesEnabled": true,
+            "isStagesEnabled": true,
+            "isClientEnabled": true
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

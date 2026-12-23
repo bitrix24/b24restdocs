@@ -367,6 +367,24 @@ Add products to the document with the [catalog.document.element.add](./document-
     fmt.Println(item.ID, item.Status)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "docType": "S",
+            "currency": "EUR",
+            "responsibleId": 1269,
+            "docNumber": "OP-00042",
+            "title": "Surplus stock adjustment",
+            "commentary": "Surplus found during stocktaking",
+            "dateDocument": "2026-11-05T10:00:00+03:00"
+        }
+    });
+    let result: Value = client.call_json("catalog.document.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -367,6 +367,28 @@ The example changes the form title, the button text, and the message shown after
     fmt.Println(data.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 47,
+        "updatedTime": "2026-10-21T17:44:00+02:00",
+        "fields": {
+            "appearance": {
+                "title": "Leave a Request",
+                "buttonCaption": "Submit Request"
+            },
+            "submission": {
+                "success": {
+                    "text": "Thank you! We will call you back within an hour."
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("crm.form.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -327,6 +327,14 @@ The examples remove a contact link from an SPA item with the type ID `1038`. For
     fmt.Println(deleted.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 27, "fieldName": "contactsId", "value": 3215});
+    let result: Value = client.call_json("crm.smartprocess1038.deletefieldvalue", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

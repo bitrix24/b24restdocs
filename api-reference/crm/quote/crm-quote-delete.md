@@ -208,6 +208,14 @@ Example of deleting an estimate with `id = 43`.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 43});
+    let result: Value = client.call_json("crm.quote.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

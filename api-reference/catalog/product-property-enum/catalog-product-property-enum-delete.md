@@ -217,6 +217,14 @@ The identifier can be obtained using the [catalog.productPropertyEnum.list](./ca
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 122});
+    let result: Value = client.call_json("catalog.productPropertyEnum.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

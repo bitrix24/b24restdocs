@@ -321,6 +321,22 @@ A list of available codes can be obtained using the method [crm.timeline.icon.li
     fmt.Println(item.ID, item.Created)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "entityTypeId": 1,
+            "entityId": 1,
+            "title": "Test title",
+            "text": "Test text message",
+            "iconCode": "info"
+        }
+    });
+    let result: Value = client.call_json("crm.timeline.logmessage.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

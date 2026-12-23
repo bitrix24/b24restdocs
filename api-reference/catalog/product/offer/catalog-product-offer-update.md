@@ -439,6 +439,22 @@ The example changes the purchasing price, quantity, preview description, and col
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 7695,
+        "fields": {
+            "purchasingPrice": 850,
+            "quantity": 30,
+            "previewText": "100% cotton, density 180 g/m²",
+            "property891": {"value": "Dark red"}
+        }
+    });
+    let result: Value = client.call_json("catalog.product.offer.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

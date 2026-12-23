@@ -596,6 +596,31 @@ To change the product price, use the [catalog.price.*](../price/index.md) method
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 7651,
+        "fields": {
+            "name": "Basic T-shirt, white",
+            "previewText": "Cotton T-shirt, white",
+            "detailPicture": {
+                "fileData": [
+                    "photo.png",
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+                ]
+            },
+            "property301": {"valueId": 4083, "value": "TS-002"},
+            "property305": [
+                {"valueId": 4085, "value": "Cotton"},
+                {"value": "Linen"}
+            ]
+        }
+    });
+    let result: Value = client.call_json("catalog.product.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

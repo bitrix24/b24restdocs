@@ -310,6 +310,14 @@ If the `codes` parameter is passed in a format other than an array, the method w
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 11, "codes": ["U45", "DR7", "SG3_A"]});
+    let result: Value = client.call_json("landing.role.setAccessCodes", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

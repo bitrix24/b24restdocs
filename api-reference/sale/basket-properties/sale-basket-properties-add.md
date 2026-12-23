@@ -321,6 +321,21 @@ The `name`, `value`, and `code` fields must be present in the request, but the m
     fmt.Println(item.BasketID, item.Code)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "basketId": 6806,
+            "name": "Article",
+            "value": "4653-4877",
+            "code": "ARTICUL"
+        }
+    });
+    let result: Value = client.call_json("sale.basketproperties.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

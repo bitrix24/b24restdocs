@@ -231,6 +231,14 @@ The identifier of the task's custom field can be obtained when [creating the fie
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1325});
+    let result: Value = client.call_json("task.item.userfield.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -262,6 +262,17 @@ An application registers only one handler for this placement. A repeated [placem
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "REST_APP_URI",
+        "HANDLER": "https://app.example/widgets/app-uri-handler.php"
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Relationship With Other Objects

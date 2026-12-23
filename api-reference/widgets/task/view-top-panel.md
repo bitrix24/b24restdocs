@@ -327,6 +327,22 @@ This placement does not support the `groupId` connection parameter: it is suppor
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "TASK_VIEW_TOP_PANEL",
+        "HANDLER": "https://app.example/widgets/task-view-top-panel-handler.php",
+        "TITLE": "My task widget",
+        "LANG_ALL": {
+            "en": {"TITLE": "My task widget"},
+            "de": {"TITLE": "Mein Aufgaben-Widget"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

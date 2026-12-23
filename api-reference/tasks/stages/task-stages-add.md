@@ -324,6 +324,22 @@ If the user is not the group owner or moderator, the method returns an access er
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TITLE": "Stage title",
+            "COLOR": "FFAAEE",
+            "AFTER_ID": 1,
+            "ENTITY_ID": 1
+        },
+        "isAdmin": false
+    });
+    let result: Value = client.call_json("task.stages.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

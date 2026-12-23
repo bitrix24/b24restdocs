@@ -218,6 +218,13 @@ No parameters.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("catalog.enum.getStoreDocumentTypes", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

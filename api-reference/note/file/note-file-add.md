@@ -306,6 +306,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.AssetMarkdown)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "documentId": 77,
+        "fileName": "diagram.png",
+        "fileContent": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    });
+    let result: Value = client.call_json("note.file.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

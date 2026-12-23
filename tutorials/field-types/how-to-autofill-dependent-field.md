@@ -108,6 +108,13 @@ In the examples below, `$b24` for JS, `$b24` for PHP, and `client` for Python ar
     print(response.result)
     ```
 
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("event.bind", &json!({"event": "ONCRMDEALUPDATE", "handler": std::env::var("HANDLER_URL")?})).await?;
+    ```
+
 {% endlist %}
 
 A successful registration returns `true`.
@@ -313,6 +320,14 @@ In the example, pass the following values to `crm.item.get`:
         return "", 200
     ```
 
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let deal_id = std::env::var("DEAL_ID")?.parse::<u64>()?;
+    let result: Value = client.call_json("crm.item.get", &json!({"entityTypeId": 2, "id": deal_id, "useOriginalUfNames": "Y"})).await?;
+    ```
+
 {% endlist %}
 
 The method response contains the deal and custom fields. The example includes only the fields required for the scenario. The `UF_CRM_DOCUMENTS` field is empty because the dependent field has not been updated yet.
@@ -419,6 +434,28 @@ In the example, pass the following values:
         },
         "useOriginalUfNames": "Y",
     })
+    ```
+
+- Rust
+
+    ```rust
+    // Check the deal ID and field values in your test account.
+    // OAuth · REST v1
+    let deal_id = std::env::var("DEAL_ID")?.parse::<u64>()?;
+    let current: Value = client.call_json("crm.item.get", &json!({"entityTypeId": 2, "id": deal_id, "useOriginalUfNames": "Y"})).await?;
+    let item = &current["item"];
+    let documents = match item["UF_CRM_SERVICE"].to_string().trim_matches('"') {
+        "102" => "Passport, application, agreement",
+        "103" => "Tax ID, power of attorney, certificate",
+        _ => return Ok(()),
+    };
+    if item["UF_CRM_DOCUMENTS"] == documents { return Ok(()); }
+    let result: Value = client.call_json("crm.item.update", &json!({
+        "entityTypeId": 2,
+        "id": deal_id,
+        "fields": {"UF_CRM_DOCUMENTS": documents},
+        "useOriginalUfNames": "Y"
+    })).await?;
     ```
 
 {% endlist %}

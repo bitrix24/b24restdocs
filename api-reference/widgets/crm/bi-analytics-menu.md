@@ -284,6 +284,22 @@ The `BI_ANALYTICS_MENU` placement does not support the `OPTIONS` parameters. Bit
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "BI_ANALYTICS_MENU",
+        "HANDLER": "https://app.example/widgets/bi-report.php",
+        "TITLE": "Shipment report",
+        "LANG_ALL": {
+            "en": {"TITLE": "Shipment report"},
+            "de": {"TITLE": "Versandbericht"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

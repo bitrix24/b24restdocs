@@ -260,6 +260,14 @@ Only a CRM administrator can add an SPA without a primary workplace, that is, an
         fmt.Println(item.ID, item.Title)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"id": 238, "fields": {"title": "HR & Customer Success"}});
+        let result: Value = client.call_json("crm.automatedsolution.update", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Change the list of linked SPAs
@@ -454,6 +462,14 @@ Only a CRM administrator can add an SPA without a primary workplace, that is, an
         fmt.Println(item.ID, item.Title)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"id": 238, "fields": {"typeIds": [14]}});
+        let result: Value = client.call_json("crm.automatedsolution.update", &params).await?;
+        ```
+
     {% endlist %}
 
 3. Unlink all SPAs
@@ -645,6 +661,14 @@ Only a CRM administrator can add an SPA without a primary workplace, that is, an
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println(item.ID, item.Title)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"id": 238, "fields": {"typeIds": []}});
+        let result: Value = client.call_json("crm.automatedsolution.update", &params).await?;
         ```
 
     {% endlist %}

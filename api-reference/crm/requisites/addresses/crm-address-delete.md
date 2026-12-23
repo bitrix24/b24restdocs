@@ -282,6 +282,16 @@ Delete a requisite address:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {"TYPE_ID": 1, "ENTITY_TYPE_ID": 8, "ENTITY_ID": 7335}
+    });
+    let result: Value = client.call_json("crm.address.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

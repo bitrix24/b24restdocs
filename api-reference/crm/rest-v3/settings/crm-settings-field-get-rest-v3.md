@@ -274,6 +274,14 @@ The examples retrieve the description of the `value` field.
     fmt.Println(out.Item.Name, out.Item.Type, out.Item.Multiple)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "value"});
+    let result: Value = client.call_json("crm.settings.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

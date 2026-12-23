@@ -287,6 +287,14 @@ Example of modifying access permissions, where:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"ENTITY": "dish", "ACCESS": {"U1": "W", "AU": "R"}});
+    let result: Value = client.call_json("entity.rights", &params).await?;
+    ```
+
 {% endlist %}
 
 To retrieve the current permissions, pass only `ENTITY`:

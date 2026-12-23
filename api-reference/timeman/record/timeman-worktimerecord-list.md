@@ -429,6 +429,34 @@ The example retrieves records of the employee with ID `503` started in December 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "ID",
+            "USER_ID",
+            "DATE_START",
+            "DATE_FINISH",
+            "DURATION",
+            "TIME_LEAKS",
+            "CURRENT_STATUS",
+            "APPROVED"
+        ],
+        "filter": {
+            "USER_ID": 503,
+            ">=RECORDED_START_TIMESTAMP": 1796079600,
+            "<RECORDED_START_TIMESTAMP": 1798758000
+        },
+        "order": {"ID": "ASC"},
+        "start": 0
+    });
+    let page = client.call("timeman.worktimerecord.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -318,6 +318,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"fields": {"name": "Product documentation", "position": 100}});
+    let result: Value = client.call_json("note.collection.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

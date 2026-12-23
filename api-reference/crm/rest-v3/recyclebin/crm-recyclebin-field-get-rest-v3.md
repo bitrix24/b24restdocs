@@ -284,6 +284,14 @@ The examples check whether Recycle Bin records can be filtered and sorted by tit
     fmt.Println(out.Item.Name, out.Item.Filterable, out.Item.Sortable)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "title", "select": ["name", "filterable", "sortable"]});
+    let result: Value = client.call_json("crm.recyclebin.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

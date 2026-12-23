@@ -375,6 +375,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["reportId", "in", [143, 145]]],
+        "select": ["id", "reportId", "authorId", "textPlain", "createdAt"],
+        "order": {"id": "ASC"}
+    });
+    let result: Value = client.call_json("timeman.fullreport.comment.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

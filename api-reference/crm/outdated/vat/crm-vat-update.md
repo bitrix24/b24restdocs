@@ -204,6 +204,17 @@ The method `crm.vat.update` updates the parameters of an existing VAT rate.
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 7,
+        "fields": {"ACTIVE": "N", "NAME": "VAT 20% (inactive)"}
+    });
+    let result: Value = client.call_json("crm.vat.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

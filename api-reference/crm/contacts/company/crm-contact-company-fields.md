@@ -219,6 +219,13 @@ Retrieves a list of fields for the contact-company link
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("crm.contact.company.fields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

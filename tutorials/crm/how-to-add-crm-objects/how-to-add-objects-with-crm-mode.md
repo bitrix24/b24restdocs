@@ -872,6 +872,45 @@ The method returns the identifier of the created activity.
         echo json_encode(['message' => $e->getMessage()]);
     }
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    This example covers the server logic after form validation.
+
+    ```rust
+    let id: Value = client
+        .call_json(
+            "crm.lead.add",
+            &json!({"fields": {"TITLE": "Website", "NAME": "Alex"}}),
+        )
+        .await?;
+    let lead: Value = client.call_json("crm.lead.get", &json!({"id": id})).await?;
+    let (kind, owner) = if lead["STATUS_ID"] == "CONVERTED" {
+        let deals: Value = client
+            .call_json(
+                "crm.deal.list",
+                &json!({"filter": {"LEAD_ID": id}, "select": ["ID"]}),
+            )
+            .await?;
+        (2, deals[0].get("ID").ok_or("No linked deal")?.clone())
+    } else {
+        (1, id)
+    };
+    let todo: Value = client
+        .call_json(
+            "crm.activity.todo.add",
+            &json!({
+                "ownerTypeId": kind,
+                "ownerId": owner,
+                "title": "Call back",
+                "deadline": "2027-05-20T15:00:00+03:00"
+            }),
+        )
+        .await?;
+    println!("{}", todo["id"]);
+    ```
+
 {% endlist %}
 
 ## Verify the Result

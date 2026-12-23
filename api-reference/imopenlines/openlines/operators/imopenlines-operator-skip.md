@@ -227,6 +227,14 @@ A system message stating that the user skipped the dialog appears in the chat. I
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043});
+    let result: Value = client.call_json("imopenlines.operator.skip", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

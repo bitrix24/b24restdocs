@@ -323,6 +323,22 @@ To find out which custom fields have the type `resourcebooking`, use the method 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {
+            "resourceTypeIdList": [10852, 10888, 10873, 10871, 10853],
+            "from": "2024-06-20",
+            "to": "2024-08-20"
+        }
+    });
+    let page = client.call("calendar.resource.booking.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 **Example 2**. Retrieve bookings by IDs from CRM custom fields.
@@ -567,6 +583,16 @@ To find out which custom fields have the type `resourcebooking`, use the method 
     // The response arrives as json.RawMessage — unmarshal it
     // into a struct matching the response shape shown below on this page.
     fmt.Printf("%s\n", res.Result)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"filter": {"resourceIdList": [10, 18, 17]}});
+    let page = client.call("calendar.resource.booking.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
     ```
 
 {% endlist %}

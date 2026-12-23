@@ -412,6 +412,23 @@ In click-to-call scenarios, where the call is created by Bitrix24 itself, the in
     fmt.Println(item.CallID, item.CRMEntityType)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "USER_ID": 1269,
+        "PHONE_NUMBER": "14155550123",
+        "TYPE": 2,
+        "CRM_ENTITY_TYPE": "CONTACT",
+        "CRM_ENTITY_ID": 797,
+        "SHOW": 1,
+        "LINE_NUMBER": "3",
+        "EXTERNAL_CALL_ID": "asterisk-1710140185.18441"
+    });
+    let result: Value = client.call_json("telephony.externalCall.register", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

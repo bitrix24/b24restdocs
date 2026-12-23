@@ -162,6 +162,14 @@ The method `imbot.command.unregister` removes a registered command from the chat
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"COMMAND_ID": 99, "CLIENT_ID": std::env::var("B24_CLIENT_ID")?});
+    let result: Value = client.call_json("imbot.command.unregister", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

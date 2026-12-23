@@ -246,6 +246,14 @@ Calling the method again for a field that is already registered does not take up
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 1, "fieldCode": "TITLE"});
+    let result: Value = client.call_json("crm.duplicate.volatileType.register", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

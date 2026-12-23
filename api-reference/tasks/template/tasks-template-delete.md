@@ -245,6 +245,14 @@ Permission to delete the template is checked separately: without it, the method 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"templateId": 123});
+    let result: Value = client.call_json("tasks.template.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

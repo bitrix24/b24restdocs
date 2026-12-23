@@ -309,6 +309,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 8017, "select": ["responsible.name", "responsible.email"]});
+    let result: Value = client.call_json("tasks.task.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

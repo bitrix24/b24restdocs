@@ -334,6 +334,14 @@ The formula for calculating the `start` parameter value:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 9043, "filter": {"NAME": "%test%"}});
+    let result: Value = client.call_json("disk.file.getVersions", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

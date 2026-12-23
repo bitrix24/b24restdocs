@@ -314,6 +314,22 @@ This placement does not support the `OPTIONS` parameter of the [placement.bind](
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "USER_PROFILE_TOOLBAR",
+        "HANDLER": "https://app.example/widgets/profile-toolbar-handler.php",
+        "TITLE": "HR system data",
+        "LANG_ALL": {
+            "en": {"TITLE": "HR system data"},
+            "de": {"TITLE": "Daten aus dem HR-System"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

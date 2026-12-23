@@ -322,6 +322,25 @@ This method updates the payment system.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 12,
+        "FIELDS": {
+            "NAME": "New Payment System Name",
+            "DESCRIPTION": "New Payment System Description",
+            "PERSON_TYPE_ID": 1,
+            "BX_REST_HANDLER": "resthandlercode",
+            "ACTIVE": "Y",
+            "NEW_WINDOW": "N",
+            "LOGOTYPE": "/* base64 image */"
+        }
+    });
+    let result: Value = client.call_json("sale.paysystem.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

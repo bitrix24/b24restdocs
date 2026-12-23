@@ -322,6 +322,16 @@ The formula for calculating the `start` parameter value:
         }
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"order": {"id": "DESC"}});
+        let page = client.call("crm.automatedsolution.list", &params).await?;
+        let result: Value = page.decode()?;
+        let next = page.next;
+        ```
+
     {% endlist %}
 
 2. Get all digital workspaces whose titles start with "HR"
@@ -580,6 +590,16 @@ The formula for calculating the `start` parameter value:
         for _, it := range items {
         	fmt.Println(it.ID)
         }
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"filter": {"%=title": "HR%"}});
+        let page = client.call("crm.automatedsolution.list", &params).await?;
+        let result: Value = page.decode()?;
+        let next = page.next;
         ```
 
     {% endlist %}
@@ -907,6 +927,26 @@ The formula for calculating the `start` parameter value:
         for _, it := range items {
         	fmt.Println(it.ID)
         }
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "order": {"title": "ASC"},
+            "filter": {
+                ">id": 100,
+                "0": {
+                    "logic": "OR",
+                    "0": {"%=title": "HR%"},
+                    "1": {"%=title": "Customer%"}
+                }
+            }
+        });
+        let page = client.call("crm.automatedsolution.list", &params).await?;
+        let result: Value = page.decode()?;
+        let next = page.next;
         ```
 
     {% endlist %}

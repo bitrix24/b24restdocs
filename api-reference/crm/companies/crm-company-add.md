@@ -428,6 +428,27 @@ To add the company's address and banking details, use the methods from [requisit
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TITLE": "John Doe LLC",
+            "COMPANY_TYPE": "CUSTOMER",
+            "INDUSTRY": "MANUFACTURING",
+            "EMPLOYEES": "EMPLOYEES_2",
+            "CURRENCY_ID": "USD",
+            "REVENUE": 3000000,
+            "OPENED": "Y",
+            "ASSIGNED_BY_ID": 1,
+            "PHONE": [{"VALUE": "555888", "VALUE_TYPE": "WORK"}]
+        },
+        "params": {"REGISTER_SONET_EVENT": "Y"}
+    });
+    let result: Value = client.call_json("crm.company.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

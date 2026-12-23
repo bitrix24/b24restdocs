@@ -231,6 +231,14 @@ Example of removing all associated contacts from the deal with `id = 1875`.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1875});
+    let result: Value = client.call_json("crm.deal.contact.items.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

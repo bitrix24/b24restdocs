@@ -266,6 +266,18 @@ Pass the current token: the one specified when registering the bot, or a new one
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "messageId": 789
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.Message.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

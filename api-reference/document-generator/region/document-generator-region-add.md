@@ -388,6 +388,26 @@ Examples:
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "title": "Germany (Custom)",
+            "languageId": "de",
+            "formatDate": "DD.MM.YYYY",
+            "formatDatetime": "DD.MM.YYYY HH:MI:SS",
+            "formatName": "#LAST_NAME# #NAME# #SECOND_NAME#",
+            "phrases": {
+                "TAX_INCLUDED": "Tax included in the price",
+                "TAX_NOT_INCLUDED": "Tax not included in the price"
+            }
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.region.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

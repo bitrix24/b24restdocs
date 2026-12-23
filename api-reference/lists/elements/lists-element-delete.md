@@ -284,6 +284,14 @@ The element is deleted permanently. Links to files in File (Drive) properties ar
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"IBLOCK_TYPE_ID": "lists", "IBLOCK_ID": 47, "ELEMENT_ID": 6999});
+    let result: Value = client.call_json("lists.element.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

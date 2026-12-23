@@ -310,6 +310,20 @@ The examples add an email address with a comment to the exceptions list.
     fmt.Println("Entry ID:", out.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "type": "EMAIL",
+            "value": "News@Partner-Shop.com",
+            "comment": "The client asked not to receive emails"
+        }
+    });
+    let result: Value = client.call_json("crm.blacklist.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

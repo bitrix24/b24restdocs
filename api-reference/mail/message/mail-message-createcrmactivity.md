@@ -247,6 +247,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println("done:", item.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"messageId": 15});
+    let result: Value = client.call_json("mail.message.createcrmactivity", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

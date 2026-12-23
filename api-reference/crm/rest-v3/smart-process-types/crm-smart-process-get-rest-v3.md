@@ -272,6 +272,14 @@ The examples retrieve the settings of the SPA type with `entityTypeId = 1038`. R
     fmt.Println(item.EntityTypeID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"entityTypeId": 1038});
+    let result: Value = client.call_json("crm.smartprocess.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

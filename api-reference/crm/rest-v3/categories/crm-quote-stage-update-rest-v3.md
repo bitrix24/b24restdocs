@@ -338,6 +338,17 @@ The examples update the name and color of the `UC_9AD50Y` stage.
     fmt.Println(stage.StageID, stage.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": "UC_9AD50Y",
+        "fields": {"name": "Price review", "color": "#FFA900"}
+    });
+    let result: Value = client.call_json("crm.quote.stage.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

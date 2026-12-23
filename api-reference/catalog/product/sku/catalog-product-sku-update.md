@@ -403,6 +403,22 @@ The method skips the trade catalog fields of a parent product, `canBuyZero`, `va
     fmt.Println(item.ID, item.TimestampX)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 7679,
+        "fields": {
+            "sort": 300,
+            "previewText": "Loose-fit cotton T-shirt",
+            "property303": {"value": "Cotton Yard"},
+            "property305": ["Cotton"]
+        }
+    });
+    let result: Value = client.call_json("catalog.product.sku.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

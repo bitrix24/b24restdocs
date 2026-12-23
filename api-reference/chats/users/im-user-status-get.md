@@ -199,6 +199,13 @@ No parameters.
     fmt.Println("status:", status)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("im.user.status.get", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

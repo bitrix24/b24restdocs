@@ -312,6 +312,18 @@ Pass files in one way only: `uuids` or `items`. If you pass both parameters, the
     fmt.Println(item.Pack.ID, item.Pack.Name, len(item.Stickers))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "type": "custom",
+        "name": "Sales Team",
+        "uuids": ["sticker_token_1"]
+    });
+    let result: Value = client.call_json("im.v2.Sticker.Pack.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

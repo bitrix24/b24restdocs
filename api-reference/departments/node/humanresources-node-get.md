@@ -391,6 +391,31 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 1,
+        "select": [
+            "id",
+            "name",
+            "type",
+            "structureId",
+            "parentId",
+            "description",
+            "accessCode",
+            "userCount",
+            "colorName",
+            "xmlId",
+            "createdAt",
+            "updatedAt",
+            "members"
+        ]
+    });
+    let result: Value = client.call_json("humanresources.node.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

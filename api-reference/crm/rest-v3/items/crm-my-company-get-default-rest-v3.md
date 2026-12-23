@@ -241,6 +241,13 @@ The examples retrieve the ID of the default my company.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("crm.mycompany.getdefault", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

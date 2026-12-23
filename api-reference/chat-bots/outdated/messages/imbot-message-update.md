@@ -220,6 +220,20 @@ Allowed values:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "BOT_ID": 39,
+        "MESSAGE_ID": 19880117,
+        "MESSAGE": "Updated text",
+        "URL_PREVIEW": "Y",
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.message.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

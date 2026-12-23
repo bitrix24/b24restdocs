@@ -772,6 +772,63 @@ Below is the complete scenario code for each SDK.
     </body>
     </html>
     ```
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    For testing, set `CRM_TRACE` to the trace string from the browser.
+
+    ```rust
+    let trace = std::env::var("CRM_TRACE")?;
+    let created: Value = client
+        .call_json(
+            "crm.item.add",
+            &json!({
+                "entityTypeId": 3,
+                "fields": {
+                    "name": "Alex",
+                    "fm": [
+                        {
+                            "typeId": "EMAIL",
+                            "valueType": "WORK",
+                            "value": "demo@example.com"
+                        },
+                        {
+                            "typeId": "PHONE",
+                            "valueType": "WORK",
+                            "value": "+12025550123"
+                        }
+                    ]
+                }
+            }),
+        )
+        .await?;
+    let contact = created["item"]["id"].as_u64().ok_or("Missing item ID")?;
+    let created: Value = client
+        .call_json(
+            "crm.item.add",
+            &json!({
+                "entityTypeId": 2,
+                "fields": {"title": "Website", "contactIds": [contact]}
+            }),
+        )
+        .await?;
+    let deal = created["item"]["id"].as_u64().ok_or("Missing item ID")?;
+    let id: Value = client
+        .call_json(
+            "crm.tracking.trace.add",
+            &json!({
+                "TRACE": trace,
+                "ENTITIES": [
+                    {"TYPE": "CONTACT", "ID": contact},
+                    {"TYPE": "DEAL", "ID": deal}
+                ]
+            }),
+        )
+        .await?;
+    println!("{id}");
+    ```
+
 {% endlist %}
 
 ## Verify the Result

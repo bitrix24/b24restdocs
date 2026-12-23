@@ -250,6 +250,14 @@ The `crm.timeline.comment.get` method retrieves information about a comment in t
     fmt.Println(item.ID, item.EntityID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 999});
+    let result: Value = client.call_json("crm.timeline.comment.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

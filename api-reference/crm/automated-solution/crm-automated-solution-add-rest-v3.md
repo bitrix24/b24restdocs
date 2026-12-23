@@ -317,6 +317,20 @@ The examples create the "Procurement" digital workspace and make it primary for 
     fmt.Println(created.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "title": "Procurement",
+            "description": "Vendor requests and contracts",
+            "primarySmartProcessTypeIds": [1038]
+        }
+    });
+    let result: Value = client.call_json("crm.automatedsolution.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

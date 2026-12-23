@@ -476,6 +476,34 @@ If you pass `REPLICATE: "Y"`, also pass the schedule in `REPLICATE_PARAMS`. With
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "PARENT_ID": 8131,
+            "TITLE": "Weekly project status preparation",
+            "DESCRIPTION": "Task template for preparing and approving weekly project status with the team and manager",
+            "PRIORITY": 2,
+            "RESPONSIBLE_ID": 102,
+            "REPLICATE": "Y",
+            "START_DATE_PLAN_AFTER": "32400",
+            "END_DATE_PLAN_AFTER": "97200",
+            "REPLICATE_PARAMS": {
+                "PERIOD": "weekly",
+                "EVERY_WEEK": 1,
+                "WEEK_DAYS": [2],
+                "TIME": "11:00",
+                "REPEAT_TILL": "endless",
+                "START_DATE": "03/16/2026 00:00:00"
+            },
+            "UF_CRM_TASK": ["L_1179", "D_1833"]
+        }
+    });
+    let result: Value = client.call_json("tasks.template.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

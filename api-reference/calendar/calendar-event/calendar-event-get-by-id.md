@@ -251,6 +251,14 @@ You can obtain the identifier using the [calendar.event.get](./calendar-event-ge
     fmt.Println(item.ID, item.ParentID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 324});
+    let result: Value = client.call_json("calendar.event.getbyid", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

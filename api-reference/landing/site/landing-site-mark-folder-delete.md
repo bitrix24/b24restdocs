@@ -263,6 +263,14 @@ If the folder or its nested folders contain pages with include areas, the method
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 737});
+    let result: Value = client.call_json("landing.site.markFolderDelete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

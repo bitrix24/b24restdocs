@@ -204,6 +204,17 @@ The SDK tabs assume an already-created client. Read how to initialize it in the 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "event": "ONAPPTEST",
+        "handler": "https://example.com/handler.php"
+    });
+    let result: Value = client.call_json("event.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 A successful registration returns `true`. Register the handler once: a repeated call with the same event-URL pair returns the `Handler already binded` error. In the JS (UMD) example, the registration runs every time the application is opened, so check the subscriptions with the [event.get](./event-get.md) method before it.
@@ -334,6 +345,14 @@ In the example, the `any` parameter with the value `data` is used as a test valu
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println("result:", value)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"any": "data"});
+    let result: Value = client.call_json("event.test", &params).await?;
     ```
 
 {% endlist %}
@@ -552,6 +571,17 @@ After the check, remove the subscription so that the test event stops reaching y
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println("removed:", out.Count)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "event": "ONAPPTEST",
+        "handler": "https://example.com/handler.php"
+    });
+    let result: Value = client.call_json("event.unbind", &params).await?;
     ```
 
 {% endlist %}

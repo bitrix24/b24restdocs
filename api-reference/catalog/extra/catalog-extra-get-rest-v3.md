@@ -286,6 +286,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Name, item.Percentage)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("catalog.extra.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

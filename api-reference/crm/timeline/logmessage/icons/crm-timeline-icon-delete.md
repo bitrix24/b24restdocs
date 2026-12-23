@@ -227,6 +227,14 @@ You can get a list of all available codes using the method [`crm.timeline.icon.l
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"code": "custom-info"});
+    let result: Value = client.call_json("crm.timeline.icon.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

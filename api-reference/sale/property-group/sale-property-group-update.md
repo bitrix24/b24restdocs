@@ -307,6 +307,21 @@ Pass field names in camelCase. To get the same group for another payer type, cre
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 10,
+        "fields": {
+            "personTypeId": 5,
+            "name": "Updated Property Group",
+            "sort": 100
+        }
+    });
+    let result: Value = client.call_json("sale.propertygroup.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

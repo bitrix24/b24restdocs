@@ -290,6 +290,14 @@ The examples add an entry with the "W-test v3 Call back after 15:00" comment.
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"fields": {"note": "W-test v3 Call back after 15:00"}});
+    let result: Value = client.call_json("booking.waitlist.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

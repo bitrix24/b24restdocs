@@ -543,6 +543,21 @@ Value options for an `enumeration` field. Pass only the options you need to chan
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 42,
+        "fields": {
+            "SORT": 150,
+            "LIST_FILTER_LABEL": "New Title",
+            "LIST_COLUMN_LABEL": "New List Title"
+        }
+    });
+    let result: Value = client.call_json("user.userfield.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

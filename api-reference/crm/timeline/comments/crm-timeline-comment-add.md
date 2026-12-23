@@ -338,6 +338,30 @@ Required if a non-zero `ENTITY_TYPE_ID` is not passed ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "ENTITY_ID": 10,
+            "ENTITY_TYPE": "deal",
+            "COMMENT": "New comment was added",
+            "FILES": [
+                [
+                    "1.gif",
+                    "R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+                ],
+                [
+                    "2.gif",
+                    "R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+                ]
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.timeline.comment.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

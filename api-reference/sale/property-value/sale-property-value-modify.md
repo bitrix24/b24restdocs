@@ -544,6 +544,36 @@ To delete a file, use an object in the format `{"remove": "Y"}` ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "order": {
+                "id": 2066,
+                "propertyValues": [
+                    {"orderPropsId": 20, "value": "John Smith"},
+                    {
+                        "orderPropsId": 21,
+                        "value": "johnsmith@example.com"
+                    },
+                    {"orderPropsId": 22, "value": "+10907996161"},
+                    {
+                        "orderPropsId": 26,
+                        "value": "900 S Holland Ave, Springfield, MO 65806, United States"
+                    },
+                    {"orderPropsId": 51, "value": "04/17/2024"},
+                    {"orderPropsId": 52, "value": "Y"},
+                    {"orderPropsId": 53, "value": "948"},
+                    {"orderPropsId": 54, "value": "10"}
+                ]
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.propertyvalue.modify", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

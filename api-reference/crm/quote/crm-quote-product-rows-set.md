@@ -426,6 +426,42 @@ Set two product rows for the estimate with `id = 1`.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1,
+        "rows": [
+            {
+                "PRODUCT_ID": 459,
+                "PRICE": 3000,
+                "QUANTITY": 1,
+                "DISCOUNT_TYPE_ID": 2,
+                "DISCOUNT_RATE": 0,
+                "TAX_RATE": 0,
+                "TAX_INCLUDED": "Y",
+                "MEASURE_CODE": 796,
+                "MEASURE_NAME": "pcs",
+                "SORT": 10
+            },
+            {
+                "PRODUCT_NAME": "Support Service",
+                "PRICE": 1500,
+                "QUANTITY": 2,
+                "DISCOUNT_TYPE_ID": 2,
+                "DISCOUNT_RATE": 0,
+                "TAX_RATE": 0,
+                "TAX_INCLUDED": "Y",
+                "MEASURE_CODE": 796,
+                "MEASURE_NAME": "pcs",
+                "SORT": 20
+            }
+        ]
+    });
+    let result: Value = client.call_json("crm.quote.productrows.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

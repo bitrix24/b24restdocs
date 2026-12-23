@@ -280,6 +280,14 @@ Example of removing a deal-contact link, where:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1875, "fields": {"CONTACT_ID": 55}});
+    let result: Value = client.call_json("crm.deal.contact.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

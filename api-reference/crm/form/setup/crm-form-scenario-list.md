@@ -264,6 +264,13 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("crm.form.scenario.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -667,6 +667,26 @@ The field is added to the profiles of all employees, so in a Bitrix24 account wi
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "FIELD_NAME": "UF_USR_DEALS",
+            "USER_TYPE_ID": "crm",
+            "XML_ID": "UF_CRM_DEALS",
+            "SORT": 100,
+            "MULTIPLE": "Y",
+            "SHOW_FILTER": "N",
+            "SETTINGS": {"DEAL": "Y"},
+            "LABEL": "CRM Deal Linking",
+            "EDIT_FORM_LABEL": {"de": "CRM Deal Linking"}
+        }
+    });
+    let result: Value = client.call_json("user.userfield.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

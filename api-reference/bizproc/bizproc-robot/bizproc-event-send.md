@@ -245,6 +245,20 @@ In the example, the `outputString` parameter is returned with a value, and `erro
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "event_token": std::env::var("B24_EVENT_TOKEN")?,
+        "return_values": {
+            "outputString": "846c55d14f552180874a628d2615e285",
+            "errorText": ""
+        }
+    });
+    let result: Value = client.call_json("bizproc.event.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

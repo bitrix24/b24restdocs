@@ -244,6 +244,18 @@ The identifier is returned by the [crm.form.list](../form/crm-form-list.md) meth
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ENTITY_TYPE": "CONTACT",
+        "ENTITIES": [9, 17, 19],
+        "WEBFORM_ID": 1
+    });
+    let result: Value = client.call_json("crm.calllist.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

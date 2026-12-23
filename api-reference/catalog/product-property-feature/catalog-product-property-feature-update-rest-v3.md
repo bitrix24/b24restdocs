@@ -312,6 +312,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.FeatureID, item.IsEnabled)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 211, "fields": {"isEnabled": true}});
+    let result: Value = client.call_json("catalog.product.property.feature.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

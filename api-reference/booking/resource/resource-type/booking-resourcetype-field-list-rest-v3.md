@@ -253,6 +253,13 @@ The examples retrieve descriptions of the resource type fields.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("booking.resourcetype.field.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

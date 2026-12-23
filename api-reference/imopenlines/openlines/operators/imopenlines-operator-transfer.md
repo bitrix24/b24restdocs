@@ -250,6 +250,14 @@ The employee receiving the dialog must be active. You cannot transfer the dialog
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043, "USER_ID": 15});
+    let result: Value = client.call_json("imopenlines.operator.transfer", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -239,6 +239,14 @@ If the user is already an auditor, the method does not return an error. To retri
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 8017});
+    let result: Value = client.call_json("tasks.task.startwatch", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

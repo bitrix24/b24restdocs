@@ -246,6 +246,14 @@ The `catalog.measure.get` method returns a measurement unit by its ID.
     fmt.Println(item.Code, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 6});
+    let result: Value = client.call_json("catalog.measure.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

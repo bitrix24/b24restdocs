@@ -594,6 +594,21 @@ The code `fieldName`, type `userTypeId`, object `entityId`, and multiplicity `mu
     fmt.Println(item.ID, item.EntityID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "moduleId": "crm",
+        "id": 7095,
+        "field": {
+            "mandatory": "Y",
+            "editFormLabel": {"en": "List of characteristics (updated)"}
+        }
+    });
+    let result: Value = client.call_json("userfieldconfig.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

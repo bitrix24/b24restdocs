@@ -381,6 +381,20 @@ The examples convert lead `1001627` into the "Equipment supply" deal in pipeline
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 1001627,
+        "entityTypeIds": [2],
+        "categoryId": 0,
+        "contactId": 5057,
+        "fields": {"deal": {"title": "Equipment supply"}}
+    });
+    let result: Value = client.call_json("crm.lead.convert", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

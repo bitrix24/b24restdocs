@@ -327,6 +327,20 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, len(item.UserFields))
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 351,
+        "fields": {
+            "docType": "A",
+            "userFields": {"FIELD_7097": "Delivery under contract No. 15"}
+        }
+    });
+    let result: Value = client.call_json("catalog.document.userfield.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

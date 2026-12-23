@@ -224,6 +224,14 @@ Can be retrieved using the [sale.shipmentitem.list](./sale-shipment-item-list.md
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 5});
+    let result: Value = client.call_json("sale.shipmentitem.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

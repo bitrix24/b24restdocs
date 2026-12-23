@@ -289,6 +289,14 @@ The new API call differs by adding the `/api/` parameter to the request:
     fmt.Println(result.Items)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["name", "type"]});
+    let result: Value = client.call_json("catalog.document.type.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

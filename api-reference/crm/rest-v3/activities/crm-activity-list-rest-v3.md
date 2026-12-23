@@ -444,6 +444,22 @@ The examples retrieve open activities of the SPA item with the type ID `1038` an
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": {
+            "binding": {"entityTypeId": 1038, "entityId": 41},
+            "conditions": [["isCompleted", "=", false]]
+        },
+        "select": ["id", "subject", "isCompleted", "deadlineTime"],
+        "order": {"id": "desc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.activity.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

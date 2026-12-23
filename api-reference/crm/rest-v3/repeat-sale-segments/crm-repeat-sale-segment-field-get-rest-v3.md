@@ -273,6 +273,14 @@ The examples retrieve the description of the `id` field.
     fmt.Println(out.Item.Name, out.Item.Type, out.Item.Multiple)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "id"});
+    let result: Value = client.call_json("crm.repeatsale.segment.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

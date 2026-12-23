@@ -98,6 +98,13 @@ Registering an external line creates a number that links calls to the applicatio
         'NAME' => 'External line',
     ]);
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("telephony.externalLine.add", &json!({"NUMBER": "line-1", "NAME": "External line"})).await?;
+    ```
+
 {% endlist %}
 
 The successful response contains the identifier of the created line.
@@ -145,6 +152,16 @@ If you need to handle outgoing calls from the CRM, subscribe the application to 
         'handler' => 'https://your-domain.example/events',
     ]);
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("event.bind", &json!({
+        "event": "ONEXTERNALCALLSTART",
+        "handler": "https://your-domain.example/events"
+    })).await?;
+    ```
+
 {% endlist %}
 
 Successful subscription returns `true`.
@@ -218,6 +235,20 @@ The method returns `CALL_ID` for further actions (`show`, `hide`, `finish`, `att
 
     $callId = $response->getResponseData()->getResult()['CALL_ID'];
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("telephony.externalCall.register", &json!({
+        "USER_ID": 1269,
+        "PHONE_NUMBER": std::env::var("TEST_PHONE_NUMBER")?,
+        "TYPE": 2,
+        "LINE_NUMBER": "line-1",
+        "EXTERNAL_CALL_ID": std::env::var("EXTERNAL_CALL_ID")?,
+        "SHOW": 1
+    })).await?;
+    ```
+
 {% endlist %}
 
 The successful response contains `CALL_ID`. Retain it: this identifier is required to show, hide, and finish the call and attach the recording.
@@ -294,6 +325,16 @@ In the example, the card is shown to three employees, and then, when employee `1
         'USER_ID' => $usersToHide,
     ]);
     ```
+- Rust
+
+    ```rust
+    // Hide the other call cards only after an employee answers.
+    // OAuth · REST v1
+    let call_id = std::env::var("CALL_ID")?;
+    let result: Value = client.call_json("telephony.externalCall.show", &json!({"CALL_ID": call_id, "USER_ID": [1269, 1270]})).await?;
+    let result2: Value = client.call_json("telephony.externalCall.hide", &json!({"CALL_ID": call_id, "USER_ID": [1269]})).await?;
+    ```
+
 {% endlist %}
 
 The `show` and `hide` methods return `true` if the command to show or hide the card was sent, and `false` if `CALL_ID` is not passed or the call is not found.
@@ -416,6 +457,24 @@ After registration, pass `CALL_ID` and `ASSIGNED_BY_ID` to `telephony.externalCa
         'USER_ID' => $assignedById,
     ]);
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("telephony.externalCall.searchCrmEntities", &json!({"PHONE_NUMBER": std::env::var("TEST_PHONE_NUMBER")?})).await?;
+    let assigned = result.pointer("/0/ASSIGNED_BY_ID").ok_or("No assignee")?;
+    let result2: Value = client.call_json("telephony.externalCall.register", &json!({
+        "USER_ID": assigned,
+        "PHONE_NUMBER": std::env::var("TEST_PHONE_NUMBER")?,
+        "TYPE": 2,
+        "LINE_NUMBER": "line-1",
+        "EXTERNAL_CALL_ID": std::env::var("EXTERNAL_CALL_ID")?,
+        "SHOW": 0
+    })).await?;
+    let call_id = result2["CALL_ID"].as_str().ok_or("Missing call ID")?;
+    let result3: Value = client.call_json("telephony.externalCall.show", &json!({"CALL_ID": call_id, "USER_ID": assigned})).await?;
+    ```
+
 {% endlist %}
 
 Store `CALL_ID` from the `register` response. You need it to finish the call and attach the recording.
@@ -504,6 +563,18 @@ Your web server receives the event. Before processing it, compare `auth.applicat
         ]);
     }
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("telephony.externalCall.finish", &json!({
+        "CALL_ID": std::env::var("CALL_ID")?,
+        "USER_ID": std::env::var("USER_ID")?.parse::<u64>()?,
+        "DURATION": 95,
+        "STATUS_CODE": "200"
+    })).await?;
+    ```
+
 {% endlist %}
 
 The handler must return the HTTP response `200`. After that, Bitrix24 treats the event as delivered.
@@ -559,6 +630,25 @@ In the example, `callId` is the identifier from step 2 or from the `ONEXTERNALCA
         'CALL_ID' => $callId, 'FILENAME' => 'record.mp3', 'RECORD_URL' => 'https://your-domain.example/record.mp3',
     ]);
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let call_id = std::env::var("CALL_ID")?;
+    let result: Value = client.call_json("telephony.externalCall.finish", &json!({
+        "CALL_ID": call_id,
+        "USER_ID": 1270,
+        "DURATION": 95,
+        "STATUS_CODE": "200",
+        "ADD_TO_CHAT": 1
+    })).await?;
+    let result2: Value = client.call_json("telephony.externalCall.attachRecord", &json!({
+        "CALL_ID": call_id,
+        "FILENAME": "record.mp3",
+        "RECORD_URL": "https://your-domain.example/record.mp3"
+    })).await?;
+    ```
+
 {% endlist %}
 
 The successful `finish` response contains the call statistics record. The `CALL_STATUS`, `CALL_FAILED_CODE`, `CRM_ACTIVITY_ID`, `CRM_ENTITY_TYPE`, and `CRM_ENTITY_ID` fields help verify that the call is finished and linked to the CRM.
@@ -654,6 +744,27 @@ If the connection between the PBX and Bitrix24 was unavailable, record the call 
         'CALL_ID' => $callId, 'USER_ID' => 1269, 'DURATION' => 0, 'STATUS_CODE' => '304',
     ]);
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("telephony.externalCall.register", &json!({
+        "USER_ID": 1269,
+        "PHONE_NUMBER": std::env::var("TEST_PHONE_NUMBER")?,
+        "TYPE": 2,
+        "LINE_NUMBER": "line-1",
+        "EXTERNAL_CALL_ID": std::env::var("EXTERNAL_CALL_ID")?,
+        "SHOW": 0
+    })).await?;
+    let call_id = result["CALL_ID"].as_str().ok_or("Missing call ID")?;
+    let result2: Value = client.call_json("telephony.externalCall.finish", &json!({
+        "CALL_ID": call_id,
+        "USER_ID": 1269,
+        "DURATION": 0,
+        "STATUS_CODE": "304"
+    })).await?;
+    ```
+
 {% endlist %}
 
 ## Check the Result

@@ -316,6 +316,22 @@ You cannot move a variant to another property: if you pass `orderPropsId`, the m
     fmt.Println(item.Description, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 5,
+        "fields": {
+            "name": "Red",
+            "value": "red",
+            "sort": 10,
+            "description": "New description for the red color value"
+        }
+    });
+    let result: Value = client.call_json("sale.propertyvariant.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

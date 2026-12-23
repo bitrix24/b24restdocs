@@ -286,6 +286,14 @@ The method does not return variation prices. To retrieve prices, use the [catalo
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7695});
+    let result: Value = client.call_json("catalog.product.offer.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

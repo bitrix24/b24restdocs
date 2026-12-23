@@ -179,6 +179,14 @@ If provided, it is used as `custom{CLIENT_ID}` to identify the application. ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2727, "USER_ID": 1269});
+    let result: Value = client.call_json("imbot.chat.setOwner", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

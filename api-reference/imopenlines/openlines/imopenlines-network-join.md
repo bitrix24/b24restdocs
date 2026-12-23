@@ -240,6 +240,14 @@ You can find the channel code in the detail form of the connected open channel i
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CODE": "ab515f5d85a8b844d484f6ea75a2e494"});
+    let result: Value = client.call_json("imopenlines.network.join", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -280,6 +280,14 @@ The examples retrieve the bindings of the activity with the ID `8463`.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"filter": [["activityId", "=", 8463]]});
+    let result: Value = client.call_json("crm.activity.binding.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

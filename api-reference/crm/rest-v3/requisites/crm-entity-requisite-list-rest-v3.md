@@ -363,6 +363,19 @@ The examples retrieve the requisites of the company with the ID `3167`. For a co
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["companyId", "=", 3167]],
+        "select": ["id", "companyId", "presetId", "name", "inn", "vatNumber"],
+        "order": {"id": "asc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.company.requisite.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -250,6 +250,14 @@ For a knowledge base, publication opens the site and its pages to Bitrix24 users
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1688});
+    let result: Value = client.call_json("landing.site.publication", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

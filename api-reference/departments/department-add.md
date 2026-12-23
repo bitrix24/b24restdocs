@@ -267,6 +267,19 @@ The user identifier can be retrieved using [user.get](../user/user-get.md) ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "NAME": "Regional Sales Department",
+        "SORT": 450,
+        "UF_HEAD": 1,
+        "PARENT": 1
+    });
+    let result: Value = client.call_json("department.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

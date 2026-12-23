@@ -268,6 +268,14 @@ You can obtain the identifiers for payer types using the method [sale.persontype
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"personTypeId": 3, "domain": "I"}});
+    let result: Value = client.call_json("sale.businessValuePersonDomain.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

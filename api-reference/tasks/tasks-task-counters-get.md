@@ -266,6 +266,14 @@ By default, the role `view_all` is used. ||
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"userId": 547, "groupId": 0, "type": "view_all"});
+    let result: Value = client.call_json("tasks.task.counters.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

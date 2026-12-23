@@ -272,6 +272,14 @@ The examples retrieve the ID of the common card view of an SPA with the type ID 
     fmt.Println(answer.LayoutID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"categoryId": 0});
+    let result: Value = client.call_json("crm.smartprocess1038.detailpagelayout.getcommonlayoutid", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

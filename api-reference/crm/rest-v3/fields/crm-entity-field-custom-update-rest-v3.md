@@ -384,6 +384,24 @@ The examples change the field label in two languages, the filter search mode, an
     fmt.Println(out.Item.ID, out.Item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 6008209,
+        "fields": {
+            "editFormLabel": {
+                "en": "Client contract number",
+                "de": "Kundenvertragsnummer"
+            },
+            "showFilter": "S",
+            "settings": {"maxLength": 40}
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

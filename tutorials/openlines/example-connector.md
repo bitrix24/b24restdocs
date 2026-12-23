@@ -416,6 +416,13 @@ In `imconnector.register`, pass: `ID` — the connector identifier, `NAME` — t
     echo 'Connector registered';
     ```
 
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("event.bind", &json!({"event": "ONIMCONNECTORMESSAGEADD", "handler": std::env::var("HANDLER_URL")?})).await?;
+    ```
+
 {% endlist %}
 
 The shortened registration response is `result.result: true`. The outer `result` is the REST wrapper, the inner one is the registration result:
@@ -476,6 +483,13 @@ The `POST /handler` route for JS and Python and the `handler.php` file for PHP f
     } elseif (($_POST['PLACEMENT'] ?? '') === 'SETTING_CONNECTOR') {
         handlePlacement();
     } else { handleEvent(); }
+    ```
+
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("app.info", &json!({})).await?;
     ```
 
 {% endlist %}
@@ -546,6 +560,23 @@ Settings function:
     }
     ```
 
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imconnector.activate", &json!({"CONNECTOR": "myconnector", "LINE": 107, "ACTIVE": 1})).await?;
+    if result != true { return Err("Activation failed".into()); }
+    let result2: Value = client.call_json("imconnector.connector.data.set", &json!({
+        "CONNECTOR": "myconnector",
+        "LINE": 107,
+        "DATA": {
+            "ID": "myconnector_107",
+            "URL_IM": "https://chat.example/chat",
+            "NAME": "ExampleSiteChat"
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 Successful `imconnector.activate` and `imconnector.connector.data.set` return `{"result": true}`.
@@ -614,6 +645,25 @@ Successful `imconnector.activate` and `imconnector.connector.data.set` return `{
         }
         http_response_code(200);
     }
+    ```
+
+- Rust
+
+    ```rust
+    // Confirm delivery only after receiving the external service response.
+    // OAuth · REST v1
+    let event = serde_json::from_str::<Value>(&std::env::var("VERIFIED_MESSAGE")?)?;
+    let result: Value = client.call_json("imconnector.send.status.delivery", &json!({
+        "CONNECTOR": "myconnector",
+        "LINE": 107,
+        "MESSAGES": [
+            {
+                "im": event["im"],
+                "chat": event["chat"],
+                "message": {"id": ["ext-msg-1001"], "date": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs()}
+            }
+        ]
+    })).await?;
     ```
 
 {% endlist %}
@@ -699,6 +749,31 @@ First, build a message with the external identifiers `user.id`, `chat.id`, `mess
         saveMessage($chat, $message);
         echo json_encode(getChat($chat));
     } catch (Throwable $error) { http_response_code(502); }
+    ```
+
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imconnector.send.messages", &json!({
+        "CONNECTOR": "myconnector",
+        "LINE": 107,
+        "MESSAGES": [
+            {
+                "user": {"id": "ext-user-42", "name": "Klaus", "phone": std::env::var("TEST_PHONE_NUMBER")?},
+                "message": {
+                    "id": "ext-msg-1001",
+                    "date": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs(),
+                    "text": "Good day"
+                },
+                "chat": {
+                    "id": "channel-123",
+                    "name": "Support channel",
+                    "url": "https://chat.example/chats/123"
+                }
+            }
+        ]
+    })).await?;
     ```
 
 {% endlist %}

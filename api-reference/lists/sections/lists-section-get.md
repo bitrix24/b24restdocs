@@ -517,6 +517,43 @@ To retrieve data for a single section, specify its identifier in FILTER. Without
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "IBLOCK_TYPE_ID": "lists",
+        "IBLOCK_ID": 95,
+        "FILTER": {
+            "ID": 169,
+            "ACTIVE": "Y",
+            "NAME": "%marketing%",
+            "<=DATE_CREATE": "2025-12-31",
+            ">=DATE_CREATE": "2025-01-01"
+        },
+        "SELECT": [
+            "ID",
+            "CODE",
+            "XML_ID",
+            "EXTERNAL_ID",
+            "IBLOCK_SECTION_ID",
+            "TIMESTAMP_X",
+            "SORT",
+            "NAME",
+            "ACTIVE",
+            "GLOBAL_ACTIVE",
+            "LEFT_MARGIN",
+            "RIGHT_MARGIN",
+            "DEPTH_LEVEL",
+            "SEARCHABLE_CONTENT",
+            "MODIFIED_BY",
+            "DATE_CREATE",
+            "CREATED_BY"
+        ]
+    });
+    let result: Value = client.call_json("lists.section.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

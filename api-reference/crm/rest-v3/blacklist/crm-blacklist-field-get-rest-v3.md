@@ -277,6 +277,14 @@ The examples retrieve the description of the `type` field.
     fmt.Println(out.Item.Name, out.Item.Description)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "type"});
+    let result: Value = client.call_json("crm.blacklist.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

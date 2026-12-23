@@ -261,6 +261,14 @@ Deletion is irreversible. The method performs the deletion in a transaction, but
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"IBLOCK_TYPE_ID": "lists", "IBLOCK_ID": 253});
+    let result: Value = client.call_json("lists.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

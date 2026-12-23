@@ -133,6 +133,31 @@ Send a message to an Open Channel using the [imconnector.send.messages](../../ap
    echo '<pre>' . htmlspecialchars(print_r($result, true), ENT_QUOTES, 'UTF-8') . '</pre>';
    ```
 
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imconnector.send.messages", &json!({
+        "CONNECTOR": "myconnector",
+        "LINE": 107,
+        "MESSAGES": [
+            {
+                "user": {"id": "ext-user-42", "name": "Klaus", "phone": std::env::var("TEST_PHONE_NUMBER")?},
+                "message": {
+                    "id": "ext-msg-1001",
+                    "date": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs(),
+                    "text": "Good day"
+                },
+                "chat": {
+                    "id": "channel-123",
+                    "name": "Support channel",
+                    "url": "https://chat.example/chats/123"
+                }
+            }
+        ]
+    })).await?;
+    ```
+
 {% endlist %}
 
 If the message is sent successfully, the method returns the Open Channel session data in the `session` block.
@@ -217,6 +242,14 @@ Retrieve the chat data using the [imopenlines.dialog.get](../../api-reference/im
        echo htmlspecialchars($result['result']['entity_data_2'], ENT_QUOTES, 'UTF-8');
    }
    ```
+
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imopenlines.dialog.get", &json!({"CHAT_ID": 1767})).await?;
+    let imol = format!("imol|{}", result["entity_id"].as_str().ok_or("Missing dialog")?);
+    ```
 
 {% endlist %}
 
@@ -324,6 +357,17 @@ In the example, we will find a contact, so we will pass `entityTypeId = 3`. Repl
 
    echo '<pre>' . htmlspecialchars(print_r($result, true), ENT_QUOTES, 'UTF-8') . '</pre>';
    ```
+
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("crm.item.list", &json!({
+        "entityTypeId": 3,
+        "select": ["id", "imol"],
+        "filter": {"=imol": "imol|myconnector|107|channel-123|1571"}
+    })).await?;
+    ```
 
 {% endlist %}
 

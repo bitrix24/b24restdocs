@@ -244,6 +244,14 @@ If the `intranet` module is installed, the method adds only employees and extran
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 69, "USER_ID": [1271, 1272]});
+    let result: Value = client.call_json("sonet_group.user.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

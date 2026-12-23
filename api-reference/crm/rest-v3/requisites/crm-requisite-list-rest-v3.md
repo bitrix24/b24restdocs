@@ -357,6 +357,19 @@ The examples search for company requisites with the tax number `21/815/08150`.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["ownerTypeId", "=", 4], ["inn", "=", "21/815/08150"]],
+        "select": ["id", "ownerTypeId", "ownerId", "presetId", "name", "inn"],
+        "order": {"id": "asc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.requisite.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

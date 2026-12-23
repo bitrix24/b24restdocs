@@ -308,6 +308,21 @@ The examples change the description of the type with `entityTypeId = 1038`, enab
     fmt.Println("Updated:", updated.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "entityTypeId": 1038,
+        "fields": {
+            "description": "Requests for product supplies",
+            "isObserversEnabled": true,
+            "daysBeforeClose": 30
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

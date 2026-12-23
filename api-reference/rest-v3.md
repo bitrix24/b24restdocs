@@ -147,6 +147,7 @@ https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_y
 
 #|
 || **SDK** | **REST 3.0 support** ||
+|| [bitrix24](../sdk/b24rustsdk/index.md), Rust | Yes. Use a separate client with a webhook URL containing `/rest/api/` or `Client::from_session_v3` for OAuth. For batch requests use `call_batch_v3`. ||
 || [b24gosdk](../sdk/b24gosdk/index.md), Go | Yes. Pass a base address that contains the `/rest/api/` segment, nothing else needs to be configured ||
 || [b24pysdk](../sdk/b24pysdk/index.md), Python | Yes. Pass the `prefer_version=3` parameter when creating the client: `Client(..., prefer_version=3)`.
 
@@ -158,7 +159,7 @@ Only the methods that the SDK recognizes as available in the new version are sen
 
 {% note warning "" %}
 
-List traversal and `batch` in b24gosdk and b24pysdk work only with the previous version of REST. On REST 3.0, call methods one at a time, without `batch` and without automatic page traversal by the SDK.
+List traversal and `batch` in b24gosdk and b24pysdk work only with the previous version of REST. In these two SDKs, call REST 3.0 methods one at a time, without `batch` and without automatic page traversal by the SDK.
 
 {% endnote %}
 

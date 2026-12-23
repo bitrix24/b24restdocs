@@ -522,6 +522,46 @@ To set the card configuration for a user with `id = 1` in companies:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "userId": 1,
+        "data": [
+            {
+                "name": "main",
+                "title": "About the Company",
+                "type": "section",
+                "elements": [
+                    {"name": "TITLE"},
+                    {"name": "LOGO"},
+                    {"name": "COMPANY_TYPE"},
+                    {"name": "POST"},
+                    {
+                        "name": "PHONE",
+                        "options": {"defaultCountry": "DE"}
+                    },
+                    {"name": "EMAIL"},
+                    {"name": "CONTACT"}
+                ]
+            },
+            {
+                "name": "additional",
+                "title": "Additional",
+                "type": "section",
+                "elements": [
+                    {"name": "INDUSTRY"},
+                    {"name": "OPENED"},
+                    {"name": "ASSIGNED_BY_ID"},
+                    {"name": "COMMENTS"}
+                ]
+            }
+        ]
+    });
+    let result: Value = client.call_json("crm.company.details.configuration.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -328,6 +328,32 @@ Works for links provided in the `MESSAGE` field ||
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "COMMAND_ID": 99,
+        "MESSAGE_ID": 33871,
+        "MESSAGE": "Accepted. Executing command.",
+        "SYSTEM": "N",
+        "URL_PREVIEW": "Y",
+        "ATTACH": {
+            "BLOCKS": [
+                {"MESSAGE": "Task details"},
+                {"DELIMITER": true},
+                {
+                    "LINK": {"NAME": "Open", "LINK": "https://example.com"}
+                }
+            ]
+        },
+        "KEYBOARD": {"BUTTONS": [{"TEXT": "Repeat", "COMMAND": "echo repeat"}]},
+        "MENU": [{"TEXT": "bitrix24", "LINK": "https://app.example"}],
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.command.answer", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

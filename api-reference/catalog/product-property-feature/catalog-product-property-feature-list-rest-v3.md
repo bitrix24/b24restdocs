@@ -359,6 +359,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "select": ["id", "moduleId", "featureId", "isEnabled"],
+        "filter": [["propertyId", "=", 907]],
+        "order": {"id": "ASC"}
+    });
+    let result: Value = client.call_json("catalog.product.property.feature.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -414,6 +414,16 @@ The method does not support the `select` parameter: each record contains all set
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"order": {"deal_id": "ASC"}, "filter": {">COUNTER_REPEAT": 0}});
+    let page = client.call("crm.deal.recurring.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -304,6 +304,19 @@ The examples search for available time for resource `99` on January 11 and 12, 2
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "dateFrom": "2027-01-11",
+        "dateTo": "2027-01-12",
+        "timezone": "Europe/Berlin",
+        "resourceIds": [99]
+    });
+    let result: Value = client.call_json("booking.availability.slots", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

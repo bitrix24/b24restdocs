@@ -295,6 +295,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"needsControl": true, "defaultRequireResult": true});
+    let result: Value = client.call_json("tasks.template.state.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

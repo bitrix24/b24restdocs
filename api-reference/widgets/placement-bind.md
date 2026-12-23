@@ -402,6 +402,33 @@ If you pass a positive `USER_ID` for a placement that does not support per-user 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "PLACEMENT_CODE",
+        "HANDLER": "https://app.example/handler/?type=1",
+        "OPTIONS": {"errorHandlerUrl": "https://app.example/error/"},
+        "TITLE": "title",
+        "DESCRIPTION": "description",
+        "GROUP_NAME": "group",
+        "LANG_ALL": {
+            "en": {
+                "TITLE": "title",
+                "DESCRIPTION": "description",
+                "GROUP_NAME": "group"
+            },
+            "de": {
+                "TITLE": "Titel",
+                "DESCRIPTION": "Beschreibung",
+                "GROUP_NAME": "Gruppe"
+            }
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 {% note tip "Typical use-cases and scenarios" %}

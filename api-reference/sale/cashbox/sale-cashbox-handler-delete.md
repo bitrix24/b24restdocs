@@ -222,6 +222,14 @@ If there are cashboxes linked to the handler, it will not be deleted — you mus
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1});
+    let result: Value = client.call_json("sale.cashbox.handler.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

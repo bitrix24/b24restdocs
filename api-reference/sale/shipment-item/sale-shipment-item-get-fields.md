@@ -213,6 +213,13 @@ No parameters required.
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("sale.shipmentitem.getFields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

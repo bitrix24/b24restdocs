@@ -243,6 +243,14 @@ The identifier can be obtained using the methods [crm.deal.list](./crm-deal-list
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 12});
+    let result: Value = client.call_json("crm.deal.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -262,6 +262,14 @@ If `options.qr` is not passed, the QR code is generated at 380 × 380 pixels wit
     fmt.Println(item.URL, item.ShortUrl)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1063});
+    let result: Value = client.call_json("salescenter.payment.getPublicUrl", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

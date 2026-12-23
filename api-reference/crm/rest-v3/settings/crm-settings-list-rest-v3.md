@@ -261,6 +261,13 @@ The examples retrieve all settings and output the identifier, schema type, and c
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("crm.settings.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

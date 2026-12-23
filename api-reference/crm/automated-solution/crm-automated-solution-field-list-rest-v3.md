@@ -273,6 +273,16 @@ The examples retrieve the field names, types, and descriptions, and the attribut
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "select": ["name", "type", "description", "filterable", "sortable"]
+    });
+    let result: Value = client.call_json("crm.automatedsolution.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

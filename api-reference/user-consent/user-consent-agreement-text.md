@@ -337,6 +337,26 @@ Substitution is performed only for standard agreements created based on template
     fmt.Println(item.Label, item.Text)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 19,
+        "replace": {
+            "button_caption": "I agree",
+            "fields": {
+                "COMPANY_NAME": "Example Ltd.",
+                "COMPANY_ADDRESS": "New York, Example St., 1",
+                "PURPOSES": "Processing personal data to improve service",
+                "THIRD_PARTIES": "Company partners for analytics",
+                "EMAIL": "info@example.com"
+            }
+        }
+    });
+    let result: Value = client.call_json("userconsent.agreement.text", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

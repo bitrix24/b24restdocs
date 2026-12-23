@@ -222,6 +222,34 @@ In the example, the action receives two parameters:
 
     print_r($response->getResponseData()->getResult()[0]); // true: the SDK returns a scalar result as an array
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("bizproc.activity.add", &json!({
+        "CODE": "create_smart_invoice",
+        "HANDLER": "https://your-domain.example/bp-handler",
+        "AUTH_USER_ID": 1,
+        "NAME": "Create smart invoice",
+        "DESCRIPTION": "Creates a smart invoice from lead or deal data",
+        "PROPERTIES": {
+            "invoice_title": {
+                "Name": "Invoice title",
+                "Type": "string",
+                "Required": "Y",
+                "Default": "Invoice for CRM document"
+            },
+            "mycompany_id": {
+                "Name": "Your company ID",
+                "Type": "int",
+                "Required": "Y",
+                "Default": "1"
+            }
+        },
+        "FILTER": {"INCLUDE": [["crm", "CCrmDocumentDeal"], ["crm", "CCrmDocumentLead"]]}
+    })).await?;
+    ```
+
 {% endlist %}
 
 If you need to add an Automation rule for CRM automation, replace `bizproc.activity.add` with [bizproc.robot.add](../../api-reference/bizproc/bizproc-robot/bizproc-robot-add.md). The `CODE`, `HANDLER`, `AUTH_USER_ID`, `NAME`, `DESCRIPTION`, `PROPERTIES`, and `FILTER` parameters are used the same way.
@@ -508,6 +536,32 @@ Get products using [crm.lead.productrow.list / crm.deal.productrow.list](../../a
     }
     ```
 
+- Rust
+
+    ```rust
+    // OAuth · REST v3
+    // Deal 10 and its first page of products. Load all pages before creating an invoice.
+    let result: Value = client.call_json("crm.deal.get", &json!({"id": 10, "select": ["companyId", "contactsId", "currencyId"]})).await?;
+    let result2: Value = client.call_json("crm.deal.productrow.list", &json!({
+        "filter": [["ownerId", "=", 10]],
+        "select": [
+            "productId",
+            "productName",
+            "price",
+            "quantity",
+            "discountTypeId",
+            "discountRate",
+            "discountSum",
+            "taxRate",
+            "taxIncluded",
+            "measureCode",
+            "sort"
+        ],
+        "order": {"sort": "asc", "id": "asc"},
+        "pagination": {"limit": 50, "page": 1}
+    })).await?;
+    ```
+
 {% endlist %}
 
 In the shortened `get` response, the customer and currency fields are in `result.item`. Save them to create the invoice. Prepare the products from `result.items` for copying. The following are shortened live responses with identifiers replaced.
@@ -722,6 +776,23 @@ Then pass product rows to the created smart invoice using [crm.smartinvoice.prod
 
         return (int)$invoice['id'];
     }
+    ```
+
+- Rust
+
+    ```rust
+    // OAuth · REST v3
+    // Use invoice fields and mapped product rows from the verified handler.
+    let fields = serde_json::from_str::<Value>(&std::env::var("INVOICE_FIELDS")?)?;
+    let rows = serde_json::from_str::<Vec<Value>>(&std::env::var("PRODUCT_ROWS")?)?;
+    if rows.is_empty() || rows.len() > 1000 { return Err("Invalid row count".into()); }
+    let result: Value = client.call_json("crm.smartinvoice.add", &json!({"fields": fields})).await?;
+    let invoice_id = result.get("id").ok_or("Missing invoice ID")?;
+    let result2: Value = client.call_json("crm.smartinvoice.productrow.replace", &json!({
+        "ownerId": invoice_id,
+        "items": rows,
+        "select": ["id"]
+    })).await?;
     ```
 
 {% endlist %}

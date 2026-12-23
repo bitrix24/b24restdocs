@@ -288,6 +288,27 @@ The tag is retained only when the method is called from an application. When the
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "USER_ID": 5,
+        "MESSAGE": "Approve invoice [B]#42[/B]",
+        "MESSAGE_OUT": "Approve invoice #42",
+        "ATTACH": [
+            {"MESSAGE": "Amount: 15,000 EUR"},
+            {
+                "LINK": {
+                    "NAME": "Open invoice",
+                    "LINK": "https://example.com/invoice/42"
+                }
+            }
+        ]
+    });
+    let result: Value = client.call_json("im.notify.personal.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

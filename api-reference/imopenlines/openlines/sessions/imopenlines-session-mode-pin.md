@@ -240,6 +240,14 @@ When the mode changes, a system message is added to the chat ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043, "ACTIVATE": "Y"});
+    let result: Value = client.call_json("imopenlines.session.mode.pin", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

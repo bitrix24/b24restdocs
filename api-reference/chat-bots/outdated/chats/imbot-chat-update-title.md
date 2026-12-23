@@ -178,6 +178,18 @@ If this parameter is not provided, the method looks for the first bot registered
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CHAT_ID": 2725,
+        "TITLE": "New name for the chat",
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.chat.updateTitle", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

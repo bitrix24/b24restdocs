@@ -237,6 +237,14 @@ Example of deleting all linked companies for a contact with `id = 54`
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 54});
+    let result: Value = client.call_json("crm.contact.company.items.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

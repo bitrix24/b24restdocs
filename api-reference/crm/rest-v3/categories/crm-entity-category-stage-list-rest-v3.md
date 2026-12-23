@@ -330,6 +330,14 @@ The examples retrieve the stages of pipeline `127` of an SPA with the type ID `1
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"filter": ["categoryId", "=", 127]});
+    let result: Value = client.call_json("crm.smartprocess1038.category.stage.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

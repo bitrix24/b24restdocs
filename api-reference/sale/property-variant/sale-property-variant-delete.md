@@ -220,6 +220,14 @@ The method `sale.propertyvariant.delete` deletes a property variant value of an 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 5});
+    let result: Value = client.call_json("sale.propertyvariant.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

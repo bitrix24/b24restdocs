@@ -200,4 +200,12 @@ Development of this method has been halted. Use [tasks.task.get](../../tasks-tas
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"TASKID": 2});
+    let result: Value = client.call_json("task.item.getdata", &params).await?;
+    ```
+
 {% endlist %}

@@ -545,6 +545,62 @@ Fields available for update: `NAME`, `SORT`, `SETTINGS` (see fields `sale_cashbo
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 1,
+        "FIELDS": {
+            "NAME": "My REST cash register with a new name",
+            "SORT": 200,
+            "SETTINGS": {
+                "PRINT_URL": "https://app.example/receipt_print.php",
+                "CHECK_URL": "https://app.example/receipt_check.php",
+                "CONFIG": {
+                    "AUTH": {
+                        "LABEL": "Authorization",
+                        "ITEMS": {
+                            "LOGIN": {
+                                "TYPE": "STRING",
+                                "REQUIRED": "Y",
+                                "LABEL": "Login"
+                            },
+                            "PASSWORD": {
+                                "TYPE": "STRING",
+                                "REQUIRED": "Y",
+                                "LABEL": "Password"
+                            }
+                        }
+                    },
+                    "COMPANY": {
+                        "LABEL": "Company Information",
+                        "ITEMS": {
+                            "INN": {
+                                "TYPE": "STRING",
+                                "REQUIRED": "Y",
+                                "LABEL": "Company INN"
+                            }
+                        }
+                    },
+                    "INTERACTION": {
+                        "LABEL": "Cash Register Interaction Settings",
+                        "ITEMS": {
+                            "MODE": {
+                                "TYPE": "ENUM",
+                                "LABEL": "Cash Register Operation Mode",
+                                "OPTIONS": {"ACTIVE": "live", "TEST": "test"}
+                            }
+                        }
+                    }
+                },
+                "SUPPORTS_FFD105": "N"
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.cashbox.handler.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

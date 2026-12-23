@@ -621,6 +621,51 @@ Set personal configuration for the deal card for the user with `id = 1` in the f
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "scope": "P",
+        "userId": 1,
+        "extras": {"dealCategoryId": 32},
+        "data": [
+            {
+                "name": "main",
+                "title": "About the Deal",
+                "type": "section",
+                "elements": [
+                    {"name": "TITLE"},
+                    {"name": "OPPORTUNITY_WITH_CURRENCY"},
+                    {"name": "STAGE_ID"},
+                    {"name": "CLOSEDATE"},
+                    {"name": "CLIENT"}
+                ]
+            },
+            {
+                "name": "additional",
+                "title": "Additional Information",
+                "type": "section",
+                "elements": [
+                    {"name": "TYPE_ID"},
+                    {"name": "SOURCE_ID"},
+                    {"name": "SOURCE_DESCRIPTION"},
+                    {"name": "OPENED"},
+                    {"name": "ASSIGNED_BY_ID"},
+                    {"name": "COMMENTS"}
+                ]
+            },
+            {
+                "name": "products",
+                "title": "Products",
+                "type": "section",
+                "elements": [{"name": "PRODUCT_ROW_SUMMARY"}]
+            }
+        ]
+    });
+    let result: Value = client.call_json("crm.deal.details.configuration.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

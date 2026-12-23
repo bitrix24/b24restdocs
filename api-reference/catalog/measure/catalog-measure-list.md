@@ -350,6 +350,20 @@ The formula for calculating the value of the `start` parameter:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": ["id", "code", "symbolIntl"],
+        "filter": {"<=code": 200},
+        "order": {"code": "DESC"}
+    });
+    let page = client.call("catalog.measure.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

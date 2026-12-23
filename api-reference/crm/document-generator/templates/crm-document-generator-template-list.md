@@ -429,6 +429,21 @@ Example of retrieving a list of templates where:
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": ["id", "name", "region", "entityTypeId", "users"],
+        "order": {"id": "desc"},
+        "filter": {"region": "de", "active": "Y"},
+        "start": 0
+    });
+    let page = client.call("crm.documentgenerator.template.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

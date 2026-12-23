@@ -231,6 +231,14 @@ The chat identifier can be obtained using the methods [imopenlines.dialog.get](.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 112});
+    let result: Value = client.call_json("imopenlines.bot.session.operator", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

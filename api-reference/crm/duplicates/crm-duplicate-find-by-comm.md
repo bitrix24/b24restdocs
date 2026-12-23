@@ -264,6 +264,18 @@ For each processed value, the method searches for up to 20 matches in total acro
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entity_type": "CONTACT",
+        "type": "PHONE",
+        "values": ["8976543", "11223355"]
+    });
+    let result: Value = client.call_json("crm.duplicate.findbycomm", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

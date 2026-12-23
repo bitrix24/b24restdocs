@@ -239,6 +239,14 @@ The new deal is placed in the stage of the template deal if that stage exists in
     fmt.Println(item.DealID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("crm.deal.recurring.expose", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

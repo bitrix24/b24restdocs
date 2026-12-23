@@ -236,6 +236,14 @@ You can obtain epic identifiers using the [`tasks.api.scrum.epic.list`](./tasks-
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("tasks.api.scrum.epic.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

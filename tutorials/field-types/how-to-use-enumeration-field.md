@@ -240,6 +240,33 @@ Without `LIST`, the field is created as well, but there is nothing to select in 
     print(source_field_id, interests_field_id)
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.userfield.add", &json!({
+        "fields": {
+            "FIELD_NAME": "UF_CRM_ENUM_ONE",
+            "USER_TYPE_ID": "enumeration",
+            "MULTIPLE": "N",
+            "EDIT_FORM_LABEL": {"en": "Request source"},
+            "LIST": [{"VALUE": "Website"}, {"VALUE": "Phone"}, {"VALUE": "Partner"}]
+        }
+    })).await?;
+    let result2: Value = client.call_json("crm.deal.userfield.add", &json!({
+        "fields": {
+            "FIELD_NAME": "UF_CRM_ENUM_MULTI",
+            "USER_TYPE_ID": "enumeration",
+            "MULTIPLE": "Y",
+            "EDIT_FORM_LABEL": {"en": "Client interests"},
+            "LIST": [
+                {"VALUE": "Training"},
+                {"VALUE": "Implementation"},
+                {"VALUE": "Support"}
+            ]
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 The response contains the field identifier, not the option identifiers:
@@ -352,6 +379,15 @@ The [crm.deal.userfield.list](../../api-reference/crm/deals/user-defined-fields/
     ]
 
     print(source_id, interest_ids)
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.fields", &json!({})).await?;
+    let result2: Value = client.call_json("crm.deal.userfield.list", &json!({
+        "filter": {"USER_TYPE_ID": "enumeration", "FIELD_NAME": "UF_CRM_ENUM_MULTI"}
+    })).await?;
     ```
 
 {% endlist %}
@@ -475,6 +511,20 @@ Pass the option identifier rather than its text. For a string such as `"Website"
     print(deal["UF_CRM_ENUM_ONE"], deal["UF_CRM_ENUM_MULTI"])
     ```
 
+- Rust
+
+    ```rust
+    // Check the deal ID and field values in your test account.
+    let result: Value = client.call_json("crm.deal.update", &json!({
+        "id": 8421,
+        "fields": {
+            "UF_CRM_ENUM_ONE": std::env::var("SOURCE_ID")?.parse::<u64>()?,
+            "UF_CRM_ENUM_MULTI": [101, 102]
+        }
+    })).await?;
+    let result2: Value = client.call_json("crm.deal.get", &json!({"id": 8421})).await?;
+    ```
+
 {% endlist %}
 
 Response of [crm.deal.update](../../api-reference/crm/deals/crm-deal-update.md):
@@ -579,6 +629,19 @@ The option text in a filter returns neither an error nor an empty result: it ret
     print(deals_by_interest)
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.list", &json!({
+        "filter": {"UF_CRM_ENUM_ONE": std::env::var("SOURCE_ID")?.parse::<u64>()?},
+        "select": ["ID", "TITLE", "UF_CRM_ENUM_ONE"]
+    })).await?;
+    let result2: Value = client.call_json("crm.deal.list", &json!({
+        "filter": {"UF_CRM_ENUM_MULTI": 101},
+        "select": ["ID", "TITLE", "UF_CRM_ENUM_MULTI"]
+    })).await?;
+    ```
+
 {% endlist %}
 
 Abbreviated response:
@@ -678,6 +741,21 @@ The options you do not list in `LIST` remain unchanged: there is no need to pass
     )
 
     print(updated_fields[0]["LIST"])
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.userfield.update", &json!({
+        "id": std::env::var("SOURCE_FIELD_ID")?.parse::<u64>()?,
+        "fields": {
+            "LIST": [
+                {"ID": std::env::var("SOURCE_ID")?.parse::<u64>()?, "VALUE": "Company Website"},
+                {"VALUE": "Advertising"}
+            ]
+        }
+    })).await?;
+    let result2: Value = client.call_json("crm.deal.userfield.list", &json!({"filter": {"FIELD_NAME": "UF_CRM_ENUM_ONE"}})).await?;
     ```
 
 {% endlist %}

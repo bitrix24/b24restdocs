@@ -697,6 +697,43 @@ A multiple field can have several default values. For a field with `MULTIPLE = N
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 536,
+        "fields": {
+            "MANDATORY": "N",
+            "SHOW_FILTER": "N",
+            "SETTINGS": {
+                "DEFAULT_VALUE": "Hello, World! Default value (changed)",
+                "ROWS": 10
+            },
+            "SORT": 2000,
+            "EDIT_IN_LIST": "N",
+            "LIST_FILTER_LABEL": "Hello, World! Filter (changed)",
+            "LIST_COLUMN_LABEL": {
+                "en": "Hello, World! Column (changed)",
+                "de": "Hallo, Welt! Spalte (geändert)"
+            },
+            "EDIT_FORM_LABEL": {
+                "en": "Hello, World! Edit (changed)",
+                "de": "Hallo, Welt! Bearbeiten (geändert)"
+            },
+            "ERROR_MESSAGE": {
+                "en": "Hello, World! Error (changed)",
+                "de": "Hallo, Welt! Fehler (geändert)"
+            },
+            "HELP_MESSAGE": {
+                "en": "Hello, World! Help (changed)",
+                "de": "Hallo, Welt! Hilfe (geändert)"
+            }
+        }
+    });
+    let result: Value = client.call_json("crm.quote.userfield.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

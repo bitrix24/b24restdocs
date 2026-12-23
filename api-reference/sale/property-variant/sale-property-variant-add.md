@@ -318,6 +318,22 @@ The method does not check the property type and adds a variant to a property of 
     fmt.Println(item.Description, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Red",
+            "orderPropsId": 49,
+            "value": "red",
+            "sort": 10,
+            "description": "Description of the value for red color"
+        }
+    });
+    let result: Value = client.call_json("sale.propertyvariant.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

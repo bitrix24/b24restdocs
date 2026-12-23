@@ -191,6 +191,15 @@ No parameters.
     fmt.Println(item.Livechat, item.Telegrambot)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let page = client.call("imconnector.list", &()).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -154,6 +154,12 @@ To retrieve an SPA identifier, use the [crm.enum.ownertype](../../api-reference/
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.enum.ownertype", &json!({})).await?;
+    ```
+
 {% endlist %}
 
 For each object type, the method returns four fields:
@@ -340,6 +346,16 @@ To retrieve the SPA item ID, use the [crm.item.list](../../api-reference/crm/uni
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.item.list", &json!({
+        "entityTypeId": 177,
+        "select": ["id", "title"],
+        "filter": {"title": "Washing machine"}
+    })).await?;
+    ```
+
 {% endlist %}
 
 As a result, we obtained `id`: `29` of the SPA item — the second part of the binding value.
@@ -468,6 +484,18 @@ To create a task, use the [tasks.task.add](../../api-reference/tasks/tasks-task-
     if err := json.Unmarshal(res.Result, &added); err != nil {
     	return fmt.Errorf("parse the created task: %w", err)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.add", &json!({
+        "fields": {
+            "TITLE": "task for test",
+            "RESPONSIBLE_ID": 1,
+            "UF_CRM_TASK": ["Tb1_29"]
+        }
+    })).await?;
     ```
 
 {% endlist %}
@@ -1093,6 +1121,12 @@ Via REST, the binding is verified using the [tasks.task.get](../../api-reference
     if err := json.Unmarshal(raw, &bindings); err != nil {
     	return fmt.Errorf("parse bindings: %w", err)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("tasks.task.get", &json!({"taskId": 3731, "select": ["ID", "UF_CRM_TASK"]})).await?;
     ```
 
 {% endlist %}

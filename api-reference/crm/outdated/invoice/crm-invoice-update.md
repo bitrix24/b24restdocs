@@ -379,4 +379,26 @@ To find out the required format for the fields, execute the method [crm.invoice.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": std::env::var("B24_INVOICE_ID")?,
+        "fields": {
+            "DATE_BILL": std::env::var("B24_DATE")?,
+            "USER_DESCRIPTION": "Comment for the client (updated).",
+            "PRODUCT_ROWS": [
+                {
+                    "ID": std::env::var("B24_ROW_ID")?,
+                    "PRODUCT_ID": 703,
+                    "QUANTITY": 4,
+                    "PRICE": 779.6
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.invoice.update", &params).await?;
+    ```
+
 {% endlist %}

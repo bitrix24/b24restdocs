@@ -238,6 +238,14 @@ Can be obtained when creating a new group [sonet_group.create](../../sonet-group
     fmt.Println(item.ID, item.GroupID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 125});
+    let result: Value = client.call_json("tasks.api.scrum.backlog.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

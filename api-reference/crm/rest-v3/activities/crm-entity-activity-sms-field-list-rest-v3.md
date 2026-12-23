@@ -292,6 +292,14 @@ The examples retrieve the field names of a deal SMS, the methods that require ea
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["name", "requiredGroups", "editable"]});
+    let result: Value = client.call_json("crm.deal.activity.sms.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

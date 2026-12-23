@@ -225,6 +225,14 @@ It can be obtained using the backlog creation method [tasks.api.scrum.backlog.ad
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("tasks.api.scrum.backlog.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response handling

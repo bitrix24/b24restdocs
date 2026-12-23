@@ -615,6 +615,78 @@ This method updates the REST handler for the payment system.
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "ID": 3,
+        "FIELDS": {
+            "CODE": "newresthandlercode",
+            "NAME": "New Handler Name",
+            "SORT": 200,
+            "SETTINGS": {
+                "CURRENCY": ["EUR", "CHF"],
+                "FORM_DATA": {
+                    "ACTION_URI": "http://example.com/payment_form.php",
+                    "METHOD": "POST",
+                    "PARAMS": {
+                        "serviceid": "REST_SERVICE_ID_2",
+                        "invoiceNumber": "PAYMENT_ID_2",
+                        "Sum": "PAYMENT_SHOULD_PAY_2",
+                        "customer": "PAYMENT_BUYER_ID_2"
+                    },
+                    "CODES": {
+                        "REST_SERVICE_ID_2": {
+                            "NAME": "Store Number",
+                            "DESCRIPTION": "Store Number",
+                            "SORT": "100"
+                        },
+                        "REST_SERVICE_KEY_2": {
+                            "NAME": "Secret Key",
+                            "DESCRIPTION": "Secret Key",
+                            "SORT": "300"
+                        },
+                        "PAYMENT_ID_2": {
+                            "NAME": "Payment Number",
+                            "SORT": "400",
+                            "GROUP": "PAYMENT",
+                            "DEFAULT": {
+                                "PROVIDER_KEY": "PAYMENT",
+                                "PROVIDER_VALUE": "ACCOUNT_NUMBER"
+                            }
+                        },
+                        "PAYMENT_SHOULD_PAY_2": {
+                            "NAME": "Payment Amount",
+                            "SORT": "600",
+                            "GROUP": "PAYMENT",
+                            "DEFAULT": {
+                                "PROVIDER_KEY": "PAYMENT",
+                                "PROVIDER_VALUE": "SUM"
+                            }
+                        },
+                        "PS_CHANGE_STATUS_PAY_2": {
+                            "NAME": "Automatic Payment Status Change",
+                            "SORT": "700",
+                            "INPUT": {"TYPE": "Y/N"}
+                        },
+                        "PAYMENT_BUYER_ID_2": {
+                            "NAME": "Buyer Code",
+                            "SORT": "1000",
+                            "GROUP": "PAYMENT",
+                            "DEFAULT": {
+                                "PROVIDER_KEY": "ORDER",
+                                "PROVIDER_VALUE": "USER_ID"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.paysystem.handler.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

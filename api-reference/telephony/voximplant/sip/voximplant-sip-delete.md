@@ -233,6 +233,14 @@ You can obtain the identifier using the [voximplant.sip.get](./voximplant-sip-ge
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CONFIG_ID": 5});
+    let result: Value = client.call_json("voximplant.sip.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

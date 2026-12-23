@@ -228,6 +228,14 @@ You can obtain the identifier using the [user.get](../../../user/user-get.md) me
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"USER_ID": 1269});
+    let result: Value = client.call_json("voximplant.user.activatePhone", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

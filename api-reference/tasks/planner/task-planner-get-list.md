@@ -202,6 +202,13 @@ No parameters. You cannot retrieve another user's plan: the method always return
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("task.planner.getlist", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

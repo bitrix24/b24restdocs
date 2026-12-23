@@ -230,6 +230,14 @@ The method deletes only the value in the shipment; the shipment property itself 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 38165});
+    let result: Value = client.call_json("sale.shipmentpropertyvalue.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

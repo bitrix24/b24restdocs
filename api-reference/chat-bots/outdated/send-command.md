@@ -129,6 +129,19 @@ Below is a typical example of calling the method [imbot.message.add](./messages/
   }
   ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "BOT_ID": 39,
+        "DIALOG_ID": "chat123",
+        "MESSAGE": "Enter search string",
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.message.add", &params).await?;
+    ```
+
 {% endlist %}
 
 {% note info "" %}

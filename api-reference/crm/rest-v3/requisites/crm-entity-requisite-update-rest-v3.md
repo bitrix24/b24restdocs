@@ -311,6 +311,17 @@ The examples change the VAT ID and activate the requisite with the ID `549`. The
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 549,
+        "fields": {"vatNumber": "DE987654321", "active": true}
+    });
+    let result: Value = client.call_json("crm.company.requisite.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

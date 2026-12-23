@@ -395,6 +395,27 @@ To show the notification, specify a non-empty title and text. The notification i
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CRM_DEAL_DETAIL_ACTIVITY",
+        "HANDLER": "https://app.example/widgets/crm-detail-activity-handler.php",
+        "TITLE": "My timeline button",
+        "LANG_ALL": {
+            "en": {"TITLE": "My timeline button"},
+            "de": {"TITLE": "Meine Timeline-Schaltfläche"}
+        },
+        "OPTIONS": {
+            "useBuiltInInterface": "Y",
+            "newUserNotificationTitle": "Meet the new app",
+            "newUserNotificationText": "The app helps you work with deals"
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

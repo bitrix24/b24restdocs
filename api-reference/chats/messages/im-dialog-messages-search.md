@@ -306,6 +306,19 @@ Request the first page without `LAST_ID`. For the next page, pass the `id` value
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CHAT_ID": 3,
+        "SEARCH_MESSAGE": "test",
+        "ORDER": {"ID": "DESC"},
+        "LIMIT": 20
+    });
+    let result: Value = client.call_json("im.dialog.messages.search", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

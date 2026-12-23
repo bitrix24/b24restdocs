@@ -239,6 +239,14 @@ Deletion is irreversible: the field and its values are erased from the profiles 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 123});
+    let result: Value = client.call_json("user.userfield.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

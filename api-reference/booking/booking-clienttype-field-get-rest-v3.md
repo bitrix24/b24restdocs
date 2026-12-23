@@ -276,6 +276,14 @@ The examples retrieve the description of the `code` field.
     fmt.Println(out.Item.Name, out.Item.Description)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "code"});
+    let result: Value = client.call_json("booking.clienttype.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

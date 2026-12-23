@@ -346,6 +346,26 @@ For example, if you need to disable document printing functionality for the SPA 
         fmt.Printf("%s\n", res.Result)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "id": 20,
+            "fields": {
+                "isAutomationEnabled": "N",
+                "isBeginCloseDatesEnabled": "N",
+                "isClientEnabled": "N",
+                "isObserversEnabled": "N",
+                "isSourceEnabled": "Y",
+                "isStagesEnabled": "Y",
+                "isUseInUserfieldEnabled": "Y",
+                "linkedUserFields": {"TASKS_TASK|UF_CRM_TASK": "true"}
+            }
+        });
+        let result: Value = client.call_json("crm.type.update", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Suppose for the SPA with `id = 20` you need to:
@@ -629,6 +649,31 @@ For example, if you need to disable document printing functionality for the SPA 
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println(item.ID, item.Title)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "id": 20,
+            "fields": {
+                "relations": {
+                    "parent": [],
+                    "child": [
+                        {
+                            "entityTypeId": 1,
+                            "isChildrenListEnabled": "true"
+                        },
+                        {
+                            "entityTypeId": 2,
+                            "isChildrenListEnabled": "false"
+                        }
+                    ]
+                }
+            }
+        });
+        let result: Value = client.call_json("crm.type.update", &params).await?;
         ```
 
     {% endlist %}

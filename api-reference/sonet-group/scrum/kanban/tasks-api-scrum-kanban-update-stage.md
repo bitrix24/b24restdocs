@@ -287,6 +287,22 @@ This method changes the stage of the Scrum Kanban.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "stageId": 65,
+        "fields": {
+            "name": "Updated Stage",
+            "type": "WORK",
+            "color": "00C4FB",
+            "sort": 100
+        }
+    });
+    let result: Value = client.call_json("tasks.api.scrum.kanban.updateStage", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

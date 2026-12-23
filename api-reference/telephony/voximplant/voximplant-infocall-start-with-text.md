@@ -274,6 +274,19 @@ A list of available voices can be obtained using the [voximplant.tts.voices.get]
     fmt.Println(item.Result, item.CallID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "FROM_LINE": "reg151083",
+        "TO_NUMBER": "+19991234567",
+        "TEXT_TO_PRONOUNCE": "Good afternoon. This is a reminder for your appointment.",
+        "VOICE": "usenglishmale"
+    });
+    let result: Value = client.call_json("voximplant.infocall.startwithtext", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

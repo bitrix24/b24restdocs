@@ -256,6 +256,30 @@ Field names, types, and formats are described in the [`fields`](crm-item-import.
         fmt.Printf("%s\n", raw)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "entityTypeId": 2,
+            "data": [
+                {
+                    "title": "First imported deal",
+                    "isRecurring": "N",
+                    "opportunity": 999.99,
+                    "currencyId": "EUR"
+                },
+                {
+                    "title": "Second imported deal",
+                    "isRecurring": "N",
+                    "opportunity": 1499.99,
+                    "currencyId": "EUR"
+                }
+            ]
+        });
+        let result: Value = client.call_json("crm.item.batchImport", &params).await?;
+        ```
+
     {% endlist %}
 
 
@@ -741,6 +765,44 @@ Field names, types, and formats are described in the [`fields`](crm-item-import.
         }
 
         fmt.Printf("%s\n", raw)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "entityTypeId": 1302,
+            "data": [
+                {
+                    "ufCrm44_1721812760630": "String value for a custom String field",
+                    "ufCrm44_1721812814433": 81,
+                    "ufCrm44_1721812853419": "2024-08-21",
+                    "ufCrm44_1721812885588": ["example.com", "second-example.com"],
+                    "ufCrm44_1721812898903": [
+                        "green_pixel.png",
+                        "iVBORw0KGgoAAAANSUhEUgAAAIAAAAAMCAYAAACqTLVoAAAALklEQVR42u3SAQEAAAQDsEsuOj3YMqwy6fBWCSCAAAIgAAIgAAIgAAIgAAJw3QLOrRH1U/gU4gAAAABJRU5ErkJggg=="
+                    ],
+                    "ufCrm44_1721812915476": "300|EUR",
+                    "ufCrm44_1721812935209": "Y",
+                    "ufCrm44_1721812948498": 9999.9
+                },
+                {
+                    "ufCrm44_1721812760630": "String value for a custom String field",
+                    "ufCrm44_1721812814433": 45,
+                    "ufCrm44_1721812853419": "2024-08-21",
+                    "ufCrm44_1721812885588": ["example.com", "second-example.com"],
+                    "ufCrm44_1721812898903": [
+                        "green_pixel2.png",
+                        "iVBORw0KGgoAAAANSUhEUgAAAIAAAAAMCAYAAACqTLVoAAAALklEQVR42u3SAQEAAAQDsEsuOj3YMqwy6fBWCSCAAAIgAAIgAAIgAAIgAAJw3QLOrRH1U/gU4gAAAABJRU5ErkJggg=="
+                    ],
+                    "ufCrm44_1721812915476": "600|EUR",
+                    "ufCrm44_1721812935209": "N",
+                    "ufCrm44_1721812948498": 9999.9
+                }
+            ]
+        });
+        let result: Value = client.call_json("crm.item.batchImport", &params).await?;
         ```
 
     {% endlist %}

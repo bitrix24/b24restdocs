@@ -266,6 +266,14 @@ For a variations catalog, the method returns the `productType is not allowed for
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"filter": {"iblockId": 25}});
+    let result: Value = client.call_json("catalog.product.service.getFieldsByFilter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

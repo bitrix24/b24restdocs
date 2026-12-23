@@ -244,6 +244,14 @@ The identifier, for example, `150907`, is returned by the [voximplant.sip.add](.
     fmt.Println(item.RegID, item.LastUpdated)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"REG_ID": 150907});
+    let result: Value = client.call_json("voximplant.sip.status", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

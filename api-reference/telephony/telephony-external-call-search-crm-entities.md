@@ -251,6 +251,14 @@ The method `telephony.externalCall.searchCrmEntities` returns CRM entities based
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"PHONE_NUMBER": "19062195047"});
+    let result: Value = client.call_json("telephony.externalCall.searchCrmEntities", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

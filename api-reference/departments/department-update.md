@@ -260,6 +260,14 @@ The user identifier can be retrieved using [user.get](../user/user-get.md) ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 18, "NAME": "Regional Sales Department", "SORT": 500});
+    let result: Value = client.call_json("department.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

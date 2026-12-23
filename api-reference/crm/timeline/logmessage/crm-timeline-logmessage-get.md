@@ -254,6 +254,14 @@ You can obtain identifiers using the [`crm.timeline.logmessage.list`](./crm-time
     fmt.Println(item.ID, item.Created)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("crm.timeline.logmessage.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

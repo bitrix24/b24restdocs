@@ -233,6 +233,14 @@ Pass:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 112, "CLIENT_ID": std::env::var("B24_CLIENT_ID")?});
+    let result: Value = client.call_json("imopenlines.bot.session.finish", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

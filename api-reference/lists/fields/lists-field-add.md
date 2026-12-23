@@ -541,6 +541,37 @@ Default — `30` ||
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "IBLOCK_TYPE_ID": "lists",
+        "IBLOCK_ID": "123",
+        "FIELDS": {
+            "NAME": "Project",
+            "IS_REQUIRED": "Y",
+            "MULTIPLE": "N",
+            "TYPE": "L",
+            "SORT": "10",
+            "CODE": "PROJECT",
+            "LIST": {
+                "10": {"VALUE": "Planning", "SORT": 10, "DEF": "Y"},
+                "20": {"VALUE": "In Development", "SORT": 20, "DEF": "N"}
+            },
+            "LIST_TEXT_VALUES": "Testing\nCompleted\nDeferred",
+            "SETTINGS": {
+                "SHOW_ADD_FORM": "Y",
+                "SHOW_EDIT_FORM": "Y",
+                "ADD_READ_ONLY_FIELD": "N",
+                "EDIT_READ_ONLY_FIELD": "N",
+                "SHOW_FIELD_PREVIEW": "N"
+            }
+        }
+    });
+    let result: Value = client.call_json("lists.field.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

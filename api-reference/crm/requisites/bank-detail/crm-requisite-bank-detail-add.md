@@ -396,6 +396,29 @@ Currently, the field does not actually affect anything ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "ENTITY_ID": 27,
+            "COUNTRY_ID": 1,
+            "NAME": "Superbank",
+            "RQ_BANK_NAME": "Ltd. Superbank",
+            "RQ_BANK_ADDR": "10001, New York, 19 Miller St.",
+            "RQ_BIK": "123456789",
+            "RQ_ACC_NUM": "9876543210",
+            "RQ_ACC_CURRENCY": "USD",
+            "RQ_COR_ACC_NUM": "1234567890",
+            "XML_ID": "1e4641fd-2dd9-31e6-b2f2-105056c00008",
+            "ACTIVE": "Y",
+            "SORT": 600
+        }
+    });
+    let result: Value = client.call_json("crm.requisite.bankdetail.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

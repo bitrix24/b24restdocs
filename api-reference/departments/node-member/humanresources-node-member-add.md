@@ -287,6 +287,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Success)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"nodeId": 15, "userIds": [7, 12, 18], "role": "MEMBER_EMPLOYEE"});
+    let result: Value = client.call_json("humanresources.node.member.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

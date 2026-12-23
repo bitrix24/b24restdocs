@@ -265,6 +265,25 @@ To update the bot, at least one parameter must be provided: a field in `FIELDS` 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "BOT_ID": 39,
+        "FIELDS": {
+            "CODE": "newbot_v2",
+            "EVENT_HANDLER": "https://example.com/bot/events",
+            "PROPERTIES": {
+                "NAME": "UpdatedBot",
+                "WORK_POSITION": "Updated description"
+            }
+        },
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

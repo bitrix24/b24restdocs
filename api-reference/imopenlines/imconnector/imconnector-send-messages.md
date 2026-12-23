@@ -581,6 +581,49 @@ It is recommended to use the value from `DATA.URL` ||
     fmt.Println(item.Success)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CONNECTOR": "myconnector",
+        "LINE": 107,
+        "MESSAGES": [
+            {
+                "user": {
+                    "id": "ext-user-42",
+                    "last_name": "Ivanov",
+                    "name": "Ivan",
+                    "picture": {"url": "https://example.com/u42.png"},
+                    "url": "https://example.com/users/42",
+                    "gender": "male",
+                    "email": "ivan@example.com",
+                    "phone": "+19990000000",
+                    "skip_phone_validate": "Y"
+                },
+                "message": {
+                    "id": "ext-msg-1001",
+                    "date": 1773265993,
+                    "text": "Good afternoon",
+                    "files": [
+                        {
+                            "url": "https://example.com/files/spec.pdf",
+                            "name": "spec.pdf"
+                        }
+                    ],
+                    "disable_crm": "Y"
+                },
+                "chat": {
+                    "id": "channel-123",
+                    "name": "Support Channel",
+                    "url": "https://example.com/chats/123"
+                }
+            }
+        ]
+    });
+    let result: Value = client.call_json("imconnector.send.messages", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

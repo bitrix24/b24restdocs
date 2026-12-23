@@ -255,6 +255,14 @@ The method treats any value other than `G` as `U` and does not return an error |
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityId": 1, "entityType": "U"});
+    let result: Value = client.call_json("task.stages.canmovetask", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

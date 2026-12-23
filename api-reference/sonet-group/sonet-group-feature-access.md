@@ -288,6 +288,14 @@ Allowed values depend on `FEATURE`:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 77, "FEATURE": "blog", "OPERATION": "write_post"});
+    let result: Value = client.call_json("sonet_group.feature.access", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

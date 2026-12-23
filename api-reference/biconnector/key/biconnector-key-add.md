@@ -263,6 +263,14 @@ Bitrix24 generates the key value itself. The key belongs to the user on whose be
     fmt.Println("key created, ID:", id)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"fields": {"ACTIVE": "Y"}});
+    let result: Value = client.call_json("biconnector.key.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

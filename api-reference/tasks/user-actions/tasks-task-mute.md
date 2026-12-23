@@ -233,6 +233,14 @@ If "Mute" mode is already on, the method does not return an error. To retrieve t
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 8017});
+    let result: Value = client.call_json("tasks.task.mute", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -280,6 +280,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Success, item.TaskID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "messageId": 15,
+        "title": "Prepare the contract",
+        "responsibleId": 7
+    });
+    let result: Value = client.call_json("mail.message.createtask", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

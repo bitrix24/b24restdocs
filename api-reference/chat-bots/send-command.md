@@ -99,6 +99,19 @@ Below is a call to the [imbot.v2.Chat.Message.send](./chat-bots-v2/imbot.v2/mess
   }
   ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "dialogId": "chat5",
+        "fields": {"message": "Enter search string"}
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.Message.send", &params).await?;
+    ```
+
 {% endlist %}
 
 `botId` is returned by the [imbot.v2.Bot.register](./chat-bots-v2/imbot.v2/bots/bot-register.md) method upon bot registration. The `dialogId` format is `chat{chatId}` for group chats and `{userId}` for private chats; for more details, see: [dialogId Format](./chat-bots-v2/index.md#dialog-id).

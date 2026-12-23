@@ -225,6 +225,13 @@ No parameters.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result: Value = client.call_json("task.item.userfield.gettypes", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

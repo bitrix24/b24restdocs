@@ -226,6 +226,14 @@ The identifier is returned by the methods [im.message.add](./im-message-add.md) 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"MESSAGE_ID": 34247});
+    let result: Value = client.call_json("im.message.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

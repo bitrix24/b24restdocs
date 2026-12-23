@@ -230,6 +230,14 @@ The identifier can be obtained using the [userfieldconfig.list](./userfieldconfi
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"moduleId": "crm", "id": 6953});
+    let result: Value = client.call_json("userfieldconfig.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

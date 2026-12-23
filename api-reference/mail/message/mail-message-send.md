@@ -324,6 +324,19 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Success, item.To)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "from": "user@example.com",
+        "to": ["client@example.com"],
+        "subject": "Business Proposal",
+        "body": "Hello. I am sending the materials."
+    });
+    let result: Value = client.call_json("mail.message.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

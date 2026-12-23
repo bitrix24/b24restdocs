@@ -250,6 +250,14 @@ Object identifiers can be obtained using the following methods: [crm.deal.list](
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"entityTypeId": 31, "entityId": 315});
+    let result: Value = client.call_json("crm.requisite.link.unregister", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

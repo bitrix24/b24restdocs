@@ -242,6 +242,14 @@ Deleting a regular element.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 123});
+    let result: Value = client.call_json("crm.status.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 Deleting a system element with the `FORCED` flag.
@@ -447,6 +455,14 @@ Deleting a system element with the `FORCED` flag.
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println("done:", ok)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 123, "params": {"FORCED": "Y"}});
+    let result: Value = client.call_json("crm.status.delete", &params).await?;
     ```
 
 {% endlist %}

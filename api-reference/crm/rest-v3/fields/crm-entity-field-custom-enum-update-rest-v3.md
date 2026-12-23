@@ -346,6 +346,14 @@ The examples change the text and position of an option in the "Priority" field o
     fmt.Println(out.Item.ID, out.Item.Value)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 4135, "fields": {"value": "Very urgent", "sort": 1}});
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.enum.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

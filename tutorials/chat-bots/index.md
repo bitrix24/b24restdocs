@@ -435,6 +435,25 @@ With OAuth authorization, the `botToken` parameter is not needed: the bot is lin
         $store->saveBot((int)$result['bot']['id']);
     }
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imbot.v2.Bot.register", &json!({
+        "fields": {
+            "code": "reporter",
+            "type": "bot",
+            "eventMode": "webhook",
+            "webhookUrl": std::env::var("HANDLER_URL")?,
+            "properties": {
+                "name": "Reporter",
+                "workPosition": "I report on overdue tasks",
+                "color": "aqua"
+            }
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 A successful response contains the bot object. Retain `result.bot.id` — you will need it if the application registers several bots.
@@ -535,6 +554,19 @@ In the greeting text we use the `[send=text]label[/send]` [BB code](../../api-re
         ]);
     }
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("imbot.v2.Chat.Message.send", &json!({
+        "botId": std::env::var("BOT_ID")?.parse::<u64>()?,
+        "dialogId": std::env::var("DIALOG_ID")?,
+        "fields": {
+            "message": "Hello! I am Reporter. Ask [send=what's burning]What's burning?[/send]"
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 A successful response contains the ID of the sent message:
@@ -706,6 +738,28 @@ In the response, the task fields are named in lowercase: `id`, `title`, `deadlin
         ]);
     }
     ```
+- Rust
+
+    ```rust
+    // OAuth · REST v1
+    let result: Value = client.call_json("tasks.task.list", &json!({
+        "filter": {
+            "RESPONSIBLE_ID": std::env::var("USER_ID")?.parse::<u64>()?,
+            "<DEADLINE": std::env::var("NOW_ISO8601")?,
+            "!REAL_STATUS": [4, 5]
+        },
+        "select": ["ID", "TITLE", "DEADLINE"],
+        "order": {"DEADLINE": "asc"}
+    })).await?;
+    let tasks = result["tasks"].as_array().ok_or("Missing tasks")?;
+    let message = format!("Overdue on this page: {}", tasks.len());
+    let result2: Value = client.call_json("imbot.v2.Chat.Message.send", &json!({
+        "botId": std::env::var("BOT_ID")?.parse::<u64>()?,
+        "dialogId": std::env::var("DIALOG_ID")?,
+        "fields": {"message": message}
+    })).await?;
+    ```
+
 {% endlist %}
 
 The `tasks.task.list` response is reduced to the fields that the bot uses:

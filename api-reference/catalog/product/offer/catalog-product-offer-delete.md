@@ -235,6 +235,14 @@ You can retrieve variation identifiers using the [catalog.product.offer.list](./
     fmt.Println(deleted)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7695});
+    let result: Value = client.call_json("catalog.product.offer.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -290,6 +290,14 @@ The examples retrieve the `UF_CRM_CONTRACT_NUMBER` field of an SPA with the type
     fmt.Println(out.Item.ID, out.Item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 6008209});
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -338,6 +338,18 @@ Possible values:
     fmt.Println(item.MessageID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CHAT_ID": 1489,
+        "UPLOAD_ID": 5249,
+        "MESSAGE": "Project documents"
+    });
+    let result: Value = client.call_json("im.disk.file.commit", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

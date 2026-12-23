@@ -248,6 +248,14 @@ You cannot remove the owner of the group or project and the scrum master.
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"GROUP_ID": 69, "USER_ID": [1271, 1272]});
+    let result: Value = client.call_json("sonet_group.user.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

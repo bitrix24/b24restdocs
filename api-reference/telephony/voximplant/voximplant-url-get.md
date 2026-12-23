@@ -220,6 +220,13 @@ No parameters.
     fmt.Println(item.DetailStatistics, item.BuyConnector)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("voximplant.url.get", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

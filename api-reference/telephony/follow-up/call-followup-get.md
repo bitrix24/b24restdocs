@@ -315,6 +315,14 @@ Calling the new API differs by adding the `/api/` parameter to the request:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"callId": 12345, "mentionFormat": "html"});
+    let result: Value = client.call_json("call.followup.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

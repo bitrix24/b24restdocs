@@ -369,6 +369,23 @@ The `context` parameter, which limits the display by chat type, does not apply t
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "IM_NAVIGATION",
+        "HANDLER": "https://app.example/widgets/im-navigation-handler.php",
+        "TITLE": "My section",
+        "LANG_ALL": {
+            "en": {"TITLE": "My section"},
+            "de": {"TITLE": "Mein Bereich"}
+        },
+        "OPTIONS": {"iconName": "fa-rocket", "role": "USER", "extranet": "N"}
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Typical Errors

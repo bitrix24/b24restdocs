@@ -318,6 +318,30 @@ Minimum value — `1` ||
     fmt.Println(item.TranscriptID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CALL_ID": "externalCall.716f1cb73def9700a23842adf9c4c568.1773130779",
+        "MESSAGES": [
+            {
+                "SIDE": "User",
+                "START_TIME": 1,
+                "STOP_TIME": 3,
+                "MESSAGE": "Good afternoon"
+            },
+            {
+                "SIDE": "Client",
+                "START_TIME": 4,
+                "STOP_TIME": 7,
+                "MESSAGE": "Hello"
+            }
+        ]
+    });
+    let result: Value = client.call_json("telephony.call.attachTranscription", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

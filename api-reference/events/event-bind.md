@@ -222,6 +222,17 @@ For the `ONOFFLINEEVENT` event, the `minTimeout` field is supported — the mini
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "event": "ONCRMLEADADD",
+        "handler": "https://app.example/handler/"
+    });
+    let result: Value = client.call_json("event.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

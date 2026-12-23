@@ -223,6 +223,14 @@ This method deletes a payment system.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1});
+    let result: Value = client.call_json("sale.paysystem.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

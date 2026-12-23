@@ -233,6 +233,14 @@ The method does not change the flag for subtasks.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 119});
+    let result: Value = client.call_json("tasks.task.favorite.remove", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

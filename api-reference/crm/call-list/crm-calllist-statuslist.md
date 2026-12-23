@@ -215,6 +215,13 @@ No parameters.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("crm.calllist.statuslist", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

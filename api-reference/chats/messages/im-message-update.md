@@ -278,6 +278,14 @@ The parameter applies when `ATTACH` is changed. When `MESSAGE` is changed, the l
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"MESSAGE_ID": 34239, "MESSAGE": "Updated text"});
+    let result: Value = client.call_json("im.message.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

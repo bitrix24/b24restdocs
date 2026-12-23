@@ -282,6 +282,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"templateId": 125, "replicate": true});
+    let result: Value = client.call_json("tasks.template.replication.setstate", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

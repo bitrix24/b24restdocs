@@ -267,6 +267,25 @@ The new API call differs by adding the `/api/` parameter to the request:
     fmt.Println(item.Name, item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "name": "callId",
+        "select": [
+            "name",
+            "type",
+            "title",
+            "description",
+            "filterable",
+            "sortable",
+            "multiple"
+        ]
+    });
+    let result: Value = client.call_json("call.followup.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

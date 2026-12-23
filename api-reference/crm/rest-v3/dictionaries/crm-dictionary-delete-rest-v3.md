@@ -278,6 +278,14 @@ The examples delete the `SUBSCRIPTION` deal type. For a different directory, rep
     fmt.Println(deleted.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": "SUBSCRIPTION"});
+    let result: Value = client.call_json("crm.dictionary.dealtype.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -402,6 +402,27 @@ The examples retrieve the next page of contact addresses after the address with 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["ownerTypeId", "=", 3], ["id", ">", 100]],
+        "select": [
+            "id",
+            "typeId",
+            "ownerTypeId",
+            "ownerId",
+            "requisiteId",
+            "address1",
+            "city"
+        ],
+        "order": {"id": "asc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.address.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

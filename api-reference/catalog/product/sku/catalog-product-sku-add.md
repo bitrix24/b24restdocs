@@ -447,6 +447,28 @@ The method skips the trade catalog fields of a parent product, `canBuyZero`, `va
     fmt.Println(item.ID, item.Name, item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "iblockId": 25,
+            "name": "Basic T-shirt",
+            "code": "basic-t-shirt",
+            "xmlId": "tshirt-basic-01",
+            "sort": 200,
+            "iblockSectionId": 31,
+            "previewText": "Loose-fit cotton T-shirt",
+            "detailText": "<p>T-shirt made of 100% cotton</p>",
+            "detailTextType": "html",
+            "property303": "Textile Plus",
+            "property305": ["Cotton", "Elastane"]
+        }
+    });
+    let result: Value = client.call_json("catalog.product.sku.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

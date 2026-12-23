@@ -342,6 +342,22 @@ If you pass an empty array, the method detaches all files from the epic. The met
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 1,
+        "fields": {
+            "name": "Updated epic name",
+            "description": "Updated description text",
+            "color": "#bbecf1",
+            "files": ["n429", "n243"]
+        }
+    });
+    let result: Value = client.call_json("tasks.api.scrum.epic.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

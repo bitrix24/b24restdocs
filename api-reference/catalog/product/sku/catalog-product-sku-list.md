@@ -383,6 +383,35 @@ The example retrieves parent products of section `31` with a sort index of at le
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "iblockId",
+            "name",
+            "active",
+            "sort",
+            "code",
+            "iblockSectionId",
+            "property303"
+        ],
+        "filter": {
+            "iblockId": 25,
+            "iblockSectionId": 31,
+            ">=sort": 100,
+            "%code": "t-shirt"
+        },
+        "order": {"sort": "asc"},
+        "start": 0
+    });
+    let page = client.call("catalog.product.sku.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

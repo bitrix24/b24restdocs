@@ -258,6 +258,14 @@ If you pass another value or omit the parameter, the method returns `true` but c
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"MESSAGE_ID": 34261, "DIALOG_ID": "chat2941", "TYPE": "TASK"});
+    let result: Value = client.call_json("im.message.share", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

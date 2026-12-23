@@ -247,6 +247,14 @@ Delete a set of additional content blocks from the activity with `id = 8`, linke
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"entityTypeId": 2, "entityId": 4, "activityId": 8});
+    let result: Value = client.call_json("crm.activity.layout.blocks.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

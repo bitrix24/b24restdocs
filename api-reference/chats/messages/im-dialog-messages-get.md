@@ -314,6 +314,14 @@ The method has no standard pagination: the history is loaded in parts with `LAST
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"DIALOG_ID": "chat1489", "FIRST_ID": 84868, "LIMIT": 10});
+    let result: Value = client.call_json("im.dialog.messages.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

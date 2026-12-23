@@ -215,6 +215,14 @@ Example of retrieving all linked contacts for an estimate with `id = 113`.
     fmt.Println("links:", len(bindings))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 113});
+    let result: Value = client.call_json("crm.quote.contact.items.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

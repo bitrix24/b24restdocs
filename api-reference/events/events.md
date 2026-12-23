@@ -192,6 +192,14 @@ If no parameters are passed, the method returns events from the application's sc
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let result1: Value = client.call_json("events", &json!({"SCOPE": "user"})).await?;
+    let result2: Value = client.call_json("events", &json!({"FULL": true})).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

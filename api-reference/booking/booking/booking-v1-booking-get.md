@@ -246,6 +246,14 @@ The method `booking.v1.booking.get` returns information about a booking by its i
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("booking.v1.booking.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

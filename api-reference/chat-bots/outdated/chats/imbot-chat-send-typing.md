@@ -172,6 +172,18 @@ Supported formats:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "BOT_ID": 39,
+        "DIALOG_ID": "chat123",
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.chat.sendTyping", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

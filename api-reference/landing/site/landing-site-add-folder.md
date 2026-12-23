@@ -337,6 +337,22 @@ The method does not check that the folder from `PARENT_ID` exists and belongs to
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "siteId": 1817,
+        "fields": {
+            "TITLE": "New Folder",
+            "CODE": "new-folder",
+            "ACTIVE": "Y",
+            "PARENT_ID": 736
+        }
+    });
+    let result: Value = client.call_json("landing.site.addFolder", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

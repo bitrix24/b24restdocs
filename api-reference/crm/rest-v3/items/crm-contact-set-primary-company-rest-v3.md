@@ -271,6 +271,14 @@ The examples make company `3159` the primary company of contact `3215`.
     fmt.Println(updated.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 3215, "companyId": 3159});
+    let result: Value = client.call_json("crm.contact.setprimarycompany", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

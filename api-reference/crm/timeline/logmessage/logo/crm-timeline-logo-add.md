@@ -47,7 +47,7 @@ File requirements:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"code":"info","fileContent":"iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU"}' \
+    -d '{"code":"info","fileContent":"iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII="}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.timeline.logo.add
     ```
 
@@ -57,7 +57,7 @@ File requirements:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"code":"info","fileContent":"iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU","auth":"**put_access_token_here**"}' \
+    -d '{"code":"info","fileContent":"iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII=","auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.timeline.logo.add
     ```
 
@@ -85,7 +85,7 @@ File requirements:
         method: 'crm.timeline.logo.add',
         params: {
           code: 'info',
-          fileContent: 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU',
+          fileContent: 'iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII=',
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -118,7 +118,7 @@ File requirements:
             method: 'crm.timeline.logo.add',
             params: {
               code: 'info',
-              fileContent: 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU',
+              fileContent: 'iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII=',
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -150,7 +150,7 @@ File requirements:
     try:
         bitrix_response = client.crm.timeline.logo.add(
             code="info",
-            file_content="iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU",
+            file_content="iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII=",
         )
         result = bitrix_response.response.result
         print(result)
@@ -177,7 +177,7 @@ File requirements:
                 'crm.timeline.logo.add',
                 [
                     'code'        => 'info',
-                    'fileContent' => 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU',
+                    'fileContent' => 'iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII=',
                 ]
             );
     
@@ -198,7 +198,7 @@ File requirements:
         "crm.timeline.logo.add",
         {
             code: "info",
-            fileContent: "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU",
+            fileContent: "iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII=",
         },
         result => {
             if (result.error())
@@ -218,7 +218,7 @@ File requirements:
         'crm.timeline.logo.add',
         [
             'code' => 'info',
-            'fileContent' => 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU'
+            'fileContent' => 'iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII='
         ]
     );
 
@@ -233,7 +233,7 @@ File requirements:
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "crm.timeline.logo.add", b24.Params{
     	"code":        "info",
-    	"fileContent": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TRdGqgx1UHDLUgmBBVMRRq1CECqFWaNXB5NIvaNKQpLg4Cq4FBz8Wqw4uzro6uAqC4AeIo5OToouU",
+        "fileContent": "iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII=",
     })
     if err != nil {
     	return fmt.Errorf("crm.timeline.logo.add: %w", err)
@@ -254,6 +254,17 @@ File requirements:
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println(item.Code, item.IsSystem)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "code": "info",
+        "fileContent": "iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABHElEQVR42u3bOQ7DMAwEQP+/y+vynAQpA9gwJe9yeQlwbU4hSOJxHLOc1uv9qYna/VogU+EZ0JBwD2gIuAIqg0fAuqEjYanoiFAaPAMWim4FzoR9jM6I3UYHB/0WFh0ciwUnwJrAZnQCLA6cBGsG36KTYDHgRNgl8CW6KhYB3vqpCnsKZp2FEbCnaPZ5qMYiwSg0FYsGPw2KjmWAd4NzwbLAq0G6YZ+CEcG6Yv/Agr3njlWi9VjAtdKKkGHRYAtGimWA71BSLAu8itZlMh0fABIsGxxiz6KfiIo7NzYxHyW1mh3skSEplcjj1pnagauhy5dJKxbUODXiduB2HQAtezymbWma06YFcRpMp4V4GsVnFGCGPWZuaSbTzOsLvDMavWkjDb0AAAAASUVORK5CYII="
+    });
+    let result: Value = client.call_json("crm.timeline.logo.add", &params).await?;
     ```
 
 {% endlist %}

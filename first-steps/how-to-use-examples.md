@@ -28,6 +28,7 @@ The [{#T}](../settings/how-to-call-rest-api/general-principles.md) article expla
 || `PHP CRest` | [CRest PHP SDK](../sdk/crest-php-sdk/index.md) | Server-side PHP, calls via a single `CRest::call` method | [inbound webhook](../local-integrations/local-webhooks.md) or [OAuth 2.0](../settings/oauth/index.md) ||
 || `Python` | [B24PySDK](../sdk/b24pysdk/index.md) | Server-side Python | [inbound webhook](../local-integrations/local-webhooks.md) or [OAuth 2.0](../settings/oauth/index.md) ||
 || `Go` | [B24GoSDK](../sdk/b24gosdk/index.md) | Server-side Go, a method call by name | [inbound webhook](../local-integrations/local-webhooks.md) or [OAuth 2.0](../settings/oauth/index.md) ||
+|| `Rust` | [B24RustSDK](../sdk/b24rustsdk/index.md) | Server-side Rust, a method call by name | [inbound webhook](../local-integrations/local-webhooks.md) or [OAuth 2.0](../settings/oauth/index.md) ||
 |#
 
 The set of tabs varies across pages: each page contains only the examples prepared for that specific method. If there is no B24PhpSDK example, use CRest or construct the call based on the method parameter descriptions.
@@ -132,6 +133,7 @@ Most SDK examples begin immediately with a method call and refer to a connection
 || `PHP CRest` | The `require_once('crest.php')` line and a `CRest::call` call | SDK files on the server and a completed `settings.php` — [{#T}](../sdk/crest-php-sdk/index.md). To work through an application, install it: CRest receives the tokens during installation ||
 || `Python` | A call via `client` | A client — [{#T}](../sdk/b24pysdk/index.md) ||
 || `Go` | A call via `client` and `ctx` | A client and a context — [{#T}](../sdk/b24gosdk/index.md) ||
+|| `Rust` | An asynchronous call via `client` | A Tokio project and a client — [{#T}](../sdk/b24rustsdk/index.md) ||
 |#
 
 Examples in the `JS (TS)`, `JS (UMD)`, and `JS` tabs are designed for an application opened in a frame inside the Bitrix24 interface. In these examples, `$b24` is a `B24Frame` object created by the `initializeB24Frame` function. Server-side code on Node.js needs a different connection class — `B24Hook` or `B24OAuth`. They are described in the [{#T}](../sdk/b24jssdk/index.md) article.

@@ -349,6 +349,20 @@ The examples reply to the email with ID `8691`.
     fmt.Println(result.Item.ID, result.Item.Subject, result.Item.To)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 8691,
+        "fields": {
+            "body": "Thank you for your email! We will reply by the end of the day.",
+            "from": "manager@example.com"
+        }
+    });
+    let result: Value = client.call_json("crm.activity.email.reply", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

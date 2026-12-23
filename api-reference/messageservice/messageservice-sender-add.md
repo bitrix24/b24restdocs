@@ -348,6 +348,20 @@ The parameter is passed if the message has an author, a Bitrix24 employee ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CODE": "provider1",
+        "TYPE": "SMS",
+        "HANDLER": "https://provider.example/api/handler",
+        "NAME": "Provider 1",
+        "DESCRIPTION": "Main SMS provider"
+    });
+    let result: Value = client.call_json("messageservice.sender.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

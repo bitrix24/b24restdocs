@@ -164,6 +164,14 @@ You can obtain a list of rates with identifiers using the [crm.vat.list](./crm-v
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7});
+    let result: Value = client.call_json("crm.vat.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

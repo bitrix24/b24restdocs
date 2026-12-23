@@ -334,6 +334,21 @@ The list of available languages can be obtained using the method [sale.statusLan
     fmt.Println(item.Description, item.Lid)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "statusId": "RD",
+            "lid": "de",
+            "name": "Returned by Customer",
+            "description": "The customer returned the product due to a defect"
+        }
+    });
+    let result: Value = client.call_json("sale.statusLang.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

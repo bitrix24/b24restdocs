@@ -496,6 +496,19 @@ Get a list of custom fields that:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "filter": {"MULTIPLE": "Y", "MANDATORY": "Y", "LANG": "de"},
+        "order": {"USER_TYPE_ID": "ASC", "SORT": "ASC"}
+    });
+    let page = client.call("crm.company.userfield.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

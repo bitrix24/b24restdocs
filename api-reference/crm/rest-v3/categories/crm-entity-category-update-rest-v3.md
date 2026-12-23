@@ -341,6 +341,17 @@ The examples change the name and order of pipeline `105` of an SPA with the type
     fmt.Println(updated.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 105,
+        "fields": {"name": "Equipment and furniture procurement", "sort": 650}
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.category.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -264,6 +264,14 @@ The examples delete the digital workspace with `id = 15`.
     fmt.Println(deleted.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("crm.automatedsolution.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

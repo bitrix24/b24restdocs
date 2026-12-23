@@ -223,6 +223,14 @@ The `crm.item.payment.pay` method marks a payment as paid: it sets `paid` to `Y`
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1038});
+    let result: Value = client.call_json("crm.item.payment.pay", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

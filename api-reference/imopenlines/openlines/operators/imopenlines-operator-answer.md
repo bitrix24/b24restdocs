@@ -227,6 +227,14 @@ The method takes the dialog from the queue or from a chatbot. If another operato
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043});
+    let result: Value = client.call_json("imopenlines.operator.answer", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

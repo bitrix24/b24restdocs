@@ -225,6 +225,14 @@ Example of deleting a document with `id = 61`.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 61});
+    let result: Value = client.call_json("crm.documentgenerator.document.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

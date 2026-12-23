@@ -237,6 +237,14 @@ Example of retrieving parameters for a specific storage, where `ENTITY` is the i
     fmt.Println(item.ID, item.IblockTypeID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"ENTITY": "dish_v2"});
+    let result: Value = client.call_json("entity.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -425,6 +425,27 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["taskId", 51]],
+        "select": [
+            "id",
+            "taskId",
+            "text",
+            "authorId",
+            "createdAt",
+            "status",
+            "messageId"
+        ],
+        "order": {"createdAt": "DESC"},
+        "pagination": {"limit": 10, "offset": 0}
+    });
+    let result: Value = client.call_json("tasks.task.result.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

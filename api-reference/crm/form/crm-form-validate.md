@@ -306,6 +306,14 @@ The example validates the configuration of a new form that has no name and speci
     fmt.Println(data.Valid, data.Violations)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"fields": {"crm": {"entityScheme": 999}}});
+    let result: Value = client.call_json("crm.form.validate", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

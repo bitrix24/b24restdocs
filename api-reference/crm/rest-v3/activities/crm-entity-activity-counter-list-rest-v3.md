@@ -324,6 +324,19 @@ The examples retrieve the activity counters of other employees in the general de
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [
+            ["categoryId", "=", 0],
+            ["activityViewUserScope", "=", "others"]
+        ]
+    });
+    let result: Value = client.call_json("crm.deal.activitycounter.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

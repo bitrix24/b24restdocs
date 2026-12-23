@@ -325,6 +325,23 @@ Adding a service with the type `Quantitative Service`:
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DELIVERY_ID": 197,
+        "ACTIVE": "Y",
+        "CODE": "door_delivery",
+        "NAME": "Door Delivery",
+        "DESCRIPTION": "Door Delivery Description",
+        "TYPE": "checkbox",
+        "SORT": 100,
+        "PRICE": 99.99
+    });
+    let result: Value = client.call_json("sale.delivery.extra.service.add", &params).await?;
+    ```
+
 {% endlist %}
 
 Adding a service with the type `List`:
@@ -643,6 +660,34 @@ Adding a service with the type `List`:
     	return fmt.Errorf("parse response: %w", err)
     }
     fmt.Println("id:", newID)
+    ```
+
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DELIVERY_ID": 198,
+        "ACTIVE": "Y",
+        "CODE": "cargo_type",
+        "NAME": "Cargo Type",
+        "DESCRIPTION": "Cargo Type Description",
+        "TYPE": "enum",
+        "SORT": 100,
+        "ITEMS": [
+            {
+                "TITLE": "Small Package(s)",
+                "CODE": "small_package",
+                "PRICE": 129.99
+            },
+            {
+                "TITLE": "Documents",
+                "CODE": "documents",
+                "PRICE": 69.99
+            }
+        ]
+    });
+    let result: Value = client.call_json("sale.delivery.extra.service.add", &params).await?;
     ```
 
 {% endlist %}

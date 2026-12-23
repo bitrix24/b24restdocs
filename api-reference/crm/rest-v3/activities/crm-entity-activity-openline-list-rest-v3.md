@@ -412,6 +412,29 @@ The examples retrieve Open Channel chats of an SPA item with the type ID `1038`,
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["ownerId", "=", 41]],
+        "select": [
+            "id",
+            "direction",
+            "lineName",
+            "connectorId",
+            "sessionId",
+            "chatId",
+            "clientVote",
+            "isCompleted",
+            "startTime"
+        ],
+        "order": {"startTime": "desc"},
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.activity.openline.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

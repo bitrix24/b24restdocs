@@ -245,6 +245,14 @@ Pass one of the parameters: `DIALOG_ID` or `CHAT_ID`. If both are passed, the me
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"DIALOG_ID": "chat2935"});
+    let result: Value = client.call_json("im.dialog.writing", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

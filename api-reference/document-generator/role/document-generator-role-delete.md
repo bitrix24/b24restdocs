@@ -218,6 +218,14 @@ You can obtain the identifier after [creating a role](./document-generator-role-
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 9});
+    let result: Value = client.call_json("documentgenerator.role.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

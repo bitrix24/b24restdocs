@@ -222,6 +222,21 @@ Default — 100 ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "ACTIVE": "Y",
+            "C_SORT": 100,
+            "NAME": "VAT 20%",
+            "RATE": 20.0
+        }
+    });
+    let result: Value = client.call_json("crm.vat.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

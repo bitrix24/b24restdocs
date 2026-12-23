@@ -260,6 +260,14 @@ A call to the new API differs by the `/api/` parameter added to the request:
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 31});
+    let result: Value = client.call_json("catalog.pricetype.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

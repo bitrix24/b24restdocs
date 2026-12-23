@@ -309,6 +309,16 @@ Possible values for `order_N`:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"order": {"sort": "asc", "currency": "asc"}});
+    let page = client.call("crm.currency.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

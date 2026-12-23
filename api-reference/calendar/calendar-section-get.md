@@ -307,6 +307,14 @@ The method does not return resources created by the [calendar.resource.add](./re
     fmt.Println("sections:", len(sections))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"type": "user", "ownerId": 1});
+    let result: Value = client.call_json("calendar.section.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

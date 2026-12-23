@@ -251,6 +251,14 @@ The identifier can be obtained using the methods [crm.lead.userfield.add](./crm-
     fmt.Println(item.ID, item.EntityID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 399});
+    let result: Value = client.call_json("crm.lead.userfield.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

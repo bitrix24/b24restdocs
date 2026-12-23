@@ -236,6 +236,15 @@ No parameters required.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let page = client.call("sale.paysystem.handler.list", &()).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

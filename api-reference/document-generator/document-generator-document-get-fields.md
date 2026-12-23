@@ -306,6 +306,25 @@ If `values` is not provided, the method will return a structure of fields with c
     fmt.Printf("%s\n", raw)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 51,
+        "values": {
+            "DocumentNumber": "DG-2026-001",
+            "CurrentDate": "2026-03-18T00:00:00+02:00",
+            "ClientName": "Müller GmbH",
+            "ClientPhone": "+49 30 12345678",
+            "Total": "51000",
+            "Comment": "Payment within 5 business days after signing",
+            "UserName": "Klaus Weber"
+        }
+    });
+    let result: Value = client.call_json("documentgenerator.document.getfields", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

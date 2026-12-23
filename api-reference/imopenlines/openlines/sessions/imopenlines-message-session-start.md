@@ -244,6 +244,14 @@ The current dialogue session must be open. If a condition is not met, the method
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043, "MESSAGE_ID": 18971});
+    let result: Value = client.call_json("imopenlines.message.session.start", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -273,6 +273,14 @@ The examples retrieve the name, data type, and editable flag of each SPA type fi
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["name", "type", "editable"]});
+    let result: Value = client.call_json("crm.smartprocess.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

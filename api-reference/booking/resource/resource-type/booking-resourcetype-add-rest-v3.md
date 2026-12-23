@@ -429,6 +429,14 @@ The examples create the "W-test v3 Room" resource type with the `w-test-v3-room`
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"fields": {"name": "W-test v3 Room", "code": "w-test-v3-room"}});
+    let result: Value = client.call_json("booking.resourcetype.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

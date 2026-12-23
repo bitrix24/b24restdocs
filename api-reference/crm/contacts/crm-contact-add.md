@@ -773,6 +773,54 @@ Import mode is disabled by default ||
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "FIELDS": {
+            "HONORIFIC": "HNR_RU_1",
+            "NAME": "John",
+            "SECOND_NAME": "Doe",
+            "LAST_NAME": "Smith",
+            "PHOTO": {"fileData": std::env::var("B24_PHOTO_DATA")?},
+            "BIRTHDATE": "11.11.2001",
+            "TYPE_ID": "PARTNER",
+            "SOURCE_ID": "WEB",
+            "SOURCE_DESCRIPTION": "*Additional information about the source*",
+            "POST": "Administrator",
+            "COMMENTS": std::env::var("B24_COMMENT")?,
+            "OPENED": "Y",
+            "EXPORT": "N",
+            "ASSIGNED_BY_ID": 6,
+            "COMPANY_ID": 12,
+            "COMPANY_IDS": [12, 13, 15],
+            "UTM_SOURCE": "google",
+            "UTM_MEDIUM": "CPC",
+            "UTM_CAMPAIGN": "summer_sale",
+            "UTM_CONTENT": "header_banner",
+            "UTM_TERM": "discount",
+            "PHONE": [
+                {"VALUE": "+1333333555", "VALUE_TYPE": "WORK"},
+                {"VALUE": "+15599888666", "VALUE_TYPE": "HOME"}
+            ],
+            "EMAIL": [
+                {
+                    "VALUE": "john.smith@example.mailing",
+                    "VALUE_TYPE": "MAILING"
+                },
+                {
+                    "VALUE": "john.smith@example.work",
+                    "VALUE_TYPE": "WORK"
+                }
+            ],
+            "UF_CRM_1720697698689": "Example value of a custom field with type \"String\"",
+            "PARENT_ID_1224": 12
+        }
+    });
+    let result: Value = client.call_json("crm.contact.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

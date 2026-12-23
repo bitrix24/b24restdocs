@@ -192,6 +192,17 @@ To find out the required format of the fields, execute the method [crm.measure.f
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": std::env::var("B24_ID")?,
+        "fields": {"MEASURE_TITLE": std::env::var("B24_NEW_TITLE")?}
+    });
+    let result: Value = client.call_json("crm.measure.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Continue Learning

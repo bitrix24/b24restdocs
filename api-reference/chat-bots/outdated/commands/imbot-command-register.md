@@ -258,6 +258,26 @@ When registering multiple commands, specify the same URL in `EVENT_COMMAND_ADD`,
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "BOT_ID": 1291,
+        "COMMAND": "echo",
+        "EVENT_COMMAND_ADD": "https://example.com/bot/command.php",
+        "LANG": [
+            {"LANGUAGE_ID": "de", "TITLE": "Echo", "PARAMS": "text"},
+            {"LANGUAGE_ID": "en", "TITLE": "Echo", "PARAMS": "text"}
+        ],
+        "COMMON": "Y",
+        "HIDDEN": "N",
+        "EXTRANET_SUPPORT": "N",
+        "CLIENT_ID": std::env::var("B24_CLIENT_ID")?
+    });
+    let result: Value = client.call_json("imbot.command.register", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

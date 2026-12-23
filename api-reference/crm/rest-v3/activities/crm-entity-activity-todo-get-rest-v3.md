@@ -305,6 +305,24 @@ The examples retrieve the subject, deadline, status, reminders, and bindings of 
     fmt.Println(result.Item.Subject, result.Item.DeadlineTime, result.Item.IsCompleted)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 8885,
+        "select": [
+            "id",
+            "subject",
+            "deadlineTime",
+            "isCompleted",
+            "pingOffsets",
+            "bindings"
+        ]
+    });
+    let result: Value = client.call_json("crm.deal.activity.todo.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

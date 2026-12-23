@@ -222,6 +222,14 @@ The method `sale.payment.delete` deletes a payment. A paid payment (`paid = Y`) 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 5});
+    let result: Value = client.call_json("sale.payment.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -435,6 +435,24 @@ The examples retrieve the first three SPA types with the "Customer" field enable
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "select": [
+            "entityTypeId",
+            "title",
+            "isCategoriesEnabled",
+            "isStagesEnabled"
+        ],
+        "filter": [["isClientEnabled", "=", true]],
+        "order": {"entityTypeId": "ASC"},
+        "pagination": {"limit": 3}
+    });
+    let result: Value = client.call_json("crm.smartprocess.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

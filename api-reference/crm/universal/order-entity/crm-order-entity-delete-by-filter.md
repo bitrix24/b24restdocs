@@ -286,6 +286,14 @@ Delete an order binding from a deal:
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"orderId": 5125, "ownerId": 6933, "ownerTypeId": 2}});
+    let result: Value = client.call_json("crm.orderentity.deletebyfilter", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

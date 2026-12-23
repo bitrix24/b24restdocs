@@ -450,6 +450,37 @@ Pass all product prices without `id`. The method deletes the current product pri
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "product": {
+                "id": 8,
+                "prices": [
+                    {
+                        "catalogGroupId": 1,
+                        "currency": "USD",
+                        "price": 2001
+                    },
+                    {
+                        "catalogGroupId": 3,
+                        "currency": "USD",
+                        "price": 2001
+                    },
+                    {
+                        "catalogGroupId": 5,
+                        "currency": "USD",
+                        "price": 2001
+                    }
+                ]
+            }
+        }
+    });
+    let result: Value = client.call_json("catalog.price.modify", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

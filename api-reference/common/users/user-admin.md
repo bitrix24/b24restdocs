@@ -204,6 +204,13 @@ No parameters.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.user().admin().await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

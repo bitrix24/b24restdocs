@@ -237,6 +237,14 @@ The chat identifier can be obtained using the [im.chat.get](../im-chat-get.md) m
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"DIALOG_ID": "chat1489"});
+    let result: Value = client.call_json("im.recent.hide", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

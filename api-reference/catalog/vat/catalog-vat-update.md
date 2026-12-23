@@ -317,6 +317,17 @@ The method rejects a negative value. The method does not check the upper limit. 
     fmt.Println(item.Active, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 37,
+        "fields": {"name": "VAT 19%", "rate": 19, "sort": 510, "active": "Y"}
+    });
+    let result: Value = client.call_json("catalog.vat.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

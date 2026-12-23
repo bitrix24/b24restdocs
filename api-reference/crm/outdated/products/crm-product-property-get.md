@@ -164,4 +164,12 @@ The method `crm.product.property.get` returns the property of products by ID.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "your_product_id"});
+    let result: Value = client.call_json("crm.product.get", &params).await?;
+    ```
+
 {% endlist %}

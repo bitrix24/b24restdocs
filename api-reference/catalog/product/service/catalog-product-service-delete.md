@@ -223,6 +223,14 @@ The method does not check the element type: if you pass the identifier of a prod
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7697});
+    let result: Value = client.call_json("catalog.product.service.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

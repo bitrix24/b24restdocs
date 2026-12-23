@@ -333,6 +333,20 @@ Defaults to `0` ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": ["id", "name", "orderPropsId", "value"],
+        "filter": {">=id": 5},
+        "order": {"orderPropsId": "desc", "id": "asc"}
+    });
+    let page = client.call("sale.propertyvariant.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

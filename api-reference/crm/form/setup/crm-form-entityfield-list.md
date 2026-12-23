@@ -310,6 +310,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"filter": [["entityName", "in", ["CONTACT", "DEAL"]]]});
+    let result: Value = client.call_json("crm.form.entityfield.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

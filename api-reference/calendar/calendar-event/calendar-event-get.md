@@ -302,6 +302,20 @@ How change retrieval works:
         fmt.Printf("%s\n", res.Result)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "type": "user",
+            "ownerId": 1,
+            "from": "2024-06-20",
+            "to": "2024-08-20",
+            "section": [21, 44]
+        });
+        let result: Value = client.call_json("calendar.event.get", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Get events from the Company Calendar.
@@ -507,6 +521,14 @@ How change retrieval works:
         // The response arrives as json.RawMessage — unmarshal it
         // into a struct matching the response shape shown below on this page.
         fmt.Printf("%s\n", res.Result)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"type": "company_calendar", "ownerId": 0});
+        let result: Value = client.call_json("calendar.event.get", &params).await?;
         ```
 
     {% endlist %}
@@ -725,6 +747,18 @@ How change retrieval works:
         // The response arrives as json.RawMessage — unmarshal it
         // into a struct matching the response shape shown below on this page.
         fmt.Printf("%s\n", res.Result)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({
+            "type": "user",
+            "ownerId": 1,
+            "modified_since": "2026-10-13T09:00:00+03:00"
+        });
+        let result: Value = client.call_json("calendar.event.get", &params).await?;
         ```
 
     {% endlist %}

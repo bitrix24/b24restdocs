@@ -295,6 +295,14 @@ The combination of `entityType`, `entityId`, and `propertyId` must be unique. A 
     fmt.Println(item.EntityID, item.EntityType)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"entityId": 6, "entityType": "D", "propertyId": 40}});
+    let result: Value = client.call_json("sale.propertyRelation.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

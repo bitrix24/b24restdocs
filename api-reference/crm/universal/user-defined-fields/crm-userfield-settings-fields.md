@@ -236,6 +236,14 @@ Settings by type [(detailed description)](#settings) ||
     fmt.Println("settings in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"type": "double"});
+    let result: Value = client.call_json("crm.userfield.settings.fields", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

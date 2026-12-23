@@ -336,6 +336,21 @@ The examples move the deadline of activity `8885` to December 23, 2026, at 11:00
     fmt.Println(result.Item.ID, result.Item.DeadlineTime)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 8885,
+        "fields": {
+            "deadlineTime": "2026-12-23T11:00:00+03:00",
+            "colorId": "default"
+        },
+        "select": ["id", "deadlineTime", "colorId", "updatedTime"]
+    });
+    let result: Value = client.call_json("crm.deal.activity.todo.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

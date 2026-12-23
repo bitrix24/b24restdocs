@@ -350,6 +350,29 @@ Resource IDs can be obtained using the method [booking.v1.resource.list](../reso
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "waitListId": 10,
+        "fields": {
+            "resourceIds": [1, 2, 3],
+            "datePeriod": {
+                "from": {
+                    "timestamp": 1723446900,
+                    "timezone": "Europe/Berlin"
+                },
+                "to": {
+                    "timestamp": 1723447800,
+                    "timezone": "Europe/Berlin"
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("booking.v1.booking.createfromwaitlist", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -303,6 +303,14 @@ Add order binding to a deal:
     fmt.Println(item.OrderID, item.OwnerID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"fields": {"orderId": 5125, "ownerId": 6933, "ownerTypeId": 2}});
+    let result: Value = client.call_json("crm.orderentity.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

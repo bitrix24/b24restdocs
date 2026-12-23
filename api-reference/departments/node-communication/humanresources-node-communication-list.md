@@ -305,6 +305,14 @@ https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources
     fmt.Println(item.ChatsNoAccess, item.ChannelsNoAccess, item.CollabsNoAccess)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 15});
+    let result: Value = client.call_json("humanresources.node.communication.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

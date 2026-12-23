@@ -240,6 +240,20 @@ The list of available fields for filtering can be obtained using the [crm.vat.fi
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"ID": "ASC"},
+        "filter": {"ACTIVE": "Y"},
+        "select": ["ID", "NAME", "RATE"]
+    });
+    let page = client.call("crm.vat.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -845,6 +845,48 @@ The example combines both steps: it reads the contact, takes the phone number an
     }
     ```
 
+- Rust
+
+    [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
+
+    Set `B24_TEST_CONTACT_ID` to the test contact ID and adjust the dates.
+
+    ```rust
+    let contact_id = std::env::var("B24_TEST_CONTACT_ID")?.parse::<u64>()?;
+    if contact_id == 0 {
+        return Err("Invalid test contact ID".into());
+    }
+    let contact: Value = client
+        .call_json("crm.contact.get", &json!({"id": contact_id}))
+        .await?;
+    let staff_id = contact.get("ASSIGNED_BY_ID").ok_or("Missing assignee")?;
+    let value = contact["PHONE"][0]["VALUE"]
+        .as_str()
+        .ok_or("Missing PHONE")?;
+    let activity: Value = client
+        .call_json(
+            "crm.activity.add",
+            &json!({
+                "fields": {
+                    "OWNER_ID": contact_id,
+                    "OWNER_TYPE_ID": 3,
+                    "RESPONSIBLE_ID": staff_id,
+                    "SUBJECT": "Demo",
+                    "DESCRIPTION": "Product demo",
+                    "DESCRIPTION_TYPE": 3,
+                    "START_TIME": "2027-05-20T14:00:00+03:00",
+                    "END_TIME": "2027-05-20T15:00:00+03:00",
+                    "COMMUNICATIONS": [
+                        {"ENTITY_ID": contact_id, "ENTITY_TYPE_ID": 3, "VALUE": value}
+                    ],
+                    "TYPE_ID": 1
+                }
+            }),
+        )
+        .await?;
+    println!("{activity}");
+    ```
+
 {% endlist %}
 
 ## Continue Learning

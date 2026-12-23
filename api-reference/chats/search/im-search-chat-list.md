@@ -308,6 +308,16 @@ Required if `FIND` is not provided. To search Open Channels, do not pass `FIND` 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"FIND": "Project", "OFFSET": 0, "LIMIT": 10});
+    let page = client.call("im.search.chat.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

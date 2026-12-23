@@ -264,6 +264,14 @@ The folder identifier can be obtained using the method [landing.site.getFolders]
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 2227, "toSiteId": 157});
+    let result: Value = client.call_json("landing.landing.move", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

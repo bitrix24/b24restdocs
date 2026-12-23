@@ -247,6 +247,14 @@ The method `sale.propertyvalue.get` retrieves the property value by its identifi
     fmt.Println(item.Code, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 13176});
+    let result: Value = client.call_json("sale.propertyvalue.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

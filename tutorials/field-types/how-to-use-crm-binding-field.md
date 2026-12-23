@@ -153,6 +153,29 @@ Create two fields with the [crm.deal.userfield.add](../../api-reference/crm/deal
 
     print_r([$one, $many]);
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.deal.userfield.add", &json!({
+        "fields": {
+            "FIELD_NAME": "BIND_ONE",
+            "USER_TYPE_ID": "crm",
+            "MULTIPLE": "N",
+            "EDIT_FORM_LABEL": {"en": "Responsible Contact"},
+            "SETTINGS": {"LEAD": "N", "CONTACT": "Y", "COMPANY": "N", "DEAL": "N"}
+        }
+    })).await?;
+    let result2: Value = client.call_json("crm.deal.userfield.add", &json!({
+        "fields": {
+            "FIELD_NAME": "BIND_MANY",
+            "USER_TYPE_ID": "crm",
+            "MULTIPLE": "Y",
+            "EDIT_FORM_LABEL": {"en": "Contractors"},
+            "SETTINGS": {"LEAD": "N", "CONTACT": "N", "COMPANY": "Y", "DEAL": "N"}
+        }
+    })).await?;
+    ```
+
 {% endlist %}
 
 The method returns the identifier of the created field.
@@ -226,6 +249,17 @@ Write both values with one [crm.item.update](../../api-reference/crm/universal/c
         ],
     ]);
     ```
+- Rust
+
+    ```rust
+    // Check the deal ID and field values in your test account.
+    let result: Value = client.call_json("crm.item.update", &json!({
+        "entityTypeId": 2,
+        "id": 10,
+        "fields": {"ufCrmBindOne": "C_1", "ufCrmBindMany": ["CO_1", "CO_2"]}
+    })).await?;
+    ```
+
 {% endlist %}
 
 ## 3. Read the Bindings
@@ -272,6 +306,12 @@ Read the deal with the [crm.item.get](../../api-reference/crm/universal/crm-item
     print_r($item['ufCrmBindOne']);   // 'C_1'
     print_r($item['ufCrmBindMany']);  // ['CO_1', 'CO_2']
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.item.get", &json!({"entityTypeId": 2, "id": 10})).await?;
+    ```
+
 {% endlist %}
 
 The fields come back in the same form they were written in: the single one as a string, the multiple one as an array. An empty field arrives with the value `null`.
@@ -377,6 +417,15 @@ The correspondence between codes and object types is returned by the [crm.enum.o
         print_r($element);
     }
     ```
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("crm.enum.ownertype", &json!({})).await?;
+    let contact = result.as_array().ok_or("Missing types")?.iter()
+        .find(|t| t["SYMBOL_CODE_SHORT"] == "C").ok_or("Missing contact type")?;
+    let result2: Value = client.call_json("crm.item.get", &json!({"entityTypeId": contact["ID"], "id": 1})).await?;
+    ```
+
 {% endlist %}
 
 Split the value at the **last** underscore: the type code may contain one itself. For example, the code of a smart process looks like `T80`, and the code of a requisite is `RQ`.

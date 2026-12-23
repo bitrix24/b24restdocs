@@ -254,6 +254,14 @@ Default is `Y` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 1489, "MUTE": "Y"});
+    let result: Value = client.call_json("im.chat.mute", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

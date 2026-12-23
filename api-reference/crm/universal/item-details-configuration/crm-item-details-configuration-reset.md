@@ -301,6 +301,19 @@ Reset the shared configuration of the deal detail form in the pipeline with `id 
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "entityTypeId": 2,
+        "userId": 1,
+        "scope": "C",
+        "extras": {"dealCategoryId": 9}
+    });
+    let result: Value = client.call_json("crm.item.details.configuration.reset", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

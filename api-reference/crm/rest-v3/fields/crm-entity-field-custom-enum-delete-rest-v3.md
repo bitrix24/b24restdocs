@@ -276,6 +276,14 @@ The examples delete an option from the "Priority" field of an SPA with the type 
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 4135});
+    let result: Value = client.call_json("crm.smartprocess1038.field.custom.enum.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -436,6 +436,24 @@ The examples change the name and audience of the additional view `17` of an SPA 
     fmt.Println(answer.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "categoryId": 0,
+        "id": "17",
+        "fields": {
+            "name": "Procurement and warehouse card",
+            "audience": [
+                {"type": "department", "id": 47},
+                {"type": "user", "id": 29}
+            ]
+        }
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.detailpagelayout.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

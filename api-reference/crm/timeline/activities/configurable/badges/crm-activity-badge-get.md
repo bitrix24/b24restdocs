@@ -245,6 +245,14 @@ A badge is looked up only by code — it has no identifier. If no badge is regis
     fmt.Println(item.Code, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"code": "missedCall"});
+    let result: Value = client.call_json("crm.activity.badge.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

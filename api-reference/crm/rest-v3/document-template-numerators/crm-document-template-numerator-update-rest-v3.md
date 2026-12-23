@@ -317,6 +317,20 @@ The examples change the number template of numerator `1107` to `{PREFIX}-{NUMBER
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 1107,
+        "fields": {
+            "template": "{PREFIX}-{NUMBER}/{YEAR}",
+            "settings": {"prefix": {"prefix": "BER"}}
+        }
+    });
+    let result: Value = client.call_json("crm.document.template.numerator.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

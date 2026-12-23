@@ -367,6 +367,31 @@ When a message is retrieved, the separator is returned unchanged, and regular bu
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DIALOG_ID": "chat2725",
+        "MESSAGE": "Select an action",
+        "KEYBOARD": {
+            "BUTTONS": [
+                {
+                    "TEXT": "Open website",
+                    "LINK": "https://www.example.com/"
+                },
+                {"TYPE": "NEWLINE"},
+                {
+                    "TEXT": "Insert command",
+                    "ACTION": "PUT",
+                    "ACTION_VALUE": "/help"
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("im.message.add", &params).await?;
+    ```
+
 {% endlist %}
 
 {% note warning "" %}

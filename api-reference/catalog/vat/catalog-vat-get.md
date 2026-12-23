@@ -233,6 +233,14 @@ To retrieve the rate identifiers, use the [catalog.vat.list](./catalog-vat-list.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 3});
+    let result: Value = client.call_json("catalog.vat.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

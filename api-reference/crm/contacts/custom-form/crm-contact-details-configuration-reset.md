@@ -127,6 +127,14 @@ If the parameter is not specified or its value is less than or equal to zero aft
         fmt.Println("done:", ok)
         ```
 
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "C"});
+        let result: Value = client.call_json("crm.contact.details.configuration.reset", &params).await?;
+        ```
+
     {% endlist %}
 
 2. Reset Personal Configuration
@@ -232,6 +240,14 @@ If the parameter is not specified or its value is less than or equal to zero aft
         	return fmt.Errorf("parse response: %w", err)
         }
         fmt.Println("done:", ok)
+        ```
+
+    - Rust
+
+        ```rust
+        // REST v1
+        let params = json!({"scope": "P", "userId": 6});
+        let result: Value = client.call_json("crm.contact.details.configuration.reset", &params).await?;
         ```
 
     {% endlist %}

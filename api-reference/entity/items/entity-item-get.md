@@ -398,6 +398,22 @@ Example of retrieving storage items where:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "ENTITY": "dish_v2",
+        "SORT": {"DATE_ACTIVE_FROM": "ASC", "ID": "ASC"},
+        "FILTER": {
+            ">=DATE_ACTIVE_FROM": "2026-03-01T00:00:00+01:00",
+            "<DATE_ACTIVE_FROM": "2026-04-01T00:00:00+01:00"
+        },
+        "start": 0
+    });
+    let result: Value = client.call_json("entity.item.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

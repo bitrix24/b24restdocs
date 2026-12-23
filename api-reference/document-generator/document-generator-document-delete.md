@@ -218,6 +218,14 @@ You can obtain the document identifier after [creating the document](./document-
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 51});
+    let result: Value = client.call_json("documentgenerator.document.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

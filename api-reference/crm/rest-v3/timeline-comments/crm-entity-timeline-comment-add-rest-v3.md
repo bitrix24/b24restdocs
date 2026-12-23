@@ -325,6 +325,19 @@ The examples add a comment to a deal’s timeline. For another object type, repl
     fmt.Println(created.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "ownerId": 741,
+            "text": "Sent a commercial proposal, awaiting a response by December 1"
+        }
+    });
+    let result: Value = client.call_json("crm.deal.timeline.comment.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

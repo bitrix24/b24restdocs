@@ -203,4 +203,12 @@ To find out the required format for the fields, execute the method [`crm.dealcat
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "1", "fields": {"SORT": "100"}});
+    let result: Value = client.call_json("crm.dealcategory.update", &params).await?;
+    ```
+
 {% endlist %}

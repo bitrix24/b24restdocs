@@ -248,6 +248,14 @@ Choose a tool for working with an AI agent:
     fmt.Println(item.CatalogGroupID, item.CreatedBy)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1});
+    let result: Value = client.call_json("catalog.roundingRule.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

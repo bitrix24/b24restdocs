@@ -204,6 +204,13 @@ No parameters are required.
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("crm.contact.fields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

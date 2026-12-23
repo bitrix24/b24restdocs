@@ -237,6 +237,14 @@ If both parameters are provided, the `PAY_SYSTEM_ID` parameter takes precedence.
     fmt.Println(item.RestServiceIDIframe, item.RestServiceKeyIframe)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"INVOICE_ID": 10, "PAY_SYSTEM_ID": 11});
+    let result: Value = client.call_json("sale.paysystem.settings.invoice.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

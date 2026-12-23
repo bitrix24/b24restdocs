@@ -167,6 +167,14 @@ You can obtain the bot identifier using the [imbot.bot.list](./imbot-bot-list.md
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"BOT_ID": 39, "CLIENT_ID": std::env::var("B24_CLIENT_ID")?});
+    let result: Value = client.call_json("imbot.unregister", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

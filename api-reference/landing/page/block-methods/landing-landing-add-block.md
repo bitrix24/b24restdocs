@@ -330,6 +330,21 @@ Default is `Y` ||
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "lid": 351,
+        "fields": {
+            "CODE": "02.three_cols_big_1",
+            "AFTER_ID": 6428,
+            "ACTIVE": "Y"
+        }
+    });
+    let result: Value = client.call_json("landing.landing.addblock", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

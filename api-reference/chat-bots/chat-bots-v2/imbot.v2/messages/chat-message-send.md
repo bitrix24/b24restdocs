@@ -259,6 +259,28 @@ If some messages fail to forward, the remaining messages are still sent and the 
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "dialogId": "chat5",
+        "fields": {
+            "message": "Hello from bot!",
+            "keyboard": [
+                {
+                    "TEXT": "Open",
+                    "LINK": "https://example.com",
+                    "BG_COLOR_TOKEN": "primary"
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.Message.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

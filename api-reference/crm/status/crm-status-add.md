@@ -339,6 +339,22 @@ For example, if the successful stage has `SORT` equal to `60`, create an interme
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "ENTITY_ID": "DEAL_STAGE_1",
+            "STATUS_ID": "DECISION",
+            "NAME": "Decision making",
+            "SORT": 70,
+            "COLOR": "#FFA900"
+        }
+    });
+    let result: Value = client.call_json("crm.status.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

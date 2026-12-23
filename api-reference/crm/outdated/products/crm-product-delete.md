@@ -148,4 +148,12 @@ The method `crm.product.delete` removes a product.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "your_product_id"});
+    let result: Value = client.call_json("crm.product.delete", &params).await?;
+    ```
+
 {% endlist %}

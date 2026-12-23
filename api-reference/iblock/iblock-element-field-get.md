@@ -301,6 +301,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Name, item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "properties"});
+    let result: Value = client.call_json("iblock.element.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

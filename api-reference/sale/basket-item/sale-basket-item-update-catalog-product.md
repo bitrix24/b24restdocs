@@ -329,6 +329,14 @@ The method skips `0`, a negative number, or a string without an error, and the q
     fmt.Println(item.BasePrice, item.CanBuy)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 6783, "fields": {"quantity": 4}});
+    let result: Value = client.call_json("sale.basketitem.updateCatalogProduct", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

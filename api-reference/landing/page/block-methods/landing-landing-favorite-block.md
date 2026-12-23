@@ -342,6 +342,23 @@ This parameter is saved along with the metadata of the saved block and is used b
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "lid": 351,
+        "block": 6428,
+        "meta": {
+            "name": "Block with Advantages",
+            "section": ["text", "features"],
+            "preview": 918273,
+            "tpl_code": "bitrix24"
+        }
+    });
+    let result: Value = client.call_json("landing.landing.favoriteBlock", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

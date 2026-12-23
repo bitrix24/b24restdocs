@@ -410,6 +410,29 @@ Example of creating an estimate:
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TITLE": "Estimate for Furniture Supply",
+            "STATUS_ID": "DRAFT",
+            "OPENED": "Y",
+            "ASSIGNED_BY_ID": 1,
+            "CURRENCY_ID": "USD",
+            "OPPORTUNITY": 150000,
+            "COMPANY_ID": 1,
+            "MYCOMPANY_ID": 3,
+            "COMMENTS": "Prepared upon client request",
+            "BEGINDATE": "2026-03-13T10:00:00+01:00",
+            "CLOSEDATE": "2026-03-20T18:00:00+01:00"
+        },
+        "params": {"IMPORT": "N"}
+    });
+    let result: Value = client.call_json("crm.quote.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

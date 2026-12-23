@@ -224,6 +224,14 @@ The method `sale.propertyvalue.delete` deletes the value of an order property.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 5});
+    let result: Value = client.call_json("sale.propertyvalue.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

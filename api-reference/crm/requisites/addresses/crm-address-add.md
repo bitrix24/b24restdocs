@@ -351,6 +351,27 @@ If no string address fields are passed, they are filled from the location addres
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TYPE_ID": 1,
+            "ENTITY_TYPE_ID": 8,
+            "ENTITY_ID": 1,
+            "ADDRESS_1": "4 Peace Avenue",
+            "ADDRESS_2": "Drama Theater",
+            "CITY": "City",
+            "POSTAL_CODE": "000000",
+            "REGION": "Urban District",
+            "PROVINCE": "Region",
+            "COUNTRY": "USA"
+        }
+    });
+    let result: Value = client.call_json("crm.address.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

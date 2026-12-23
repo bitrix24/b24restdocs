@@ -207,6 +207,14 @@ The method `catalog.document.unconfirm` cancels the processing of a document.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 42});
+    let result: Value = client.call_json("catalog.document.unconfirm", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

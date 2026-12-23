@@ -208,6 +208,13 @@ No parameters.
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("crm.timeline.comment.fields", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

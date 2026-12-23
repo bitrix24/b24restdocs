@@ -249,6 +249,14 @@ The method `sale.propertyvariant.get` retrieves a value variant of an order prop
     fmt.Println(item.Description, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 6});
+    let result: Value = client.call_json("sale.propertyvariant.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

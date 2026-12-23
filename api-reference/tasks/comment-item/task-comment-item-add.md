@@ -276,6 +276,22 @@ The comment author must have access to the attached files; otherwise, the method
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "TASKID": 8017,
+        "FIELDS": {
+            "POST_MESSAGE": "Text of the new task comment",
+            "AUTHOR_ID": 503,
+            "POST_DATE": "2025-07-15T14:30:00+02:00",
+            "UF_FORUM_MESSAGE_DOC": ["n4755", "n4753"]
+        }
+    });
+    let result: Value = client.call_json("task.commentitem.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

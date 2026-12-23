@@ -254,6 +254,17 @@ The method does not accept other fields in `fields` and skips them without an er
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 5,
+        "fields": {"note": "The client asks to reschedule to Sunday"}
+    });
+    let result: Value = client.call_json("booking.v1.waitlist.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

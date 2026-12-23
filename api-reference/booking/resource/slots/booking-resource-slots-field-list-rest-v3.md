@@ -253,6 +253,13 @@ The examples retrieve descriptions of the resource schedule interval fields.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let result: Value = client.call_json("booking.resource.slots.field.list", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

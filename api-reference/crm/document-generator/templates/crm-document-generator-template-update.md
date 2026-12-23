@@ -409,6 +409,30 @@ Example of updating a document template where:
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 41,
+        "fields": {
+            "name": "Template from file (updated)",
+            "file": [
+                "template-updated.docx",
+                std::env::var("B24_FILE_BASE64")?
+            ],
+            "numeratorId": 49,
+            "region": "de",
+            "entityTypeId": ["2"],
+            "users": ["UA"],
+            "active": "Y",
+            "withStamps": "N",
+            "sort": 500
+        }
+    });
+    let result: Value = client.call_json("crm.documentgenerator.template.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

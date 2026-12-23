@@ -298,6 +298,17 @@ The examples retrieve the name, bank, and account of bank detail `23`. For a con
     fmt.Println(result.Item.ID, result.Item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 23,
+        "select": ["id", "requisiteId", "name", "bankName", "iban", "bic"]
+    });
+    let result: Value = client.call_json("crm.company.requisite.bankrequisite.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

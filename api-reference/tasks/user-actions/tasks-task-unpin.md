@@ -247,6 +247,14 @@ If the task is not pinned, the method does not return an error. Pinning in a gro
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 3897});
+    let result: Value = client.call_json("tasks.task.unpin", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

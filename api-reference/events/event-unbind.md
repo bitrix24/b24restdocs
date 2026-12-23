@@ -208,6 +208,17 @@ The method deletes all handlers of the application that match the passed paramet
     echo '</PRE>';
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "event": "ONCRMLEADADD",
+        "handler": "https://app.example/handler/"
+    });
+    let result: Value = client.call_json("event.unbind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

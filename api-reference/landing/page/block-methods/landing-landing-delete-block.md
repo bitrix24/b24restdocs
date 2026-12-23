@@ -262,6 +262,14 @@ The method works with an existing block from the page draft that has not yet bee
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 351, "block": 6428});
+    let result: Value = client.call_json("landing.landing.deleteblock", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

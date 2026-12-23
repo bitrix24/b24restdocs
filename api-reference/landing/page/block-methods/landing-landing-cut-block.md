@@ -197,6 +197,14 @@ The identifier can be obtained using the method [landing.block.getList](../../bl
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"lid": 351, "block": 6428});
+    let result: Value = client.call_json("landing.landing.cutblock", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

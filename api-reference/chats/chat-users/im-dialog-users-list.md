@@ -324,6 +324,21 @@ Works only if `LAST_ID` is not provided ||
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "DIALOG_ID": "chat2935",
+        "SKIP_EXTERNAL": "Y",
+        "LIMIT": 20,
+        "OFFSET": 0
+    });
+    let page = client.call("im.dialog.users.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

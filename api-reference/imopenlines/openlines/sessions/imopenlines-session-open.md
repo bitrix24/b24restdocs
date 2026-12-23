@@ -238,6 +238,14 @@ The value can be obtained using the method [imopenlines.dialog.get](./imopenline
     fmt.Println(item.ChatID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"USER_CODE": "livechat|22|1761|587"});
+    let result: Value = client.call_json("imopenlines.session.open", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

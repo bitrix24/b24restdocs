@@ -289,6 +289,14 @@ It can be retrieved with the [crm.item.list](../crm-item-list.md) method or from
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ownerType": "D", "ownerId": 13144});
+    let result: Value = client.call_json("crm.item.productrow.getAvailableForPayment", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response on Success

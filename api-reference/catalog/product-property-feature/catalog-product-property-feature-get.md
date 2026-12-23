@@ -240,6 +240,14 @@ The parameter identifier can be obtained using the [catalog.productPropertyFeatu
     fmt.Println(item.FeatureID, item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 101});
+    let result: Value = client.call_json("catalog.productPropertyFeature.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

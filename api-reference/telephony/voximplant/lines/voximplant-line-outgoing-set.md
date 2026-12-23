@@ -236,6 +236,14 @@ The method changes the outgoing line only if the provided `LINE_ID` exists among
     fmt.Println("result:", value)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"LINE_ID": "reg150907"});
+    let result: Value = client.call_json("voximplant.line.outgoing.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -353,6 +353,14 @@ The formula for calculating the `start` parameter value:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"filter": {"NAME": "%Bitrix24%"}, "order": {"NAME": "DESC"}});
+    let result: Value = client.call_json("disk.storage.getList", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

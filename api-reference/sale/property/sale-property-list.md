@@ -553,6 +553,48 @@ To retrieve the next page, pass the `next` value from the response
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "active",
+            "code",
+            "defaultValue",
+            "description",
+            "inputFieldLocation",
+            "isAddress",
+            "isAddressFrom",
+            "isAddressTo",
+            "isEmail",
+            "isFiltered",
+            "isLocation",
+            "isPayer",
+            "isPhone",
+            "isProfileName",
+            "isZip",
+            "multiple",
+            "name",
+            "personTypeId",
+            "propsGroupId",
+            "required",
+            "settings",
+            "sort",
+            "type",
+            "userProps",
+            "util",
+            "xmlId"
+        ],
+        "filter": {"@type": ["STRING"], "%code": "EMAIL"},
+        "order": {"id": "desc"}
+    });
+    let page = client.call("sale.property.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Successful Response

@@ -300,6 +300,20 @@ Pass field names in camelCase. The `id` field is assigned automatically: a passe
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "personTypeId": 5,
+            "name": "New Property Group",
+            "sort": 100
+        }
+    });
+    let result: Value = client.call_json("sale.propertygroup.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

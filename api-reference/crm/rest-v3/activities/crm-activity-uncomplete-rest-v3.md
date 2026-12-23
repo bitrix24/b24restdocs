@@ -258,6 +258,14 @@ The examples reopen the activity with the ID `8463`.
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 8463});
+    let result: Value = client.call_json("crm.activity.uncomplete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

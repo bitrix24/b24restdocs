@@ -234,6 +234,14 @@ If the user is not an auditor, the method does not return an error.
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 8017});
+    let result: Value = client.call_json("tasks.task.stopwatch", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

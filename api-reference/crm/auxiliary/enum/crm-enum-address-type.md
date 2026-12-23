@@ -222,6 +222,13 @@ No parameters.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result: Value = client.call_json("crm.enum.addresstype", &()).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

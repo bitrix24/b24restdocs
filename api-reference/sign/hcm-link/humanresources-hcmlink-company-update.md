@@ -372,6 +372,29 @@ Default is 86400 ||
     fmt.Println(updated)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "id": 15,
+        "fields": {
+            "company": "hr-company-001",
+            "crmCompanyId": 12,
+            "title": "Muller GmbH",
+            "fields": [
+                {
+                    "field": "personal_number",
+                    "title": "Employee number",
+                    "type": "STRING",
+                    "entityType": "EMPLOYEE"
+                }
+            ]
+        }
+    });
+    let result: Value = client.call_json("humanresources.hcmlink.company.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

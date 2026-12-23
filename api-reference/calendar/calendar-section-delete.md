@@ -244,6 +244,14 @@ Required for all calendar types except `user`. For the `user` type, the paramete
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"type": "user", "ownerId": 2, "id": 521});
+    let result: Value = client.call_json("calendar.section.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -375,6 +375,36 @@ The option with `APP_ID` and `APP_PARAMS` parameters is used in chats of [Open C
   }
   ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "botId": 456,
+        "botToken": std::env::var("B24_BOT_TOKEN")?,
+        "dialogId": "chat2725",
+        "fields": {
+            "message": "Select action",
+            "keyboard": {
+                "BOT_ID": 456,
+                "BUTTONS": [
+                    {
+                        "TEXT": "Open website",
+                        "LINK": "https://www.example.com/"
+                    },
+                    {"TYPE": "NEWLINE"},
+                    {
+                        "TEXT": "Insert command",
+                        "ACTION": "PUT",
+                        "ACTION_VALUE": "/help"
+                    }
+                ]
+            }
+        }
+    });
+    let result: Value = client.call_json("imbot.v2.Chat.Message.send", &params).await?;
+    ```
+
 {% endlist %}
 
 ## How to update or delete a keyboard

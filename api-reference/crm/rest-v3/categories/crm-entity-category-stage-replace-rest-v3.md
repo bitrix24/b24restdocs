@@ -421,6 +421,27 @@ The examples set three in-progress stages for pipeline `127` of an SPA with the 
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "categoryId": 127,
+        "stages": [
+            {
+                "stageId": "DT1038_127:PREPARATION",
+                "name": "Request preparation"
+            },
+            {
+                "stageId": "DT1038_127:UC_WUHOJE",
+                "name": "Contract review"
+            },
+            {"name": "Budget approval", "color": "#FFA900"}
+        ]
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.category.stage.replace", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

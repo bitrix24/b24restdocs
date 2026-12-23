@@ -289,6 +289,19 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Success, item.EventID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "messageId": 15,
+        "dateFrom": "2026-04-15 10:00:00",
+        "dateTo": "2026-04-15 11:00:00",
+        "name": "Meeting regarding the contract"
+    });
+    let result: Value = client.call_json("mail.message.createcalendarevent", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -227,6 +227,14 @@ The method is intended for the previous version of the chat and has no replaceme
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"AGO": 10});
+    let result: Value = client.call_json("im.user.status.idle.start", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

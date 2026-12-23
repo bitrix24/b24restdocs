@@ -327,6 +327,17 @@ The method works only in the context of an [application](../../../settings/app-i
     fmt.Println(item.ID, item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"id": 2});
+    let result: Value = client.call_json("biconnector.table.get", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    ```
+
 {% endlist %}
 
 ## Response Handling

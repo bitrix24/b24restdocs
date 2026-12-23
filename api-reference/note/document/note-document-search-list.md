@@ -352,6 +352,17 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println("More results:", result.HasMore)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [["query", "borscht recipe"]],
+        "pagination": {"limit": 50}
+    });
+    let result: Value = client.call_json("note.document.search.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

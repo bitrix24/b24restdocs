@@ -245,6 +245,14 @@ The page identifier can be obtained using the [landing.landing.getList](../metho
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 8593});
+    let result: Value = client.call_json("landing.syspage.deleteForLanding", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

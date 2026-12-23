@@ -157,6 +157,12 @@ Use the [user.get](../../api-reference/user/user-get.md) method with the followi
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("user.get", &json!({"filter": {"NAME": "Klaus", "LAST_NAME": "Weber", "ACTIVE": 0}})).await?;
+    ```
+
 {% endlist %}
 
 Store the employee `ID` from the response. You need this value for the `USER_ID` filter in the next step.
@@ -269,6 +275,15 @@ Use the [bizproc.task.list](../../api-reference/bizproc/bizproc-task/bizproc-tas
     }
     ```
 
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("bizproc.task.list", &json!({
+        "select": ["ID", "WORKFLOW_ID", "NAME", "DOCUMENT_NAME"],
+        "filter": {"USER_ID": std::env::var("USER_ID")?.parse::<u64>()?, "STATUS": 0}
+    })).await?;
+    ```
+
 {% endlist %}
 
 Store `WORKFLOW_ID` from the response. This is the string identifier of the workflow that must be passed to the `ID` parameter of the `bizproc.workflow.kill` method.
@@ -341,6 +356,13 @@ Use the [bizproc.workflow.kill](../../api-reference/bizproc/bizproc-workflow-kil
         log.Fatal(err)
     }
     log.Println(isKilled)
+    ```
+
+- Rust
+
+    ```rust
+    // Confirm a single workflow ID. Deletion is irreversible.
+    let result: Value = client.call_json("bizproc.workflow.kill", &json!({"ID": std::env::var("CONFIRMED_WORKFLOW_ID")?})).await?;
     ```
 
 {% endlist %}
@@ -804,6 +826,15 @@ Through REST, repeat the [bizproc.task.list](../../api-reference/bizproc/bizproc
     for _, task := range tasks {
         log.Println(task.WorkflowID)
     }
+    ```
+
+- Rust
+
+    ```rust
+    let result: Value = client.call_json("bizproc.task.list", &json!({
+        "select": ["ID", "WORKFLOW_ID"],
+        "filter": {"USER_ID": std::env::var("USER_ID")?.parse::<u64>()?, "STATUS": 0}
+    })).await?;
     ```
 
 {% endlist %}

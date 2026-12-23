@@ -270,6 +270,14 @@ Instead of `id`, you can pass the `templateId` parameter with the same value. If
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 325});
+    let result: Value = client.call_json("documentgenerator.template.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

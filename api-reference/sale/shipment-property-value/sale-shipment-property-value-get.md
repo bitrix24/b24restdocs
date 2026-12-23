@@ -248,6 +248,14 @@ The method does not accept the identifier of an order property value and returns
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 38164});
+    let result: Value = client.call_json("sale.shipmentpropertyvalue.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

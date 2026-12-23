@@ -254,6 +254,14 @@ The code can only contain Latin letters, numbers, and the characters `.` `_` `-`
     fmt.Println("fields in response:", len(keys))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"code": "01.big_with_text"});
+    let result: Value = client.call_json("landing.block.getmanifestfile", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

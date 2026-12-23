@@ -274,6 +274,14 @@ Retrieves the description of a custom field of the requisite template by its ide
     fmt.Println(item.ID, item.FieldName)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 1, "preset": {"ID": 27}});
+    let result: Value = client.call_json("crm.requisite.preset.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

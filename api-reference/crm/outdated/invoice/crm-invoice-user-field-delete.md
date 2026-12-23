@@ -166,4 +166,12 @@ This method deletes a custom field of invoices.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": std::env::var("B24_ID")?});
+    let result: Value = client.call_json("crm.invoice.userfield.delete", &params).await?;
+    ```
+
 {% endlist %}

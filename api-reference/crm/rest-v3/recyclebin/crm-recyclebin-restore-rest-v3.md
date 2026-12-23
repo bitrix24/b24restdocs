@@ -274,6 +274,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(out.Item.EntityTypeID, out.Item.ID, out.Item.URL)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"recordId": 14533});
+    let result: Value = client.call_json("crm.recyclebin.restore", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

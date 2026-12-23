@@ -200,4 +200,15 @@ To find out the required format for the fields, execute the method [crm.product.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": "your_property_id",
+        "fields": {"NAME": "New Property Name"}
+    });
+    let result: Value = client.call_json("crm.product.property.update", &params).await?;
+    ```
+
 {% endlist %}

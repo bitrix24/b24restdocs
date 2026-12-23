@@ -497,6 +497,21 @@ Return only the required fields:
     // on the page parameter, while 50 records keep arriving in the response.
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "select": ["id", "title", "urlCheck", "dateCreate"],
+        "filter": {"%=title": "MyConnector%", "!description": ""},
+        "order": {"dateCreate": "DESC"},
+        "page": 1
+    });
+    let page = client.call("biconnector.connector.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

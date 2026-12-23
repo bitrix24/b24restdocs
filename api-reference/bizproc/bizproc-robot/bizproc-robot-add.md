@@ -530,6 +530,31 @@ Below are examples of `PROPERTY` objects for different parameter types.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "CODE": "test_robot",
+        "HANDLER": "https://example.com/robot.php",
+        "AUTH_USER_ID": 1,
+        "USE_SUBSCRIPTION": "Y",
+        "NAME": "Send Message",
+        "PROPERTIES": {
+            "datetime": {"Name": "When", "Type": "datetime"},
+            "text": {"Name": "Text", "Type": "text"},
+            "user": {"Name": "To", "Type": "user", "Default": "Author;"}
+        },
+        "FILTER": {
+            "INCLUDE": [
+                ["crm", "CCrmDocumentDeal"],
+                ["crm", "CCrmDocumentLead"]
+            ]
+        }
+    });
+    let result: Value = client.call_json("bizproc.robot.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -464,6 +464,23 @@ The available bank details fields are described in the [Banking Details](../../.
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "CRM_BANK_DETAIL_AUTOCOMPLETE",
+        "HANDLER": "https://app.example/widgets/crm-bank-detail-autocomplete-handler.php",
+        "TITLE": "Bank detail search",
+        "LANG_ALL": {
+            "de": {"TITLE": "Bank detail search"},
+            "en": {"TITLE": "Bank detail search"}
+        },
+        "OPTIONS": {"countries": "1"}
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

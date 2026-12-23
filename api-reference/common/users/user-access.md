@@ -247,6 +247,14 @@ For a Bitrix24 administrator, the method always returns `true`, regardless of th
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ACCESS": ["D1", "SG1_K"]});
+    let result: Value = client.call_json("user.access", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

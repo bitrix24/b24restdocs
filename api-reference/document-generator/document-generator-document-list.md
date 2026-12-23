@@ -528,6 +528,37 @@ The formula for calculating the `start` parameter value:
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "select": [
+            "id",
+            "title",
+            "number",
+            "templateId",
+            "provider",
+            "value",
+            "fileId",
+            "imageId",
+            "pdfId",
+            "createTime",
+            "updateTime",
+            "createdBy"
+        ],
+        "order": {"updateTime": "desc", "id": "desc"},
+        "filter": {
+            ">=createTime": "2026-03-18T00:00:00+01:00",
+            "%title": "DG-2026"
+        },
+        "start": 0
+    });
+    let page = client.call("documentgenerator.document.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

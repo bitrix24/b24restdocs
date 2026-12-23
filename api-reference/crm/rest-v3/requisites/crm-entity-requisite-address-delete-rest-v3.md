@@ -280,6 +280,14 @@ The examples delete the legal address of requisite `549`. For a contact, replace
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"requisiteId": 549, "typeId": 6});
+    let result: Value = client.call_json("crm.company.requisite.address.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

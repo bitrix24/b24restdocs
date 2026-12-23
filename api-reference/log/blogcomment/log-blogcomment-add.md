@@ -286,6 +286,24 @@ The user identifier can be obtained using the method [user.get](../../user/user-
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "POST_ID": 403,
+        "TEXT": "Comment on the post",
+        "USER_ID": 27,
+        "FILES": [
+            [
+                "example.txt",
+                "SXQncyBhIHRlc3QgZmlsZSBmb3IgQml0cml4IFJlc3QgQVBJLg=="
+            ]
+        ]
+    });
+    let result: Value = client.call_json("log.blogcomment.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

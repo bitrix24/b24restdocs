@@ -231,6 +231,14 @@ When the dialog is completed, the mode is turned off.
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2043, "ACTIVATE": "Y"});
+    let result: Value = client.call_json("imopenlines.session.mode.silent", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

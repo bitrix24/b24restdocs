@@ -360,6 +360,23 @@ The examples pass the `OPTIONS` parameter with the project identifiers `11,12`. 
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({
+        "PLACEMENT": "TASK_VIEW_TAB",
+        "HANDLER": "https://app.example/widgets/task-view-tab-handler.php",
+        "TITLE": "My task widget",
+        "OPTIONS": {"groupId": "11,12"},
+        "LANG_ALL": {
+            "en": {"TITLE": "My task widget"},
+            "de": {"TITLE": "Mein Aufgaben-Widget"}
+        }
+    });
+    let result: Value = client.call_json("placement.bind", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Common Mistakes

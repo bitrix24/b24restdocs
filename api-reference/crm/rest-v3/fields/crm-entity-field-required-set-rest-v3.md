@@ -340,6 +340,18 @@ The examples make the "Contract number" field required at the "Approval" stage i
     fmt.Println(out.Item.Mode, out.Item.RequiredStageIDs)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fieldId": "UF_CRM_CONTRACT_NUMBER",
+        "categoryId": 69,
+        "requiredStageIds": ["DT1038_69:CLIENT"]
+    });
+    let result: Value = client.call_json("crm.smartprocess1038.field.required.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

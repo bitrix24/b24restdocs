@@ -337,6 +337,22 @@ A new site has no pages yet, and the method does not check whether the pages in 
     fmt.Println("id:", newID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "scope": "KNOWLEDGE",
+        "fields": {
+            "TITLE": "Company Knowledge Base",
+            "CODE": "",
+            "TYPE": "KNOWLEDGE",
+            "DESCRIPTION": "Knowledge base site"
+        }
+    });
+    let result: Value = client.call_json("landing.site.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

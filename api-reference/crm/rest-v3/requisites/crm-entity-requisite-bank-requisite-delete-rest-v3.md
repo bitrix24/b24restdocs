@@ -271,6 +271,14 @@ The examples delete bank detail `23`. For a contact, replace the method name wit
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 23});
+    let result: Value = client.call_json("crm.company.requisite.bankrequisite.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

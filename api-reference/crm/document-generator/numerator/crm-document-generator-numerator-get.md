@@ -254,6 +254,14 @@ Example of retrieving a numerator with `id = 45`.
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 45});
+    let result: Value = client.call_json("crm.documentgenerator.numerator.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

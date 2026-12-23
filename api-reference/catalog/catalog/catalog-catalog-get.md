@@ -250,6 +250,14 @@ You can get the identifier using the [catalog.catalog.list](./catalog-catalog-li
     fmt.Println(item.IblockID, item.IblockTypeID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 25});
+    let result: Value = client.call_json("catalog.catalog.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

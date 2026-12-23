@@ -366,6 +366,23 @@ Let's add a task with files and CRM object bindings. To attach a file to the tas
     fmt.Println(item.ID, item.Title)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "TITLE": "Task Title",
+            "DEADLINE": "2025-12-31T23:59:59",
+            "CREATED_BY": 456,
+            "RESPONSIBLE_ID": 123,
+            "UF_CRM_TASK": ["L_4", "C_7", "CO_5", "D_10"],
+            "UF_TASK_WEBDAV_FILES": ["n12345", "n67890"]
+        }
+    });
+    let result: Value = client.call_json("tasks.task.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

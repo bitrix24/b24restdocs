@@ -336,6 +336,14 @@ The examples create a pipeline in an SPA with the type ID `1038`. For a differen
     fmt.Println(created.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"fields": {"name": "Equipment procurement", "sort": 600}});
+    let result: Value = client.call_json("crm.smartprocess1038.category.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

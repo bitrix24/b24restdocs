@@ -201,6 +201,25 @@ Register a field type using the [userfieldtype.add](../../../api-reference/widge
     $isRegistered = $response->getResponseData()->getResult()[0];
     echo $isRegistered ? 'User field type registered' : 'Error';
     ```
+- Rust
+
+    Use a client with the OAuth session of your app.
+
+    ```rust
+    let registered: Value = client
+        .call_json(
+            "userfieldtype.add",
+            &json!({
+                "USER_TYPE_ID": "phone_data",
+                "TITLE": "Phone data",
+                "HANDLER": "https://your-domain.example/handler",
+                "OPTIONS": {"height": 60}
+            }),
+        )
+        .await?;
+    println!("{registered}");
+    ```
+
 {% endlist %}
 
 If the field type is successfully registered, the method will return `true`. If an error is received `error`, review the possible error descriptions in the [userfieldtype.add](../../../api-reference/widgets/user-field/userfieldtype-add.md) method documentation.
@@ -416,6 +435,30 @@ Create a lead custom field using the [crm.lead.userfield.add](../../../api-refer
         echo $exception->getMessage();
     }
     ```
+- Rust
+
+    Use a client with the OAuth session of your app.
+
+    ```rust
+    let app: Value = client.call_json("app.info", &json!({})).await?;
+    let app_id: u64 = app["ID"].to_string().trim_matches('"').parse()?;
+    let field: Value = client
+        .call_json(
+            "crm.lead.userfield.add",
+            &json!({
+                "fields": {
+                    "USER_TYPE_ID": format!("rest_{app_id}_phone_data"),
+                    "FIELD_NAME": "PHONE_DATA",
+                    "XML_ID": "PHONE_DATA",
+                    "EDIT_FORM_LABEL": "Phone data",
+                    "LIST_COLUMN_LABEL": "Phone data"
+                }
+            }),
+        )
+        .await?;
+    println!("{field}");
+    ```
+
 {% endlist %}
 
 If the field is successfully created, the method will return its identifier. If an error `error` is received, review the possible error descriptions in the [crm.lead.userfield.add](../../../api-reference/crm/leads/userfield/crm-lead-userfield-add.md) method documentation.

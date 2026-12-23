@@ -238,6 +238,14 @@ Pass one of the parameters: `ID`, `TAG`, or `SUB_TAG`. If several are passed, th
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 101});
+    let result: Value = client.call_json("im.notify.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

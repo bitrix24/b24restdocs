@@ -438,6 +438,23 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "filter": [
+            ["iblockId", "=", 25],
+            ["iblockSectionId", "=", 31],
+            ["type", "=", 3]
+        ],
+        "select": ["id", "name", "type", "active"],
+        "order": {"id": "desc"},
+        "pagination": {"limit": 2}
+    });
+    let result: Value = client.call_json("catalog.product.sku.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

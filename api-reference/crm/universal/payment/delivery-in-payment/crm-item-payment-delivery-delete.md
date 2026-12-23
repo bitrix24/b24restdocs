@@ -223,6 +223,14 @@ The method `crm.item.payment.delivery.delete` removes a delivery item from a pay
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1199});
+    let result: Value = client.call_json("crm.item.payment.delivery.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

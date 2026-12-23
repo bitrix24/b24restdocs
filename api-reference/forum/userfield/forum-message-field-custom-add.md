@@ -452,6 +452,28 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.ID, item.Name, item.UserTypeID)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "fields": {
+            "name": "UF_EXTERNAL_ID",
+            "userTypeId": "string",
+            "xmlId": "EXTERNAL_ID",
+            "sort": 200,
+            "isMandatory": false,
+            "isSearchable": true,
+            "editFormLabel": {"de": "Externe ID", "en": "External ID"},
+            "helpMessage": {
+                "de": "Nachrichtencode im externen System",
+                "en": "Message code in the external system"
+            }
+        }
+    });
+    let result: Value = client.call_json("forum.message.field.custom.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

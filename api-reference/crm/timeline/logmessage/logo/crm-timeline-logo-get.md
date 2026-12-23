@@ -242,6 +242,14 @@ You can get a list of all available codes using the method [`crm.timeline.logo.l
     fmt.Println(item.Code, item.IsSystem)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"code": "info"});
+    let result: Value = client.call_json("crm.timeline.logo.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -250,6 +250,14 @@ The method `im.v2.Sticker.Pack.delete` deletes a custom sticker pack. After dele
     fmt.Println(item.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 7, "type": "custom"});
+    let result: Value = client.call_json("im.v2.Sticker.Pack.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

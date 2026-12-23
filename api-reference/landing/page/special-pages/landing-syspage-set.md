@@ -278,6 +278,14 @@ Values `0`, `null`, and an empty string are not considered as the absence of a p
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 1390, "type": "personal", "lid": 8593});
+    let result: Value = client.call_json("landing.syspage.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

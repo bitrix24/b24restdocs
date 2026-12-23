@@ -230,6 +230,14 @@ The identifier is returned by the [imopenlines.config.add](./imopenlines-config-
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CONFIG_ID": 15});
+    let result: Value = client.call_json("imopenlines.config.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

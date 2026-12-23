@@ -207,6 +207,14 @@ The method `catalog.document.confirm` processes the warehouse accounting documen
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 42});
+    let result: Value = client.call_json("catalog.document.confirm", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

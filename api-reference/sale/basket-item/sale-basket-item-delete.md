@@ -238,6 +238,14 @@ You can obtain it using the [sale.basketitem.list](./sale-basket-item-list.md) m
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 6803});
+    let result: Value = client.call_json("sale.basketitem.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

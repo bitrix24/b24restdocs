@@ -238,6 +238,14 @@ The site identifier can be obtained using the method [landing.site.getList](../.
     fmt.Println("received:", len(items))
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": 645});
+    let result: Value = client.call_json("landing.site.getRights", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

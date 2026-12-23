@@ -322,6 +322,23 @@ Bank requisite identifiers can be obtained using the method [crm.requisite.bankd
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "ENTITY_TYPE_ID": 31,
+            "ENTITY_ID": 315,
+            "REQUISITE_ID": 60,
+            "BANK_DETAIL_ID": 24,
+            "MC_REQUISITE_ID": 2,
+            "MC_BANK_DETAIL_ID": 2
+        }
+    });
+    let result: Value = client.call_json("crm.requisite.link.register", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

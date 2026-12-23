@@ -206,4 +206,14 @@ To find out the required format for the fields, execute the method [crm.products
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {"CATALOG_ID": 14, "NAME": "Accessories", "SECTION_ID": 34}
+    });
+    let result: Value = client.call_json("crm.productsection.add", &params).await?;
+    ```
+
 {% endlist %}

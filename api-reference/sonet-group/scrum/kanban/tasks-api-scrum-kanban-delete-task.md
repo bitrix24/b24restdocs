@@ -229,6 +229,14 @@ This method removes a task from the Scrum kanban. The task will remain in the sp
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"sprintId": 5, "taskId": 751});
+    let result: Value = client.call_json("tasks.api.scrum.kanban.deleteTask", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

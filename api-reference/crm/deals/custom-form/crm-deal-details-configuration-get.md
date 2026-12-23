@@ -310,6 +310,14 @@ Retrieve the general configuration of the deal card in the funnel with `id = 32`
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"scope": "C", "extras": {"dealCategoryId": 32}});
+    let result: Value = client.call_json("crm.deal.details.configuration.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

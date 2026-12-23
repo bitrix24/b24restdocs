@@ -501,6 +501,31 @@ To change the service price, use the [catalog.price.*](../../price/index.md) met
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "id": 7697,
+        "fields": {
+            "name": "Air conditioner installation with an on-site visit",
+            "previewText": "Split system installation with a technician visit",
+            "detailPicture": {
+                "fileData": [
+                    "photo.png",
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+                ]
+            },
+            "property301": {"valueId": 4159, "value": "SRV-AC-03"},
+            "property305": [
+                {"valueId": 4161, "value": "Technician visit"},
+                {"value": "Removal of the old unit"}
+            ]
+        }
+    });
+    let result: Value = client.call_json("catalog.product.service.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -258,6 +258,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.DeletedCount, item.TotalCount, item.Complete)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"messageId": 15});
+    let result: Value = client.call_json("mail.message.removecrmactivity", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

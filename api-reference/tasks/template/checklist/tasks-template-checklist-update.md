@@ -356,6 +356,18 @@ The system will add the checklist item participants to the task in the same role
     fmt.Println(item.ID, item.UserID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "templateId": 139,
+        "checkListItemId": 37,
+        "fields": {"TITLE": "4. Prepare dashboard and send the link"}
+    });
+    let result: Value = client.call_json("tasks.template.checklist.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

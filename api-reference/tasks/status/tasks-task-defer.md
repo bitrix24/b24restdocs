@@ -252,6 +252,14 @@ The task identifier can be obtained when [creating a new task](../tasks-task-add
     fmt.Println(item.ID, item.Title, "status:", item.Status)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"taskId": 1});
+    let result: Value = client.call_json("tasks.task.defer", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

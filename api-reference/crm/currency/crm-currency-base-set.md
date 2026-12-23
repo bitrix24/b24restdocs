@@ -237,6 +237,14 @@ The identifier can be obtained using the [crm.currency.list](./crm-currency-list
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"id": "USD"});
+    let result: Value = client.call_json("crm.currency.base.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

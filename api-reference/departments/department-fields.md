@@ -156,6 +156,13 @@ No parameters.
     fmt.Println(item.ID, item.Name)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let result = client.department().fields().await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

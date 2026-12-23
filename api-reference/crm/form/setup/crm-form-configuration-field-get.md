@@ -338,6 +338,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     fmt.Println(item.Name, item.Type)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"name": "entitySchemes", "select": ["name", "type", "title"]});
+    let result: Value = client.call_json("crm.form.configuration.field.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

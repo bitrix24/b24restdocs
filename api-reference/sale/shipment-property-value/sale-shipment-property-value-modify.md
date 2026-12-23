@@ -412,6 +412,27 @@ The method does not check whether the value matches the type: the string `"abc"`
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "shipment": {
+                "id": 4120,
+                "propertyValues": [
+                    {
+                        "shipmentPropsId": 105,
+                        "value": "Call an hour before delivery"
+                    },
+                    {"shipmentPropsId": 106, "value": "5"}
+                ]
+            }
+        }
+    });
+    let result: Value = client.call_json("sale.shipmentpropertyvalue.modify", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Successful Response

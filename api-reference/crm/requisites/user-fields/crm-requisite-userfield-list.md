@@ -325,6 +325,19 @@ The method returns all matching fields in one response; there is no pagination a
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "order": {"SORT": "ASC"},
+        "filter": {"MANDATORY": "N", "LANG": "de"}
+    });
+    let page = client.call("crm.requisite.userfield.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

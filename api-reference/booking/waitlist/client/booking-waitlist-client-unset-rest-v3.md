@@ -254,6 +254,14 @@ The examples unlink the clients from entry `597`.
     fmt.Println(out.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"waitListId": 597});
+    let result: Value = client.call_json("booking.waitlist.client.unset", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

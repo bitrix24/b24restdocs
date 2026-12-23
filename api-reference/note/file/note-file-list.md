@@ -323,6 +323,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"documentId": 131, "pagination": {"limit": 1}});
+    let result: Value = client.call_json("note.file.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

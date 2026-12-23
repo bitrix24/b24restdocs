@@ -321,6 +321,28 @@ The examples change the description of resource `99`, prohibit booking overlaps,
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 99,
+        "fields": {
+            "description": "Second floor",
+            "isOverbookingAllowed": false,
+            "dealCategoryId": 0
+        },
+        "select": [
+            "id",
+            "name",
+            "description",
+            "isOverbookingAllowed",
+            "dealCategoryId"
+        ]
+    });
+    let result: Value = client.call_json("booking.resource.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

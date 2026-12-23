@@ -252,6 +252,16 @@ Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resour
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"resourceId": 257});
+    let page = client.call("booking.v1.resource.slots.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

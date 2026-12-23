@@ -234,6 +234,16 @@ The method works only in the context of an [application](../../../settings/app-i
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"start": 0});
+    let page = client.call("userfieldtype.list", &params).await?;
+    let result: Value = page.decode()?;
+    let next = page.next;
+    ```
+
 {% endlist %}
 
 ## Response Handling

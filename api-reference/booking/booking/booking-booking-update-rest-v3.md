@@ -414,6 +414,28 @@ The examples move booking `105` to 14:00–15:00, confirm it, and mark that the 
     fmt.Printf("%+v\n", item)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({
+        "id": 105,
+        "fields": {
+            "datePeriod": {
+                "from": "2027-01-13T14:00:00+01:00",
+                "to": "2027-01-13T15:00:00+01:00",
+                "timeZoneFrom": "Europe/Berlin",
+                "timeZoneTo": "Europe/Berlin"
+            },
+            "isConfirmed": true,
+            "visitStatus": "visited"
+        },
+        "allowOverbooking": false,
+        "select": ["id", "datePeriod", "isConfirmed", "visitStatus"]
+    });
+    let result: Value = client.call_json("booking.booking.update", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

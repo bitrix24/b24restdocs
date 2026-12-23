@@ -258,6 +258,14 @@ The examples delete the activity with the ID `8465`.
     fmt.Println(result.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"id": 8467});
+    let result: Value = client.call_json("crm.activity.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

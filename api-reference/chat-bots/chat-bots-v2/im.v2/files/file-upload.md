@@ -304,6 +304,21 @@ More details: [How to upload files](../../../../files/how-to-upload-files.md#how
     fmt.Println(item.DialogID, item.ChatID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "dialogId": "chat5",
+        "fields": {
+            "name": "report.txt",
+            "content": "SGVsbG8gV29ybGQh",
+            "message": "Here is the report"
+        }
+    });
+    let result: Value = client.call_json("im.v2.File.upload", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

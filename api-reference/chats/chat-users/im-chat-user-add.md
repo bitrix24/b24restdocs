@@ -261,6 +261,14 @@ Default: `Y`. In the on-premise version, the default can be changed in the Messe
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"CHAT_ID": 2935, "USERS": [99, 1271], "HIDE_HISTORY": "Y"});
+    let result: Value = client.call_json("im.chat.user.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

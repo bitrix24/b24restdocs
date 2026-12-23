@@ -374,6 +374,20 @@ The list of available types is returned by the method [booking.v1.clienttype.lis
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "bookingId": 14,
+        "clients": [
+            {"id": 1, "type": {"module": "crm", "code": "CONTACT"}},
+            {"id": 2, "type": {"module": "crm", "code": "CONTACT"}}
+        ]
+    });
+    let result: Value = client.call_json("booking.v1.booking.client.set", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

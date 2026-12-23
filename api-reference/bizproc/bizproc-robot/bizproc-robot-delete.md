@@ -175,6 +175,14 @@ On an unavailable robot's card, Bitrix24 displays the message "The automation ru
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1 · OAuth
+    let params = json!({"CODE": "test_robot"});
+    let result: Value = client.call_json("bizproc.robot.delete", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

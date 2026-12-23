@@ -288,6 +288,19 @@ Default is `false` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "lid": 311,
+        "block": 6058,
+        "data": "about-us",
+        "preventHistory": true
+    });
+    let result: Value = client.call_json("landing.block.changeAnchor", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

@@ -637,6 +637,58 @@ Default is `Y` ||
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "CODE": "ab515f5d85a8b844d484f6ea75a2e494",
+        "USER_ID": 2,
+        "MESSAGE": "We have prepared materials for connecting open channels",
+        "ATTACH": {
+            "ID": 1,
+            "COLOR_TOKEN": "primary",
+            "BLOCKS": [
+                {
+                    "MESSAGE": "We have sent a checklist and connection diagram in the attachment"
+                },
+                {
+                    "FILE": [
+                        {
+                            "NAME": "checklist-openlines.pdf",
+                            "LINK": "https://cdn.example.com/docs/checklist-openlines.pdf",
+                            "SIZE": 428736
+                        }
+                    ]
+                },
+                {
+                    "IMAGE": [
+                        {
+                            "NAME": "Connection Diagram",
+                            "LINK": "https://cdn.example.com/images/openlines-setup.png",
+                            "PREVIEW": "https://cdn.example.com/images/openlines-setup-preview.png",
+                            "WIDTH": 1280,
+                            "HEIGHT": 720
+                        }
+                    ]
+                }
+            ]
+        },
+        "KEYBOARD": {
+            "BUTTONS": [
+                {
+                    "TEXT": "Open Instructions",
+                    "LINK": "https://help.example.com/openlines/setup",
+                    "DISPLAY": "LINE",
+                    "BG_COLOR_TOKEN": "primary"
+                }
+            ]
+        },
+        "URL_PREVIEW": "N"
+    });
+    let result: Value = client.call_json("imopenlines.network.message.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

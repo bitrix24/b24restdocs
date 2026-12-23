@@ -382,6 +382,30 @@ The method ignores the `isConfirmed` field and creates the booking as unconfirme
     fmt.Println(item.ID)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({
+        "fields": {
+            "name": "Name",
+            "description": "Description",
+            "resourceIds": [1, 2, 3],
+            "datePeriod": {
+                "from": {
+                    "timestamp": 1723446900,
+                    "timezone": "Europe/Berlin"
+                },
+                "to": {
+                    "timestamp": 1723447800,
+                    "timezone": "Europe/Berlin"
+                }
+            }
+        }
+    });
+    let result: Value = client.call_json("booking.v1.booking.add", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

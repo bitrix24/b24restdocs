@@ -257,6 +257,14 @@ By default, the method changes the status of the notification with the specified
     fmt.Println("done:", ok)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"ID": 101, "ACTION": "Y", "ONLY_CURRENT": "Y"});
+    let result: Value = client.call_json("im.notify.read", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

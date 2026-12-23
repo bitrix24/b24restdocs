@@ -267,6 +267,14 @@ The examples retrieve the names and types of the exceptions list entry fields.
     }
     ```
 
+- Rust
+
+    ```rust
+    // REST 3.0
+    let params = json!({"select": ["name", "type"]});
+    let result: Value = client.call_json("crm.blacklist.field.list", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling

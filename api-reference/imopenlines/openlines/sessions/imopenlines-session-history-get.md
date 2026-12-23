@@ -340,6 +340,14 @@ To retrieve the entire session history, repeat the request while `hasNextPage` i
     fmt.Printf("%s\n", res.Result)
     ```
 
+- Rust
+
+    ```rust
+    // REST v1
+    let params = json!({"SESSION_ID": 321, "LIMIT": 50});
+    let result: Value = client.call_json("imopenlines.session.history.get", &params).await?;
+    ```
+
 {% endlist %}
 
 ## Response Handling
