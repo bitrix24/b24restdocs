@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The method `imbot.v2.Chat.Message.Reaction.delete` removes the bot's reaction from a message.
+The `imbot.v2.Chat.Message.Reaction.delete` method removes the bot's reaction from a message. The bot cannot remove another participant's reaction.
 
 ## Method Parameters
 
@@ -21,15 +21,15 @@ The method `imbot.v2.Chat.Message.Reaction.delete` removes the bot's reaction fr
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **botId***
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken**
 [`string`](../../../../data-types.md) | Unique authorization token for the bot. Required for webhook authorization, not needed for OAuth.
 
-Pass the same botToken that was specified during the chat-bot registration ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 || **messageId***
-[`integer`](../../../../data-types.md) | Message ID ||
+[`integer`](../../../../data-types.md) | ID of the message the bot reacted to ||
 || **reaction***
 [`string`](../../../../data-types.md) | Reaction code to remove. List of available codes: [imbot.v2.Chat.Message.Reaction.add](./chat-message-reaction-add.md#reactions) ||
 |#
@@ -60,21 +60,84 @@ Pass the same botToken that was specified during the chat-bot registration ||
       https://**put_your_bitrix24_address**/rest/imbot.v2.Chat.Message.Reaction.delete
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Chat.Message.Reaction.delete', {
-        botId: 456,
-        messageId: 789,
-        reaction: 'like',
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type ReactionDeleteResult = {
+      result: boolean
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<ReactionDeleteResult>({
+        method: 'imbot.v2.Chat.Message.Reaction.delete',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          messageId: 789,
+          reaction: 'like',
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Reaction deleted:', result.result)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function deleteReaction() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Chat.Message.Reaction.delete',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              messageId: 789,
+              reaction: 'like',
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Reaction deleted:', result.result)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', deleteReaction)
+    </script>
     ```
 
 - Python
@@ -85,6 +148,7 @@ Pass the same botToken that was specified during the chat-bot registration ||
     try:
         bitrix_response = client.imbot.v2.chat.message.reaction.delete(
             bot_id=456,
+            bot_token="my_bot_token",
             message_id=789,
             reaction="like",
         ).response
@@ -113,6 +177,7 @@ Pass the same botToken that was specified during the chat-bot registration ||
                 'imbot.v2.Chat.Message.Reaction.delete',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'messageId' => 789,
                     'reaction' => 'like',
                 ]
@@ -136,6 +201,7 @@ Pass the same botToken that was specified during the chat-bot registration ||
         'imbot.v2.Chat.Message.Reaction.delete',
         {
             botId: 456,
+            botToken: 'my_bot_token',
             messageId: 789,
             reaction: 'like',
         },
@@ -158,6 +224,7 @@ Pass the same botToken that was specified during the chat-bot registration ||
         'imbot.v2.Chat.Message.Reaction.delete',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
             'messageId' => 789,
             'reaction' => 'like',
         ]
@@ -222,8 +289,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -232,7 +299,7 @@ HTTP Status: **200**
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **result**
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.result**
@@ -243,12 +310,12 @@ HTTP Status: **200**
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
     "error": "REACTION_NOT_FOUND",
-    "error_description": "Reaction not found"
+    "error_description": "REACTION_NOT_FOUND"
 }
 ```
 
@@ -258,12 +325,14 @@ HTTP Status: **400**, **403**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token is not specified | Bot token not provided. Required for webhook authorization ||
-|| `BOT_ID_REQUIRED` | Bot ID is required | Bot ID not provided ||
+|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
+|| `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot is registered by another application | Bot registered by another application ||
-|| `ACCESS_DENIED` | Access denied | Bot is not a participant in the chat with this message ||
-|| `REACTION_NOT_FOUND` | Reaction not found | Non-existent reaction code specified ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
+|| `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | The message was not found ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the closed chat that contains this message ||
+|| `MESSAGE_ACCESS_DENIED` | MESSAGE_ACCESS_DENIED | The message was sent before the bot was added to the chat, and the chat history is hidden from the bot ||
+|| `REACTION_NOT_FOUND` | REACTION_NOT_FOUND | The bot did not add this reaction to the message, has already removed it, or there is no such reaction code ||
 |#
 
 {% include [System Errors](../../../../../_includes/system-errors.md) %}
@@ -271,5 +340,7 @@ HTTP Status: **400**, **403**
 ## Continue Learning
 
 - [API Change Log for imbot.v2](../../change-log.md)
-- [{#T}](./chat-message-reaction-add.md)
 - [{#T}](./chat-message-send.md)
+- [{#T}](./chat-message-reaction-add.md)
+- [{#T}](./index.md)
+- [{#T}](../../migration.md)

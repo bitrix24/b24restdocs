@@ -13,9 +13,9 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The method `imbot.v2.Chat.Message.read` marks messages as read on behalf of the bot. It marks all messages up to and including the specified one as read. If `messageId` is not specified, it marks all messages in the chat as read.
+The `imbot.v2.Chat.Message.read` method marks chat messages as read on behalf of the bot and returns the number of messages that remain unread.
 
-A typical scenario: the bot has handled an incoming message from the [ONIMBOTV2MESSAGEADD](../events/events.md#onimbotv2messageadd) event and resets the unread counter so that no notifications are left hanging for the user. The response returns the remaining `counter` value.
+For example, the bot has processed a message from the [ONIMBOTV2MESSAGEADD](../events/events.md#onimbotv2messageadd) event and shows the author that the message has been viewed. The method does not change the unread counters of other chat participants.
 
 ## Method Parameters
 
@@ -23,17 +23,19 @@ A typical scenario: the bot has handled an incoming message from the [ONIMBOTV2M
 
 #| 
 || **Name** 
-`Type` | **Description** ||
+`type` | **Description** ||
 || **botId*** 
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken** 
 [`string`](../../../../data-types.md) | Unique authorization token for the bot. Required for webhook authorization, not needed for OAuth.
 
-Pass the same botToken that was specified during the chat bot registration ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 || **dialogId*** 
-[`string`](../../../../data-types.md) | Dialog ID. For group chats — `chat{chatId}`, for personal chats — `{userId}`. More details — [Format of dialogId](../../index.md#dialog-id) ||
+[`string`](../../../../data-types.md) | Dialog ID. For group chats — `chat{chatId}`, for personal chats — the user ID as a string, for example, `"27"`. More details: [Format of dialogId](../../index.md#dialog-id) ||
 || **messageId** 
-[`integer`](../../../../data-types.md) | Read all messages up to and including this one. If not specified — reads all messages in the chat ||
+[`integer`](../../../../data-types.md) | Message ID. The method marks this message and all previous ones as read.
+
+If the parameter is not specified, the method resets the bot's unread counter in this chat, but the authors do not see that their messages have been viewed ||
 |#
 
 ## Code Examples
@@ -62,21 +64,87 @@ Pass the same botToken that was specified during the chat bot registration ||
       https://**put_your_bitrix24_address**/rest/imbot.v2.Chat.Message.read
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Chat.Message.read', {
-        botId: 456,
-        dialogId: 'chat5',
-        messageId: 789,
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type MessageReadResult = {
+      chatId: number
+      lastId: number
+      counter: number
+      viewedMessages: number[]
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<MessageReadResult>({
+        method: 'imbot.v2.Chat.Message.read',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          dialogId: 'chat5',
+          messageId: 789,
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Unread messages left:', result.counter)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function readMessages() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Chat.Message.read',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              dialogId: 'chat5',
+              messageId: 789,
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Unread messages left:', result.counter)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', readMessages)
+    </script>
     ```
 
 - Python
@@ -87,6 +155,7 @@ Pass the same botToken that was specified during the chat bot registration ||
     try:
         bitrix_response = client.imbot.v2.chat.message.read(
             bot_id=456,
+            bot_token="my_bot_token",
             dialog_id="chat5",
             message_id=789,
         ).response
@@ -115,6 +184,7 @@ Pass the same botToken that was specified during the chat bot registration ||
                 'imbot.v2.Chat.Message.read',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'dialogId' => 'chat5',
                     'messageId' => 789,
                 ]
@@ -138,6 +208,7 @@ Pass the same botToken that was specified during the chat bot registration ||
         'imbot.v2.Chat.Message.read',
         {
             botId: 456,
+            botToken: 'my_bot_token',
             dialogId: 'chat5',
             messageId: 789,
         },
@@ -160,6 +231,7 @@ Pass the same botToken that was specified during the chat bot registration ||
         'imbot.v2.Chat.Message.read',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
             'dialogId' => 'chat5',
             'messageId' => 789,
         ]
@@ -194,7 +266,7 @@ Pass the same botToken that was specified during the chat bot registration ||
     if err := json.Unmarshal(res.Result, &item); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.ChatID, item.LastID)
+    fmt.Println(item.ChatID, item.LastID, item.Counter)
     ```
 
 - Rust
@@ -229,8 +301,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -239,7 +311,7 @@ HTTP Status: **200**
 
 #| 
 || **Name** 
-`Type` | **Description** ||
+`type` | **Description** ||
 || **result** 
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.chatId** 
@@ -247,21 +319,21 @@ HTTP Status: **200**
 || **result.lastId** 
 [`integer`](../../../../data-types.md) | ID of the last read message ||
 || **result.counter** 
-[`integer`](../../../../data-types.md) | Remaining counter of unread messages ||
+[`integer`](../../../../data-types.md) | Number of messages in this chat that the bot has not read yet ||
 || **result.viewedMessages** 
-[`integer[]`](../../../../data-types.md) | Array of IDs of viewed messages ||
+[`integer[]`](../../../../data-types.md) | Array of IDs of the messages that this call marked as viewed. If `messageId` is not specified, the array is empty ||
 || **time** 
 [`time`](../../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
-    "error": "ACCESS_DENIED",
-    "error_description": "Access denied"
+    "error": "CHAT_NOT_FOUND",
+    "error_description": "CHAT_NOT_FOUND"
 }
 ```
 
@@ -271,12 +343,15 @@ HTTP Status: **400**, **403**
 
 #| 
 || **Code** | **Description** | **Value** ||
-|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token is not specified | `botToken` is not provided. Required for webhook authorization ||
-|| `BOT_ID_REQUIRED` | Bot ID is required | `botId` is not specified ||
+|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
+|| `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot is registered by another application | Bot is registered by another application ||
-|| `ACCESS_DENIED` | Access denied | Bot is not a participant in the chat ||
-|| `MESSAGE_NOT_FOUND` | Message not found | The specified message was not found or is unavailable ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
+|| `100` | `Could not find value for parameter {chatId}` | `dialogId` is not specified, or a number was passed instead of a string ||
+|| `CHAT_NOT_FOUND` | CHAT_NOT_FOUND | The chat with the specified `dialogId` was not found ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The chat is closed, and the bot is not a participant ||
+|| `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | The message was not found ||
+|| `MESSAGE_ACCESS_DENIED` | MESSAGE_ACCESS_DENIED | The message was sent before the bot was added to the chat, and the chat history is hidden from the bot ||
 |#
 
 {% include [System Errors](../../../../../_includes/system-errors.md) %}
