@@ -50,7 +50,21 @@ The result for a widget opened in the `CALL_CARD` call card:
 }
 ```
 
-Invoke the commands from `command` with the [BX24.placement.call](./bx24-placement-call.md) method, and subscribe to the events from `event` with the [BX24.placement.bindEvent](./bx24-placement-bind-event.md) method. Empty arrays mean that the placement where the widget is open has no commands or events of its own.
+Empty arrays mean that the placement where the widget is open has no commands or events of its own.
+
+To invoke a command from `command`, pass its name, parameters, and a callback function to the [BX24.placement.call](./bx24-placement-call.md) method. To subscribe to an event from `event`, pass the event name and a handler to the [BX24.placement.bindEvent](./bx24-placement-bind-event.md) method. The command parameters are described on the placement pages — see the links in the table below.
+
+```js
+// inside BX24.init, as in the example above
+// the getStatus command has no parameters, so pass an empty object
+BX24.placement.call('getStatus', {}, function (status) {
+    console.log(status.CALL_ID, status.CALL_STATE);
+});
+
+BX24.placement.bindEvent('CallCard::CallStateChanged', function (callState) {
+    console.log(callState);
+});
+```
 
 ## Limitations and Features
 
