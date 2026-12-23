@@ -164,7 +164,7 @@ A condition can be set on a field of a related object using dot notation:
 - a UTM tag — `["utm.source", "=", "google"]`, the fields `source`, `medium`, `campaign`, `content`, `term`
 - the time of the last communication — `["lastCommunication.callTime", ">", "2026-11-01T00:00:00+01:00"]`
 - the text of the primary client for deals, invoices, and SPAs — `["contact.fullName", "=", "klaus"]`, `["contact.comments", "=", "delivery"]`, `["company.comments", "=", "wholesale"]`. The `=` operator searches by part of the text, case-insensitive. For estimates, only `contact.fullName` works. For more information, see the [deal fields](./fields-deal.md#client-fields) page
-- the lead address — `["address.city", "=", "Munich"]`. The address fields also support the `like` operator. For more information, see the [lead fields](./fields-lead.md#address) page
+- the lead address — `["address.city", "=", "Munich"]`. The address fields also support the `like` operator. For more information, see the [lead fields](./fields-lead.md#address) page. See also the [B24PhpSDK example of a city search](../../../../sdk/b24phpsdk/index.md#lead-like)
 - contact and company requisites — `["requisite.inn", "=", "21/815/08150"]`, `["requisite.addresses.city", "like", "%Munic%"]`. For more information, see the [company fields](./fields-company.md#requisite) page
 
 Fields of employees, stages, pipelines, and other reference lists cannot be filtered using dot notation: `["assignedBy.lastName", "=", "Schmidt"]` causes the `BITRIX_REST_V3_EXCEPTION_INVALIDFILTEREXCEPTION` error. Filter by ID instead: `assignedById`, `stageId`, `categoryId`.
