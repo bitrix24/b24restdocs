@@ -13,7 +13,9 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The method `imbot.v2.Command.list` returns a list of all bot commands.
+The `imbot.v2.Command.list` method returns a list of the bot's commands, including hidden and common ones. The list starts with the built-in messenger commands, for example, `/me`.
+
+To update or delete a command, you need its ID. When registering a command, retain the ID from the response of the [imbot.v2.Command.register](./command-register.md) method.
 
 ## Method Parameters
 
@@ -21,13 +23,13 @@ The method `imbot.v2.Command.list` returns a list of all bot commands.
 
 #| 
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **botId*** 
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken** 
 [`string`](../../../../data-types.md) | Unique authorization token for the bot. Required for webhook authorization, not needed for OAuth.
 
-Pass the same botToken that was specified during the chatbot registration ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 |#
 
 ## Code Examples
@@ -56,19 +58,90 @@ Pass the same botToken that was specified during the chatbot registration ||
       https://**put_your_bitrix24_address**/rest/imbot.v2.Command.list
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Command.list', {
-        botId: 456,
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type CommandListResult = {
+      commands: {
+        id: number | string
+        botId: number
+        command: string
+        category: string
+        common: 'Y' | 'N'
+        context: string
+        title: string
+        params: string
+        extranet: 'Y' | 'N'
+      }[]
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<CommandListResult>({
+        method: 'imbot.v2.Command.list',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Commands:', result.commands.map((item) => item.command))
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function listCommands() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Command.list',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Commands:', result.commands.map((item) => item.command))
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', listCommands)
+    </script>
     ```
 
 - Python
@@ -79,6 +152,7 @@ Pass the same botToken that was specified during the chatbot registration ||
     try:
         bitrix_response = client.imbot.v2.command.list(
             bot_id=456,
+            bot_token="my_bot_token",
         ).response
         result = bitrix_response.result
         print(result)
@@ -105,6 +179,7 @@ Pass the same botToken that was specified during the chatbot registration ||
                 'imbot.v2.Command.list',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                 ]
             );
 
@@ -126,6 +201,7 @@ Pass the same botToken that was specified during the chatbot registration ||
         'imbot.v2.Command.list',
         {
             botId: 456,
+            botToken: 'my_bot_token',
         },
         function(result) {
             if (result.error()) {
@@ -146,6 +222,7 @@ Pass the same botToken that was specified during the chatbot registration ||
         'imbot.v2.Command.list',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
         ]
     );
 
@@ -175,18 +252,21 @@ Pass the same botToken that was specified during the chatbot registration ||
     }
 
     var items []struct {
-    	ID      b24.ID `json:"id"`
-    	BotID   b24.ID `json:"botId"`
-    	Command string `json:"command"`
-    	Title   string `json:"title"`
-    	Params  string `json:"params"`
-    	Common  bool   `json:"common"`
+    	ID       any    `json:"id"` // a string for built-in commands, for example, "def0"
+    	BotID    b24.ID `json:"botId"`
+    	Command  string `json:"command"`
+    	Category string `json:"category"`
+    	Common   string `json:"common"`
+    	Context  string `json:"context"`
+    	Title    string `json:"title"`
+    	Params   string `json:"params"`
+    	Extranet string `json:"extranet"`
     }
     if err := json.Unmarshal(raw, &items); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
     for _, it := range items {
-    	fmt.Println(it.ID)
+    	fmt.Println(it.ID, it.Command)
     }
     ```
 
@@ -195,9 +275,7 @@ Pass the same botToken that was specified during the chatbot registration ||
     ```rust
     // REST v1
     let params = json!({"botId": 456, "botToken": std::env::var("B24_BOT_TOKEN")?});
-    let page = client.call("imbot.v2.Command.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("imbot.v2.Command.list", &params).await?;
     ```
 
 {% endlist %}
@@ -211,16 +289,26 @@ HTTP Status: **200**
     "result": {
         "commands": [
             {
+                "id": "def0",
+                "botId": 0,
+                "command": "/me",
+                "category": "Instant Messenger",
+                "common": "Y",
+                "context": "",
+                "title": "Applies italic style",
+                "params": "text",
+                "extranet": "Y"
+            },
+            {
                 "id": 42,
                 "botId": 456,
                 "command": "/help",
+                "category": "Support Bot",
+                "common": "N",
+                "context": "",
                 "title": "Show Help",
-                "params": "request text",
-                "common": false,
-                "hidden": false,
-                "extranetSupport": false,
-                "category": "My Bot",
-                "context": ""
+                "params": "query",
+                "extranet": "N"
             }
         ]
     },
@@ -229,8 +317,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -239,47 +327,47 @@ HTTP Status: **200**
 
 #| 
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **result**
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.commands**
-[`Command[]`](../../entities.md#command) | Array of bot commands [(detailed description)](#command-object) ||
+[`Command[]`](../../entities.md#command-list) | Array of built-in commands and bot commands [(detailed description)](#command-object) ||
 || **time**
 [`time`](../../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ### Fields of the Command Object {#command-object}
 
+The set of fields differs from the response of the [imbot.v2.Command.register](./command-register.md) and [imbot.v2.Command.update](./command-update.md) methods: `common` and `extranet` arrive as the strings `Y` and `N`, and there is no `hidden` field, so you cannot tell whether a command is hidden.
+
 #| 
-|| **Field**
-`Type` | **Description** ||
+|| **Name**
+`type` | **Description** ||
 || **id**
-[`integer`](../../../../data-types.md) | Command identifier ||
+[```integer|string```](../../../../data-types.md) | Command ID. A string for built-in commands, for example, `def0` ||
 || **botId**
-[`integer`](../../../../data-types.md) | Bot identifier ||
+[`integer`](../../../../data-types.md) | Bot ID. `0` for built-in commands ||
 || **command**
-[`string`](../../../../data-types.md) | Command text ||
-|| **title**
-[`string`](../../../../data-types.md) | Command title in the current Bitrix24 language with fallback to the default language ||
-|| **params**
-[`string`](../../../../data-types.md) | Description of command parameters in the current Bitrix24 language with fallback to the default language ||
-|| **common**
-[`boolean`](../../../../data-types.md) | Command available in all chats ||
-|| **hidden**
-[`boolean`](../../../../data-types.md) | Command hidden from the command list ||
-|| **extranetSupport**
-[`boolean`](../../../../data-types.md) | Command available to extranet users ||
+[`string`](../../../../data-types.md) | Command name with a slash, for example, `/help` ||
 || **category**
-[`string`](../../../../data-types.md) | Command category ||
+[`string`](../../../../data-types.md) | Bot name. For built-in commands, the section name, for example, `Instant Messenger` ||
+|| **common**
+[`string`](../../../../data-types.md) | The command is available in all chats: `Y` or `N` ||
 || **context**
-[`string`](../../../../data-types.md) | Context of command usage ||
+[`string`](../../../../data-types.md) | Command context, for example, `chat` for the built-in command `/rename`. An empty string for bot commands ||
+|| **title**
+[`string`](../../../../data-types.md) | Command title in the Bitrix24 language. If there is no translation into this language, another available translation is returned ||
+|| **params**
+[`string`](../../../../data-types.md) | Description of the command parameters in the same language as `title` ||
+|| **extranet**
+[`string`](../../../../data-types.md) | The command is available to extranet users: `Y` or `N` ||
 |#
 
-Full description of all object fields can be found on the [Objects and Fields](../../entities.md) page.
+For the full description of all object fields, see the [Objects and Fields](../../entities.md) page.
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
@@ -294,10 +382,10 @@ HTTP Status: **400**, **403**
 
 #| 
 || **Code** | **Description** | **Value** ||
-|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token is not specified | `botToken` not specified. Required for webhook authorization ||
-|| `BOT_ID_REQUIRED` | Bot ID is required | `botId` not specified ||
+|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
+|| `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot is registered by another application | Bot registered by another application ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
 |#
 
 {% include [System Errors](../../../../../_includes/system-errors.md) %}
@@ -305,6 +393,7 @@ HTTP Status: **400**, **403**
 ## Continue Learning
 
 - [API Change Log for imbot.v2](../../change-log.md)
+- [Commands imbot.v2](./index.md)
 - [{#T}](./command-register.md)
 - [{#T}](./command-update.md)
 - [{#T}](./command-unregister.md)

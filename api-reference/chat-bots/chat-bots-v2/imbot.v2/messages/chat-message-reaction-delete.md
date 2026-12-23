@@ -330,7 +330,7 @@ HTTP Status: **400**
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
 || `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
 || `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | The message was not found ||
-|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the closed chat that contains this message ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the private chat that contains this message ||
 || `MESSAGE_ACCESS_DENIED` | MESSAGE_ACCESS_DENIED | The message was sent before the bot was added to the chat, and the chat history is hidden from the bot ||
 || `REACTION_NOT_FOUND` | REACTION_NOT_FOUND | The bot did not add this reaction to the message, has already removed it, or there is no such reaction code ||
 |#

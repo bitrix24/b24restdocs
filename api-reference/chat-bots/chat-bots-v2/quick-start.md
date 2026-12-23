@@ -365,7 +365,7 @@ Successful response:
 }
 ```
 
-The link in `result.downloadUrl` is single-use: it contains a file access token, and reuse is not guaranteed. Do not publish it or store it in publicly accessible places — if you need the link again, request it anew.
+The link from `result.downloadUrl` contains a REST access key, so do not publish it or pass it to users or external systems. Download the file to your server and share the file itself instead of the link.
 
 ## Checking the Result {#check}
 

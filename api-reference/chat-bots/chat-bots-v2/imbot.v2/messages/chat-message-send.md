@@ -435,7 +435,7 @@ HTTP Status: **400**
 || `REPLY_ERROR` | You can only reply to a message within the same chat | The message identified by `replyId` is in another chat ||
 || `SENDING_FAILED` | Sending failed | Error sending message ||
 || `MESSAGES_IN_DIFFERENT_CHAT_ERROR` | MESSAGES_IN_DIFFERENT_CHAT_ERROR | Messages in `forwardIds` are in different chats ||
-|| `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | A message whose ID is passed in `replyId` or `forwardIds` was not found, or the bot is not a participant in the closed chat that contains the message to forward ||
+|| `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | A message whose ID is passed in `replyId` or `forwardIds` was not found, or the bot is not a participant in the private chat that contains the message to forward ||
 || `WRONG_UUID` | WRONG_UUID | A key in `forwardIds` is not a version 4 UUID in lowercase ||
 || `TOO_MANY_MESSAGES` | TOO_MANY_MESSAGES | More than 100 messages were passed in `forwardIds` ||
 |#

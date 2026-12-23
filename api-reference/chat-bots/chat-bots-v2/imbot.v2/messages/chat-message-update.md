@@ -364,7 +364,7 @@ HTTP Status: **400**
 || `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
 || `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | The message was not found ||
 || `MESSAGE_ACCESS_DENIED` | MESSAGE_ACCESS_DENIED | The message cannot be updated: it belongs to another user or is a forwarded, system, or deleted message ||
-|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the closed chat that contains this message ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the private chat that contains this message ||
 || `PARAM_ATTACH_ERROR` | PARAM_ATTACH_ERROR | The attachment exceeds 60,000 characters ||
 || `PARAM_KEYBOARD_ERROR` | PARAM_KEYBOARD_ERROR | The keyboard is too large: reduce the number of buttons or shorten their labels ||
 |#

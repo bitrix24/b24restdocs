@@ -13,19 +13,15 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `imbot.v2.Revision.get` returns the revision numbers of the REST API and client protocols of the messenger. It is used to check compatibility: which methods and features are supported by a specific Bitrix24.
+The `imbot.v2.Revision.get` method returns the revision numbers of the REST API and client protocols of the messenger. A revision is a version number: the higher it is, the newer the API. It shows which methods and features a specific Bitrix24 supports.
 
 ## Purpose of the Method
 
-Cloud and on-premise versions of Bitrix24 may have different API revisions. Cloud Bitrix24 instances are updated automatically, while on-premise installations may lag behind in capabilities.
+Cloud and on-premise versions of Bitrix24 may have different API revisions. The cloud version is updated automatically. The on-premise version may lag behind, in which case it does not have the new methods and fields.
 
-By calling `imbot.v2.Revision.get` before using new methods or fields, the application can:
+Check the revision before using a new method or field. This way, the bot can do without them if this Bitrix24 does not support them yet.
 
-- determine which features are available on the current Bitrix24
-- adapt the bot's logic to the API revision
-- correctly handle scenarios where the required functionality is not yet available to the client
-
-In the method documentation, you may see the note **“available from revision N”**. This means that the field or behavior was introduced starting from the specified revision.
+The method itself appeared in revision 33. If the method name is correct but the `ERROR_METHOD_NOT_FOUND` error is returned instead of a response, the Bitrix24 revision is lower than 33.
 
 ## Method Parameters
 
@@ -56,40 +52,100 @@ No parameters. The method does not require `botId` and `botToken`.
       https://**put_your_bitrix24_address**/rest/imbot.v2.Revision.get
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Revision.get', {});
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type RevisionGetResult = {
+      rest: number
+      web: number
+      mobile: number
+      desktop: number
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<RevisionGetResult>({
+        method: 'imbot.v2.Revision.get',
+        params: {},
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('REST revision:', result.rest)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function getRevision() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Revision.get',
+            params: {},
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('REST revision:', result.rest)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', getRevision)
+    </script>
     ```
 
 - Python
 
-  ```python
-  from b24pysdk.errors import BitrixAPIError, BitrixSDKException
+    ```python
+    from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
-  try:
-      bitrix_response = client.imbot.v2.revision.get().response
-      result = bitrix_response.result
-      print(result)
-  except BitrixAPIError as error:
-      print(
-          "Bitrix API error",
-          f"error: {error.error}",
-          f"error_description: {error.error_description}",
-          sep="\n",
-      )
-  except BitrixSDKException as error:
-      print(f"Bitrix SDK error: {error.message}")
-  except Exception as error:
-      print(f"Unexpected error: {error}")
-  ```
+    try:
+        bitrix_response = client.imbot.v2.revision.get().response
+        result = bitrix_response.result
+        print(result)
+    except BitrixAPIError as error:
+        print(
+            "Bitrix API error",
+            f"error: {error.error}",
+            f"error_description: {error.error_description}",
+            sep="\n",
+        )
+    except BitrixSDKException as error:
+        print(f"Bitrix SDK error: {error.message}")
+    except Exception as error:
+        print(f"Unexpected error: {error}")
+    ```
 
 - PHP
 
@@ -164,7 +220,7 @@ No parameters. The method does not require `botId` and `botToken`.
 - Rust
 
     ```rust
-    // REST v1 · OAuth
+    // REST v1
     let result: Value = client.call_json("imbot.v2.Revision.get", &()).await?;
     ```
 
@@ -176,20 +232,20 @@ HTTP Status: **200**
 
 ```json
 {
-  "result": {
-    "rest": 33,
-    "web": 130,
-    "mobile": 23,
-    "desktop": 6
-  },
-  "time": {
-    "start": 1728626400.123,
-    "finish": 1728626400.234,
-    "duration": 0.111,
-    "processing": 0.045,
-    "date_start": "2024-10-11T10:00:00+02:00",
-    "date_finish": "2024-10-11T10:00:00+02:00"
-  }
+    "result": {
+        "rest": 35,
+        "web": 131,
+        "mobile": 34,
+        "desktop": 6
+    },
+    "time": {
+        "start": 1728626400.123,
+        "finish": 1728626400.234,
+        "duration": 0.111,
+        "processing": 0.045,
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
+    }
 }
 ```
 
@@ -197,7 +253,7 @@ HTTP Status: **200**
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **result**
 [`object`](../../../data-types.md) | API revision numbers and client protocols [(detailed description)](#revision-object) ||
 || **time**
@@ -207,10 +263,10 @@ HTTP Status: **200**
 ### Fields of the Revision Object {#revision-object}
 
 #|
-|| **Field**
-`Type` | **Description** ||
+|| **Name**
+`type` | **Description** ||
 || **rest**
-[`integer`](../../../data-types.md) | Revision of the server REST API. The main key for checking compatibility of methods and fields ||
+[`integer`](../../../data-types.md) | Revision of the server REST API. Use it to check whether a method or field is available ||
 || **web**
 [`integer`](../../../data-types.md) | Revision of the web client protocol of the messenger ||
 || **mobile**
@@ -221,21 +277,36 @@ HTTP Status: **200**
 
 ## Checking Compatibility Before a Call
 
-A typical scenario is to check the revision before using a method or field that was not available from the start:
+A typical scenario is to check the revision before using a method or field that appeared in one of the later revisions. For example, you can change `botToken` with the [imbot.v2.Bot.update](./bots/bot-update.md) method starting from revision 35:
 
 ```js
-const response = await $b24.callMethod('imbot.v2.Revision.get', {});
-const restRevision = response.getData().result.rest;
+let restRevision = 0;
 
-if (restRevision >= 33) {
-    // the fields.system field is supported — send a system message
-    await $b24.callMethod('imbot.v2.Chat.Message.send', {
-        botId: 456,
-        dialogId: 'chat5',
-        fields: { message: 'Hello', system: true }
+try {
+    const response = await $b24.actions.v2.call.make({
+        method: 'imbot.v2.Revision.get',
+        params: {}
+    });
+    restRevision = response.getData().result.rest;
+} catch (error) {
+    // the method does not exist yet — the revision is lower than 33; handle other errors as usual
+    if (error.code !== 'ERROR_METHOD_NOT_FOUND') {
+        throw error;
+    }
+}
+
+if (restRevision >= 35) {
+    // changing the token is supported
+    await $b24.actions.v2.call.make({
+        method: 'imbot.v2.Bot.update',
+        params: {
+            botId: 456,
+            botToken: 'my_bot_token',
+            fields: { botToken: 'new_bot_token' }
+        }
     });
 } else {
-    // in earlier revisions, the fields.system field may be handled incorrectly
+    // on this Bitrix24, the bot continues to work with the previous token
 }
 ```
 
@@ -243,7 +314,16 @@ The revision number from which a specific change becomes available is listed in 
 
 ## Error Handling
 
-The method does not return call errors. Only standard REST API authorization errors may occur.
+HTTP Status: **401**
+
+```json
+{
+    "error": "NO_AUTH_FOUND",
+    "error_description": "Wrong authorization data"
+}
+```
+
+The method has no error codes of its own — only system REST API errors are possible.
 
 {% include notitle [Error Handling](../../../../_includes/error-info.md) %}
 
@@ -251,6 +331,7 @@ The method does not return call errors. Only standard REST API authorization err
 
 ## Continue Learning
 
+- [API Change Log for imbot.v2](../change-log.md)
 - [{#T}](../index.md)
-- [{#T}](../change-log.md)
 - [{#T}](./bots/bot-register.md)
+- [{#T}](./bots/bot-update.md)

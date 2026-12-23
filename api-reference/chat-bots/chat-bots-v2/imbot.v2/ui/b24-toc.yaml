@@ -5,5 +5,5 @@ items:
     href: index.md
   - name: Send Bot Action Indicator
     href: chat-input-action-notify.md
-  - name: Manage Text Input Field
+  - name: Enable or Disable the Text Input Field
     href: chat-text-field-enabled.md

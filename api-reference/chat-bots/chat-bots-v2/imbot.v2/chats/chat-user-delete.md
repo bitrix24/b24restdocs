@@ -13,11 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The method `imbot.v2.Chat.User.delete` removes a participant from the chat. By default, the bot must be a manager or the owner of the chat — roles are described in [Chat Roles](./index.md#roles).
+The `imbot.v2.Chat.User.delete` method removes a participant from the chat. By default, the bot must be [a manager or the owner of the chat](./index.md#roles). The `permissions.manageUsersDelete` field in the [imbot.v2.Chat.get](./chat-get.md) response shows who is allowed to remove participants.
+
+You cannot use this method to remove participants from Open Channel chats or task chats.
 
 {% note info "" %}
 
-If the user is not a participant in the chat, the method will return `true` (idempotent behavior).
+If the bot has permission to remove participants but the user is no longer in the chat, the method returns `true`.
 
 {% endnote %}
 
@@ -29,11 +31,11 @@ If the user is not a participant in the chat, the method will return `true` (ide
 || **Name** 
 `Type` | **Description** ||
 || **botId*** 
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken** 
 [`string`](../../../../data-types.md) | Bot token. Required for webhook authorization, not needed for OAuth.
 
-Pass the same `botToken` that you specified when registering the bot ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 || **dialogId*** 
 [`string`](../../../../data-types.md) | ID of the group chat in the [dialogId format](../../index.md#dialog-id): `chat{chatId}` ||
 || **userId*** 
@@ -66,21 +68,84 @@ Pass the same `botToken` that you specified when registering the bot ||
       https://**put_your_bitrix24_address**/rest/imbot.v2.Chat.User.delete
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Chat.User.delete', {
-        botId: 456,
-        dialogId: 'chat5',
-        userId: 1,
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type UserDeleteResult = {
+      result: boolean
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<UserDeleteResult>({
+        method: 'imbot.v2.Chat.User.delete',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          dialogId: 'chat5',
+          userId: 1,
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('User removed:', result.result)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function removeUser() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Chat.User.delete',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              dialogId: 'chat5',
+              userId: 1,
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('User removed:', result.result)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', removeUser)
+    </script>
     ```
 
 - Python
@@ -91,6 +156,7 @@ Pass the same `botToken` that you specified when registering the bot ||
     try:
         bitrix_response = client.imbot.v2.chat.user.delete(
             bot_id=456,
+            bot_token="my_bot_token",
             dialog_id="chat5",
             user_id=1,
         ).response
@@ -119,6 +185,7 @@ Pass the same `botToken` that you specified when registering the bot ||
                 'imbot.v2.Chat.User.delete',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'dialogId' => 'chat5',
                     'userId' => 1,
                 ]
@@ -142,6 +209,7 @@ Pass the same `botToken` that you specified when registering the bot ||
         'imbot.v2.Chat.User.delete',
         {
             botId: 456,
+            botToken: 'my_bot_token',
             dialogId: 'chat5',
             userId: 1,
         },
@@ -164,6 +232,7 @@ Pass the same `botToken` that you specified when registering the bot ||
         'imbot.v2.Chat.User.delete',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
             'dialogId' => 'chat5',
             'userId' => 1,
         ]
@@ -228,8 +297,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -242,7 +311,7 @@ HTTP Status: **200**
 || **result** 
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.result** 
-[`boolean`](../../../../data-types.md) | `true` if deletion was successful ||
+[`boolean`](../../../../data-types.md) | `true` if the call is successful ||
 || **time** 
 [`time`](../../../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -267,9 +336,12 @@ HTTP Status: **400**
 || `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
 || `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot is registered by another application ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
+|| `100` | `Could not find value for parameter {chatId}` | `dialogId` is not specified, or a number was passed instead of a string ||
+|| `100` | `Could not find value for parameter {userId}` | `userId` is not specified ||
+|| `100` | `Invalid value {abc} to match with parameter {userId}. Should be value of type int.` | The value passed in `userId` is not a number ||
 || `CHAT_NOT_FOUND` | CHAT_NOT_FOUND | No chat found with the specified `dialogId` ||
-|| `ACCESS_DENIED` | ACCESS_DENIED | The bot does not have a role allowed to remove participants in this chat, or this is a personal chat ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The bot does not have a role allowed to remove participants, or this is prohibited in chats of this type: a personal chat, an Open Channel chat, or a task chat ||
 || `USER_INVITED_FROM_STRUCTURE` | USER_INVITED_FROM_STRUCTURE | The user was added to the chat by synchronization with the company structure and cannot be removed ||
 |#
 

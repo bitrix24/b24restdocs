@@ -1,4 +1,4 @@
-# Update the imbot.v2.Command.update Team
+# Update a Command imbot.v2.Command.update
 
 {% note tip "" %}
 
@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The method `imbot.v2.Command.update` updates the bot's slash command.
+The `imbot.v2.Command.update` method updates a slash command of the bot. It replaces the deprecated [imbot.command.update](../../../outdated/commands/imbot-command-update.md) method.
 
 ## Method Parameters
 
@@ -21,42 +21,49 @@ The method `imbot.v2.Command.update` updates the bot's slash command.
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **botId***
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken**
 [`string`](../../../../data-types.md) | Unique authorization token for the bot. Required for webhook authorization, not needed for OAuth.
 
-Pass the same botToken that was specified during the chat-bot registration ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 || **commandId***
-[`integer`](../../../../data-types.md) | Command ID ||
+[`integer`](../../../../data-types.md) | Command ID. Returned by the [imbot.v2.Command.register](./command-register.md) method in the `result.command.id` field ||
 || **fields***
-[`object`](../../../../data-types.md) | Fields of the command to be updated. The structure of the object is described [below](#fields) ||
+[`object`](../../../../data-types.md) | Command fields to update [(detailed description)](#fields). Fields that are not in the request do not change ||
 |#
 
 ### Parameter fields {#fields}
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **command**
-[`string`](../../../../data-types.md) | New command (without `/`) ||
-|| **title**
-[`object`](../../../../data-types.md) | Command title in different languages:
+[`string`](../../../../data-types.md) | New command name without the `/` symbol. The method does not store a name that contains a space or is longer than 255 characters, although it does not return an error: check the `command` field in the response. With such a name, `common`, `hidden`, and `extranetSupport` are not stored either.
 
-- string value updates the translation
-- value `null` removes the translation
-- absence of the key leaves the translation unchanged
+Buttons that call the command by its previous name stop working ||
+|| **title**
+[`object`](../../../../data-types.md) | Title of the command in different languages, up to 255 characters. An object `{langCode: text}`, where `langCode` is the two-letter language code in lowercase. The result depends on the value of `text`:
+
+- a string — the method adds or updates the translation
+- `null` — deletes the translation
+- an empty string — stores an empty title
+- a string longer than 255 characters — deletes the previous translation, does not store the new one, and does not return an error
+
+Translations into languages that are not in the object do not change.
 
 Example: `{"de": "Neu", "en": null}` will update `de` and remove `en` ||
 || **params**
-[`object`](../../../../data-types.md) | Description of parameters in different languages. Similar to `title`, applies only to those languages provided in `title` ||
+[`object`](../../../../data-types.md) | Description of the parameters in different languages. It changes only together with the title: specify the same languages in `title`. An empty string deletes the description.
+
+Up to 255 characters: if the description is longer, the method deletes both the description and the title in this language and does not return an error ||
 || **common**
-[`boolean`](../../../../data-types.md) | Common command. Allowed values: `true`, `false` ||
+[`boolean`](../../../../data-types.md) | Common command. Allowed values: `true`, `false`. For more details, see [Common and Local Commands](./command-register.md#common-types) ||
 || **hidden**
-[`boolean`](../../../../data-types.md) | Hidden command. Allowed values: `true`, `false` ||
+[`boolean`](../../../../data-types.md) | Hidden command. Allowed values: `true`, `false`. A command without a `title` stays hidden even with `false` ||
 || **extranetSupport**
-[`boolean`](../../../../data-types.md) | Extranet support. Allowed values: `true`, `false` ||
+[`boolean`](../../../../data-types.md) | The command is available to extranet users. Allowed values: `true`, `false` ||
 |#
 
 > Boolean parameters accept `true` and `false`. If the client does not support JSON boolean, strings `"Y"` and `"N"` can be passed.
@@ -77,7 +84,7 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
     curl -X POST \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
-      -d '{"botId":456,"botToken":"b15f6e80ef345c97e23db31e727281f4","commandId":42,"fields":{"title":{"en":"Updated help","de":"Aktualisierte Hilfe"}}}' \
+      -d '{"botId":456,"botToken":"my_bot_token","commandId":42,"fields":{"title":{"en":"Updated help","de":"Aktualisierte Hilfe"}}}' \
       https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/imbot.v2.Command.update
     ```
 
@@ -91,26 +98,101 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
       https://**put_your_bitrix24_address**/rest/imbot.v2.Command.update
     ```
 
-- JS
+- JS (TS)
 
-    ```js
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type CommandUpdateResult = {
+      command: {
+        id: number
+        botId: number
+        command: string
+        common: boolean
+        hidden: boolean
+        extranetSupport: boolean
+      }
+    }
+
     try {
-      const response = await $b24.callMethod('imbot.v2.Command.update', {
-        botId: 456,
-        commandId: 42,
-        fields: {
-          title: {
-            en: 'Updated help',
-            de: 'Aktualisierte Hilfe',
+      const response = await $b24.actions.v2.call.make<CommandUpdateResult>({
+        method: 'imbot.v2.Command.update',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          commandId: 42,
+          fields: {
+            title: {
+              en: 'Updated help',
+              de: 'Aktualisierte Hilfe',
+            },
           },
         },
-      });
+        requestId: Text.getUuidRfc4122()
+      })
 
-      const { result } = response.getData();
-      console.log('result:', result);
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Command ID:', result.command.id)
+      }
     } catch (error) {
-      console.error('Error:', error);
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
     }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function updateCommand() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Command.update',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              commandId: 42,
+              fields: {
+                title: {
+                  en: 'Updated help',
+                  de: 'Aktualisierte Hilfe',
+                },
+              },
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Command ID:', result.command.id)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', updateCommand)
+    </script>
     ```
 
 - Python
@@ -121,11 +203,12 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
     try:
         bitrix_response = client.imbot.v2.command.update(
             bot_id=456,
+            bot_token="my_bot_token",
             command_id=42,
             fields={
                 "title": {
                     "en": "Updated help",
-                    "ru": "Updated command",
+                    "de": "Aktualisierte Hilfe",
                 },
             },
         ).response
@@ -154,6 +237,7 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
                 'imbot.v2.Command.update',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'commandId' => 42,
                     'fields' => [
                         'title' => [
@@ -182,6 +266,7 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
         'imbot.v2.Command.update',
         {
             botId: 456,
+            botToken: 'my_bot_token',
             commandId: 42,
             fields: {
                 title: {
@@ -209,6 +294,7 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
         'imbot.v2.Command.update',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
             'commandId' => 42,
             'fields' => [
                 'title' => [
@@ -232,11 +318,12 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "imbot.v2.Command.update", b24.Params{
     	"botId":     456,
-    	"botToken":  "b15f6e80ef345c97e23db31e727281f4",
+    	"botToken":  "my_bot_token",
     	"commandId": 42,
     	"fields": b24.Params{
     		"title": b24.Params{
     			"en": "Updated help",
+    			"de": "Aktualisierte Hilfe",
     		},
     	},
     })
@@ -283,7 +370,7 @@ Update the title in `de` and `en`. Translations in other languages, if any, will
 
 ### Example 2. Deleting a Translation
 
-Update `de` and remove `en`. To delete, pass `null` as the value.
+Update `de` and delete `en`. To delete a translation, pass `null` instead of the text. This does not work via BX24.js and PHP CRest: they do not pass `null`, and the translation remains.
 
 {% list tabs %}
 
@@ -293,7 +380,7 @@ Update `de` and remove `en`. To delete, pass `null` as the value.
     curl -X POST \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
-      -d '{"botId":456,"botToken":"b15f6e80ef345c97e23db31e727281f4","commandId":42,"fields":{"title":{"de":"Hilfe","en":null}}}' \
+      -d '{"botId":456,"botToken":"my_bot_token","commandId":42,"fields":{"title":{"de":"Hilfe","en":null}}}' \
       https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/imbot.v2.Command.update
     ```
 
@@ -307,26 +394,101 @@ Update `de` and remove `en`. To delete, pass `null` as the value.
       https://**put_your_bitrix24_address**/rest/imbot.v2.Command.update
     ```
 
-- JS
+- JS (TS)
 
-    ```js
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
+
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type CommandUpdateResult = {
+      command: {
+        id: number
+        botId: number
+        command: string
+        common: boolean
+        hidden: boolean
+        extranetSupport: boolean
+      }
+    }
+
     try {
-      const response = await $b24.callMethod('imbot.v2.Command.update', {
-        botId: 456,
-        commandId: 42,
-        fields: {
-          title: {
-            de: 'Hilfe',
-            en: null,
+      const response = await $b24.actions.v2.call.make<CommandUpdateResult>({
+        method: 'imbot.v2.Command.update',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          commandId: 42,
+          fields: {
+            title: {
+              de: 'Hilfe',
+              en: null,
+            },
           },
         },
-      });
+        requestId: Text.getUuidRfc4122()
+      })
 
-      const { result } = response.getData();
-      console.log('result:', result);
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Command ID:', result.command.id)
+      }
     } catch (error) {
-      console.error('Error:', error);
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
     }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function deleteTranslation() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Command.update',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              commandId: 42,
+              fields: {
+                title: {
+                  de: 'Hilfe',
+                  en: null,
+                },
+              },
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Command ID:', result.command.id)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', deleteTranslation)
+    </script>
     ```
 
 - Python
@@ -337,11 +499,11 @@ Update `de` and remove `en`. To delete, pass `null` as the value.
     try:
         bitrix_response = client.imbot.v2.command.update(
             bot_id=456,
-            bot_token="b15f6e80ef345c97e23db31e727281f4",
+            bot_token="my_bot_token",
             command_id=42,
             fields={
                 "title": {
-                    "ru": "Help",
+                    "de": "Hilfe",
                     "en": None,
                 },
             },
@@ -360,6 +522,7 @@ Update `de` and remove `en`. To delete, pass `null` as the value.
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -370,6 +533,7 @@ Update `de` and remove `en`. To delete, pass `null` as the value.
                 'imbot.v2.Command.update',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'commandId' => 42,
                     'fields' => [
                         'title' => [
@@ -391,67 +555,17 @@ Update `de` and remove `en`. To delete, pass `null` as the value.
     }
     ```
 
-- BX24.js
-
-    ```js
-    BX24.callMethod(
-        'imbot.v2.Command.update',
-        {
-            botId: 456,
-            commandId: 42,
-            fields: {
-                title: {
-                    de: 'Hilfe',
-                    en: null,
-                },
-            },
-        },
-        function(result) {
-            if (result.error()) {
-                console.error(result.error().ex);
-            } else {
-                console.log(result.data());
-            }
-        }
-    );
-    ```
-
-- PHP CRest
-
-    ```php
-    require_once('crest.php');
-
-    $result = CRest::call(
-        'imbot.v2.Command.update',
-        [
-            'botId' => 456,
-            'commandId' => 42,
-            'fields' => [
-                'title' => [
-                    'de' => 'Hilfe',
-                    'en' => null,
-                ],
-            ],
-        ]
-    );
-
-    if (!empty($result['error'])) {
-        echo 'Error: '. $result['error_description'];
-    } else {
-        echo 'result: '. print_r($result['result'], true);
-    }
-    ```
-
 - Go
 
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "imbot.v2.Command.update", b24.Params{
     	"botId":     456,
-    	"botToken":  "b15f6e80ef345c97e23db31e727281f4",
+    	"botToken":  "my_bot_token",
     	"commandId": 42,
     	"fields": b24.Params{
     		"title": b24.Params{
+    			"de": "Hilfe",
     			"en": nil,
     		},
     	},
@@ -516,8 +630,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -526,11 +640,11 @@ HTTP Status: **200**
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **result**
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.command**
-[`Command`](../../entities.md#command) | Object of the updated command [(detailed description)](#command-object) ||
+[`Command`](../../entities.md#command) | Object of the updated command [(detailed description)](#command-object). The title and the parameter description are not included in the response ||
 || **time**
 [`time`](../../../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -538,14 +652,14 @@ HTTP Status: **200**
 ### Fields of the Command Object {#command-object}
 
 #|
-|| **Field**
-`Type` | **Description** ||
+|| **Name**
+`type` | **Description** ||
 || **id**
-[`integer`](../../../../data-types.md) | Command identifier ||
+[`integer`](../../../../data-types.md) | Command ID ||
 || **botId**
-[`integer`](../../../../data-types.md) | Bot identifier ||
+[`integer`](../../../../data-types.md) | Bot ID ||
 || **command**
-[`string`](../../../../data-types.md) | Command text ||
+[`string`](../../../../data-types.md) | Command name with a slash, for example, `/help` ||
 || **common**
 [`boolean`](../../../../data-types.md) | Command available in all chats ||
 || **hidden**
@@ -554,11 +668,11 @@ HTTP Status: **200**
 [`boolean`](../../../../data-types.md) | Command available to extranet users ||
 |#
 
-Complete description of all object fields can be found on the [Objects and Fields](../../entities.md) page.
+For the full description of all object fields, see the [Objects and Fields](../../entities.md) page.
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
@@ -573,14 +687,19 @@ HTTP Status: **400**, **403**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token is not specified | `botToken` is not specified. Required for webhook authorization ||
-|| `BOT_ID_REQUIRED` | Bot ID is required | `botId` is not specified ||
+|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
+|| `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot is registered by another application | Bot registered by another application ||
-|| `COMMAND_NOT_FOUND` | Command not found | Command not found or no access ||
-|| `COMMAND_NAME_EMPTY` | Command name is empty | Empty command name provided ||
-|| `COMMAND_NAME_INVALID` | Command name is invalid | Command name must be a string ||
-|| `COMMAND_ALREADY_EXISTS` | Command already exists | Command with this name is already registered for this bot ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
+|| `100` | `Could not find value for parameter {commandId}` | `commandId` is not specified ||
+|| `100` | `Invalid value {abc} to match with parameter {commandId}. Should be value of type int.` | The value passed in `commandId` is not a number ||
+|| `100` | `Invalid value {abc} to match with parameter {fields}. Should be value of type array.` | The value passed in `fields` is not an object ||
+|| `COMMAND_NOT_FOUND` | Command not found | The command was not found ||
+|| `COMMAND_NOT_FOUND` | Command belongs to a different bot | The command belongs to another bot ||
+|| `COMMAND_NAME_EMPTY` | Command name cannot be empty | An empty command name was passed ||
+|| `COMMAND_NAME_INVALID` | Command name must be a string | The command name is not a string ||
+|| `COMMAND_ALREADY_EXISTS` | Command with this name already exists | The bot already has another command with this name ||
+|| `COMMAND_TITLE_INVALID` | Title must be an object with language keys | The value passed in `fields.title` is not an object ||
 |#
 
 {% include [System Errors](../../../../../_includes/system-errors.md) %}
@@ -588,6 +707,8 @@ HTTP Status: **400**, **403**
 ## Continue Learning
 
 - [API imbot.v2 Change Log](../../change-log.md)
+- [Commands imbot.v2](./index.md)
 - [{#T}](./command-register.md)
 - [{#T}](./command-list.md)
 - [{#T}](./command-unregister.md)
+- [{#T}](./command-answer.md)

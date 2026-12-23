@@ -21,7 +21,7 @@ Events tell the bot what is happening in chats: a user wrote to the bot, called 
 || `webhook` | Bitrix24 sends events to the bot's URL via HTTP POST. The address is set in the required `fields.webhookUrl` field | For bots with a persistent HTTP server ||
 |#
 
-The mode is set in the `fields.eventMode` field when registering the bot with the [imbot.v2.Bot.register](../bots/bot-register.md) method, and changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method.
+You set the mode in the `fields.eventMode` field when registering the bot with the [imbot.v2.Bot.register](../bots/bot-register.md) method, and change it with the [imbot.v2.Bot.update](../bots/bot-update.md) method. For code examples for both modes, see [Example of Polling in Fetch Mode](#polling) and [Example of a Handler in Webhook Mode](#webhook-handler).
 
 Event data differs between the two modes:
 
@@ -29,6 +29,96 @@ Event data differs between the two modes:
 - `webhook` — the event contains a shortened bot object `{id, code}`. If the bot was registered by an application, the bot object contains the `auth` field with tokens
 
 In `webhook` mode, all scalar values, such as numbers and `true`/`false`, come as strings, so the types have to be cast explicitly. For details, see [Bot Object Format](./events.md#bot-format).
+
+### Example of Polling in Fetch Mode {#polling}
+
+The bot calls [imbot.v2.Event.get](./event-get.md) in a loop and passes the `nextOffset` value from the previous response in `offset`. This way, it confirms the processed events and receives only new ones.
+
+```php
+require_once('crest.php');
+
+$offset = 0;        // first call — retrieve all accumulated events
+$pollInterval = 10; // interval in seconds when there are no new events
+
+while (true) {
+    $result = CRest::call('imbot.v2.Event.get', [
+        'botId'    => 456,
+        'botToken' => 'my_bot_token',
+        'offset'   => $offset,
+        'limit'    => 100,
+    ]);
+
+    if (!empty($result['error'])) {
+        // do not change offset: the next call returns the same events
+        error_log('Event.get error: ' . $result['error']);
+        sleep($pollInterval * 2);
+        continue;
+    }
+
+    foreach ($result['result']['events'] as $event) {
+        // replace with your bot's event processing
+        echo $event['type'] . PHP_EOL;
+    }
+
+    // the next call confirms the processed events
+    $offset = $result['result']['nextOffset'];
+
+    // if there are more events, request them almost immediately, otherwise wait
+    sleep($result['result']['hasMore'] ? 2 : $pollInterval);
+}
+```
+
+### Example of a Handler in Webhook Mode {#webhook-handler}
+
+Pass the handler URL in the `fields.webhookUrl` field when registering the bot. The request arrives in `application/x-www-form-urlencoded` format, so the PHP handler reads the data from `$_POST`.
+
+```php
+// webhook_handler.php
+require_once('crest.php');
+
+if (empty($_POST['event'])) {
+    http_response_code(400);
+    exit;
+}
+
+$eventData = $_POST['data'] ?? [];
+$botId     = (int)($eventData['bot']['id'] ?? 0);
+// if a button was clicked in a personal chat, the event has no chat data — use the user ID
+$dialogId  = $eventData['chat']['dialogId'] ?? $eventData['user']['id'] ?? '';
+
+switch ($_POST['event']) {
+    case 'ONIMBOTV2MESSAGEADD':
+        $text = $eventData['message']['text'] ?? '';
+        CRest::call('imbot.v2.Chat.Message.send', [
+            'botId'    => $botId,
+            'botToken' => 'my_bot_token',
+            'dialogId' => $dialogId,
+            'fields'   => ['message' => 'Received: ' . $text],
+        ]);
+        break;
+
+    case 'ONIMBOTV2COMMANDADD':
+        CRest::call('imbot.v2.Command.answer', [
+            'botId'     => $botId,
+            'botToken'  => 'my_bot_token',
+            'commandId' => (int)($eventData['command']['id'] ?? 0),
+            'messageId' => (int)($eventData['message']['id'] ?? 0),
+            'dialogId'  => $dialogId,
+            'fields'    => ['message' => 'Command executed'],
+        ]);
+        break;
+
+    case 'ONIMBOTV2JOINCHAT':
+        // the bot was added to a chat — send a greeting
+        break;
+
+    case 'ONIMBOTV2DELETE':
+        // the bot was deleted — clean up resources
+        break;
+}
+
+http_response_code(200);
+```
 
 ## Event Subscription {#subscription}
 
@@ -57,8 +147,6 @@ Do not call `event.bind` and `event.unbind` manually: otherwise, the subscriptio
 || Recommended polling interval in `fetch` mode | 5–30 seconds when there are no new events ||
 || Delivery in `webhook` mode | The platform expects HTTP 200. Retries on failure are not guaranteed ||
 |#
-
-For a polling cycle example in `fetch` mode, see [Polling Cycle](../../index.md#polling); for a handler example in `webhook` mode, see [Webhook Handler](../../index.md#webhook-handler).
 
 ## Server Availability for Sending and Receiving Events
 

@@ -1,15 +1,15 @@
-title: Teams
+title: Commands
 href: index.md
 items:
   - name: Overview of Methods
     href: index.md
-  - name: Register a Team
+  - name: Register a Command
     href: command-register.md
-  - name: Update a Team
+  - name: Update a Command
     href: command-update.md
-  - name: Get a List of Teams
+  - name: Get a List of Commands
     href: command-list.md
-  - name: Unregister a Team
+  - name: Unregister a Command
     href: command-unregister.md
-  - name: Respond to a Team
+  - name: Respond to a Command
     href: command-answer.md

@@ -17,9 +17,9 @@ The methods allow you to upload files to the chat on behalf of the bot and obtai
 
 1. Upload the file with the [imbot.v2.File.upload](./file-upload.md) method. The method combines three steps of the previous API into a single call: it uploads the file to Drive, attaches it to the chat, and sends a message.
 2. Retain `result.file.id` from the response — this is the file ID on Drive, and `result.messageId` — the ID of the created message with the file.
-3. To provide the user or an external system with a link to the file, call [imbot.v2.File.download](./file-download.md), passing this ID in the `fileId` parameter.
+3. To download the file, retrieve a link with the [imbot.v2.File.download](./file-download.md) method, passing the file ID in the `fileId` parameter.
 
-The `result.downloadUrl` link contains an authorization token. Reusing the link is not guaranteed.
+The `result.downloadUrl` link contains a REST access key, so do not pass it to users or external systems. Download the file to your server and share the file itself instead of the link.
 
 A file is always uploaded to a specific dialog: the recipient is set by the `dialogId` parameter — [Format of dialogId](../../index.md#dialog-id). The description of the File object fields is available in [Objects and Fields](../../entities.md#file).
 

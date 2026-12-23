@@ -13,13 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: authorized user
 
-The method `imbot.v2.Bot.register` registers a new chat bot.
+The `imbot.v2.Bot.register` method registers a new chatbot. It replaces the [imbot.register](../../../outdated/bots/imbot-register.md) method of the first API version; the parameter mapping is in the [migration table](../../migration.md#methods).
 
-The method is idempotent: a repeated call with the same `fields.code` from the same application returns the existing bot without updating the data. To update, use [imbot.v2.Bot.update](./bot-update.md).
+If the application has already registered a bot with the same `fields.code`, the method returns that bot unchanged. To change the bot, use [imbot.v2.Bot.update](./bot-update.md).
 
 {% note info "" %}
 
-If the bot runs as part of an application, events will not be sent to the application until the installation is complete. [Check the application installation](../../../../../settings/app-installation/installation-finish.md)
+If the bot runs as part of an application, events will not be sent to the application until the installation is complete. [Check the application installation](../../../../../settings/app-installation/installation-finish.md).
 
 {% endnote %}
 
@@ -29,30 +29,32 @@ If the bot runs as part of an application, events will not be sent to the applic
 
 #| 
 || **Name** 
-`Type` | **Description** || 
+`type` | **Description** ||
 || **fields*** 
-[`object`](../../../../data-types.md) | Object with bot parameters. Parameter descriptions — [below](#fields) || 
+[`object`](../../../../data-types.md) | Object with bot parameters [(detailed description)](#fields) ||
 |#
 
 ### Parameter fields {#fields}
 
 #| 
 || **Name** 
-`Type` | **Description** || 
+`type` | **Description** ||
 || **code*** 
-[`string`](../../../../data-types.md) | Unique code of the bot within the application || 
+[`string`](../../../../data-types.md) | Bot code, for example, `support_bot`, up to 50 characters. Must be unique among all bots in Bitrix24, not just those of your application ||
 || **botToken** 
 [`string`](../../../../data-types.md) | Unique authorization token for the bot. Required for authorization via webhook, not needed for OAuth.
 
-Pass the unique botToken — this key will be tied to the chat bot and will be required for all subsequent calls to imbot.v2* via webhook.
+Create the token yourself. When registering the bot, pass it inside `fields`, and in all subsequent calls via a webhook, pass it next to `botId`.
 
-The method accepts a token of any length. Use a token of no more than 40 characters: this limit applies when you change the token via [imbot.v2.Bot.update](./bot-update.md) ||
+If you call the method via OAuth, do not pass the token next to `fields`. Otherwise, the application will lose access to the bot.
+
+Use no more than 40 characters: this limit applies when changing the token with the [imbot.v2.Bot.update](./bot-update.md) method. When registering via a webhook, the method accepts up to 122 characters ||
 || **properties*** 
-[`object`](../../../../data-types.md) | Properties of the bot's profile. Parameter descriptions — [below](#properties) || 
+[`object`](../../../../data-types.md) | Properties of the bot profile [(detailed description)](#properties) ||
 || **type** 
-[`string`](../../../../data-types.md) | Type of the bot. Description of types and their behavior — [Bot Types](../../index.md#bot-types).
+[`string`](../../../../data-types.md) | Bot type: `bot`, `supervisor`, `personal`, or `openline`. For a description of the types and their behavior, see [Bot Types](../../index.md#bot-types).
 
-Default value: `bot` || 
+Default is `bot` ||
 || **eventMode** 
 [`string`](../../../../data-types.md) | Event delivery mode.
 
@@ -60,35 +62,36 @@ Allowed values:
 - `fetch` — the bot retrieves events via [imbot.v2.Event.get](../events/event-get.md)
 - `webhook` — events are sent via POST request to `webhookUrl`
 
-Default value: `fetch` || 
+Default is `fetch` ||
 || **webhookUrl** 
 [`string`](../../../../data-types.md) | URL of the bot's event handler. Required when `eventMode = webhook` || 
 || **isHidden** 
-[`boolean`](../../../../data-types.md) | Hidden bot. Allowed values: `true`, `false`. Default `false` || 
+[`boolean`](../../../../data-types.md) | Hide the bot from the contact list. Allowed values: `true`, `false`. Default is `false` ||
 || **isReactionsEnabled** 
-[`boolean`](../../../../data-types.md) | Enable support for reactions. Allowed values: `true`, `false`. Default `true` || 
+[`boolean`](../../../../data-types.md) | Enable reactions for the bot's messages. Allowed values: `true`, `false`. Default is `true` ||
 || **isSupportOpenline** 
-[`boolean`](../../../../data-types.md) | Enable support for Open Channels. Allowed values: `true`, `false`. Default `false` || 
+[`boolean`](../../../../data-types.md) | Enable support for Open Channels. Allowed values: `true`, `false`. Default is `false`; for bots of the `openline` type, always `true` ||
 || **backgroundId** 
-[`string`](../../../../data-types.md) | Background of the bot's chat. Default `null` — uses the background from user settings. Available values — in [backgrounds table](#backgrounds). Invalid values are normalized to `null` || 
+[`string`](../../../../data-types.md) | Background of the bot's chat. Default is `null` — the background from the user settings is used. For available values, see the [table of backgrounds](#backgrounds). The method stores `null` instead of an unknown value ||
 |#
 
 ### Parameter properties {#properties}
 
 #| 
 || **Name** 
-`Type` | **Description** || 
+`type` | **Description** ||
 || **name*** 
 [`string`](../../../../data-types.md) | Name of the bot. Displayed in the chat list and dialog header || 
 || **lastName** 
 [`string`](../../../../data-types.md) | Last name of the bot || 
 || **workPosition** 
-[`string`](../../../../data-types.md) | Position of the bot (displayed in the profile) || 
+[`string`](../../../../data-types.md) | Bot's position, displayed in the profile. Default is "Chat bot" ||
 || **color** 
-[`string`](../../../../data-types.md) | Avatar color, [available colors](../chats/chat-add.md#available-colors). 
-If not specified — assigned automatically || 
+[`string`](../../../../data-types.md) | Avatar color, [available colors](../chats/chat-add.md#available-colors).
+
+If the color is not specified or the code does not exist, Bitrix24 assigns a color automatically ||
 || **gender** 
-[`string`](../../../../data-types.md) | Gender. Allowed values: `M`, `F` || 
+[`string`](../../../../data-types.md) | Gender. Allowed values: `M`, `F`. Default is `M` ||
 || **avatar** 
 [`file`](../../../../data-types.md) | Avatar. Pass a Base64 string without the prefix `data:*/*;base64,`.
 
@@ -152,27 +155,102 @@ How to prepare data: [How to upload files](../../../../files/how-to-upload-files
       https://**put_your_bitrix24_address**/rest/imbot.v2.Bot.register
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Bot.register', {
-        fields: {
-          code: 'support_bot',
-          properties: {
-            name: 'Support Bot',
-            workPosition: 'AI Assistant',
-          },
-          type: 'bot',
-          eventMode: 'fetch',
-        },
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type BotRegisterResult = {
+      bot: {
+        id: number
+        code: string
+        type: string
+        eventMode: string
+      }
+      users: { id: number; name: string }[]
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<BotRegisterResult>({
+        method: 'imbot.v2.Bot.register',
+        params: {
+          fields: {
+            code: 'support_bot',
+            botToken: 'my_bot_token',
+            properties: {
+              name: 'Support Bot',
+              workPosition: 'AI Assistant',
+            },
+            type: 'bot',
+            eventMode: 'fetch',
+          },
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Bot ID:', result.bot.id)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function registerBot() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Bot.register',
+            params: {
+              fields: {
+                code: 'support_bot',
+                botToken: 'my_bot_token',
+                properties: {
+                  name: 'Support Bot',
+                  workPosition: 'AI Assistant',
+                },
+                type: 'bot',
+                eventMode: 'fetch',
+              },
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Bot ID:', result.bot.id)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', registerBot)
+    </script>
     ```
 
 - Python
@@ -184,6 +262,7 @@ How to prepare data: [How to upload files](../../../../files/how-to-upload-files
         bitrix_response = client.imbot.v2.bot.register(
             fields={
                 "code": "support_bot",
+                "botToken": "my_bot_token",
                 "properties": {
                     "name": "Support Bot",
                     "workPosition": "AI Assistant",
@@ -218,6 +297,7 @@ How to prepare data: [How to upload files](../../../../files/how-to-upload-files
                 [
                     'fields' => [
                         'code' => 'support_bot',
+                        'botToken' => 'my_bot_token',
                         'properties' => [
                             'name' => 'Support Bot',
                             'workPosition' => 'AI Assistant',
@@ -247,6 +327,7 @@ How to prepare data: [How to upload files](../../../../files/how-to-upload-files
         {
             fields: {
                 code: 'support_bot',
+                botToken: 'my_bot_token',
                 properties: {
                     name: 'Support Bot',
                     workPosition: 'AI Assistant',
@@ -275,6 +356,7 @@ How to prepare data: [How to upload files](../../../../files/how-to-upload-files
         [
             'fields' => [
                 'code' => 'support_bot',
+                'botToken' => 'my_bot_token',
                 'properties' => [
                     'name' => 'Support Bot',
                     'workPosition' => 'AI Assistant',
@@ -362,8 +444,8 @@ HTTP Status: **200**
                 "id": 456,
                 "active": true,
                 "name": "Support Bot",
-                "firstName": "Support",
-                "lastName": "Bot",
+                "firstName": "Support Bot",
+                "lastName": "",
                 "workPosition": "AI Assistant",
                 "color": "#df532d",
                 "avatar": "",
@@ -375,9 +457,9 @@ HTTP Status: **200**
                 "externalAuthId": "bot",
                 "status": "online",
                 "idle": false,
-                "lastActivityDate": "2025-01-15T10:30:00+01:00",
+                "lastActivityDate": false,
                 "absent": false,
-                "departments": [1],
+                "departments": [],
                 "phones": false,
                 "type": "bot"
             }
@@ -388,8 +470,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+01:00",
-        "date_finish": "2024-10-11T10:00:00+01:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -398,13 +480,13 @@ HTTP Status: **200**
 
 #| 
 || **Name** 
-`Type` | **Description** || 
+`type` | **Description** ||
 || **result** 
 [`object`](../../../../data-types.md) | Result of bot registration || 
 || **result.bot** 
 [`Bot`](../../entities.md#bot) | Bot object in extended format (available only to the owner) [(detailed description)](#bot-object) || 
 || **result.users** 
-[`User[]`](../../entities.md#user) | Array of related users [(detailed description)](#user-object) || 
+[`User[]`](../../entities.md#user) | Array with the bot user: its `id` matches the bot ID [(detailed description)](#user-object) ||
 || **time** 
 [`time`](../../../../data-types.md#time) | Information about the request execution time || 
 |#
@@ -412,43 +494,43 @@ HTTP Status: **200**
 ### Fields of the Bot Object {#bot-object}
 
 #| 
-|| **Field** 
-`Type` | **Description** || 
+|| **Name**
+`type` | **Description** ||
 || **id** 
-[`integer`](../../../../data-types.md) | Identifier of the bot || 
+[`integer`](../../../../data-types.md) | Bot ID. Retain it: this is the `botId` for the other methods ||
 || **code** 
 [`string`](../../../../data-types.md) | Symbolic code of the bot || 
 || **type** 
 [`string`](../../../../data-types.md) | Type of the bot || 
 || **isHidden** 
-[`boolean`](../../../../data-types.md) | Bot is hidden from the contact list || 
+[`boolean`](../../../../data-types.md) | The bot is hidden from the contact list ||
 || **isSupportOpenline** 
-[`boolean`](../../../../data-types.md) | Bot supports open lines || 
+[`boolean`](../../../../data-types.md) | The bot supports Open Channels ||
 || **isReactionsEnabled** 
 [`boolean`](../../../../data-types.md) | Reactions are enabled for bot messages || 
 || **backgroundId** 
 [```string|null```](../../../../data-types.md) | ID of the chat background or `null` || 
 || **language** 
-[`string`](../../../../data-types.md) | Language of the bot || 
+[`string`](../../../../data-types.md) | Bitrix24 language ||
 || **moduleId** 
 [`string`](../../../../data-types.md) | Module identifier || 
 || **eventMode** 
 [`string`](../../../../data-types.md) | Event delivery mode: `webhook` or `fetch` || 
 || **countMessage** 
-[`integer`](../../../../data-types.md) | Number of messages sent by the bot || 
+[`integer`](../../../../data-types.md) | Internal counter ||
 || **countCommand** 
-[`integer`](../../../../data-types.md) | Number of registered commands || 
+[`integer`](../../../../data-types.md) | Internal counter. It does not equal the number of registered commands ||
 || **countChat** 
-[`integer`](../../../../data-types.md) | Number of chats of the bot || 
+[`integer`](../../../../data-types.md) | Internal counter ||
 || **countUser** 
-[`integer`](../../../../data-types.md) | Number of users interacted with the bot || 
+[`integer`](../../../../data-types.md) | Internal counter ||
 |#
 
 ### Fields of the User Object {#user-object}
 
 #| 
-|| **Field** 
-`Type` | **Description** || 
+|| **Name**
+`type` | **Description** ||
 || **id** 
 [`integer`](../../../../data-types.md) | Identifier of the user || 
 || **active** 
@@ -480,24 +562,24 @@ HTTP Status: **200**
 || **status** 
 [`string`](../../../../data-types.md) | User's status || 
 || **idle** 
-[`boolean`](../../../../data-types.md) | User is inactive || 
+[```string|boolean```](../../../../data-types.md) | Idle start time or `false` ||
 || **lastActivityDate** 
-[`string`](../../../../data-types.md) | Date of last activity || 
+[```string|boolean```](../../../../data-types.md) | Date of last activity or `false` ||
 || **absent** 
-[`boolean`](../../../../data-types.md) | User is absent || 
+[```string|boolean```](../../../../data-types.md) | Date of return from leave or `false` ||
 || **departments** 
 [`array`](../../../../data-types.md) | List of departments || 
 || **phones** 
-[`array`](../../../../data-types.md) | List of phones || 
+[```object|boolean```](../../../../data-types.md) | User's phone numbers, or `false` if there are none ||
 || **type** 
 [`string`](../../../../data-types.md) | Type of user || 
 |#
 
-Complete descriptions of all object fields can be found on the [Objects and Fields](../../entities.md) page.
+The example and the table show the main `User` fields. For the full description of all object fields, see the [Objects and Fields](../../entities.md) page.
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
@@ -512,18 +594,19 @@ HTTP Status: **400**, **403**
 
 #| 
 || **Code** | **Description** | **Value** || 
-|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token is not specified | `fields.botToken` is not specified. Required for authorization via webhook || 
-|| `BOT_CODE_REQUIRED` | Bot code is required | Bot code (`fields.code`) is not specified || 
-|| `BOT_PROPERTIES_REQUIRED` | Bot properties are required | Bot properties (name) are not specified || 
-|| `BOT_CODE_ALREADY_TAKEN` | Bot code is already taken | Bot code is already taken by another application || 
-|| `BOT_INVALID_TYPE` | Invalid bot type | Invalid bot type. Allowed values: `bot`, `network`, `openline`, `supervisor`, `personal` || 
+|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `fields.botToken` is not specified. Required for webhook authorization ||
+|| `100` | `Invalid value {abc} to match with parameter {fields}. Should be value of type array.` | The value passed in `fields` is not an object ||
+|| `BOT_CODE_REQUIRED` | Bot code is required | The bot code `fields.code` is not specified ||
+|| `BOT_PROPERTIES_REQUIRED` | Bot properties are required | The bot name `fields.properties.name` is not specified ||
+|| `BOT_CODE_ALREADY_TAKEN` | Bot with this code already exists | A bot with this code was registered by another application or by a webhook with a different `botToken` ||
+|| `BOT_INVALID_TYPE` | Invalid bot type | Invalid bot type. Allowed values: `bot`, `supervisor`, `personal`, `openline` ||
 || `BOT_INVALID_EVENT_MODE` | Invalid event mode | Invalid event delivery mode. Allowed values: `fetch`, `webhook` || 
-|| `BOT_WEBHOOK_URL_REQUIRED` | Webhook URL is required | `fields.webhookUrl` is not specified when `fields.eventMode = webhook` || 
-|| `BOT_REGISTER_FAILED` | Bot registration failed | Bot registration error || 
-|| `BOT_INVALID_CALLBACK` | Invalid callback URL | Invalid handler URL || 
+|| `BOT_WEBHOOK_URL_REQUIRED` | Webhook URL is required for webhook event mode | `fields.webhookUrl` is not specified when `fields.eventMode = webhook` ||
+|| `BOT_REGISTER_FAILED` | Bot registration failed | Bot registration error. For example, `fields.code` is longer than 50 characters, or, with webhook authorization, `fields.botToken` is longer than 122 characters ||
+|| `BOT_INVALID_CALLBACK` | Invalid callback URL | Invalid handler URL, for example, with the `localhost` address ||
 || `BOT_LIMIT_EXCEEDED` | Bot limit exceeded | Application bot limit exceeded (100 bots) || 
-|| `BOT_AVATAR_INCORRECT_TYPE` | Avatar must be an image | Avatar must be an image (`image/*`) || 
-|| `BOT_AVATAR_INCORRECT_SIZE` | Avatar exceeds maximum size | Avatar size exceeds maximum (5000×5000 px) || 
+|| `BOT_AVATAR_INCORRECT_TYPE` | Avatar must be an image file | The value passed in `avatar` is not an image, or it is a Base64 string with the `data:*/*;base64,` prefix ||
+|| `BOT_AVATAR_INCORRECT_SIZE` | Avatar image exceeds maximum dimensions (5000x5000) | The width or height of the avatar exceeds 5000 pixels ||
 |#
 
 {% include [System Errors](../../../../../_includes/system-errors.md) %}
@@ -531,6 +614,7 @@ HTTP Status: **400**, **403**
 ## Continue Learning
 
 - [API Change Log for imbot.v2](../../change-log.md)
+- [Bots imbot.v2](./index.md)
 - [{#T}](./bot-update.md)
 - [{#T}](./bot-get.md)
 - [{#T}](./bot-list.md)

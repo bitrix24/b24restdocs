@@ -349,7 +349,7 @@ HTTP Status: **400**
 || `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
 || `100` | `Could not find value for parameter {chatId}` | `dialogId` is not specified, or a number was passed instead of a string ||
 || `CHAT_NOT_FOUND` | CHAT_NOT_FOUND | The chat with the specified `dialogId` was not found ||
-|| `ACCESS_DENIED` | ACCESS_DENIED | The chat is closed, and the bot is not a participant ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The chat is private, and the bot is not a participant ||
 || `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | The message was not found ||
 || `MESSAGE_ACCESS_DENIED` | MESSAGE_ACCESS_DENIED | The message was sent before the bot was added to the chat, and the chat history is hidden from the bot ||
 |#

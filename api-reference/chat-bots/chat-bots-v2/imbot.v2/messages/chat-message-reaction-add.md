@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The `imbot.v2.Chat.Message.Reaction.add` method adds a bot reaction to a message. In a closed chat, the bot must be a participant; in an open chat, this is not required.
+The `imbot.v2.Chat.Message.Reaction.add` method adds a bot reaction to a message. In a private chat, the bot must be a participant; in an open chat, this is not required.
 
 For example, the bot can add the "Eyes" reaction with the `eyes` code when it receives a message, and the "Done" reaction with the `whiteHeavyCheckMark` code when it completes the request.
 
@@ -400,7 +400,7 @@ HTTP Status: **400**
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
 || `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
 || `MESSAGE_NOT_FOUND` | MESSAGE_NOT_FOUND | The message was not found ||
-|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the closed chat that contains this message ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant in the private chat that contains this message ||
 || `MESSAGE_ACCESS_DENIED` | MESSAGE_ACCESS_DENIED | The message was sent before the bot was added to the chat, and the chat history is hidden from the bot ||
 || `REACTION_NOT_ALLOWED` | REACTION_NOT_ALLOWED | The specified code is not in the [list of reactions](#reactions) ||
 || `REACTION_ALREADY_SET` | REACTION_ALREADY_SET | The bot has already added this reaction to the message ||

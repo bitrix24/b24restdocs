@@ -1,4 +1,4 @@
-# Managing the Text Input Field imbot.v2.Chat.TextField.enabled
+# Enable or Disable the Text Input Field imbot.v2.Chat.TextField.enabled
 
 {% note tip "" %}
 
@@ -13,9 +13,11 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: owner of the registered bot
 
-The method `imbot.v2.Chat.TextField.enabled` enables or disables the text input field in the chat.
+The `imbot.v2.Chat.TextField.enabled` method enables or disables the text input field in the chat. The method works in both group and personal chats with the bot.
 
-The method works in both group and personal chats with the bot. Access is verified based on the bot's membership in the chat, so `ACCESS_DENIED` is returned only if the bot is not a participant in the specified dialogue.
+When the field is disabled, participants see the "Mute" button in its place and cannot send messages or files. The bot itself can still post in the chat. [Keyboard](../messages/message-keyboards.md) buttons with the `COMMAND` parameter continue to work. Buttons that send text (`SEND`) or insert it into the input field (`PUT`) do not work.
+
+To restore the field, call the method with `enabled: true`.
 
 ## Method Parameters
 
@@ -23,17 +25,19 @@ The method works in both group and personal chats with the bot. Access is verifi
 
 #| 
 || **Name** 
-`Type` | **Description** ||
+`type` | **Description** ||
 || **botId*** 
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken** 
 [`string`](../../../../data-types.md) | Unique authorization token for the bot. Required for webhook authorization, not needed for OAuth.
 
-Pass the same botToken that was specified during the registration of the chatbot ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 || **dialogId*** 
-[`string`](../../../../data-types.md) | Dialogue ID. For group chats — `chat{chatId}`, for personal chats — `{userId}` ||
+[`string`](../../../../data-types.md) | Dialog ID. For group chats — `chat{chatId}`, for personal chats — the user ID as a string, for example, `"27"`. More details: [Format of dialogId](../../index.md#dialog-id) ||
 || **enabled** 
-[`boolean`](../../../../data-types.md) | Control the input field: `true` — enable, `false` — disable. Default is `true` ||
+[`boolean`](../../../../data-types.md) | Controls the input field: `true` — enable, `false` — disable. Default is `true`.
+
+The values `"Y"`, `"true"`, `"1"`, and the number `1` also enable the field. Any other value, for example, `"N"` or `null`, disables the field without an error ||
 |#
 
 ## Code Examples
@@ -62,21 +66,84 @@ Pass the same botToken that was specified during the registration of the chatbot
       https://**put_your_bitrix24_address**/rest/imbot.v2.Chat.TextField.enabled
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Chat.TextField.enabled', {
-        botId: 456,
-        dialogId: 'chat5',
-        enabled: false,
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type TextFieldEnabledResult = {
+      result: boolean
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<TextFieldEnabledResult>({
+        method: 'imbot.v2.Chat.TextField.enabled',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          dialogId: 'chat5',
+          enabled: false,
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Text field updated:', result.result)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function disableTextField() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Chat.TextField.enabled',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              dialogId: 'chat5',
+              enabled: false,
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Text field updated:', result.result)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', disableTextField)
+    </script>
     ```
 
 - Python
@@ -87,6 +154,7 @@ Pass the same botToken that was specified during the registration of the chatbot
     try:
         bitrix_response = client.imbot.v2.chat.text_field.enabled(
             bot_id=456,
+            bot_token="my_bot_token",
             dialog_id="chat5",
             enabled=False,
         ).response
@@ -115,6 +183,7 @@ Pass the same botToken that was specified during the registration of the chatbot
                 'imbot.v2.Chat.TextField.enabled',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'dialogId' => 'chat5',
                     'enabled' => false,
                 ]
@@ -138,6 +207,7 @@ Pass the same botToken that was specified during the registration of the chatbot
         'imbot.v2.Chat.TextField.enabled',
         {
             botId: 456,
+            botToken: 'my_bot_token',
             dialogId: 'chat5',
             enabled: false,
         },
@@ -160,6 +230,7 @@ Pass the same botToken that was specified during the registration of the chatbot
         'imbot.v2.Chat.TextField.enabled',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
             'dialogId' => 'chat5',
             'enabled' => false,
         ]
@@ -224,8 +295,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -234,23 +305,23 @@ HTTP Status: **200**
 
 #| 
 || **Name** 
-`Type` | **Description** ||
+`type` | **Description** ||
 || **result** 
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.result** 
-[`boolean`](../../../../data-types.md) | `true` if the setting was successfully updated ||
+[`boolean`](../../../../data-types.md) | `true` if the call is successful. The `textFieldEnabled` field in the [imbot.v2.Chat.get](../chats/chat-get.md) response shows whether the field is enabled ||
 || **time** 
 [`time`](../../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP Status: **400**, **403**
+HTTP Status: **400**
 
 ```json
 {
     "error": "ACCESS_DENIED",
-    "error_description": "Access denied"
+    "error_description": "ACCESS_DENIED"
 }
 ```
 
@@ -260,11 +331,13 @@ HTTP Status: **400**, **403**
 
 #| 
 || **Code** | **Description** | **Value** ||
-|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token is not specified | `botToken` is not provided. Required for webhook authorization ||
-|| `BOT_ID_REQUIRED` | Bot ID is required | `botId` is not provided ||
+|| `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
+|| `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot is registered by another application | Bot is registered by another application ||
-|| `ACCESS_DENIED` | Access denied | Bot is not a participant in the chat ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
+|| `100` | `Could not find value for parameter {chatId}` | `dialogId` is not specified, or a number was passed instead of a string ||
+|| `CHAT_NOT_FOUND` | CHAT_NOT_FOUND | The chat with the specified `dialogId` was not found ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The chat is private, and the bot is not a participant ||
 |#
 
 {% include [System Errors](../../../../../_includes/system-errors.md) %}
@@ -272,5 +345,8 @@ HTTP Status: **400**, **403**
 ## Continue Learning
 
 - [API Change Log for imbot.v2](../../change-log.md)
+- [{#T}](./index.md)
 - [{#T}](./chat-input-action-notify.md)
+- [{#T}](../messages/message-keyboards.md)
 - [{#T}](../messages/chat-message-send.md)
+- [{#T}](../../migration.md)

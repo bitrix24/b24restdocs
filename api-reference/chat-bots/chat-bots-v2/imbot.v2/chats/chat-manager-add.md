@@ -15,11 +15,11 @@ Choose a tool for working with an AI agent:
 
 The method `imbot.v2.Chat.Manager.add` adds users to the current list of chat managers.
 
-By default, the bot must be the chat owner. If the permission to change settings in the chat (`permissions.manageSettings` in the [imbot.v2.Chat.get](./chat-get.md) response) is granted to managers, the method is also available to a bot with the manager role. The method works only in group chats, except for Open Channel chats, collab chats, and task chats.
+By default, the bot must be the [owner of the chat](./index.md#roles). If the permission to change chat settings is granted to managers, the method is also available to a bot with the manager role. Check the `permissions.manageSettings` field in the [imbot.v2.Chat.get](./chat-get.md) response. The method works only in group chats, except for Open Channel chats, collab chats, and task chats.
 
 {% note info "" %}
 
-Users who are not participants in the chat will be ignored without an error.
+Only a chat participant can become a manager; the method skips other users without an error. To add a user to the chat, call [imbot.v2.Chat.User.add](./chat-user-add.md).
 
 {% endnote %}
 
@@ -31,11 +31,11 @@ Users who are not participants in the chat will be ignored without an error.
 || **Name**
 `Type` | **Description** ||
 || **botId***
-[`integer`](../../../../data-types.md) | Bot ID ||
+[`integer`](../../../../data-types.md) | Bot ID. Returned by the [imbot.v2.Bot.register](../bots/bot-register.md) method ||
 || **botToken**
 [`string`](../../../../data-types.md) | Bot token. Required for webhook authorization, not needed for OAuth.
 
-Pass the same `botToken` that you specified when registering the bot ||
+Pass the current token: the one specified when registering the bot, or a new one if the token was changed with the [imbot.v2.Bot.update](../bots/bot-update.md) method ||
 || **dialogId***
 [`string`](../../../../data-types.md) | ID of the group chat in the [dialogId format](../../index.md#dialog-id): `chat{chatId}` ||
 || **userIds***
@@ -68,21 +68,84 @@ Pass the same `botToken` that you specified when registering the bot ||
       https://**put_your_bitrix24_address**/rest/imbot.v2.Chat.Manager.add
     ```
 
-- JS
+- JS (TS)
 
-    ```js
-    try {
-      const response = await $b24.callMethod('imbot.v2.Chat.Manager.add', {
-        botId: 456,
-        dialogId: 'chat5',
-        userIds: [4, 5],
-      });
+    ```ts
+    // This snippet is an ES module: top-level await requires type="module" or a bundler.
+    // $b24 is an already-initialized SDK instance (see the SDK "Get started" guide).
+    import { Text } from '@bitrix24/b24jssdk'
+    import type { B24Frame } from '@bitrix24/b24jssdk'
 
-      const { result } = response.getData();
-      console.log('result:', result);
-    } catch (error) {
-      console.error('Error:', error);
+    declare const $b24: B24Frame
+
+    // Shape of the payload returned in result (match the "response handling" section of the page)
+    type ManagerAddResult = {
+      result: boolean
     }
+
+    try {
+      const response = await $b24.actions.v2.call.make<ManagerAddResult>({
+        method: 'imbot.v2.Chat.Manager.add',
+        params: {
+          botId: 456,
+          botToken: 'my_bot_token',
+          dialogId: 'chat5',
+          userIds: [4, 5],
+        },
+        requestId: Text.getUuidRfc4122()
+      })
+
+      // The payload is available only on a successful response
+      if (!response.isSuccess) {
+        console.error(response.getErrorMessages().join('; '))
+      } else {
+        const result = response.getData()!.result
+        console.info('Managers added:', result.result)
+      }
+    } catch (error) {
+      // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+      console.error(error)
+    }
+    ```
+
+- JS (UMD)
+
+    ```html
+    <!-- Load the SDK (UMD build); it is exposed as the global B24Js -->
+    <script src="https://unpkg.com/@bitrix24/b24jssdk@1/dist/umd/index.min.js"></script>
+    <script>
+      async function addManagers() {
+        try {
+          // Initialize the SDK inside a Bitrix24 frame
+          const $b24 = await B24Js.initializeB24Frame()
+
+          const response = await $b24.actions.v2.call.make({
+            method: 'imbot.v2.Chat.Manager.add',
+            params: {
+              botId: 456,
+              botToken: 'my_bot_token',
+              dialogId: 'chat5',
+              userIds: [4, 5],
+            },
+            requestId: B24Js.Text.getUuidRfc4122()
+          })
+
+          // The payload is available only on a successful response
+          if (!response.isSuccess) {
+            console.error(response.getErrorMessages().join('; '))
+            return
+          }
+
+          const result = response.getData().result
+          console.info('Managers added:', result.result)
+        } catch (error) {
+          // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
+          console.error(error)
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', addManagers)
+    </script>
     ```
 
 - Python
@@ -93,6 +156,7 @@ Pass the same `botToken` that you specified when registering the bot ||
     try:
         bitrix_response = client.imbot.v2.chat.manager.add(
             bot_id=456,
+            bot_token="my_bot_token",
             dialog_id="chat5",
             user_ids=[
                 4,
@@ -124,6 +188,7 @@ Pass the same `botToken` that you specified when registering the bot ||
                 'imbot.v2.Chat.Manager.add',
                 [
                     'botId' => 456,
+                    'botToken' => 'my_bot_token',
                     'dialogId' => 'chat5',
                     'userIds' => [4, 5],
                 ]
@@ -147,6 +212,7 @@ Pass the same `botToken` that you specified when registering the bot ||
         'imbot.v2.Chat.Manager.add',
         {
             botId: 456,
+            botToken: 'my_bot_token',
             dialogId: 'chat5',
             userIds: [4, 5],
         },
@@ -169,6 +235,7 @@ Pass the same `botToken` that you specified when registering the bot ||
         'imbot.v2.Chat.Manager.add',
         [
             'botId' => 456,
+            'botToken' => 'my_bot_token',
             'dialogId' => 'chat5',
             'userIds' => [4, 5],
         ]
@@ -233,8 +300,8 @@ HTTP Status: **200**
         "finish": 1728626400.234,
         "duration": 0.111,
         "processing": 0.045,
-        "date_start": "2024-10-11T10:00:00+02:00",
-        "date_finish": "2024-10-11T10:00:00+02:00"
+        "date_start": "2024-10-11T08:00:00+02:00",
+        "date_finish": "2024-10-11T08:00:00+02:00"
     }
 }
 ```
@@ -247,7 +314,7 @@ HTTP Status: **200**
 || **result**
 [`object`](../../../../data-types.md) | Result of the operation ||
 || **result.result**
-[`boolean`](../../../../data-types.md) | `true` if managers were successfully added ||
+[`boolean`](../../../../data-types.md) | `true` if the call is successful, even if the list of managers has not changed. The current list is in the `managerList` field of the [imbot.v2.Chat.get](./chat-get.md) response ||
 || **time**
 [`time`](../../../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -272,10 +339,11 @@ HTTP Status: **400**
 || `BOT_TOKEN_NOT_SPECIFIED` | Bot token not specified (botToken is required for webhook auth) | `botToken` is not specified. Required for webhook authorization ||
 || `BOT_ID_REQUIRED` | botId is required | `botId` is not specified ||
 || `BOT_NOT_FOUND` | Bot not found | Bot not found ||
-|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot is registered by another application ||
+|| `BOT_OWNERSHIP_ERROR` | Bot was installed by another rest application | The bot was registered by another application or with a different `botToken` ||
+|| `100` | `Could not find value for parameter {chatId}` | `dialogId` is not specified, or a number was passed instead of a string ||
+|| `100` | `Invalid value {4} to match with parameter {userIds}. Should be value of type array.` | The value passed in `userIds` is not an array ||
 || `CHAT_NOT_FOUND` | CHAT_NOT_FOUND | No chat found with the specified `dialogId` ||
-|| `ACCESS_DENIED` | ACCESS_DENIED | The bot has no permission to manage managers (the owner role is required by default), the bot is not a participant of a private chat, or chats of this type have no managers: a personal chat, an Open Channel chat, a collab chat, or a task chat ||
-|| `WRONG_MESSAGE_TYPE` | WRONG_MESSAGE_TYPE | The chat is not a group chat ||
+|| `ACCESS_DENIED` | ACCESS_DENIED | The bot is not a participant of a private chat or does not have permission to manage managers: by default, the owner role is required. The same error is returned for chats that have no managers: personal chats, Open Channel chats, collab chats, and task chats ||
 || `EMPTY_USER_IDS` | userIds is required | The `userIds` array is not passed or is empty ||
 |#
 
@@ -284,7 +352,9 @@ HTTP Status: **400**
 ## Continue Learning
 
 - [API Change Log for imbot.v2](../../change-log.md)
-- [{#T}](./chat-manager-delete.md)
+- [{#T}](./chat-get.md)
 - [{#T}](./chat-set-owner.md)
+- [{#T}](./chat-user-add.md)
+- [{#T}](./chat-manager-delete.md)
 - [{#T}](./index.md)
 - [{#T}](../../migration.md)

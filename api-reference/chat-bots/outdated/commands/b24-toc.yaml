@@ -1,15 +1,15 @@
-title: Teams
+title: Commands
 href: index.md
 items:
-  - name: About Chatbot Teams
+  - name: About Chatbot Commands
     href: index.md
-  - name: Add Team
+  - name: Add Command
     href: imbot-command-register.md
-  - name: Edit Team
+  - name: Edit Command
     href: imbot-command-update.md
   - name: Send Response to Command
     href: imbot-command-answer.md
-  - name: Delete Team
+  - name: Delete Command
     href: imbot-command-unregister.md
   - name: Events
     include:
