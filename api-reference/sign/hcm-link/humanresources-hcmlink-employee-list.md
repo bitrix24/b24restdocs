@@ -257,9 +257,8 @@ Records are sorted by `updatedAt` in ascending order. To retrieve only changes, 
     ```rust
     // REST v1 · OAuth
     let params = json!({"company": "hr-company-001", "limit": 50, "offset": 0});
-    let page = client.call("humanresources.hcmlink.employee.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("humanresources.hcmlink.employee.list", &params).await?;
+    // For the next page, increase offset by limit.
     ```
 
 {% endlist %}

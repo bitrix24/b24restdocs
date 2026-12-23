@@ -211,9 +211,7 @@ No parameters.
 
     ```rust
     // REST v1 · OAuth
-    let page = client.call("crm.activity.type.list", &()).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("crm.activity.type.list", &()).await?;
     ```
 
 {% endlist %}

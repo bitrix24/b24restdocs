@@ -327,12 +327,25 @@ In the example, the card is shown to three employees, and then, when employee `1
     ```
 - Rust
 
+    Handle each PBX event separately. Set `CALL_EVENT=ringing` when the call arrives. After an employee answers, pass `CALL_EVENT=answered`, the same `CALL_ID` and the answering employee’s ID in `ANSWERED_USER_ID`.
+
     ```rust
     // Hide the other call cards only after an employee answers.
     // OAuth · REST v1
     let call_id = std::env::var("CALL_ID")?;
-    let result: Value = client.call_json("telephony.externalCall.show", &json!({"CALL_ID": call_id, "USER_ID": [1269, 1270]})).await?;
-    let result2: Value = client.call_json("telephony.externalCall.hide", &json!({"CALL_ID": call_id, "USER_ID": [1269]})).await?;
+    let queue = [1269_u64, 1270, 1271];
+    let (method, users) = match std::env::var("CALL_EVENT")?.as_str() {
+        "ringing" => ("telephony.externalCall.show", queue.to_vec()),
+        "answered" => {
+            let answered = std::env::var("ANSWERED_USER_ID")?.parse::<u64>()?;
+            if !queue.contains(&answered) { return Err("Unknown employee".into()); }
+            let others = queue.into_iter().filter(|&id| id != answered).collect();
+            ("telephony.externalCall.hide", others)
+        }
+        _ => return Err("Unknown call event".into()),
+    };
+    let ok: bool = client.call_json(method, &json!({"CALL_ID": call_id, "USER_ID": users})).await?;
+    if !ok { return Err("Call card command failed".into()); }
     ```
 
 {% endlist %}

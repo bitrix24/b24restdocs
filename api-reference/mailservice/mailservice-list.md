@@ -218,9 +218,7 @@ The method returns all active services in a single array sorted by the `SORT` fi
 
     ```rust
     // REST v1 · OAuth
-    let page = client.call("mailservice.list", &()).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("mailservice.list", &()).await?;
     ```
 
 {% endlist %}

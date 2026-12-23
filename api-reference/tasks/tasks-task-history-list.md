@@ -297,9 +297,7 @@ The method returns the entire task history in a single request and does not supp
         "filter": {"FIELD": "COMMENT"},
         "order": {"CREATED_DATE": "ASC"}
     });
-    let page = client.call("tasks.task.history.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("tasks.task.history.list", &params).await?;
     ```
 
 {% endlist %}

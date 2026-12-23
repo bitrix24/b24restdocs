@@ -333,9 +333,7 @@ The method returns all matching fields in one response; there is no pagination a
         "order": {"SORT": "ASC"},
         "filter": {"MANDATORY": "N", "LANG": "de"}
     });
-    let page = client.call("crm.requisite.userfield.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("crm.requisite.userfield.list", &params).await?;
     ```
 
 {% endlist %}

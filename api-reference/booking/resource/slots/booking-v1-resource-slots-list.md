@@ -257,9 +257,7 @@ Can be obtained using the methods [booking.v1.resource.add](../booking-v1-resour
     ```rust
     // REST v1
     let params = json!({"resourceId": 257});
-    let page = client.call("booking.v1.resource.slots.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("booking.v1.resource.slots.list", &params).await?;
     ```
 
 {% endlist %}

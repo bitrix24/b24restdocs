@@ -348,9 +348,7 @@ The method does not support the `start` parameter: all payments of the object ar
         "entityTypeId": 2,
         "filter": {"@id": [1036, 1037]}
     });
-    let page = client.call("crm.item.payment.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("crm.item.payment.list", &params).await?;
     ```
 
 {% endlist %}

@@ -468,9 +468,11 @@ Return only the required fields:
         "order": {"dateCreate": "DESC"},
         "page": 1
     });
-    let page = client.call("biconnector.table.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("biconnector.table.list", &params).await?;
+    if result.get("error").is_some() {
+        return Err("BI Connector request failed".into());
+    }
+    // If you received 50 records, increment page by one and repeat the request.
     ```
 
 {% endlist %}

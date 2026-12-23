@@ -348,7 +348,7 @@ For example, if the successful stage has `SORT` equal to `60`, create an interme
             "ENTITY_ID": "DEAL_STAGE_1",
             "STATUS_ID": "DECISION",
             "NAME": "Decision making",
-            "SORT": 70,
+            "SORT": 45,
             "COLOR": "#FFA900"
         }
     });

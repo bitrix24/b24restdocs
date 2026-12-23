@@ -241,9 +241,7 @@ No parameters.
 
     ```rust
     // REST v1
-    let page = client.call("crm.duplicate.volatileType.list", &()).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("crm.duplicate.volatileType.list", &()).await?;
     ```
 
 {% endlist %}

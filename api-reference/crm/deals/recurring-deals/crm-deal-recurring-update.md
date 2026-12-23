@@ -454,7 +454,6 @@ The method does not change the field values of future deals, such as the title, 
     let params = json!({
         "id": 15,
         "fields": {
-            "ACTIVE": "Y",
             "CATEGORY_ID": "2",
             "IS_LIMIT": "D",
             "LIMIT_DATE": "2027-03-05",

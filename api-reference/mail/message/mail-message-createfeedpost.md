@@ -273,7 +273,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
     ```rust
     // REST 3.0
-    let params = json!({"messageId": 15, "title": "Contract discussion"});
+    // This post is visible to all employees. Use a test email only.
+    let id = std::env::var("B24_TEST_MESSAGE_ID")?.parse::<u64>()?;
+    let params = json!({"messageId": id, "title": "Contract discussion"});
     let result: Value = client.call_json("mail.message.createfeedpost", &params).await?;
     ```
 

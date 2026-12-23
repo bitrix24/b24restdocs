@@ -366,9 +366,8 @@ The method does not return `total` and `next`. Request the next pages until the 
         "FILTER": {"ENTITY_TYPE_ID": 3},
         "ORDER": {"ID": "DESC"}
     });
-    let page = client.call("crm.calllist.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("crm.calllist.list", &params).await?;
+    // If you received 50 records, increase start by 50 and repeat the request.
     ```
 
 {% endlist %}

@@ -457,11 +457,11 @@ When copying a regular deal, Bitrix24 checks the required deal fields. If a requ
     // REST v1
     let params = json!({
         "fields": {
-            "DEAL_ID": 45,
-            "CATEGORY_ID": "1",
+            "DEAL_ID": 7571,
+            "CATEGORY_ID": "2",
             "IS_LIMIT": "D",
-            "LIMIT_DATE": "2027-03-04",
-            "START_DATE": "2026-04-04",
+            "LIMIT_DATE": "2027-03-05",
+            "START_DATE": "2026-04-05",
             "PARAMS": {
                 "MODE": "multiple",
                 "MULTIPLE_TYPE": "month",

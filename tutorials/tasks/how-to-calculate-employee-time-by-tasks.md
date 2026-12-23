@@ -600,21 +600,14 @@ If the report is required for all employees, do not pass `USER_ID` in the filter
 
     ```rust
     // Example for one page.
-    let result: Value = client.call_json("task.elapseditem.getlist", &json!([
-        std::env::var("TASK_ID")?.parse::<u64>()?,
-        {"ID": "asc"},
-        {},
-        [
-            "ID",
-            "TASK_ID",
-            "USER_ID",
-            "SECONDS",
-            "MINUTES",
-            "COMMENT_TEXT",
-            "CREATED_DATE"
-        ],
-        {"NAV_PARAMS": {"nPageSize": 50, "iNumPage": 1}}
-    ])).await?;
+    let params = json!({
+        "0": std::env::var("TASK_ID")?.parse::<u64>()?,
+        "1": {"ID": "asc"},
+        "2": {},
+        "3": ["ID", "TASK_ID", "USER_ID", "SECONDS", "MINUTES", "COMMENT_TEXT", "CREATED_DATE"],
+        "4": {"NAV_PARAMS": {"nPageSize": 50, "iNumPage": 1}}
+    });
+    let result: Value = client.call_json("task.elapseditem.getlist", &params).await?;
     let seconds: u64 = result.as_array().ok_or("Missing entries")?.iter()
         .map(|row| row["SECONDS"].to_string().trim_matches('"').parse::<u64>())
         .collect::<Result<Vec<_>, _>>()?.into_iter().sum();

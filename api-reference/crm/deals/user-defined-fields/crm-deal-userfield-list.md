@@ -440,9 +440,7 @@ Thanks to the filter by the `LANG` parameter, we will additionally receive field
         "filter": {"MULTIPLE": "Y", "MANDATORY": "Y", "LANG": "de"},
         "order": {"USER_TYPE_ID": "ASC", "SORT": "ASC"}
     });
-    let page = client.call("crm.deal.userfield.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("crm.deal.userfield.list", &params).await?;
     ```
 
 {% endlist %}

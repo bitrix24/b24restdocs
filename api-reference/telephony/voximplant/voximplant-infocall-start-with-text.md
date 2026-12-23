@@ -279,8 +279,8 @@ A list of available voices can be obtained using the [voximplant.tts.voices.get]
     ```rust
     // REST v1
     let params = json!({
-        "FROM_LINE": "reg151083",
-        "TO_NUMBER": "+19991234567",
+        "FROM_LINE": std::env::var("B24_TEST_LINE")?,
+        "TO_NUMBER": std::env::var("B24_TEST_PHONE")?,
         "TEXT_TO_PRONOUNCE": "Good afternoon. This is a reminder for your appointment.",
         "VOICE": "usenglishmale"
     });
