@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The method `humanresources.node.field.get` returns the description of a department field by name.
+The `humanresources.node.field.get` method returns the description of a department or team field by name.
 
 ## Method Parameters
 
@@ -33,19 +33,19 @@ The method `humanresources.node.field.get` returns the description of a departme
 
 Available fields:
 
-- `id` — department identifier
-- `name` — department name
+- `id` — identifier of the department or team
+- `name` — name of the department or team
 - `type` — structure element type
 - `structureId` — company structure identifier
-- `parentId` — parent department identifier
-- `description` — department description
-- `accessCode` — department access code
-- `userCount` — number of users in the department
+- `parentId` — identifier of the parent department or team
+- `description` — description of the department or team
+- `accessCode` — access code of the department or team
+- `userCount` — number of users in the department or team
 - `colorName` — team color
-- `xmlId` — external department identifier
+- `xmlId` — external identifier of the department or team
 - `createdAt` — creation date and time
 - `updatedAt` — last update date and time
-- `members` — list of department users ||
+- `members` — list of members of the department or team ||
 || **select**
 [`array`](../../data-types.md) | List of description fields to return in the response.
 
@@ -56,12 +56,15 @@ Available fields:
 - `title` — title
 - `description` — description
 - `validationRules` — validation rules
-- `requiredGroups` — required groups
+- `requiredGroups` — methods for which the field is required
 - `filterable` — filter availability indicator
 - `sortable` — sort availability indicator
 - `editable` — editability indicator
+- `editableGroups` — methods in which the value can be set
 - `multiple` — multiple value indicator
-- `elementType` — element type for composite fields ||
+- `elementType` — element type for composite fields
+
+If the parameter is not passed, the method returns all properties of the field description ||
 |#
 
 ## Code Examples
@@ -367,9 +370,40 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Object with response data ||
 || **item**
-[`object`](../../data-types.md) | Object with department or team data. The response structure depends on `select` ||
+[`object`](../../data-types.md) | Field description [(detailed description)](#item). The set of properties depends on `select` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Item Object {#item}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **name**
+[`string`](../../data-types.md) | Field name, for example, `parentId` ||
+|| **type**
+[`string`](../../data-types.md) | Data type: `int`, `string`, or `array` ||
+|| **title**
+[`string`](../../data-types.md) | Field title. Matches `name` ||
+|| **description**
+[`string`](../../data-types.md) | Field description. For department and team fields, the value is `null` ||
+|| **validationRules**
+[`array`](../../data-types.md) | Rules for validating the value. For department and team fields, the value is `[]` ||
+|| **requiredGroups**
+[`array`](../../data-types.md) | Methods for which the field is required. The value is `null` for all fields, but when you create a department or team with the [humanresources.node.add](./humanresources-node-add.md) method, the `type`, `name`, and `parentId` fields are required ||
+|| **filterable**
+[`boolean`](../../data-types.md) | Indicates whether the field is filterable. The [humanresources.node.list](./humanresources-node-list.md) method does not filter the list even by fields with the value `true` ||
+|| **sortable**
+[`boolean`](../../data-types.md) | Indicates whether the field is sortable. The [humanresources.node.list](./humanresources-node-list.md) method does not sort the list even by fields with the value `true` ||
+|| **editable**
+[`boolean`](../../data-types.md) | Indicates whether the field is editable. The value is `false` for all fields, but `name`, `description`, and `colorName` can be changed with the [humanresources.node.edit](./humanresources-node-edit.md) method ||
+|| **editableGroups**
+[`array`](../../data-types.md) | Methods in which the value can be set. For department and team fields, the value is `null` ||
+|| **multiple**
+[`boolean`](../../data-types.md) | Indicates whether the field can have multiple values. For department and team fields, the value is `false` ||
+|| **elementType**
+[`string`](../../data-types.md) | Element type for composite fields. For department and team fields, the value is `null` ||
 |#
 
 ## Error Handling
@@ -397,7 +431,7 @@ HTTP Status: **400**
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
@@ -406,11 +440,11 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
 
 #### Data Not Found Errors
 
-Error Code: `BITRIX_REST_V3_REALISATION_EXCEPTION_FIELDNOTFOUNDEXCEPTION`
+Error Code: `BITRIX_REST_V3_REALISATION_EXCEPTION_FIELDNOTFOUNDEXCEPTION`, HTTP Status: **404**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `name` | Field `#FIELD#` not found | Specify an existing field name ||
+|| `name` | Field `#FIELD#` was not found | Pass a field name from the description of the `name` parameter ||
 |#
 
 #### Request Validation Errors
@@ -420,6 +454,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
 || `name` | Required field `name` is not specified | Pass the `name` parameter with an existing field name ||
+|| `name` | This request requires data type `string` in field `name` | Pass a single field name as a string, not an array ||
 |#
 
 #### Errors in the `select` Parameter
@@ -428,7 +463,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `select` | Unknown field `#FIELD#` for entity `DtoFieldDto` | Pass only fields from the list: `name`, `type`, `title`, `description`, `validationRules`, `requiredGroups`, `filterable`, `sortable`, `editable`, `multiple`, `elementType` ||
+|| `select` | Unknown field `#FIELD#` found in entity `DtoFieldDto` | Pass only fields from the list: `name`, `type`, `title`, `description`, `validationRules`, `requiredGroups`, `filterable`, `sortable`, `editable`, `editableGroups`, `multiple`, `elementType` ||
 |#
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`

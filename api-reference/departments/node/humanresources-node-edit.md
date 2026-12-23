@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The method `humanresources.node.edit` updates the properties of a department or team.
+The `humanresources.node.edit` method updates the name, description, and color of a department or team. To move a department or team to a new place in the company structure, use the [humanresources.node.move](./humanresources-node-move.md) method.
 
 ## Method Parameters
 
@@ -33,9 +33,9 @@ The method `humanresources.node.edit` updates the properties of a department or 
 
 The identifier can be obtained using the [humanresources.node.list](./humanresources-node-list.md) method. ||
 || **name**
-[`string`](../../data-types.md) | New name of the department or team. ||
+[`string`](../../data-types.md) | New name of the department or team. An empty string does not change the name ||
 || **description**
-[`string`](../../data-types.md) | New description of the department or team. ||
+[`string`](../../data-types.md) | New description of the department or team. An empty string removes the description ||
 || **colorName**
 [`string`](../../data-types.md) | New color of the team.
 
@@ -46,7 +46,9 @@ Possible values:
 - `cyan` — cyan
 - `orange` — orange
 - `purple` — purple
-- `pink` — pink ||
+- `pink` — pink
+
+The method does not validate the value: it stores any other string without an error. An empty string removes the color ||
 |#
 
 {% note info "" %}
@@ -326,7 +328,7 @@ HTTP Status: **200**
         "structureId": 1,
         "parentId": 1,
         "description": "Works with corporate clients",
-        "accessCode": "DR44",
+        "accessCode": "SN44",
         "userCount": 18,
         "colorName": null,
         "xmlId": null,
@@ -358,25 +360,25 @@ HTTP Status: **200**
 || **name**
 [`string`](../../data-types.md) | Name of the department or team. ||
 || **type**
-[`string`](../../data-types.md) | Type of the structure element. ||
+[`string`](../../data-types.md) | Type of the structure element: `DEPARTMENT` — department, `TEAM` — team ||
 || **structureId**
 [`integer`](../../data-types.md) | Identifier of the company structure. ||
 || **parentId**
-[`integer`](../../data-types.md) | Identifier of the parent department or team. ||
+[`integer`](../../data-types.md) | Identifier of the parent department or team. For the root department, the value is `0` ||
 || **description**
-[`string`](../../data-types.md) | Description of the department or team. ||
+[`string`](../../data-types.md) | Description of the department or team. If not specified, the value is an empty string ||
 || **accessCode**
-[`string`](../../data-types.md) | Access code of the department or team. ||
+[`string`](../../data-types.md) | Code that identifies the department or team when access permissions are assigned, for example, `D1` or `SN44` ||
 || **userCount**
-[`integer`](../../data-types.md) | Number of users in the department or team. ||
+[`integer`](../../data-types.md) | Number of users in the department or team, excluding users in child departments and teams ||
 || **colorName**
-[`string`](../../data-types.md) | Color of the team, if specified. ||
+[`string`](../../data-types.md) | Team color. If not specified, the value is `null` ||
 || **xmlId**
-[`string`](../../data-types.md) | External identifier of the department or team. ||
+[`string`](../../data-types.md) | External identifier of the department or team. If not specified, the value is `null` ||
 || **createdAt**
-[`datetime`](../../data-types.md) | Date and time of creation of the department or team. ||
+[`datetime`](../../data-types.md) | Date and time when the department or team was created. The method may return `null` instead of a date ||
 || **updatedAt**
-[`datetime`](../../data-types.md) | Date and time of the last update of the department or team. ||
+[`datetime`](../../data-types.md) | Date and time when the department or team was last updated. The method may return `null` instead of a date ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request. ||
 |#
@@ -392,8 +394,8 @@ HTTP Status: **400**
         "message": "Error validating the request object",
         "validation": [
             {
-                "message": "At least one of the following fields must be provided: name, description, colorName.",
-                "field": "name"
+                "message": "At least one of \"name\", \"description\", \"colorName\" must be provided.",
+                "field": "MISSING_FIELDS"
             }
         ]
     }
@@ -408,30 +410,37 @@ HTTP Status: **400**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+The `field` key of the `validation` object contains a reason code, not the parameter name.
+
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id` | Required field `id` is not specified. | Add `id` to the request body. ||
-|| `id` | Field `id` requires data type `int` for this request. | Ensure that the value of `id` is passed as a number. ||
-|| `name`
-`description`
-`colorName` | At least one field must be provided for modification. | Provide `name`, `description`, or `colorName`. ||
-|| `colorName` | An invalid color value was provided. | Use one of the valid values from the `colorName` parameter description. ||
+|| `MISSING_ID` | Parameter "id" is required. | Pass the identifier of the department or team ||
+|| `MISSING_FIELDS` | At least one of "name", "description", "colorName" must be provided. | Pass `name`, `description`, or `colorName` ||
 |#
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied. | The user does not have permission to edit the specified department or team. ||
+|| `-` | Access denied | Check that the user has permission to edit the specified department or team ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Insufficient access rights: required scope is missing. | Check the `humanresources` scope. ||
+|#
+
+#### Data Not Found Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `id`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method. If the ID in the error text is `0`, zero or a non-numeric value was passed in `id` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

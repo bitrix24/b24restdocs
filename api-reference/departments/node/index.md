@@ -23,17 +23,17 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 
 ## Differences Between Departments and Teams
 
-**Departments.** Use departments when you need to describe a permanent structure of the company: areas of work, subordination, and staff composition. When creating a department, you can specify the parent department, name, description, managers, deputies, and subordinates.
+**Departments.** Use departments when you need to describe the company's permanent structure: areas of work, reporting relationships, and staffing. When creating a department, specify its name and parent department. You can also add a description, heads, deputies, and employees right away.
 
-**Teams.** Use teams when you need to gather employees from different departments for a common task or project. A team also has a leader and a deputy. You can set a description, color, and parent department or team for the team.
+**Teams.** Use teams when you need to gather employees from different departments for a common task or project. A team also has a leader and a deputy. When creating a team, specify its name and parent department or team. You can additionally set a description and a color.
 
 
 ## Working with Departments and Teams
 
-1. Retrieve field descriptions using the methods [humanresources.node.field.list](./humanresources-node-field-list.md) and [humanresources.node.field.get](./humanresources-node-field-get.md) if you need to understand in advance what values can be passed for a department or team.
+1. If you need the names and types of the fields in the response, retrieve them with the [humanresources.node.field.list](./humanresources-node-field-list.md) and [humanresources.node.field.get](./humanresources-node-field-get.md) methods. The values you can pass are described on the [humanresources.node.add](./humanresources-node-add.md) and [humanresources.node.edit](./humanresources-node-edit.md) method pages.
 2. Get a list of departments or teams through [humanresources.node.list](./humanresources-node-list.md). In the request, specify `type`: `DEPARTMENT` for departments or `TEAM` for teams.
 3. Select the required `id` and request details through [humanresources.node.get](./humanresources-node-get.md). If you need to find a department or team by part of the name, use [humanresources.node.search](./humanresources-node-search.md).
-4. If working with a hierarchy, get the `parentId` of the parent department or team through [humanresources.node.list](./humanresources-node-list.md) or [humanresources.node.get](./humanresources-node-get.md), and then request child departments and teams through [humanresources.node.children](./humanresources-node-children.md).
+4. To retrieve child departments and teams, pass the `id` of the parent department or team to the [humanresources.node.children](./humanresources-node-children.md) method.
 5. Create a new department or team using the method [humanresources.node.add](./humanresources-node-add.md). When creating, you can immediately pass a list of future participants, as well as create or link chats, channels, and collabs.
 6. Change the properties of a department or team using the method [humanresources.node.edit](./humanresources-node-edit.md), move them to a new parent using the method [humanresources.node.move](./humanresources-node-move.md), reposition them among their siblings using the method [humanresources.node.changeorder](./humanresources-node-changeorder.md), or delete them using the method [humanresources.node.delete](./humanresources-node-delete.md). The head authorities are returned by the method [humanresources.node.settings.get](./humanresources-node-settings-get.md) and updated by [humanresources.node.settings.update](./humanresources-node-settings-update.md).
 7. Use [humanresources.node.count](./humanresources-node-count.md) when you need to quickly find out the number of departments and teams without loading the full list.
@@ -41,7 +41,11 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 
 ## Section Limitations
 
-- Access to view and modify departments and teams depends on the permissions of the current user.
+- The methods are called only at an address with `/rest/api/`, for example, `https://{installation_address}/rest/api/{user_id}/{webhook_token}/humanresources.node.list`. At an address without `/api/`, Bitrix24 will not find the method
+- Access to view and modify departments and teams depends on the permissions of the current user. The [humanresources.node.list](./humanresources-node-list.md), [humanresources.node.search](./humanresources-node-search.md), and [humanresources.node.children](./humanresources-node-children.md) methods return only the departments and teams that the user can view
+- The [humanresources.node.count](./humanresources-node-count.md) method works only if the user can view both departments and teams. If either of these permissions is missing, it returns the `INTERNAL_SERVER_ERROR` error
+- You cannot filter or sort the list with the [humanresources.node.list](./humanresources-node-list.md) method, even if the [humanresources.node.field.list](./humanresources-node-field-list.md) method returned `filterable` or `sortable` with the value `true` for a field
+- A department can only be a child of another department, while a team can be a child of a department or another team
 
 {% note tip "User Documentation" %}
 
@@ -73,9 +77,9 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 || [humanresources.node.add](./humanresources-node-add.md) | Creates a department or team ||
 || [humanresources.node.edit](./humanresources-node-edit.md) | Updates fields of a department or team ||
 || [humanresources.node.get](./humanresources-node-get.md) | Returns a department or team by identifier ||
-|| [humanresources.node.list](./humanresources-node-list.md) | Returns a list of departments and teams ||
+|| [humanresources.node.list](./humanresources-node-list.md) | Returns a list of departments or teams ||
 || [humanresources.node.delete](./humanresources-node-delete.md) | Deletes a department or team ||
-|| [humanresources.node.search](./humanresources-node-search.md) | Searches for departments and teams by name ||
+|| [humanresources.node.search](./humanresources-node-search.md) | Searches for departments or teams by name ||
 || [humanresources.node.children](./humanresources-node-children.md) | Returns child departments and teams ||
 || [humanresources.node.count](./humanresources-node-count.md) | Returns the number of departments and teams ||
 || [humanresources.node.move](./humanresources-node-move.md) | Moves a department or team to a new parent ||

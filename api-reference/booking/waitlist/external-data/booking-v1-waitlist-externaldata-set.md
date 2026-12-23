@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.waitlist.externalData.set` establishes links for the specified entry in the waitlist.
+The `booking.v1.waitlist.externalData.set` method replaces the entire set of links of the specified waitlist entry. If the entry has no clients, the method adds the contacts and companies from the linked deals to it.
 
 ## Method Parameters
 
@@ -23,10 +23,10 @@ The method `booking.v1.waitlist.externalData.set` establishes links for the spec
 || **Name**
 `type` | **Description** ||
 || **waitListId*** 
-[`integer`](../../../data-types.md) | Identifier of the waitlist entry. 
+[`integer`](../../../data-types.md) | Identifier of the waitlist entry.
 Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) and [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) ||
 || **externalData*** 
-[`array`](../../../data-types.md) | Array of objects containing objects for binding [(detailed description)](#externalData) ||
+[`array`](../../../data-types.md) | Full set of links of the entry [(detailed description)](#externalData). The new value replaces all existing links. An empty array removes all links ||
 |#
 
 ### Parameter externalData {#externalData}
@@ -35,14 +35,17 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
 || **Name**
 `type` | **Description** ||
 || **moduleId*** 
-[`string`](../../../data-types.md) | Module identifier, for example `crm` ||
+[`string`](../../../data-types.md) | Module identifier. For a deal, use `crm` ||
 || **entityTypeId*** 
-[`string`](../../../data-types.md) | Object type ID, for example `DEAL` ||
+[`string`](../../../data-types.md) | Object type. For a deal, use `DEAL` ||
 || **value*** 
-[`string`](../../../data-types.md) | Element ID, for example `1` ||
+[`string`](../../../data-types.md) | Deal identifier, for example, `1`.
+You can obtain it using the [crm.deal.add](../../../crm/deals/crm-deal-add.md) and [crm.deal.list](../../../crm/deals/crm-deal-list.md) methods ||
 |#
 
-Currently, connections can only be established with [deals](../../../crm/deals/index.md) in CRM.
+Currently, an entry can only be linked to CRM [deals](../../../crm/deals/index.md). The method does not check the object type or whether the deal exists: with a different type or a nonexistent deal, it still stores the link and returns `true`. To check the deal before the call, use the [crm.deal.get](../../../crm/deals/crm-deal-get.md) method.
+
+To add a link and retain the existing ones, retrieve them with the [booking.v1.waitlist.externalData.list](./booking-v1-waitlist-externaldata-list.md) method and pass them together with the new one.
 
 ## Code Examples
 
@@ -56,8 +59,8 @@ Currently, connections can only be established with [deals](../../../crm/deals/i
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"waitListId":14,"externalData":[{"moduleId":"crm","entityTypeId":"DEAL","value":"1"}],"auth":"**put_access_token_here**"}' \
-    https://**put_your_bitrix24_address**/rest/booking.v1.waitlist.externalData.set
+    -d '{"waitListId":14,"externalData":[{"moduleId":"crm","entityTypeId":"DEAL","value":"1"}]}' \
+    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.waitlist.externalData.set
     ```
 
 - cURL (OAuth)
@@ -66,8 +69,8 @@ Currently, connections can only be established with [deals](../../../crm/deals/i
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"waitListId":14,"externalData":[{"moduleId":"crm","entityTypeId":"DEAL","value":"1"}]}' \
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.waitlist.externalData.set
+    -d '{"waitListId":14,"externalData":[{"moduleId":"crm","entityTypeId":"DEAL","value":"1"}],"auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/booking.v1.waitlist.externalData.set
     ```
 
 - JS (TS)
@@ -308,13 +311,14 @@ HTTP status: **200**
 {
     "result": true,
     "time": {
-        "start": 1724068028.331234,
-        "finish": 1724068028.726591,
-        "duration": 0.3953571319580078,
-        "processing": 0.13033390045166016,
-        "date_start": "2025-01-21T13:47:08+02:00",
-        "date_finish": "2025-01-21T13:47:08+02:00",
-        "operating": 0
+        "start": 1798019600.773563,
+        "finish": 1798019600.893085,
+        "duration": 0.1195220947265625,
+        "processing": 0.08533096313476562,
+        "date_start": "2026-12-23T12:53:20+01:00",
+        "date_finish": "2026-12-23T12:53:20+01:00",
+        "operating_reset_at": 1798019700,
+        "operating": 0.4275989532470703
     }
 }
 ```
@@ -336,7 +340,7 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 1040,
+    "error": "1040",
     "error_description": "Wait list not found"
 }
 ```
@@ -346,15 +350,23 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `0` | `Required fields:` | Required parameter not provided within `externalData` ||
-|| `1040` | `Wait list not found` | Waitlist with the specified `id` not found ||
-|| `100` | `Could not find value for parameter` | Required parameter not provided ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `1040` | Wait list not found | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| `400` | `100` | Could not find value for parameter {waitListId} | The `waitListId` parameter was not provided ||
+|| `400` | `100` | Could not find value for parameter {externalData} | The `externalData` parameter was not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {waitListId}. Should be value of type int. | The `waitListId` parameter is not a number ||
+|| `400` | `100` | Invalid value {crm} to match with parameter {externalData}. Should be value of type array. | The `externalData` parameter is not an array ||
+|| `400` | `422` | Array's element must be array, string given | A single object was passed in `externalData` instead of an array of objects ||
+|| `400` | `0` | Required fields: value | A required parameter is missing from the link object. Its name is given in the error text ||
+|| `400` | `1035` | The field VALUE is required. | An empty string was passed in `value` ||
+|| `400` | `0` | Feature is not available | The waitlist is not available on the current plan ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./booking-v1-waitlist-externaldata-unset.md)
 - [{#T}](./booking-v1-waitlist-externaldata-list.md)

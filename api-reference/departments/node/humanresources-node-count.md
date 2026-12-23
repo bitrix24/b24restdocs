@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`humanresources`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "View Departments" or "View Teams" access permission.
+> Who can execute the method: a user with both the "View departments" and "View teams" permissions
 
 {% note info "" %}
 
@@ -19,7 +19,13 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The method `humanresources.node.count` returns the total number of departments and teams within the company's structure.
+The `humanresources.node.count` method returns the number of departments and the number of teams in the company structure. The method counts only the departments and teams that the user can view.
+
+{% note warning "" %}
+
+The method works only if the user can view both departments and teams. If either of these permissions is missing, the method returns HTTP status **500** with the `INTERNAL_SERVER_ERROR` error. For instructions on counting departments or teams with only one permission, see [Internal Error](#internal-error).
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -205,7 +211,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
     ```go
     // client and ctx are already created; the client's base URL contains /rest/api/
-    res, err := client.Core().Call(ctx, "humanresources.node.count", nil)
+    res, err := client.Core().Call(ctx, "humanresources.node.count", nil, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("humanresources.node.count: %w", err)
     }
@@ -260,29 +266,53 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Object with final counters ||
 || **departments**
-[`integer`](../../data-types.md) | Number of departments ||
+[`integer`](../../data-types.md) | Number of departments, including the root department ||
 || **teams**
-[`integer`](../../data-types.md) | Number of teams ||
+[`integer`](../../data-types.md) | Number of teams. If there are no teams, the value is `0` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
+HTTP Status: **403**
+
+```json
+{
+    "error": {
+        "code": "BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION",
+        "message": "Insufficient access permissions: required scope is missing."
+    }
+}
+```
+
 {% include notitle [Error Handling](../../../_includes/error-info-v3.md) %}
 
 ### Possible Error Codes
 
-#### Access Errors
+#### Internal Error {#internal-error}
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+Error Code: `INTERNAL_SERVER_ERROR`, HTTP Status: **500**
+
+The error is returned in the format of the previous API version, without the `error.code` field:
+
+```json
+{
+    "error": "INTERNAL_SERVER_ERROR",
+    "error_description": "Internal server error"
+}
+```
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | The user does not have permission to view departments and teams ||
+|| `-` | Internal server error | The user cannot view any departments or cannot view any teams. Check that the user has both permissions: "View departments" and "View teams".
+
+If the user has only one permission, retrieve the available departments or teams with the [humanresources.node.list](./humanresources-node-list.md) method and count the records in `items` across all pages ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+#### Access Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||

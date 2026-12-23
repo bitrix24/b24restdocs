@@ -116,7 +116,8 @@ The examples assign the head and the deputy head of department `15` to approve w
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":15,"fields":{"businessProcAuthority":["HEAD","DEPUTY_HEAD"],"reportsAuthority":["HEAD"]},"auth":"**put_access_token_here**"}' \
+    -H "Authorization: Bearer **put_access_token_here**" \
+    -d '{"id":15,"fields":{"businessProcAuthority":["HEAD","DEPUTY_HEAD"],"reportsAuthority":["HEAD"]}}' \
     https://**put_your_bitrix24_address**/rest/api/humanresources.node.settings.update
     ```
 

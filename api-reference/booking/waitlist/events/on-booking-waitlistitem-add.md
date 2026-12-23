@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`booking`](../../../scopes/permissions.md)
 >
-> Who can subscribe: any user
+> Who can subscribe: any user. Administrator permissions are required for offline events
 
-The event `ONBOOKINGWAITLISTITEMADD` will trigger when a new record is created in the waitlist either manually or through the methods [booking.v1.waitlist.add](../booking-v1-waitlist-add.md), [booking.v1.waitlist.createfrombooking](../booking-v1-waitlist-createfrombooking.md).
+The `ONBOOKINGWAITLISTITEMADD` event will trigger when a new record is created in the waitlist manually, via the [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) and [booking.v1.waitlist.createfrombooking](../booking-v1-waitlist-createfrombooking.md) methods, or via the REST 3.0 methods [booking.waitlist.add](../booking-waitlist-add-rest-v3.md) and [booking.waitlist.createfrombooking](../booking-waitlist-createfrombooking-rest-v3.md).
 
 {% note info "" %}
 
@@ -42,7 +42,6 @@ Data is transmitted as a POST request {.b24-info}
         "status": "L",
         "client_endpoint": "https://some-domain.bitrix24.com/rest/",
         "member_id": "60133c09d1f5d0fd6d7884a11fad4585",
-        "refresh_token": "4s386p3q0tr8dy89xvmt96234v3dljg8",
         "application_token": "tyb8wpqf7lwi471nsiv9yr1eybkafqcq"
     }
 }
@@ -60,16 +59,16 @@ In this case — `ONBOOKINGWAITLISTITEMADD` ||
 || **data**
 [`object`](../../../data-types.md) | Object containing information about the created record in the waitlist.
 
-Contains the key `ID` ||
+Contains a single key `ID` ||
 || **data.ID**
-[`integer`](../../../data-types.md) | Identifier of the created record in the waitlist ||
+[`integer`](../../../data-types.md) | Identifier of the created record in the waitlist. In the POST request example, it is passed as a string ||
 || **ts**
 [`timestamp`](../../../data-types.md) | Date and time of the event sent from the [event queue](../../../events/index.md) ||
 || **auth**
-[`object`](../../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
-
-The structure is described [below](#auth) ||
+[`object`](../../../data-types.md) | Object containing authorization parameters and information about the Bitrix24 account where the event occurred [(detailed description)](#auth) ||
 |#
+
+The event passes only the record `ID`. You can retrieve the record data with the [booking.v1.waitlist.get](../booking-v1-waitlist-get.md) method.
 
 ### Parameter auth {#auth}
 
@@ -79,5 +78,7 @@ The structure is described [below](#auth) ||
 
 - [{#T}](../../../events/index.md)
 - [{#T}](../../../events/event-bind.md)
+- [{#T}](./index.md)
 - [{#T}](./on-booking-waitlistitem-update.md)
 - [{#T}](./on-booking-waitlistitem-delete.md)
+- [{#T}](../booking-v1-waitlist-get.md)

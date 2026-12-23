@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The method `humanresources.node.search` searches for departments or teams by name.
+The `humanresources.node.search` method searches for departments or teams by part of the name. The search is case-insensitive.
 
 ## Method Parameters
 
@@ -36,16 +36,27 @@ Possible values:
 - `DEPARTMENT` — department
 - `TEAM` — team ||
 || **name***
-[`string`](../../data-types.md) | Search string for part of the department or team name ||
+[`string`](../../data-types.md) | Name of the department or team, or any part of it ||
 || **parentId**
-[`integer`](../../data-types.md) | Identifier of the parent department to limit the search.
+[`integer`](../../data-types.md) | Identifier of the department or team to search in. Without it, the method searches the entire company structure. The search covers the department or team itself and its descendants at all levels. If there is no department or team with this `id`, the method returns an empty list.
 
 The identifier can be obtained using the [humanresources.node.list](./humanresources-node-list.md) method ||
 || **pagination**
-[`object`](../../data-types.md) | Pagination parameter.
-
-The method uses `limit` — the number of records per page. Default is `50`, maximum is `200` ||
+[`object`](../../data-types.md) | Limits the number of results. [Description of the object](#pagination) ||
 |#
+
+### Pagination Parameter {#pagination}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **limit**
+[`integer`](../../data-types.md) | Number of records to return. The default is `50`; the maximum is `200` ||
+|#
+
+You cannot retrieve the next page: with the `page` and `offset` parameters, the method returns the same records.
+
+If the number of records returned equals `limit`, there may be more results. Increase `limit` to `200`, refine `name`, or specify `parentId`.
 
 ## Code Examples
 
@@ -100,8 +111,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
       name: string
       type: string
       structureId: number
-      parentId: number | null
-      description: string | null
+      parentId: number
+      description: string
       accessCode: string
       userCount: number
       colorName: string | null
@@ -298,7 +309,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     	"pagination": b24.Params{
     		"limit": 20,
     	},
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("humanresources.node.search: %w", err)
     }
@@ -355,12 +366,12 @@ HTTP Status: **200**
                 "structureId": 1,
                 "parentId": 1,
                 "description": "Working with corporate clients",
-                "accessCode": "DR12",
+                "accessCode": "SN12",
                 "userCount": 9,
                 "colorName": null,
                 "xmlId": null,
-                "createdAt": "2026-05-20T10:15:00+02:00",
-                "updatedAt": "2026-06-01T16:30:00+02:00"
+                "createdAt": null,
+                "updatedAt": null
             }
         ]
     },
@@ -385,35 +396,40 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Object containing response data ||
 || **items**
-[`array`](../../data-types.md) | Array of found departments and teams ||
-|| **items[]**
-[`object`](../../data-types.md) | Object of the found department or team ||
+[`array`](../../data-types.md) | Departments or teams that match the search and that the user can view [(detailed description)](#items). If nothing is found, the value is `[]` ||
+|| **time**
+[`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Items Array Element {#items}
+
+#|
+|| **Name**
+`type` | **Description** ||
 || **id**
-[`integer`](../../data-types.md) | Identifier of the department ||
+[`integer`](../../data-types.md) | Identifier of the department or team ||
 || **name**
-[`string`](../../data-types.md) | Name of the department ||
+[`string`](../../data-types.md) | Name of the department or team ||
 || **type**
-[`string`](../../data-types.md) | Type of the structure element ||
+[`string`](../../data-types.md) | Type of the structure element: `DEPARTMENT` — department, `TEAM` — team ||
 || **structureId**
 [`integer`](../../data-types.md) | Identifier of the company structure ||
 || **parentId**
-[`integer`](../../data-types.md) | Identifier of the parent department ||
+[`integer`](../../data-types.md) | Identifier of the parent department or team. For the root department, the value is `0` ||
 || **description**
-[`string`](../../data-types.md) | Description of the department ||
+[`string`](../../data-types.md) | Description of the department or team. If not specified, the value is an empty string ||
 || **accessCode**
-[`string`](../../data-types.md) | Access code of the department ||
+[`string`](../../data-types.md) | Code that identifies the department or team when access permissions are assigned, for example, `D1` or `SN12` ||
 || **userCount**
-[`integer`](../../data-types.md) | Number of users in the department ||
+[`integer`](../../data-types.md) | Number of users in the department or team, excluding users in child departments and teams ||
 || **colorName**
-[`string`](../../data-types.md) | Team color, if specified ||
+[`string`](../../data-types.md) | Team color. If not specified, the value is `null` ||
 || **xmlId**
-[`string`](../../data-types.md) | External identifier of the department ||
+[`string`](../../data-types.md) | External identifier. The method always returns `null` ||
 || **createdAt**
-[`datetime`](../../data-types.md) | Date and time of department creation ||
+[`datetime`](../../data-types.md) | Date and time of creation. The method always returns `null` ||
 || **updatedAt**
-[`datetime`](../../data-types.md) | Date and time of the last update of the department ||
-|| **time**
-[`time`](../../data-types.md#time) | Information about the request execution time ||
+[`datetime`](../../data-types.md) | Date and time of the last update. The method always returns `null` ||
 |#
 
 ## Error Handling
@@ -427,8 +443,8 @@ HTTP Status: **400**
         "message": "Error validating the request object",
         "validation": [
             {
-                "message": "Required field `name` is not specified",
-                "field": "name"
+                "message": "Parameter \"name\" is required.",
+                "field": "MISSING_NAME"
             }
         ]
     }
@@ -443,24 +459,27 @@ HTTP Status: **400**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+The `field` key of the `validation` object contains a reason code, not the parameter name.
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `type`
-`name` | Required field `#FIELD#` is not specified | Add the specified field to the request body ||
-|| `#FIELD#` | Field `#FIELD#` requires data type `#TYPE#` for this request | Ensure the value passed is of the correct type ||
-|| `type` | An invalid department type value was provided | Use `DEPARTMENT` for department or `TEAM` for team ||
+|| `MISSING_NAME` | Parameter "name" is required. | Pass a non-empty string in `name` ||
+|| `MISSING_TYPE` | Parameter "type" is required. | Pass `type` with the value `DEPARTMENT` or `TEAM` ||
+|| `INVALID_TYPE` | Invalid "type" value. Allowed: DEPARTMENT, TEAM. | Use `DEPARTMENT` for a department or `TEAM` for a team ||
+|#
+
+#### Pagination Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `limit` | Incorrect `pagination` parameter value: `#PAGE#` | Pass a number from `1` to `200` in `limit` ||
 |#
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
-
-#|
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | The user does not have permission to view departments and teams ||
-|#
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||

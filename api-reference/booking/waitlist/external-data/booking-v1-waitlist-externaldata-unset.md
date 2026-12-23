@@ -13,7 +13,9 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.waitlist.externalData.unset` removes connections for the specified record in the waitlist.
+The `booking.v1.waitlist.externalData.unset` method removes all links of the specified waitlist entry, for example, links to CRM deals. The deals themselves and the clients of the entry remain.
+
+To remove only some of the links, retrieve them with the [booking.v1.waitlist.externalData.list](./booking-v1-waitlist-externaldata-list.md) method and pass the ones you want to retain to the [booking.v1.waitlist.externalData.set](./booking-v1-waitlist-externaldata-set.md) method.
 
 ## Method Parameters
 
@@ -23,7 +25,7 @@ The method `booking.v1.waitlist.externalData.unset` removes connections for the 
 || **Name**
 `type` | **Description** ||
 || **waitListId***
-[`integer`](../../../data-types.md) | Identifier of the waitlist record. 
+[`integer`](../../../data-types.md) | Identifier of the waitlist entry.
 Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) and [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) ||
 |#
 
@@ -39,8 +41,8 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"waitListId":14,"auth":"**put_access_token_here**"}' \
-    https://**put_your_bitrix24_address**/rest/booking.v1.waitlist.externalData.unset
+    -d '{"waitListId":14}' \
+    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.waitlist.externalData.unset
     ```
 
 - cURL (OAuth)
@@ -49,8 +51,8 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"waitListId":14}' \
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/booking.v1.waitlist.externalData.unset
+    -d '{"waitListId":14,"auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/booking.v1.waitlist.externalData.unset
     ```
 
 - JS (TS)
@@ -239,12 +241,13 @@ HTTP status: **200**
 {
     "result": true,
     "time": {
-        "start": 1724068028.331234,
-        "finish": 1724068028.726591,
-        "duration": 0.3953571319580078,
-        "processing": 0.13033390045166016,
-        "date_start": "2025-01-21T13:47:08+02:00",
-        "date_finish": "2025-01-21T13:47:08+02:00",
+        "start": 1798019601.538865,
+        "finish": 1798019601.666656,
+        "duration": 0.1277909278869629,
+        "processing": 0.09973001480102539,
+        "date_start": "2026-12-23T12:53:21+01:00",
+        "date_finish": "2026-12-23T12:53:21+01:00",
+        "operating_reset_at": 1798020180,
         "operating": 0
     }
 }
@@ -256,7 +259,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Root element of the response, contains `true` in case of success ||
+[`boolean`](../../../data-types.md) | Root element of the response. Contains `true` if the entry no longer has any links. If there were none before the call, the method also returns `true` ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -267,7 +270,7 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 1040,
+    "error": "1040",
     "error_description": "Wait list not found"
 }
 ```
@@ -277,14 +280,18 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `1040` | `Wait list not found` | The waitlist with the specified `id` was not found ||
-|| `100` | `Could not find value for parameter` | Required parameter was not provided ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `1040` | Wait list not found | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| `400` | `100` | Could not find value for parameter {waitListId} | The `waitListId` parameter was not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {waitListId}. Should be value of type int. | The `waitListId` parameter is not a number ||
+|| `400` | `0` | Feature is not available | The waitlist is not available on the current plan ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./booking-v1-waitlist-externaldata-set.md)
 - [{#T}](./booking-v1-waitlist-externaldata-list.md)

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `booking.v1.waitlist.externalData.list` returns links for the specified entry in the waitlist.
+The `booking.v1.waitlist.externalData.list` method returns all links of the specified waitlist entry, for example, links to CRM deals.
 
 ## Method Parameters
 
@@ -23,7 +23,7 @@ The method `booking.v1.waitlist.externalData.list` returns links for the specifi
 || **Name**
 `type` | **Description** ||
 || **waitListId***
-[`integer`](../../../data-types.md) | Identifier of the waitlist entry. 
+[`integer`](../../../data-types.md) | Identifier of the waitlist entry.
 Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitlist-add.md) and [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) ||
 |#
 
@@ -73,16 +73,10 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
     }
 
     try {
-      // booking.v1.waitlist.externalData.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
       const response = await $b24.actions.v2.call.make<ExternalDataListResult>({
         method: 'booking.v1.waitlist.externalData.list',
         params: {
           waitListId: 257,
-          start: 0,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -111,16 +105,10 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // booking.v1.waitlist.externalData.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
           const response = await $b24.actions.v2.call.make({
             method: 'booking.v1.waitlist.externalData.list',
             params: {
               waitListId: 257,
-              start: 0,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -261,7 +249,6 @@ Can be obtained using the methods [booking.v1.waitlist.add](../booking-v1-waitli
     let params = json!({"waitListId": 257});
     let page = client.call("booking.v1.waitlist.externalData.list", &params).await?;
     let result: Value = page.decode()?;
-    let next = page.next;
     ```
 
 {% endlist %}
@@ -286,13 +273,15 @@ HTTP Status: **200**
             }
         ]
     },
+    "total": 0,
     "time": {
-        "start": 1724068028.331234,
-        "finish": 1724068028.726591,
-        "duration": 0.3953571319580078,
-        "processing": 0.13033390045166016,
-        "date_start": "2025-01-21T13:47:08+02:00",
-        "date_finish": "2025-01-21T13:47:08+02:00",
+        "start": 1798019601.16223,
+        "finish": 1798019601.27234,
+        "duration": 0.11011004447937012,
+        "processing": 0.0777580738067627,
+        "date_start": "2026-12-23T12:53:21+01:00",
+        "date_finish": "2026-12-23T12:53:21+01:00",
+        "operating_reset_at": 1798020180,
         "operating": 0
     }
 }
@@ -304,22 +293,26 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | Root element of the response. Contains an array of objects with information about the links. The structure is described [below](#externalData) ||
+[`object`](../../../data-types.md) | Root element of the response. Contains the `externalData` array with the links of the entry [(detailed description)](#externalData) ||
+|| **total**
+[`integer`](../../../data-types.md) | Internal key. Always contains `0` and does not indicate the number of links ||
 || **time**
 [`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
-#### Links {#externalData}
+#### externalData Key {#externalData}
+
+`externalData` is an array of objects with the links of the entry. If there are no links, the method returns an empty array.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **entityTypeId**
-[`string`](../../../data-types.md) | ID of the object type ||
+[`string`](../../../data-types.md) | Type of the linked object, for example, `DEAL` ||
 || **moduleId**
-[`string`](../../../data-types.md) | Module identifier ||
+[`string`](../../../data-types.md) | Module identifier, for example, `crm` ||
 || **value**
-[`string`](../../../data-types.md) | ID of the element ||
+[`string`](../../../data-types.md) | Identifier of the linked object, for example, `1` ||
 |#
 
 ## Error Handling
@@ -328,7 +321,7 @@ HTTP Status: **400**
 
 ```json
 {
-    "error": 1040,
+    "error": "1040",
     "error_description": "Wait list not found"
 }
 ```
@@ -338,14 +331,17 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| `1040` | `Wait list not found` | The waitlist with the specified `id` was not found ||
-|| `100` | `Could not find value for parameter` | Required parameter was not provided ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `1040` | Wait list not found | The entry with the specified `waitListId` was not found. Check the identifier using the [booking.v1.waitlist.list](../booking-v1-waitlist-list.md) method ||
+|| `400` | `100` | Could not find value for parameter {waitListId} | The `waitListId` parameter was not provided ||
+|| `400` | `100` | Invalid value {abc} to match with parameter {waitListId}. Should be value of type int. | The `waitListId` parameter is not a number ||
+|| `400` | `0` | Booking tool is disabled. Please contact your administrator. | The Booking tool has been disabled by an administrator ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./booking-v1-waitlist-externaldata-set.md)
 - [{#T}](./booking-v1-waitlist-externaldata-unset.md)

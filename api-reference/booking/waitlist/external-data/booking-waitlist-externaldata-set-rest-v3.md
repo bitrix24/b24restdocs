@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The `booking.waitlist.externaldata.set` method replaces the list of objects related to a waitlist entry, for example, links a CRM deal. Objects that are not in the request are unlinked. The clients of the entry do not change.
+The `booking.waitlist.externaldata.set` method replaces the list of objects related to a waitlist entry, for example, links a CRM deal. Objects that are not in the request are unlinked. If the entry has no clients, the method adds the contacts and companies from the linked deals to it.
 
 ## Method Parameters
 

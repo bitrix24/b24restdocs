@@ -33,23 +33,23 @@ The method `humanresources.node.get` returns a department or team by its identif
 
 The identifier can be obtained using the [humanresources.node.list](./humanresources-node-list.md) method. ||
 || **select** 
-[`array`](../../data-types.md) | List of department fields to return.
+[`array`](../../data-types.md) | List of department or team fields. The parameter does not reduce the response: the method always returns all fields, and an unknown name causes an error.
 
 Available fields:
 
-- `id` — department identifier
-- `name` — department name
+- `id` — identifier of the department or team
+- `name` — name of the department or team
 - `type` — type of the structure element
 - `structureId` — company structure identifier
-- `parentId` — parent department identifier
-- `description` — department description
-- `accessCode` — department access code
-- `userCount` — number of users in the department
+- `parentId` — identifier of the parent department or team
+- `description` — description of the department or team
+- `accessCode` — access code of the department or team
+- `userCount` — number of users in the department or team
 - `colorName` — team color
-- `xmlId` — external department identifier
+- `xmlId` — external identifier of the department or team
 - `createdAt` — creation date and time
 - `updatedAt` — last update date and time
-- `members` — list of department users ||
+- `members` — list of members of the department or team ||
 |#
 
 ## Code Examples
@@ -103,18 +103,18 @@ The new API call differs by adding the `/api/` segment to the request URL:
         name: string
         type: string
         structureId: number
-        parentId: number | null
+        parentId: number
         description: string
         accessCode: string
         userCount: number
         colorName: string | null
         xmlId: string | null
-        createdAt: ISODate
-        updatedAt: ISODate
+        createdAt: ISODate | null
+        updatedAt: ISODate | null
         members: Array<{
           userId: number
           name: string
-          workPosition: string
+          workPosition: string | null
           role: string
           avatar: string
           url: string
@@ -430,10 +430,10 @@ HTTP Status: **200**
             "name": "Sales Department",
             "type": "DEPARTMENT",
             "structureId": 1,
-            "parentId": null,
+            "parentId": 0,
             "description": "Main sales department",
-            "accessCode": "DR1",
-            "userCount": 18,
+            "accessCode": "D1",
+            "userCount": 1,
             "colorName": null,
             "xmlId": null,
             "createdAt": "2026-05-20T10:15:00+02:00",
@@ -471,9 +471,75 @@ HTTP Status: **200**
 || **result** 
 [`object`](../../data-types.md) | Object containing the response data ||
 || **item** 
-[`object`](../../data-types.md) | Object with department or team data. The structure of the response depends on `select` ||
+[`object`](../../data-types.md) | Department or team [(detailed description)](#item) ||
 || **time** 
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Item Object {#item}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../data-types.md) | Identifier of the department or team ||
+|| **name**
+[`string`](../../data-types.md) | Name of the department or team ||
+|| **type**
+[`string`](../../data-types.md) | Type of the structure element: `DEPARTMENT` — department, `TEAM` — team ||
+|| **structureId**
+[`integer`](../../data-types.md) | Identifier of the company structure ||
+|| **parentId**
+[`integer`](../../data-types.md) | Identifier of the parent department or team. For the root department, the value is `0` ||
+|| **description**
+[`string`](../../data-types.md) | Description of the department or team. If not specified, the value is an empty string ||
+|| **accessCode**
+[`string`](../../data-types.md) | Code that identifies the department or team when access permissions are assigned, for example, `D1` or `SN23` ||
+|| **userCount**
+[`integer`](../../data-types.md) | Number of users in the department or team, excluding users in child departments and teams ||
+|| **colorName**
+[`string`](../../data-types.md) | Team color. If not specified, the value is `null` ||
+|| **xmlId**
+[`string`](../../data-types.md) | External identifier. If not specified, the value is `null` ||
+|| **createdAt**
+[`datetime`](../../data-types.md) | Date and time of creation. The method may return `null` instead of a date ||
+|| **updatedAt**
+[`datetime`](../../data-types.md) | Date and time of the last update. The method may return `null` instead of a date ||
+|| **members**
+[`array`](../../data-types.md) | Members of the department or team, excluding members of child departments and teams [(detailed description)](#members). If there are none, the value is `[]`.
+
+The array contains no more than 100 members. If `userCount` is greater than 100, retrieve the full list with the [humanresources.node.member.list](../node-member/humanresources-node-member-list.md) method ||
+|#
+
+#### Members Array Element {#members}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **userId**
+[`integer`](../../data-types.md) | User identifier ||
+|| **name**
+[`string`](../../data-types.md) | User's first and last name ||
+|| **workPosition**
+[`string`](../../data-types.md) | Job title. If not specified, the value is `null` or an empty string ||
+|| **role**
+[`string`](../../data-types.md) | Member role.
+
+Department roles:
+
+- `MEMBER_HEAD` — department head
+- `MEMBER_DEPUTY_HEAD` — deputy head of the department
+- `MEMBER_EMPLOYEE` — department employee
+
+Team roles:
+
+- `MEMBER_TEAM_HEAD` — team leader
+- `MEMBER_TEAM_DEPUTY_HEAD` — deputy team leader
+- `MEMBER_TEAM_EMPLOYEE` — team member ||
+|| **avatar**
+[`string`](../../data-types.md) | Link to the user's photo. If there is no photo, the value is an empty string ||
+|| **url**
+[`string`](../../data-types.md) | Relative link to the user's profile, for example `/company/personal/user/7/` ||
 |#
 
 ## Error Handling
@@ -504,14 +570,14 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | The user does not have permission to view the specified department or team ||
+|| `-` | Access denied | Check that the user has permission to view the specified department or team ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
@@ -524,7 +590,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id` | Record with the specified identifier not found | Specify the identifier of an existing department or team ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `id`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method. If the ID in the error text is `0`, zero or a non-numeric value was passed in `id` ||
 |#
 
 #### Errors in the `select` Parameter

@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`humanresources`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with the "Add new departments" or "Add new teams" permission.
+> Who can execute the method: a user with the "Add new departments" or "Add new teams" permission
 
 {% note info "" %}
 
@@ -38,7 +38,7 @@ Possible values:
 || **name***
 [`string`](../../data-types.md) | The name of the department or team ||
 || **parentId***
-[`integer`](../../data-types.md) | The identifier of the parent department or team.
+[`integer`](../../data-types.md) | Identifier of the parent department or team. A department can only be created inside another department, and a team can be created inside a department or another team.
 
 The identifier can be obtained using the [humanresources.node.list](./humanresources-node-list.md) method. ||
 || **description**
@@ -53,11 +53,13 @@ Possible values:
 - `cyan` — cyan
 - `orange` — orange
 - `purple` — purple
-- `pink` — pink ||
+- `pink` — pink
+
+The method does not validate the value: it stores any other string without an error ||
 || **userIds**
 [`object`](../../data-types.md) | Users to be added to the department or team. [Description of the object structure](#userids)
 
-User identifiers can be obtained using the [user.get](../../user/user-get.md) method. ||
+User identifiers can be obtained using the [user.get](../../user/user-get.md) method. If there is no user with the given identifier, the method does not add them and does not return an error ||
 || **moveUsersToNode**
 [`boolean`](../../data-types.md) | Determines whether to transfer users from `userIds` to the new department.
 
@@ -70,7 +72,7 @@ Default: `false`
 
 Use if `type` is `DEPARTMENT`. ||
 || **createChat**
-[`boolean`](../../data-types.md) | Determines whether to create a new chat for the department.
+[`boolean`](../../data-types.md) | Determines whether to create a new chat for the department or team.
 
 Possible values:
 
@@ -79,11 +81,11 @@ Possible values:
 
 Default: `false` ||
 || **bindingChatIds**
-[`array`](../../data-types.md) | An array of identifiers of existing chats to be linked to the department.
+[`array`](../../data-types.md) | An array of identifiers of existing chats to be linked to the department or team.
 
 Chat identifiers can be obtained using the [im.recent.list](../../chats/im-recent-list.md) method. ||
 || **createChannel**
-[`boolean`](../../data-types.md) | Determines whether to create a new channel for the department.
+[`boolean`](../../data-types.md) | Determines whether to create a new channel for the department or team.
 
 Possible values:
 
@@ -92,11 +94,11 @@ Possible values:
 
 Default: `false` ||
 || **bindingChannelIds**
-[`array`](../../data-types.md) | An array of identifiers of existing channels to be linked to the department.
+[`array`](../../data-types.md) | An array of identifiers of existing channels to be linked to the department or team.
 
 Channel identifiers can be obtained using the [im.recent.list](../../chats/im-recent-list.md) method. ||
 || **createCollab**
-[`boolean`](../../data-types.md) | Determines whether to create a new collaboration for the department if collaborations are available in the plan.
+[`boolean`](../../data-types.md) | Determines whether to create a new collaboration for the department or team if collaborations are available in the plan.
 
 Possible values:
 
@@ -105,13 +107,13 @@ Possible values:
 
 Default: `false` ||
 || **bindingCollabIds**
-[`array`](../../data-types.md) | An array of identifiers of existing collaborations to be linked to the department.
+[`array`](../../data-types.md) | An array of identifiers of existing collaborations to be linked to the department or team.
 
 Collaboration identifiers can be obtained using the [socialnetwork.api.workgroup.list](../../sonet-group/socialnetwork-api-workgroup-list.md) method. ||
 || **settings**
-[`object`](../../data-types.md) | Additional settings for the department or team. [Description of the object structure](#settings).
+[`object`](../../data-types.md) | Roles that approve workflow results and receive work reports. [Description of the object structure](#settings).
 
-It is more reliable to set department or team settings using the [humanresources.node.settings.update](./humanresources-node-settings-update.md) method: it validates roles and returns an error if a value is not suitable ||
+The method stores any roles, even invalid ones. If you need validation, specify the settings after creation with the [humanresources.node.settings.update](./humanresources-node-settings-update.md) method: it returns an error if a role is not suitable. Its key names and value format are different ||
 |#
 
 ### Parameter userIds {#userids}
@@ -135,36 +137,30 @@ It is more reliable to set department or team settings using the [humanresources
 
 ### Parameter settings {#settings}
 
-The object accepts only two keys — `BUSINESS_PROC_AUTHORITY` and `REPORTS_AUTHORITY`. Other keys, such as `AI_REPORTS` or `AUTO_CHECKIN`, cause the `Invalid setting type.` error, and the department or team is not created.
+Pass the `BUSINESS_PROC_AUTHORITY` and `REPORTS_AUTHORITY` keys in the object. If a key is unknown, the method returns the `Invalid setting type.` error and does not create the department or team.
+
+Pass roles as an array under the `values` key, for example, `{"BUSINESS_PROC_AUTHORITY": {"values": ["HEAD", "DEPUTY_HEAD"]}}`. If you pass an array without `values`, the method creates the department or team but does not store the setting and does not return an error.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **BUSINESS_PROC_AUTHORITY**
-[`array`](../../data-types.md) | Roles that approve workflow results of the department or team.
+[`object`](../../data-types.md) | Roles that approve workflow results of the department or team. Pass them in the `values` array.
 
-Possible values:
+Allowed roles:
 
-- `HEAD` — department head
-- `DEPUTY_HEAD` — deputy department head
-- `ALL_DEPARTMENT_HEADS` — all department heads
-- `EMPLOYEE` — department employee
-- `TEAM_HEAD` — team leader
-- `TEAM_DEPUTY` — deputy team leader
-- `TEAM_EMPLOYEE` — team member ||
+- for a department — `HEAD`, `DEPUTY_HEAD`
+- for a team — `HEAD`, `TEAM_HEAD`, `TEAM_EMPLOYEE` ||
 || **REPORTS_AUTHORITY**
-[`array`](../../data-types.md) | Roles that receive work reports from employees of the department or team.
+[`object`](../../data-types.md) | Roles that receive work reports from employees of the department or team. Pass them in the `values` array.
 
-Possible values:
+Allowed roles:
 
-- `HEAD` — department head
-- `DEPUTY_HEAD` — deputy department head
-- `ALL_DEPARTMENT_HEADS` — all department heads
-- `EMPLOYEE` — department employee
-- `TEAM_HEAD` — team leader
-- `TEAM_DEPUTY` — deputy team leader
-- `TEAM_EMPLOYEE` — team member ||
+- for a department — `HEAD`, `DEPUTY_HEAD`
+- for a team — `HEAD`, `DEPUTY_HEAD`, `ALL_DEPARTMENT_HEADS`, `TEAM_HEAD`, `TEAM_DEPUTY`, `TEAM_EMPLOYEE` ||
 |#
+
+For the meaning of each role, see [Roles in Settings](./humanresources-node-settings-update.md#roles). The [humanresources.node.settings.get](./humanresources-node-settings-get.md) method returns the stored settings.
 
 ## Code Examples
 
@@ -186,7 +182,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"type":"DEPARTMENT","name":"Marketing Department","parentId":1,"description":"Responsible for promotion","userIds":{"MEMBER_HEAD":[7],"MEMBER_EMPLOYEE":[12,15]},"moveUsersToNode":true,"createChat":true,"bindingChatIds":[31],"createChannel":false,"createCollab":false,"settings":{"BUSINESS_PROC_AUTHORITY":["HEAD","DEPUTY_HEAD"],"REPORTS_AUTHORITY":["HEAD"]}}' \
+    -d '{"type":"DEPARTMENT","name":"Marketing Department","parentId":1,"description":"Responsible for promotion","userIds":{"MEMBER_HEAD":[7],"MEMBER_EMPLOYEE":[12,15]},"moveUsersToNode":true,"createChat":true,"bindingChatIds":[31],"settings":{"BUSINESS_PROC_AUTHORITY":{"values":["HEAD","DEPUTY_HEAD"]},"REPORTS_AUTHORITY":{"values":["HEAD"]}}}' \
     https://**put_your_bitrix24_address**/rest/api/**put_your_user_id_here**/**put_your_webhook_here**/humanresources.node.add
     ```
 
@@ -196,7 +192,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"type":"DEPARTMENT","name":"Marketing Department","parentId":1,"description":"Responsible for promotion","userIds":{"MEMBER_HEAD":[7],"MEMBER_EMPLOYEE":[12,15]},"moveUsersToNode":true,"createChat":true,"bindingChatIds":[31],"createChannel":false,"createCollab":false,"settings":{"BUSINESS_PROC_AUTHORITY":["HEAD","DEPUTY_HEAD"],"REPORTS_AUTHORITY":["HEAD"]},"auth":"**put_access_token_here**"}' \
+    -d '{"type":"DEPARTMENT","name":"Marketing Department","parentId":1,"description":"Responsible for promotion","userIds":{"MEMBER_HEAD":[7],"MEMBER_EMPLOYEE":[12,15]},"moveUsersToNode":true,"createChat":true,"bindingChatIds":[31],"settings":{"BUSINESS_PROC_AUTHORITY":{"values":["HEAD","DEPUTY_HEAD"]},"REPORTS_AUTHORITY":{"values":["HEAD"]}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/api/humanresources.node.add
     ```
 
@@ -217,19 +213,19 @@ The new API call differs by adding the `/api/` segment to the request URL:
       type: string
       structureId: number
       parentId: number
-      description: string | null
-      accessCode: string
+      description: string
+      accessCode: string | null
       userCount: number
       colorName: string | null
       xmlId: string | null
-      createdAt: ISODate
-      updatedAt: ISODate
+      createdAt: ISODate | null
+      updatedAt: ISODate | null
       members: Array<{
         userId: number
         name: string
-        workPosition: string
+        workPosition: string | null
         role: string
-        avatar: string | null
+        avatar: string
         url: string
       }>
     }
@@ -250,8 +246,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
           createChat: true,
           bindingChatIds: [31],
           settings: {
-            BUSINESS_PROC_AUTHORITY: ['HEAD', 'DEPUTY_HEAD'],
-            REPORTS_AUTHORITY: ['HEAD'],
+            BUSINESS_PROC_AUTHORITY: { values: ['HEAD', 'DEPUTY_HEAD'] },
+            REPORTS_AUTHORITY: { values: ['HEAD'] },
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -295,8 +291,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
               createChat: true,
               bindingChatIds: [31],
               settings: {
-                BUSINESS_PROC_AUTHORITY: ['HEAD', 'DEPUTY_HEAD'],
-                REPORTS_AUTHORITY: ['HEAD'],
+                BUSINESS_PROC_AUTHORITY: { values: ['HEAD', 'DEPUTY_HEAD'] },
+                REPORTS_AUTHORITY: { values: ['HEAD'] },
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -336,13 +332,17 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
 
     settings = {
-        "BUSINESS_PROC_AUTHORITY": [
-            "HEAD",
-            "DEPUTY_HEAD",
-        ],
-        "REPORTS_AUTHORITY": [
-            "HEAD",
-        ],
+        "BUSINESS_PROC_AUTHORITY": {
+            "values": [
+                "HEAD",
+                "DEPUTY_HEAD",
+            ],
+        },
+        "REPORTS_AUTHORITY": {
+            "values": [
+                "HEAD",
+            ],
+        },
     }
 
     try:
@@ -357,8 +357,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
             binding_chat_ids=[
                 31,
             ],
-            create_channel=False,
-            create_collab=False,
             settings=settings,
         ).response
         result = bitrix_response.result
@@ -398,8 +396,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
                     'createChat' => true,
                     'bindingChatIds' => [31],
                     'settings' => [
-                        'BUSINESS_PROC_AUTHORITY' => ['HEAD', 'DEPUTY_HEAD'],
-                        'REPORTS_AUTHORITY' => ['HEAD'],
+                        'BUSINESS_PROC_AUTHORITY' => ['values' => ['HEAD', 'DEPUTY_HEAD']],
+                        'REPORTS_AUTHORITY' => ['values' => ['HEAD']],
                     ],
                 ],
                 ApiVersion::v3
@@ -437,8 +435,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
             createChat: true,
             bindingChatIds: [31],
             settings: {
-                BUSINESS_PROC_AUTHORITY: ['HEAD', 'DEPUTY_HEAD'],
-                REPORTS_AUTHORITY: ['HEAD']
+                BUSINESS_PROC_AUTHORITY: { values: ['HEAD', 'DEPUTY_HEAD'] },
+                REPORTS_AUTHORITY: { values: ['HEAD'] }
             }
         },
         function(result){
@@ -470,8 +468,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
             'createChat' => true,
             'bindingChatIds' => [31],
             'settings' => [
-                'BUSINESS_PROC_AUTHORITY' => ['HEAD', 'DEPUTY_HEAD'],
-                'REPORTS_AUTHORITY' => ['HEAD']
+                'BUSINESS_PROC_AUTHORITY' => ['values' => ['HEAD', 'DEPUTY_HEAD']],
+                'REPORTS_AUTHORITY' => ['values' => ['HEAD']]
             ]
         ]
     );
@@ -497,11 +495,9 @@ The new API call differs by adding the `/api/` segment to the request URL:
     	"moveUsersToNode": true,
     	"createChat":      true,
     	"bindingChatIds":  []int{31},
-    	"createChannel":   false,
-    	"createCollab":    false,
     	"settings": b24.Params{
-    		"BUSINESS_PROC_AUTHORITY": []string{"HEAD", "DEPUTY_HEAD"},
-    		"REPORTS_AUTHORITY":       []string{"HEAD"},
+    		"BUSINESS_PROC_AUTHORITY": b24.Params{"values": []string{"HEAD", "DEPUTY_HEAD"}},
+    		"REPORTS_AUTHORITY":       b24.Params{"values": []string{"HEAD"}},
     	},
     })
     if err != nil {
@@ -538,8 +534,8 @@ The new API call differs by adding the `/api/` segment to the request URL:
         "createChannel": false,
         "createCollab": false,
         "settings": {
-            "BUSINESS_PROC_AUTHORITY": ["HEAD", "DEPUTY_HEAD"],
-            "REPORTS_AUTHORITY": ["HEAD"]
+            "BUSINESS_PROC_AUTHORITY": {"values": ["HEAD", "DEPUTY_HEAD"]},
+            "REPORTS_AUTHORITY": {"values": ["HEAD"]}
         }
     });
     let result: Value = client.call_json("humanresources.node.add", &params).await?;
@@ -560,12 +556,12 @@ HTTP Status: **200**
         "structureId": 1,
         "parentId": 1,
         "description": "Responsible for promotion",
-        "accessCode": "DR44",
+        "accessCode": null,
         "userCount": 3,
         "colorName": null,
         "xmlId": null,
-        "createdAt": "2026-06-02T11:15:20+02:00",
-        "updatedAt": "2026-06-02T11:15:20+02:00",
+        "createdAt": null,
+        "updatedAt": null,
         "members": [
             {
                 "userId": 7,
@@ -580,8 +576,16 @@ HTTP Status: **200**
                 "name": "John Doe",
                 "workPosition": "Marketer",
                 "role": "MEMBER_EMPLOYEE",
-                "avatar": null,
+                "avatar": "",
                 "url": "/company/personal/user/12/"
+            },
+            {
+                "userId": 15,
+                "name": "Maria Weber",
+                "workPosition": null,
+                "role": "MEMBER_EMPLOYEE",
+                "avatar": "",
+                "url": "/company/personal/user/15/"
             }
         ]
     },
@@ -610,43 +614,48 @@ HTTP Status: **200**
 || **name**
 [`string`](../../data-types.md) | Name of the department or team ||
 || **type**
-[`string`](../../data-types.md) | Type of the structure element ||
+[`string`](../../data-types.md) | Type of the structure element: `DEPARTMENT` — department, `TEAM` — team ||
 || **structureId**
 [`integer`](../../data-types.md) | Identifier of the company structure ||
 || **parentId**
 [`integer`](../../data-types.md) | Identifier of the parent department or team ||
 || **description**
-[`string`](../../data-types.md) | Description of the department or team ||
+[`string`](../../data-types.md) | Description of the department or team. If not specified, the value is an empty string ||
 || **accessCode**
-[`string`](../../data-types.md) | Access code of the structure element ||
+[`string`](../../data-types.md) | Code that identifies the department or team when access permissions are assigned, for example, `SN44`. It may be `null` immediately after creation; in this case, retrieve the code with the [humanresources.node.get](./humanresources-node-get.md) method ||
 || **userCount**
 [`integer`](../../data-types.md) | Number of users in the department or team ||
 || **colorName**
-[`string`](../../data-types.md) | Team color, if specified ||
+[`string`](../../data-types.md) | Team color. If not specified, the value is `null` ||
 || **xmlId**
-[`string`](../../data-types.md) | External identifier of the structure element ||
+[`string`](../../data-types.md) | External identifier of the department or team. If not specified, the value is `null` ||
 || **createdAt**
-[`datetime`](../../data-types.md) | Date and time of creation of the structure element ||
+[`datetime`](../../data-types.md) | Date and time when the department or team was created. The value may be `null` immediately after creation ||
 || **updatedAt**
-[`datetime`](../../data-types.md) | Date and time of the last update of the structure element ||
+[`datetime`](../../data-types.md) | Date and time when the department or team was last updated. The value may be `null` immediately after creation ||
 || **members**
-[`array`](../../data-types.md) | List of users added to the department or team with roles ||
-|| **members[]**
-[`object`](../../data-types.md) | User object of the department or team ||
+[`array`](../../data-types.md) | Users added to the department or team [(detailed description)](#members). If there are none, the value is `[]` ||
+|| **time**
+[`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Members Array Element {#members}
+
+#|
+|| **Name**
+`type` | **Description** ||
 || **userId**
 [`integer`](../../data-types.md) | User identifier ||
 || **name**
-[`string`](../../data-types.md) | User name ||
+[`string`](../../data-types.md) | User's first and last name ||
 || **workPosition**
-[`string`](../../data-types.md) | User position ||
+[`string`](../../data-types.md) | Job title. If not specified, the value is `null` or an empty string ||
 || **role**
-[`string`](../../data-types.md) | User role in the department or team ||
+[`string`](../../data-types.md) | User role in the department or team. The values match the keys of the [userIds](#userids) object, for example, `MEMBER_HEAD` ||
 || **avatar**
-[`string`](../../data-types.md) | Link to the user's avatar ||
+[`string`](../../data-types.md) | Link to the user's photo. If there is no photo, the value is an empty string ||
 || **url**
-[`string`](../../data-types.md) | Link to the user's profile ||
-|| **time**
-[`time`](../../data-types.md#time) | Information about the request execution time ||
+[`string`](../../data-types.md) | Relative link to the user's profile, for example `/company/personal/user/7/` ||
 |#
 
 ## Error Handling
@@ -660,8 +669,8 @@ HTTP Status: **400**
         "message": "Error validating the request object",
         "validation": [
             {
-                "message": "Required field `name` is not specified",
-                "field": "name"
+                "message": "Parameter \"name\" is required.",
+                "field": "MISSING_NAME"
             }
         ]
     }
@@ -676,31 +685,42 @@ HTTP Status: **400**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+The `field` key of the `validation` object may contain a reason code, for example, `MISSING_NAME`, instead of the parameter name.
+
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `type`
-`name`
-`parentId` | Required field `#FIELD#` is not specified | Add the specified field to the request body ||
-|| `#FIELD#` | Field `#FIELD#` requires data type `#TYPE#` for this request | Ensure the value passed is of the correct type ||
-|| `type` | An invalid value for the structure element type was provided | Use `DEPARTMENT` for a department or `TEAM` for a team ||
+|| `MISSING_NAME` | Parameter "name" is required. | Pass the name of the department or team ||
+|| `MISSING_PARENTID` | Parameter "parentId" is required. | Pass the identifier of the parent department or team ||
+|| `MISSING_TYPE` | Parameter "type" is required. | Pass `type` with the value `DEPARTMENT` or `TEAM` ||
+|| `INVALID_TYPE` | Invalid "type" value. Allowed: DEPARTMENT, TEAM. | Use `DEPARTMENT` for a department or `TEAM` for a team ||
+|| `-` | The parent type does not match the type of the node being created. | A department cannot be created inside a team. Pass a department identifier in `parentId` ||
 || `settings` | Invalid setting type. | Pass only the `BUSINESS_PROC_AUTHORITY` and `REPORTS_AUTHORITY` keys in `settings` ||
-|| `-` | Default company structure not found | Ensure the company structure is created and accessible ||
+|| `STRUCTURE_NOT_FOUND` | Default structure not found. | Check that the company structure has been created and is accessible ||
 |#
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | The user does not have permission to create a structure element in the specified parent department or team ||
+|| `-` | Access denied | Check that the user has permission to create a department or team under the specified parent ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Insufficient permissions: required scope is missing | Check the `humanresources` scope ||
+|#
+
+#### Data Not Found Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with the identifier from `parentId`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method. If the ID in the error text is `0`, zero or a non-numeric value was passed in `parentId` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

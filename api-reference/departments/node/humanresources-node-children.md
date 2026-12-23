@@ -33,7 +33,7 @@ The method `humanresources.node.children` returns the direct child departments a
 
 The identifier can be obtained using the [humanresources.node.list](./humanresources-node-list.md) method. ||
 || **select** 
-[`array`](../../data-types.md) | List of fields of the department or team to return.
+[`array`](../../data-types.md) | List of department or team fields. The parameter does not reduce the response: the method always returns all fields, and an unknown name causes an error.
 
 Available fields:
 
@@ -50,6 +50,8 @@ Available fields:
 - `createdAt` — creation date and time
 - `updatedAt` — last update date and time ||
 |#
+
+The method has no pagination: it returns all child departments and teams at once. The `pagination` parameter does not affect the response.
 
 ## Code Examples
 
@@ -100,14 +102,14 @@ The new API call differs by adding the `/api/` segment to the request URL:
       name: string
       type: string
       structureId: number
-      parentId: number | null
-      description: string | null
+      parentId: number
+      description: string
       accessCode: string
       userCount: number
       colorName: string | null
       xmlId: string | null
-      createdAt: ISODate
-      updatedAt: ISODate
+      createdAt: ISODate | null
+      updatedAt: ISODate | null
     }
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
@@ -338,7 +340,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
                 'createdAt',
                 'updatedAt'
             ]
-        }
+        ]
     );
 
     echo '<PRE>';
@@ -353,7 +355,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     res, err := client.Core().Call(ctx, "humanresources.node.children", b24.Params{
     	"id":     1,
     	"select": []string{"id", "name", "type", "structureId", "parentId", "description", "accessCode", "userCount", "colorName", "xmlId", "createdAt", "updatedAt"},
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("humanresources.node.children: %w", err)
     }
@@ -421,12 +423,12 @@ HTTP Status: **200**
                 "structureId": 1,
                 "parentId": 1,
                 "description": "Working with corporate clients",
-                "accessCode": "DR12",
+                "accessCode": "SN12",
                 "userCount": 9,
                 "colorName": null,
                 "xmlId": null,
-                "createdAt": "2026-05-20T10:15:00+02:00",
-                "updatedAt": "2026-06-01T16:30:00+02:00"
+                "createdAt": null,
+                "updatedAt": null
             },
             {
                 "id": 18,
@@ -435,12 +437,12 @@ HTTP Status: **200**
                 "structureId": 1,
                 "parentId": 1,
                 "description": "Promotion of products and brand",
-                "accessCode": "DR18",
+                "accessCode": "SN18",
                 "userCount": 6,
                 "colorName": null,
                 "xmlId": null,
-                "createdAt": "2026-05-22T11:40:00+02:00",
-                "updatedAt": "2026-06-03T10:05:00+02:00"
+                "createdAt": null,
+                "updatedAt": null
             }
         ]
     },
@@ -465,9 +467,40 @@ HTTP Status: **200**
 || **result** 
 [`object`](../../data-types.md) | Object containing the response data ||
 || **items** 
-[`array`](../../data-types.md) | Array of child departments and teams. The composition of the element fields depends on `select` ||
+[`array`](../../data-types.md) | Child departments and teams that the user can view [(detailed description)](#items). If there are none, the value is `[]` ||
 || **time** 
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Items Array Element {#items}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../data-types.md) | Identifier of the department or team ||
+|| **name**
+[`string`](../../data-types.md) | Name of the department or team ||
+|| **type**
+[`string`](../../data-types.md) | Type of the structure element: `DEPARTMENT` — department, `TEAM` — team ||
+|| **structureId**
+[`integer`](../../data-types.md) | Identifier of the company structure ||
+|| **parentId**
+[`integer`](../../data-types.md) | Identifier of the parent department or team. Matches the `id` from the request ||
+|| **description**
+[`string`](../../data-types.md) | Description of the department or team. If not specified, the value is an empty string ||
+|| **accessCode**
+[`string`](../../data-types.md) | Code that identifies the department or team when access permissions are assigned, for example, `D1` or `SN12` ||
+|| **userCount**
+[`integer`](../../data-types.md) | Number of users in the department or team, excluding users in child departments and teams ||
+|| **colorName**
+[`string`](../../data-types.md) | Team color. If not specified, the value is `null` ||
+|| **xmlId**
+[`string`](../../data-types.md) | External identifier. The method always returns `null` ||
+|| **createdAt**
+[`datetime`](../../data-types.md) | Date and time of creation. The method always returns `null` ||
+|| **updatedAt**
+[`datetime`](../../data-types.md) | Date and time of the last update. The method always returns `null` ||
 |#
 
 ## Error Handling
@@ -500,24 +533,47 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
 || `id` | Required field `id` is not specified | Add `id` to the request body ||
-|| `id` | Field `id` requires data type `int` for this request | Ensure that the value of `id` is passed as a number ||
-|| `select` | Unsupported field name provided for selection | Use only values from the description of the `select` parameter ||
 |#
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | The user does not have permission to view the specified department or team ||
+|| `-` | Access denied | Check that the user has permission to view the specified department or team ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Insufficient access rights: required scope is missing | Check the `humanresources` scope ||
+|#
+
+#### Data Not Found Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with this `id`. Check the identifier using the [humanresources.node.list](./humanresources-node-list.md) method. If the ID in the error text is `0`, zero or a non-numeric value was passed in `id` ||
+|#
+
+#### Errors in the `select` Parameter
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `select` | Unknown field `#FIELD#` found in entity `NodeDto` | Pass only fields from the `select` list ||
+|#
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `select` | Invalid field in `select`: `#SELECT#` | Pass `select` as an array of strings, for example, `["id","name"]` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

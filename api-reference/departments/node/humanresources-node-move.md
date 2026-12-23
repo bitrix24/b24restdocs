@@ -19,7 +19,9 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The method `humanresources.node.move` changes the parent department for a department or team.
+The `humanresources.node.move` method moves a department or team to a new place in the company structure. All child departments and teams move together with it.
+
+The department or team is placed last in the new parent's list of children. To change the order, use the [humanresources.node.changeorder](./humanresources-node-changeorder.md) method.
 
 ## Method Parameters
 
@@ -33,10 +35,16 @@ The method `humanresources.node.move` changes the parent department for a depart
 
 The identifier can be obtained using the [humanresources.node.list](./humanresources-node-list.md) method. ||
 || **parentId*** 
-[`integer`](../../data-types.md) | Identifier of the new parent department.
+[`integer`](../../data-types.md) | Identifier of the new parent department or team. A department can only be moved to another department, and a team can be moved to a department or another team.
 
 The identifier can be obtained using the [humanresources.node.list](./humanresources-node-list.md) method. ||
 |#
+
+{% note warning "" %}
+
+A department cannot be moved to a team. A department or team cannot be moved into itself or into anything nested within it. In these cases, the company structure does not change, and the method returns HTTP status **500** with the `INTERNAL_SERVER_ERROR` error.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -298,7 +306,7 @@ HTTP Status: **200**
         "structureId": 1,
         "parentId": 2,
         "description": "Working with corporate clients",
-        "accessCode": "DR44",
+        "accessCode": "SN44",
         "userCount": 18,
         "colorName": null,
         "xmlId": null,
@@ -330,25 +338,25 @@ HTTP Status: **200**
 || **name**
 [`string`](../../data-types.md) | Name of the department or team ||
 || **type**
-[`string`](../../data-types.md) | Type of the structure element ||
+[`string`](../../data-types.md) | Type of the structure element: `DEPARTMENT` — department, `TEAM` — team ||
 || **structureId**
 [`integer`](../../data-types.md) | Identifier of the company structure ||
 || **parentId**
-[`integer`](../../data-types.md) | Identifier of the new parent department ||
+[`integer`](../../data-types.md) | Identifier of the new parent department or team ||
 || **description**
-[`string`](../../data-types.md) | Description of the department or team ||
+[`string`](../../data-types.md) | Description of the department or team. If not specified, the value is an empty string ||
 || **accessCode**
-[`string`](../../data-types.md) | Access code of the department or team ||
+[`string`](../../data-types.md) | Code that identifies the department or team when access permissions are assigned, for example, `D1` or `SN44` ||
 || **userCount**
-[`integer`](../../data-types.md) | Number of users in the department or team ||
+[`integer`](../../data-types.md) | Number of users in the department or team, excluding users in child departments and teams ||
 || **colorName**
-[`string`](../../data-types.md) | Team color, if specified ||
+[`string`](../../data-types.md) | Team color. If not specified, the value is `null` ||
 || **xmlId**
-[`string`](../../data-types.md) | External identifier of the department or team ||
+[`string`](../../data-types.md) | External identifier of the department or team. If not specified, the value is `null` ||
 || **createdAt**
-[`datetime`](../../data-types.md) | Date and time of creation of the department or team ||
+[`datetime`](../../data-types.md) | Date and time when the department or team was created. The method may return `null` instead of a date ||
 || **updatedAt**
-[`datetime`](../../data-types.md) | Date and time of the last update of the department or team ||
+[`datetime`](../../data-types.md) | Date and time when the department or team was last updated. The method may return `null` instead of a date ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -364,8 +372,8 @@ HTTP Status: **400**
         "message": "Error validating the request object",
         "validation": [
             {
-                "message": "Required field `parentId` is not specified",
-                "field": "parentId"
+                "message": "Parameter \"parentId\" is required.",
+                "field": "MISSING_PARENTID"
             }
         ]
     }
@@ -380,27 +388,55 @@ HTTP Status: **400**
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+The `field` key of the `validation` object contains a reason code, not the parameter name.
+
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id`
-`parentId` | Required field `#FIELD#` is not specified | Add the specified field to the request body ||
-|| `#FIELD#` | Field `#FIELD#` requires data type `#TYPE#` for this request | Ensure the provided value is of the correct type ||
+|| `MISSING_ID` | Parameter "id" is required. | Pass the identifier of the department or team ||
+|| `MISSING_PARENTID` | Parameter "parentId" is required. | Pass the identifier of the new parent ||
 |#
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | The user does not have permission to move the structure element to the specified parent department ||
+|| `-` | Access denied | Check that the user has permission to move the department or team to the specified parent ||
 |#
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
 || `-` | Insufficient access rights: required scope is missing | Check the `humanresources` scope ||
+|#
+
+#### Data Not Found Errors
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ENTITYNOTFOUNDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Entity with ID `#ID#` was not found | There is no department or team with the identifier from `id` or `parentId`. Check the identifiers using the [humanresources.node.list](./humanresources-node-list.md) method. If the ID in the error text is `0`, zero or a non-numeric value was passed in one of the parameters ||
+|#
+
+#### Internal Error
+
+Error Code: `INTERNAL_SERVER_ERROR`, HTTP Status: **500**
+
+The error is returned in the format of the previous API version, without the `error.code` field:
+
+```json
+{
+    "error": "INTERNAL_SERVER_ERROR",
+    "error_description": "Internal server error"
+}
+```
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| `-` | Internal server error | Pass a different identifier in `parentId`. The new parent cannot be the department or team being moved or anything nested within it. For a department, the parent can only be another department ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

@@ -36,7 +36,7 @@ Possible values:
 - `DEPARTMENT` — department
 - `TEAM` — team ||
 || **select**
-[`array`](../../data-types.md) | List of fields for the department or team to return.
+[`array`](../../data-types.md) | List of department or team fields. The parameter does not reduce the response: the method always returns all fields, and an unknown name causes an error.
 
 Available fields:
 
@@ -54,12 +54,16 @@ Available fields:
 - `updatedAt` — last update date and time ||
 || **pagination**
 [`object`](../../data-types.md) | Pagination parameters:
-- `page` — page number
+- `page` — page number, starting from `1`
 - `limit` — number of records per page, default is `50`, maximum is `200`
-- `offset` — record offset ||
+- `offset` — record offset. If `page` is passed, the method ignores `offset` ||
 |#
 
-The method returns items in their sort order within the company structure, and items with the same sort order by ascending `id`. The order does not change between requests, so paginated retrieval neither skips nor repeats items.
+To retrieve the entire list, increase `page` by one until `items` contains fewer records than specified in `limit`. If you do not pass `limit`, compare with `50`. Do not pass a `limit` greater than `200`: the method returns no more than 200 records, and some records are skipped between pages.
+
+The method returns items in their sort order within the company structure, and items with the same sort order by ascending `id`. If the structure does not change between requests, paginated retrieval neither skips nor repeats items.
+
+The method does not filter or sort the list: the `filter` and `order` parameters do not affect the response, but an unknown field in them causes an error. To find a department or team by name, use the [humanresources.node.search](./humanresources-node-search.md) method; to retrieve child departments and teams, use the [humanresources.node.children](./humanresources-node-children.md) method.
 
 ## Code Examples
 
@@ -110,7 +114,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
       name: string
       type: string
       structureId: number
-      parentId: number | null
+      parentId: number
       description: string
       accessCode: string
       userCount: number
@@ -127,10 +131,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
     try {
       // humanresources.node.list returns a single page (max 200 records). For the whole result set
-      // use a list helper: $b24.actions.v3.callList.make() returns every record as one
-      // array, $b24.actions.v3.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + pagination variant when sort matters.
+      // repeat the call with the next pagination.page until items has fewer records than limit.
       const response = await $b24.actions.v3.call.make<NodeListResult>({
         method: 'humanresources.node.list',
         params: {
@@ -182,10 +183,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
           const $b24 = await B24Js.initializeB24Frame()
 
           // humanresources.node.list returns a single page (max 200 records). For the whole result set
-          // use a list helper: $b24.actions.v3.callList.make() returns every record as one
-          // array, $b24.actions.v3.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + pagination variant when sort matters.
+          // repeat the call with the next pagination.page until items has fewer records than limit.
           const response = await $b24.actions.v3.call.make({
             method: 'humanresources.node.list',
             params: {
@@ -477,14 +475,14 @@ HTTP Status: **200**
                     "name": "Sales Department",
                     "type": "DEPARTMENT",
                     "structureId": 1,
-                    "parentId": null,
+                    "parentId": 0,
                     "description": "Main sales department",
-                    "accessCode": "DR1",
+                    "accessCode": "D1",
                     "userCount": 18,
                     "colorName": null,
                     "xmlId": null,
-                    "createdAt": "2026-05-20T10:15:00+02:00",
-                    "updatedAt": "2026-06-02T10:30:00+02:00"
+                    "createdAt": null,
+                    "updatedAt": null
                 },
                 {
                     "id": 2,
@@ -493,12 +491,12 @@ HTTP Status: **200**
                     "structureId": 1,
                     "parentId": 1,
                     "description": "Department responsible for promoting the company's products",
-                    "accessCode": "DR2",
+                    "accessCode": "SN2",
                     "userCount": 9,
                     "colorName": null,
-                    "xmlId": "marketing_department",
-                    "createdAt": "2026-05-22T09:00:00+02:00",
-                    "updatedAt": "2026-06-02T11:45:00+02:00"
+                    "xmlId": null,
+                    "createdAt": null,
+                    "updatedAt": null
                 }
             ]
         },
@@ -523,9 +521,40 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Object containing the response data ||
 || **items**
-[`array`](../../data-types.md) | Array of department or team objects. The composition of the element fields depends on `select` ||
+[`array`](../../data-types.md) | Departments or teams that the user can view [(detailed description)](#items). If there are none or no more records remain, the value is `[]`. The response does not contain the total number of records ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
+|#
+
+#### Items Array Element {#items}
+
+#|
+|| **Name**
+`type` | **Description** ||
+|| **id**
+[`integer`](../../data-types.md) | Identifier of the department or team ||
+|| **name**
+[`string`](../../data-types.md) | Name of the department or team ||
+|| **type**
+[`string`](../../data-types.md) | Type of the structure element: `DEPARTMENT` — department, `TEAM` — team ||
+|| **structureId**
+[`integer`](../../data-types.md) | Identifier of the company structure ||
+|| **parentId**
+[`integer`](../../data-types.md) | Identifier of the parent department or team. For the root department, the value is `0` ||
+|| **description**
+[`string`](../../data-types.md) | Description of the department or team. If not specified, the value is an empty string ||
+|| **accessCode**
+[`string`](../../data-types.md) | Code that identifies the department or team when access permissions are assigned, for example, `D1` or `SN2` ||
+|| **userCount**
+[`integer`](../../data-types.md) | Number of users in the department or team, excluding users in child departments and teams ||
+|| **colorName**
+[`string`](../../data-types.md) | Team color. If not specified, the value is `null` ||
+|| **xmlId**
+[`string`](../../data-types.md) | External identifier. The method always returns `null` ||
+|| **createdAt**
+[`datetime`](../../data-types.md) | Date and time of creation. The method always returns `null` ||
+|| **updatedAt**
+[`datetime`](../../data-types.md) | Date and time of the last update. The method always returns `null` ||
 |#
 
 ## Error Handling
@@ -553,17 +582,19 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 || **Field** | **Error Description** | **How to Fix** ||
 || `limit`
 `offset`
-`page` | Cannot recognize pagination parameter `#PAGE#` | Provide numeric values. `limit` must not be `0` ||
+`page` | Incorrect `pagination` parameter value: `#PAGE#` | Pass numbers: `limit` from `1` to `200`, `page` from `1`, `offset` from `0` ||
 |#
 
 #### Request Validation Errors
 
 Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
+The `field` key of the `validation` object contains a reason code, not the parameter name.
+
 #| 
 || **Field** | **Error Description** | **How to Fix** ||
-|| `type` | Required field `type` is not specified | Provide `type` with the value `DEPARTMENT` or `TEAM` ||
-|| `type` | An invalid value for the structure element type was provided | Use `DEPARTMENT` for department or `TEAM` for team ||
+|| `MISSING_TYPE` | Parameter "type" is required. | Pass `type` with the value `DEPARTMENT` or `TEAM` ||
+|| `INVALID_TYPE` | Invalid "type" value. Allowed: DEPARTMENT, TEAM. | Use `DEPARTMENT` for a department or `TEAM` for a team ||
 |#
 
 #### Errors in the `select` Parameter
@@ -584,14 +615,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
 
 #### Access Errors
 
-Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
-
-#| 
-|| **Field** | **Error Description** | **How to Fix** ||
-|| `-` | Access denied | The user does not have permission to view departments and teams ||
-|#
-
-Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`
+Error Code: `BITRIX_REST_V3_EXCEPTION_INSUFFICIENTSCOPEEXCEPTION`, HTTP Status: **403**
 
 #| 
 || **Field** | **Error Description** | **How to Fix** ||

@@ -11,9 +11,11 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`booking`](../../../scopes/permissions.md)
 >
-> Who can subscribe: any user
+> Who can subscribe: any user. Administrator permissions are required for offline events
 
-The event `ONBOOKINGWAITLISTITEMDELETE` will trigger when a record is deleted from the waitlist either manually or via the [booking.v1.waitlist.delete](../booking-v1-waitlist-delete.md) method, and also when a booking is created from the record via the [booking.v1.booking.createfromwaitlist](../../booking/booking-v1-booking-createfromwaitlist.md) method. When moving, the event arrives after the `onBookingAdd` event.
+The `ONBOOKINGWAITLISTITEMDELETE` event will trigger when a record is deleted from the waitlist manually, via the [booking.v1.waitlist.delete](../booking-v1-waitlist-delete.md) method, or via the REST 3.0 method [booking.waitlist.delete](../booking-waitlist-delete-rest-v3.md).
+
+The event is also sent when a booking is created from the record via the [booking.v1.booking.createfromwaitlist](../../booking/booking-v1-booking-createfromwaitlist.md) method or the REST 3.0 method [booking.booking.createfromwaitlist](../../booking/booking-booking-createfromwaitlist-rest-v3.md). The [onBookingAdd](../../booking/events/on-booking-add.md) event arrives first, followed by `onBookingWaitListItemDelete`.
 
 {% note info "" %}
 
@@ -42,7 +44,6 @@ Data is transmitted as a POST request {.b24-info}
         "status": "L",
         "client_endpoint": "https://some-domain.bitrix24.com/rest/",
         "member_id": "60133c09d1f5d0fd6d7884a11fad4585",
-        "refresh_token": "4s386p3q0tr8dy89xvmt96234v3dljg8",
         "application_token": "tyb8wpqf7lwi471nsiv9yr1eybkafqcq"
     }
 }
@@ -60,16 +61,16 @@ In this case — `ONBOOKINGWAITLISTITEMDELETE` ||
 || **data**
 [`object`](../../../data-types.md) | An object containing information about a removed entry in the waiting list.
 
-Contains key `ID` ||
+Contains a single key `ID` ||
 || **data.ID**
-[`integer`](../../../data-types.md) | Identifier of the deleted record in the waitlist ||
+[`integer`](../../../data-types.md) | Identifier of the deleted record in the waitlist. In the POST request example, it is passed as a string ||
 || **ts**
 [`timestamp`](../../../data-types.md) | Date and time of the event sent from the [event queue](../../../events/index.md) ||
 || **auth**
-[`object`](../../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
-
-The structure is described [below](#auth) ||
+[`object`](../../../data-types.md) | Object containing authorization parameters and information about the Bitrix24 account where the event occurred [(detailed description)](#auth) ||
 |#
+
+The event passes only the record `ID`. By the time the event is processed, the record has already been deleted: the [booking.v1.waitlist.get](../booking-v1-waitlist-get.md) method will return error `1040`. Store the record data you need in advance, for example, when processing [onBookingWaitListItemAdd](./on-booking-waitlistitem-add.md) and [onBookingWaitListItemUpdate](./on-booking-waitlistitem-update.md).
 
 ### Parameter auth {#auth}
 
@@ -79,5 +80,7 @@ The structure is described [below](#auth) ||
 
 - [{#T}](../../../events/index.md)
 - [{#T}](../../../events/event-bind.md)
+- [{#T}](./index.md)
 - [{#T}](./on-booking-waitlistitem-add.md)
 - [{#T}](./on-booking-waitlistitem-update.md)
+- [{#T}](../booking-v1-waitlist-get.md)
