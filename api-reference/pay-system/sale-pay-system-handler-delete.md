@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow to modify settings")
 
-This method deletes the REST handler for the payment system.
+The method `sale.paysystem.handler.delete` deletes the REST handler for the payment system.
 
 ## Method Parameters
 
@@ -23,8 +23,10 @@ This method deletes the REST handler for the payment system.
 || **Name**
 `type` | **Description** ||
 || **ID***
-[`sale_paysystem_handler.ID`](../sale/data-types.md) | Identifier of the REST handler ||
+[`sale_paysystem_handler.ID`](../sale/data-types.md#sale_paysystem_handler) | Identifier of the REST handler. The identifier is returned by the [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) method, and the list of handlers by the [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) method ||
 |#
+
+A handler cannot be deleted while payment systems created with it exist. Find them with the [sale.paysystem.list](./sale-pay-system-list.md) method filtered by `ACTION_FILE` equal to the handler code, and delete them with the [sale.paysystem.delete](./sale-pay-system-delete.md) method.
 
 ## Code Examples
 
@@ -261,7 +263,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | Result of deleting the REST handler ||
+[`boolean`](../data-types.md) | `true` if the handler is deleted ||
 || **time**
 [`time`](../data-types.md) | Information about the execution time of the request ||
 |#
@@ -272,8 +274,8 @@ HTTP status: **400**, **403**
 
 ```json
 {
-    "error": "ERROR_HANDLER_NOT_FOUND",
-    "error_description": "Handler not found"
+    "error": "ERROR_PAY_SYSTEM_DELETE",
+    "error_description": "Pay system with handler RESTHANDLERFORM exists!"
 }
 ```
 
@@ -282,11 +284,11 @@ HTTP status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Insufficient permissions to delete the handler | 403 ||
-|| `ERROR_PAY_SYSTEM_DELETE` | The `ID` field value is not specified or there are cash registers linked to this handler on the account | 400 ||
-|| `ERROR_HANDLER_NOT_FOUND` | Handler with the specified `ID` not found | 400 ||
-|| `ERROR_HANDLER_DELETE` | Other errors. For detailed information about the error, see `error_description` | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions, or the application is deleting a handler added by another application ||
+|| `400` | `ERROR_HANDLER_NOT_FOUND` | Handler not found | `ID` is not passed, or a handler with this `ID` is not found ||
+|| `400` | `ERROR_PAY_SYSTEM_DELETE` | Pay system with handler RESTHANDLERFORM exists! | Payment systems created with this handler exist. The error text contains the handler code in uppercase ||
+|| `400` | `ERROR_HANDLER_DELETE` | Depends on the cause | The handler record could not be deleted from the database after all method checks. The method has no checks of its own at this step: `error_description` returns data layer messages joined by a line break ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

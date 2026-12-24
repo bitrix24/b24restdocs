@@ -15,7 +15,7 @@ Choose a tool for working with an AI agent:
 
 The method `landing.template.getSiteRef` retrieves a list of included areas associated with the site.
 
-The response includes only the bindings saved for the site. Bindings configured for individual pages of this site are not returned by the method. To obtain them, use [landing.template.getLandingRef](./landing-template-get-landing-ref.md).
+The response includes only the bindings saved for the site. Bindings configured for individual pages of this site are not returned by the method. To obtain them, use [landing.template.getLandingRef](./landing-template-get-landing-ref.md). If bindings are set for both the site and the page, the page bindings apply to the page.
 
 ## Method Parameters
 
@@ -70,7 +70,7 @@ The site identifier can be obtained using the [landing.site.getList](../site/lan
     declare const $b24: B24Frame
 
     // Shape of the payload returned in result (match the "response handling" section of the page)
-    type SiteRefResult = Record<string, number> | true
+    type SiteRefResult = Record<string, string> | true
 
     try {
       const response = await $b24.actions.v2.call.make<SiteRefResult>({
@@ -86,7 +86,11 @@ The site identifier can be obtained using the [landing.site.getList](../site/lan
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Site refs:', result)
+        if (result === true) {
+          console.info('No site refs configured')
+        } else {
+          console.info('Site refs:', result, 'Area count:', Object.keys(result).length)
+        }
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -120,7 +124,11 @@ The site identifier can be obtained using the [landing.site.getList](../site/lan
           }
 
           const result = response.getData().result
-          console.info('Site refs:', result)
+          if (result === true) {
+            console.info('No site refs configured')
+          } else {
+            console.info('Site refs:', result, 'Area count:', Object.keys(result).length)
+          }
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -231,19 +239,25 @@ The site identifier can be obtained using the [landing.site.getList](../site/lan
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "landing.template.getSiteRef", b24.Params{
     	"id": 157,
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("landing.template.getSiteRef: %w", err)
     }
 
-    var item struct {
-    	F1 int `json:"1"`
-    	F2 int `json:"2"`
+    // If there are no bindings, result contains true
+    if string(res.Result) == "true" {
+    	fmt.Println("no bindings")
+    	return nil
     }
-    if err := json.Unmarshal(res.Result, &item); err != nil {
+
+    // The key is the area number, the value is the page identifier as a string
+    var refs map[string]string
+    if err := json.Unmarshal(res.Result, &refs); err != nil {
     	return fmt.Errorf("parse response: %w", err)
     }
-    fmt.Println(item.F1, item.F2)
+    for area, pageID := range refs {
+    	fmt.Println("area", area, "page", pageID)
+    }
     ```
 
 - Rust
@@ -267,8 +281,8 @@ If no bindings for included areas are saved for the site, the method returns `tr
 ```json
 {
     "result": {
-        "1": 735,
-        "2": 731
+        "1": "735",
+        "2": "731"
     },
     "time": {
         "start": 1774879192,
@@ -305,7 +319,7 @@ If no bindings for included areas are saved for the site, the method returns `tr
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../data-types.md) \| [`boolean`](../../data-types.md) | Bindings of the included areas of the site in the format `{"<AREA_ID>": <PAGE_ID>}`.
+[`object`](../../data-types.md) \| [`boolean`](../../data-types.md) | Bindings of the included areas of the site in the format `{"<area_number>": "<page_ID>"}`.
 
 If bindings are saved for the site, the method returns an object. If there are no bindings, the method returns `true` [(detailed description)](#result) ||
 || **time**
@@ -317,8 +331,10 @@ If bindings are saved for the site, the method returns an object. If there are n
 #|
 || **Name**
 `type` | **Description** ||
-|| **<AREA_ID>**
-[`integer`](../../data-types.md) | Identifier of the included area of the template. The value for this key contains the identifier of the page assigned to this area ||
+|| **&lt;area_number&gt;**
+[`string`](../../data-types.md) | The key is the number of the included area of the template, the value is the identifier of the page assigned to this area. The page identifier is returned as a string, for example `"735"`.
+
+If the area numbers are consecutive starting from `0`, for example after an array was passed in `data` of the setter method, `result` is returned as a JSON array ||
 |#
 
 ## Error Handling
@@ -328,7 +344,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "ENTITY_NOT_FOUND",
-    "error_description": "Entity not found"
+    "error_description": "Entity was not found"
 }
 ```
 
@@ -337,10 +353,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` not provided ||
-|| `ENTITY_NOT_FOUND` | Site not found or unavailable ||
-|| `ACCESS_DENIED` | Insufficient rights to view the site ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | Required parameter `id` not provided ||
+|| `400` | `ENTITY_NOT_FOUND` | Entity was not found | The site with this `id` was not found, was deleted, or the user does not have the "view" permission for this site. The method returns the same error if `id` is not a number ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the "Sites and Stores" section ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

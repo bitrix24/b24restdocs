@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The method `tasks.task.delete` removes a task.
+The method `tasks.task.delete` removes a task by its identifier. Calling it again for an already deleted task returns an access error. The method of the previous version [tasks.task.delete](./tasks-task-delete.md) accepts the identifier in the `taskId` parameter, while this method accepts it in `id`.
 
 You can check the permission to delete a task using the [task access check method](./tasks-task-access-get.md).
 
@@ -31,10 +31,12 @@ You can check the permission to delete a task using the [task access check metho
 || **Name**
 `type` | **Description** ||
 || **id***
-[`integer`](../data-types.md) | Task identifier.
+[`integer`](../data-types.md) | Task identifier, for example `8131`.
 
-The task identifier can be obtained when [creating a new task](./tasks-task-add-rest-v3.md) or through the old method of [getting the list of tasks](./tasks-task-list-rest-v3.md) ||
+The task identifier can be obtained when [creating a new task](./tasks-task-add-rest-v3.md) or through the method of [getting the list of tasks](./tasks-task-list-rest-v3.md) ||
 |#
+
+You cannot delete tasks by filter: the method does not accept the `filter` parameter, and a call with it returns the error `Required field "id" is missing`.
 
 ## Code Examples
 
@@ -287,9 +289,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | Root element of the response.
-
-Contains an object with the key `result` and the value `true` if the task was successfully deleted ||
+[`object`](../data-types.md) | Root element of the response. Contains an object with the deletion result ||
+|| **result.result**
+[`boolean`](../data-types.md) | `true` if the task is deleted. On failure, the method returns an error, not `false` ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -317,8 +319,9 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id` | Required field `id` is missing | Add `id` to the request body ||
-|| `id` | Field `id` requires data type `int` for this request | Ensure the value is a number, not a string ||
+|| — | At least one of the required fields must be not empty: id, filter | Pass `id` in the request body. This error comes with a second one: "Only one of the following values must be provided: id, filter" ||
+|| `id` | Required field "id" is missing | `filter` is passed instead of `id`. Pass the task `id` ||
+|| — | Empty message `""` | There is no task with this `id`. Check the identifier using the [tasks.task.get](./tasks-task-get-rest-v3.md) method ||
 |#
 
 #### Access Error
@@ -327,7 +330,7 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `id` | Access denied | No access to the task ||
+|| — | Access denied | The user has no permission to delete the task, the task is already deleted, or `id` is not a number. Check the permission using the [tasks.task.access.get](./tasks-task-access-get.md) method ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}
@@ -337,3 +340,4 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 - [{#T}](./tasks-task-access-get.md)
 - [{#T}](./tasks-task-chat-message-send.md)
 - [{#T}](./tasks-task-update-rest-v3.md)
+- [{#T}](./tasks-task-delete.md)

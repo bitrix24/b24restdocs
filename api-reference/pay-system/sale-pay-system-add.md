@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow to modify settings")
 
-This method adds a payment system.
+The method `sale.paysystem.add` adds a payment system that works through a REST handler.
 
 ## Method Parameters
 
@@ -23,55 +23,66 @@ This method adds a payment system.
 || **Name**
 `type` | **Description** ||
 || **NAME***
-[`string`](../data-types.md) | Name of the payment system ||
+[`string`](../data-types.md) | Name of the payment system. The same value is saved to the `PSA_NAME` field — the payment system title ||
 || **DESCRIPTION**
-[`string`](../data-types.md) | Description of the payment system ||
+[`string`](../data-types.md) | Description of the payment system.
+
+Empty by default ||
 || **PERSON_TYPE_ID***
-[`sale_person_type.id`](../sale/data-types.md) | Identifier of the payer type ||
+[`sale_person_type.id`](../sale/data-types.md#sale_person_type) | Identifier of the payer type. Identifiers can be retrieved using the method [sale.persontype.list](../sale/person-type/sale-person-type-list.md).
+
+The payer type must belong to the binding type from `ENTITY_REGISTRY_TYPE`. If the parameter is not passed or the payer type belongs to a different binding, the method returns the `ERROR_PERSON_TYPE_NOT_FOUND` error ||
 || **BX_REST_HANDLER***
-[`sale_paysystem_handler.CODE`](../sale/data-types.md#sale_paysystem_handler) | Code of the REST handler specified when adding the handler using the [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) method ||
+[`sale_paysystem_handler.CODE`](../sale/data-types.md#sale_paysystem_handler) | Code of the REST handler — the `CODE` parameter of the method [sale.paysystem.handler.add](./sale-pay-system-handler-add.md).
+
+Handler codes can be retrieved using the method [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) ||
 || **ACTIVE**
-[`string`](../data-types.md) | Indicator of the payment system's activity. Possible values:
-- `Y` — yes
-- `N` — no
+[`string`](../data-types.md) | Payment system activity. Possible values:
+- `Y` — active
+- `N` — inactive
 
-If not provided, defaults to `N` ||
+Any value other than `Y` is saved as `N`. The default value is `N` ||
 || **SETTINGS**
-[`object`](../data-types.md) | List of handler settings values in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the name of the setting and `value` is an object containing keys [TYPE](#possible-values-of-the-type-key) and [VALUE](#possible-values-of-the-value-key) (see description below).
+[`object`](../data-types.md) | Handler setting values in the format `{"setting_code": {"TYPE": "source", "VALUE": "value"}}`, for example `{"REST_SERVICE_ID": {"TYPE": "VALUE", "VALUE": "shop-001"}}`. Key values are described in the [TYPE](#possible-values-of-the-type-key) and [VALUE](#possible-values-of-the-value-key) tables below.
 
-The structure of settings is defined when adding the payment system handler in the [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) method under the `CODES` key of the `SETTINGS` parameter ||
+Setting codes are defined in the `CODES` key of the `SETTINGS` parameter of the method [sale.paysystem.handler.add](./sale-pay-system-handler-add.md). The method converts all keys to uppercase and does not validate the codes or the `TYPE` values.
+
+By default, the settings are not filled in; you can set them later using the method [sale.paysystem.settings.update](./sale-pay-system-settings-update.md) ||
 || **ENTITY_REGISTRY_TYPE**
-[`string`](../data-types.md) | Binding of the payment system:
-- `ORDER` — value for store orders, deals, smart processes
-- `CRM_INVOICE` — value for CRM invoices
-- `CRM_QUOTE` — value for CRM estimates
+[`string`](../data-types.md) | Binding type — where the payment system will be available. Possible values:
+- `ORDER` — store orders, deals, smart processes
+- `CRM_INVOICE` — CRM invoices
+- `CRM_QUOTE` — CRM estimates
 
-If not provided, defaults to `CRM_INVOICE`.
-
-The payer type `PERSON_TYPE_ID` must belong to the same binding type
-||
+The default value is `CRM_INVOICE`. The binding type cannot be changed after creation: the method [sale.paysystem.update](./sale-pay-system-update.md) does not change it ||
 || **LOGOTYPE**
-[`string`](../data-types.md) | Logo of the payment system (image in Base64 format) ||
+[`string`](../data-types.md) | Logo of the payment system — the image content in Base64 without the `data:` prefix. Instead of a string, you can pass an array `["file_name.png", "Base64 content"]` to set the file name.
+
+The method [sale.paysystem.list](./sale-pay-system-list.md) does not return the logo ||
 || **NEW_WINDOW**
-[`string`](../data-types.md) | Flag for the "Open in new window" setting. Possible values:
+[`string`](../data-types.md) | The "Open in new window" setting. Possible values:
 - `Y` — yes
 - `N` — no
 
-If not provided, defaults to `N` ||
+Any value other than `Y` is saved as `N`. The default value is `N` ||
 || **XML_ID**
-[`string`](../data-types.md) | External identifier of the payment system. Can be used as an additional parameter for filtering in [sale.paysystem.list](./sale-pay-system-list.md) ||
+[`string`](../data-types.md) | External identifier of the payment system, for example a code in an accounting system. You can use it to find the payment system in the filter of the method [sale.paysystem.list](./sale-pay-system-list.md).
+
+Empty by default ||
 |#
+
+Parameter keys can be passed in any case: the method converts them to uppercase.
 
 ### Possible Values of the TYPE Key
 
 #|
 || **Name** | **Description** ||
-|| **ORDER** | Parameters ||
-|| **PROPERTY** | Invoice properties ||
-|| **PAYMENT** | Payment ||
-|| **USER** | User ||
-|| **VALUE** | Arbitrary string value ||
-|| **Y\N** | Checkbox ||
+|| **ORDER** | Order field. The field code is passed in `VALUE` ||
+|| **PROPERTY** | Order property; for invoices, an invoice property. The property identifier is passed in `VALUE`. For the "Location" property, you can pass `<ID>_COUNTRY`, `<ID>_REGION`, or `<ID>_CITY` ||
+|| **PAYMENT** | Payment field. The field code is passed in `VALUE` ||
+|| **USER** | Field of the buyer user. The field code is passed in `VALUE` ||
+|| **VALUE** | Arbitrary string value from `VALUE`, for example a store identifier or a secret key ||
+|| **INPUT** | Value of a setting for which the `INPUT` key is set in the handler's `CODES`: for a `Y/N` checkbox — `Y` or `N`, for an `ENUM` list — a key from `OPTIONS` ||
 |#
 
 ### Possible Values of the VALUE Key
@@ -111,7 +122,7 @@ If not provided, defaults to `N` ||
 - `PAY_VOUCHER_NUM` — voucher number
 - `PAY_VOUCHER_DATE` — voucher date
 - `DATE_PAY_BEFORE` — pay by
-- `XML_ID` — XML identifier
+- `XML_ID` — external payment identifier
 - `PAY_SYSTEM_NAME` — name of the payment system
 - `COMPANY_ID` — company code
 - `PAY_RETURN_NUM` — return number
@@ -119,12 +130,12 @@ If not provided, defaults to `N` ||
 - `PAY_RETURN_COMMENT` — return comment
 ||
 || **USER** | 
-- `ID` — buyer code,
+- `ID` — buyer code
 - `LOGIN` — login
 - `NAME` — first name
 - `SECOND_NAME` — middle name
 - `LAST_NAME` — last name
-- `EMAIL` — EMail
+- `EMAIL` — email
 - `PERSONAL_PROFESSION` — profession
 - `PERSONAL_WWW` — personal website
 - `PERSONAL_ICQ` — ICQ number
@@ -164,7 +175,7 @@ If not provided, defaults to `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Card Payment","DESCRIPTION":"Easily pay for purchases with a card.","XML_ID":"my_ps_id","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlercode","ACTIVE":"Y","ENTITY_REGISTRY_TYPE":"ORDER","LOGOTYPE":"/* base64 image */","NEW_WINDOW":"N","SETTINGS":{"REST_SERVICE_ID":{"TYPE":"VALUE","VALUE":"SERVICE ID VALUE"},"REST_SERVICE_KEY":{"TYPE":"VALUE","VALUE":"KEY ID VALUE"},"PAYMENT_ID":{"TYPE":"PAYMENT","VALUE":"ACCOUNT_NUMBER"}}}' \
+    -d '{"NAME":"Card payment","DESCRIPTION":"Bank card payment on the website","XML_ID":"my_ps_id","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlerform","ACTIVE":"Y","ENTITY_REGISTRY_TYPE":"ORDER","LOGOTYPE":"/* base64 image */","NEW_WINDOW":"N","SETTINGS":{"REST_SERVICE_ID":{"TYPE":"VALUE","VALUE":"shop-001"},"REST_SERVICE_KEY":{"TYPE":"VALUE","VALUE":"a1b2c3d4e5"},"PAYMENT_ID":{"TYPE":"PAYMENT","VALUE":"ACCOUNT_NUMBER"}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.add
     ```
 
@@ -174,7 +185,7 @@ If not provided, defaults to `N` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Card Payment","DESCRIPTION":"Easily pay for purchases with a card.","XML_ID":"my_ps_id","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlercode","ACTIVE":"Y","ENTITY_REGISTRY_TYPE":"ORDER","LOGOTYPE":"/* base64 image */","NEW_WINDOW":"N","SETTINGS":{"REST_SERVICE_ID":{"TYPE":"VALUE","VALUE":"SERVICE ID VALUE"},"REST_SERVICE_KEY":{"TYPE":"VALUE","VALUE":"KEY ID VALUE"},"PAYMENT_ID":{"TYPE":"PAYMENT","VALUE":"ACCOUNT_NUMBER"}},"auth":"**put_access_token_here**"}' \
+    -d '{"NAME":"Card payment","DESCRIPTION":"Bank card payment on the website","XML_ID":"my_ps_id","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlerform","ACTIVE":"Y","ENTITY_REGISTRY_TYPE":"ORDER","LOGOTYPE":"/* base64 image */","NEW_WINDOW":"N","SETTINGS":{"REST_SERVICE_ID":{"TYPE":"VALUE","VALUE":"shop-001"},"REST_SERVICE_KEY":{"TYPE":"VALUE","VALUE":"a1b2c3d4e5"},"PAYMENT_ID":{"TYPE":"PAYMENT","VALUE":"ACCOUNT_NUMBER"}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.add
     ```
 
@@ -193,10 +204,10 @@ If not provided, defaults to `N` ||
         method: 'sale.paysystem.add',
         params: {
           NAME: 'Card payment',
-          DESCRIPTION: 'Pay for your purchases easily by card.',
+          DESCRIPTION: 'Bank card payment on the website',
           XML_ID: 'my_ps_id',
           PERSON_TYPE_ID: 1,
-          BX_REST_HANDLER: 'resthandlercode',
+          BX_REST_HANDLER: 'resthandlerform',
           ACTIVE: 'Y',
           ENTITY_REGISTRY_TYPE: 'ORDER',
           LOGOTYPE: '/* base64 image */',
@@ -204,11 +215,11 @@ If not provided, defaults to `N` ||
           SETTINGS: {
             REST_SERVICE_ID: {
               TYPE: 'VALUE',
-              VALUE: 'SERVICE ID VALUE',
+              VALUE: 'shop-001',
             },
             REST_SERVICE_KEY: {
               TYPE: 'VALUE',
-              VALUE: 'KEY ID VALUE',
+              VALUE: 'a1b2c3d4e5',
             },
             PAYMENT_ID: {
               TYPE: 'PAYMENT',
@@ -247,10 +258,10 @@ If not provided, defaults to `N` ||
             method: 'sale.paysystem.add',
             params: {
               NAME: 'Card payment',
-              DESCRIPTION: 'Pay for your purchases easily by card.',
+              DESCRIPTION: 'Bank card payment on the website',
               XML_ID: 'my_ps_id',
               PERSON_TYPE_ID: 1,
-              BX_REST_HANDLER: 'resthandlercode',
+              BX_REST_HANDLER: 'resthandlerform',
               ACTIVE: 'Y',
               ENTITY_REGISTRY_TYPE: 'ORDER',
               LOGOTYPE: '/* base64 image */',
@@ -258,11 +269,11 @@ If not provided, defaults to `N` ||
               SETTINGS: {
                 REST_SERVICE_ID: {
                   TYPE: 'VALUE',
-                  VALUE: 'SERVICE ID VALUE',
+                  VALUE: 'shop-001',
                 },
                 REST_SERVICE_KEY: {
                   TYPE: 'VALUE',
-                  VALUE: 'KEY ID VALUE',
+                  VALUE: 'a1b2c3d4e5',
                 },
                 PAYMENT_ID: {
                   TYPE: 'PAYMENT',
@@ -299,11 +310,11 @@ If not provided, defaults to `N` ||
     settings = {
         "REST_SERVICE_ID": {
             "TYPE": "VALUE",
-            "VALUE": "SERVICE ID VALUE",
+            "VALUE": "shop-001",
         },
         "REST_SERVICE_KEY": {
             "TYPE": "VALUE",
-            "VALUE": "KEY ID VALUE",
+            "VALUE": "a1b2c3d4e5",
         },
         "PAYMENT_ID": {
             "TYPE": "PAYMENT",
@@ -314,10 +325,10 @@ If not provided, defaults to `N` ||
     try:
         bitrix_response = client.sale.paysystem.add(
             name="Card payment",
-            description="Pay for your purchases easily by card.",
+            description="Bank card payment on the website",
             xml_id="my_ps_id",
             person_type_id=1,
-            bx_rest_handler="resthandlercode",
+            bx_rest_handler="resthandlerform",
             active=True,
             entity_registry_type="ORDER",
             logotype="/* base64 image */",
@@ -348,11 +359,11 @@ If not provided, defaults to `N` ||
             ->call(
                 'sale.paysystem.add',
                 [
-                    'NAME'               => 'Card Payment',
-                    'DESCRIPTION'        => 'Easily pay for purchases with a card.',
+                    'NAME'               => 'Card payment',
+                    'DESCRIPTION'        => 'Bank card payment on the website',
                     'XML_ID'             => 'my_ps_id',
                     'PERSON_TYPE_ID'     => 1,
-                    'BX_REST_HANDLER'    => 'resthandlercode',
+                    'BX_REST_HANDLER'    => 'resthandlerform',
                     'ACTIVE'             => 'Y',
                     'ENTITY_REGISTRY_TYPE' => 'ORDER',
                     'LOGOTYPE'           => '/* base64 image */',
@@ -360,11 +371,11 @@ If not provided, defaults to `N` ||
                     'SETTINGS'           => [
                         'REST_SERVICE_ID' => [
                             'TYPE'  => 'VALUE',
-                            'VALUE' => 'SERVICE ID VALUE',
+                            'VALUE' => 'shop-001',
                         ],
                         'REST_SERVICE_KEY' => [
                             'TYPE'  => 'VALUE',
-                            'VALUE' => 'KEY ID VALUE',
+                            'VALUE' => 'a1b2c3d4e5',
                         ],
                         'PAYMENT_ID'      => [
                             'TYPE'  => 'PAYMENT',
@@ -392,11 +403,11 @@ If not provided, defaults to `N` ||
     BX24.callMethod(
         "sale.paysystem.add",
         {
-            'NAME' : 'Card Payment',
-            'DESCRIPTION': 'Easily pay for purchases with a card.',
+            'NAME' : 'Card payment',
+            'DESCRIPTION': 'Bank card payment on the website',
             'XML_ID': 'my_ps_id',
             'PERSON_TYPE_ID' : 1,
-            'BX_REST_HANDLER' : 'resthandlercode',
+            'BX_REST_HANDLER' : 'resthandlerform',
             'ACTIVE' : 'Y',
             'ENTITY_REGISTRY_TYPE': 'ORDER',
             'LOGOTYPE': '/* base64 image */',
@@ -404,11 +415,11 @@ If not provided, defaults to `N` ||
             'SETTINGS' : {
                 'REST_SERVICE_ID' : {
                     'TYPE' : 'VALUE',
-                    'VALUE' : 'SERVICE ID VALUE'
+                    'VALUE' : 'shop-001'
                 },
                 'REST_SERVICE_KEY' : {
                     'TYPE' : 'VALUE',
-                    'VALUE' : 'KEY ID VALUE'
+                    'VALUE' : 'a1b2c3d4e5'
                 },
                 'PAYMENT_ID': {
                     'TYPE': 'PAYMENT',
@@ -438,11 +449,11 @@ If not provided, defaults to `N` ||
     $result = CRest::call(
         'sale.paysystem.add',
         [
-            'NAME' => 'Card Payment',
-            'DESCRIPTION' => 'Easily pay for purchases with a card.',
+            'NAME' => 'Card payment',
+            'DESCRIPTION' => 'Bank card payment on the website',
             'XML_ID' => 'my_ps_id',
             'PERSON_TYPE_ID' => 1,
-            'BX_REST_HANDLER' => 'resthandlercode',
+            'BX_REST_HANDLER' => 'resthandlerform',
             'ACTIVE' => 'Y',
             'ENTITY_REGISTRY_TYPE' => 'ORDER',
             'LOGOTYPE' => '/* base64 image */',
@@ -450,11 +461,11 @@ If not provided, defaults to `N` ||
             'SETTINGS' => [
                 'REST_SERVICE_ID' => [
                     'TYPE' => 'VALUE',
-                    'VALUE' => 'SERVICE ID VALUE'
+                    'VALUE' => 'shop-001'
                 ],
                 'REST_SERVICE_KEY' => [
                     'TYPE' => 'VALUE',
-                    'VALUE' => 'KEY ID VALUE'
+                    'VALUE' => 'a1b2c3d4e5'
                 ],
                 'PAYMENT_ID' => [
                     'TYPE' => 'PAYMENT',
@@ -474,11 +485,11 @@ If not provided, defaults to `N` ||
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.paysystem.add", b24.Params{
-    	"NAME":                 "Card Payment",
-    	"DESCRIPTION":          "Easily pay for purchases with a card.",
+    	"NAME":                 "Card payment",
+    	"DESCRIPTION":          "Bank card payment on the website",
     	"XML_ID":               "my_ps_id",
     	"PERSON_TYPE_ID":       1,
-    	"BX_REST_HANDLER":      "resthandlercode",
+    	"BX_REST_HANDLER":      "resthandlerform",
     	"ACTIVE":               "Y",
     	"ENTITY_REGISTRY_TYPE": "ORDER",
     	"LOGOTYPE":             "/* base64 image */",
@@ -486,11 +497,11 @@ If not provided, defaults to `N` ||
     	"SETTINGS": b24.Params{
     		"REST_SERVICE_ID": b24.Params{
     			"TYPE":  "VALUE",
-    			"VALUE": "SERVICE ID VALUE",
+    			"VALUE": "shop-001",
     		},
     		"REST_SERVICE_KEY": b24.Params{
     			"TYPE":  "VALUE",
-    			"VALUE": "KEY ID VALUE",
+    			"VALUE": "a1b2c3d4e5",
     		},
     		"PAYMENT_ID": b24.Params{
     			"TYPE":  "PAYMENT",
@@ -514,18 +525,18 @@ If not provided, defaults to `N` ||
     ```rust
     // REST v1
     let params = json!({
-        "NAME": "Card Payment",
-        "DESCRIPTION": "Easily pay for purchases with a card.",
+        "NAME": "Card payment",
+        "DESCRIPTION": "Bank card payment on the website",
         "XML_ID": "my_ps_id",
         "PERSON_TYPE_ID": 1,
-        "BX_REST_HANDLER": "resthandlercode",
+        "BX_REST_HANDLER": "resthandlerform",
         "ACTIVE": "Y",
         "ENTITY_REGISTRY_TYPE": "ORDER",
         "LOGOTYPE": "/* base64 image */",
         "NEW_WINDOW": "N",
         "SETTINGS": {
-            "REST_SERVICE_ID": {"TYPE": "VALUE", "VALUE": "SERVICE ID VALUE"},
-            "REST_SERVICE_KEY": {"TYPE": "VALUE", "VALUE": "KEY ID VALUE"},
+            "REST_SERVICE_ID": {"TYPE": "VALUE", "VALUE": "shop-001"},
+            "REST_SERVICE_KEY": {"TYPE": "VALUE", "VALUE": "a1b2c3d4e5"},
             "PAYMENT_ID": {"TYPE": "PAYMENT", "VALUE": "ACCOUNT_NUMBER"}
         }
     });
@@ -540,16 +551,16 @@ HTTP Status: **200**
 
 ```json
 {
-    "result": 1,
+    "result": 45,
     "time": {
-        "start": 1712132792.910734,
-        "finish": 1712132793.530359,
-        "duration": 0.6196250915527344,
-        "processing": 0.032338857650756836,
-        "date_start": "2024-04-03T10:26:32+02:00",
-        "date_finish": "2024-04-03T10:26:33+02:00",
-        "operating_reset_at": 1705765533,
-        "operating": 3.3076241016387939
+        "start": 1798120320.340386,
+        "finish": 1798120320.643134,
+        "duration": 0.3027482032775879,
+        "processing": 0.277785062789917,
+        "date_start": "2026-12-24T14:52:00+01:00",
+        "date_finish": "2026-12-24T14:52:00+01:00",
+        "operating_reset_at": 1798120920,
+        "operating": 0.2775280475616455
     }
 }
 ```
@@ -560,9 +571,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`integer`](../data-types.md) | Identifier of the added payment system ||
+[`sale_paysystem.ID`](../sale/data-types.md#sale_paysystem) | Identifier of the added payment system. Pass it to the `ID` parameter of the methods [sale.paysystem.update](./sale-pay-system-update.md), [sale.paysystem.settings.get](./sale-pay-system-settings-get.md), and [sale.paysystem.delete](./sale-pay-system-delete.md) ||
 || **time**
-[`time`](../data-types.md) | Information about the request execution time ||
+[`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -581,12 +592,13 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Insufficient permissions to add the payment system | 403 ||
-|| `ERROR_CHECK_FAILURE` | Required field value is not specified or one of the field values is incorrect | 400 ||
-|| `ERROR_PAY_SYSTEM_ADD` | Other errors. For detailed information about the error, see `error_description` | 400 ||
-|| `ERROR_HANDLER_NOT_FOUND` | Handler specified in the `BX_REST_HANDLER` parameter not found | 400 ||
-|| `ERROR_PERSON_TYPE_NOT_FOUND` | Payer type specified in the `PERSON_TYPE_ID` parameter not found | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter BX_REST_HANDLER is not defined | The `BX_REST_HANDLER` parameter is not passed ||
+|| `400` | `ERROR_HANDLER_NOT_FOUND` | Handler not found | The handler with the code from `BX_REST_HANDLER` is not found ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter NAME is not defined | The `NAME` parameter is not passed or is an empty string ||
+|| `400` | `ERROR_PERSON_TYPE_NOT_FOUND` | Incorrect person type id! | `PERSON_TYPE_ID` is not passed, the payer type is not found, or it belongs to a different `ENTITY_REGISTRY_TYPE` binding type ||
+|| `400` | `ERROR_PAY_SYSTEM_ADD` | Save error text | The payment system could not be saved; the error text is in `error_description` ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions, or the handler was created by another application ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
-The `ONSONETGROUPDELETE` event is triggered when a workgroup or project is deleted.
+The `ONSONETGROUPDELETE` event is triggered when a workgroup or project is deleted in the interface or by the method [sonet_group.delete](../sonet-group-delete.md).
 
 {% note info "" %}
 
@@ -38,7 +38,7 @@ Data is transmitted as a POST request {.b24-info}
     "auth": {
         "access_token": "s6p6eclrvim6da22ft9ch94ekreb52lv",
         "expires_in": "3600",
-        "scope": "sonet",
+        "scope": "sonet_group",
         "domain": "some-domain.bitrix24.com",
         "server_endpoint": "https://oauth.bitrix.info/rest/",
         "status": "L",
@@ -49,26 +49,29 @@ Data is transmitted as a POST request {.b24-info}
     }
 }
 ```
+
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
 #|
 || **parameter**
 `type` | **Description** ||
-|| **event**
+|| **event***
 [`string`](../../data-types.md) | Symbolic code of the event.
 
 In this case — `ONSONETGROUPDELETE` ||
-|| **event_handler_id**
+|| **event_handler_id***
 [`integer`](../../data-types.md) | Identifier of the event handler ||
-|| **data**
+|| **data***
 [`object`](../../data-types.md) | Object containing information about the deleted workgroup.
 
 Contains a single key `FIELDS` ||
-|| **data.FIELDS**
+|| **data.FIELDS***
 [`object`](../../data-types.md) | Object containing information about the fields of the deleted group.
 
 The structure is described [below](#fields) ||
-|| **ts**
+|| **ts***
 [`timestamp`](../../data-types.md) | Date and time of the event sent from the [event queue](../../events/index.md) ||
-|| **auth**
+|| **auth***
 [`object`](../../data-types.md) | Object containing authorization parameters and information about the account where the event occurred.
 
 The structure is described [below](#auth) ||
@@ -76,11 +79,15 @@ The structure is described [below](#auth) ||
 
 ### Parameter FIELDS {#fields}
 
+{% include [Note on required parameters](../../../_includes/required.md) %}
+
 #|
 || **parameter**
 `type` | **Description** ||
-|| **ID**
-[`integer`](../../data-types.md) | Identifier of the deleted workgroup ||
+|| **ID***
+[`integer`](../../data-types.md) | Identifier of the deleted workgroup, for example `6675`. In the POST request, it is passed as a string.
+
+By the time the event is received, the group data is already deleted, and the [socialnetwork.api.workgroup.get](../socialnetwork-api-workgroup-get.md) method does not return it. Retain the data you need in advance, for example on the [onSonetGroupAdd](./on-sonet-group-add.md) and [onSonetGroupUpdate](./on-sonet-group-update.md) events ||
 |#
 
 ### Parameter auth {#auth}

@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow to change settings")
 
-This method updates the payment system settings. The structure of the settings is defined when adding the payment system handler in the method [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) under the `CODES` key of the `SETTINGS` parameter.
+The method `sale.paysystem.settings.update` updates the settings of a payment system created on a REST handler.
 
 ## Method Parameters
 
@@ -23,13 +23,19 @@ This method updates the payment system settings. The structure of the settings i
 || **Name**
 `type` | **Description** ||
 || **ID***
-[`sale_paysystem.ID`](../sale/data-types.md) | Identifier of the payment system for which settings need to be retrieved
+[`sale_paysystem.ID`](../sale/data-types.md#sale_paysystem) | Identifier of the payment system whose settings need to be updated. You can retrieve the identifier with the [sale.paysystem.list](./sale-pay-system-list.md) method.
+
+The payment system must run on a REST handler added with the [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) method. For payment systems on system handlers, the method returns the `ACCESS_DENIED` error. If the handler was added by an application, another application cannot modify the settings
 ||
 || **PERSON_TYPE_ID**
-[`sale_person_type.id`](../sale/data-types.md) | Identifier of the payer type for which settings need to be retrieved
+[`sale_person_type.id`](../sale/data-types.md#sale_person_type) | Identifier of the payer type for which settings need to be saved. You can retrieve the identifier with the [sale.persontype.list](../sale/person-type/sale-person-type-list.md) method.
+
+If the parameter is not passed or equals `0`, the method updates the common settings. They apply to all payer types that do not have separate settings. The method does not check whether the payer type exists
 ||
 || **SETTINGS***
-[`object`](../data-types.md) | Settings to be updated. The keys are the names of the settings, and the values are objects whose structure is described [below](#settings-parameter)
+[`object`](../data-types.md) | Settings to be updated, in the format `{"code": {"TYPE": "...", "VALUE": "..."}}`. The keys are the parameter codes from `CODES` specified when adding the handler. The handler codes are returned by the [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) method in the `SETTINGS.CODES` field.
+
+The method changes only the passed codes; the other settings are retained. The value structure is described [below](#settings-parameter)
 ||
 |#
 
@@ -39,10 +45,17 @@ This method updates the payment system settings. The structure of the settings i
 || **Name**
 `type` | **Description** ||
 || **TYPE**
-[`string`](../data-types.md) | Source of the parameter value ||
+[`string`](../data-types.md) | Source of the parameter value, for example:
+- `VALUE` — the value is set as a string in the `VALUE` field
+- `PAYMENT` — the value is taken from a payment field
+- `ORDER` — the value is taken from an order field
+
+All sources are listed on the [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) page in the description of the `DEFAULT` parameter ||
 || **VALUE**
-[`string`](../data-types.md) | Parameter code at the source or parameter value (for `TYPE="VALUE"`) ||
+[`string`](../data-types.md) | Parameter value for `TYPE` = `VALUE`, or the source field code for other sources, for example `ACCOUNT_NUMBER` or `SUM` for `PAYMENT` ||
 |#
+
+The method does not check codes and sources: a value with a code that is not in `CODES`, or with a nonexistent `TYPE`, is saved without an error, and the method returns `true`. You can check the result with the [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) method.
 
 ## Code Examples
 
@@ -56,7 +69,7 @@ This method updates the payment system settings. The structure of the settings i
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":11,"PERSON_TYPE_ID":1,"SETTINGS":{"REST_SERVICE_KEY_IFRAME":{"TYPE":"VALUE","VALUE":"NEW_KEY"}}}' \
+    -d '{"ID":45,"PERSON_TYPE_ID":1,"SETTINGS":{"REST_SERVICE_KEY":{"TYPE":"VALUE","VALUE":"sk_live_7f3a"}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.settings.update
     ```
 
@@ -66,7 +79,7 @@ This method updates the payment system settings. The structure of the settings i
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":11,"PERSON_TYPE_ID":1,"SETTINGS":{"REST_SERVICE_KEY_IFRAME":{"TYPE":"VALUE","VALUE":"NEW_KEY"}},"auth":"**put_access_token_here**"}' \
+    -d '{"ID":45,"PERSON_TYPE_ID":1,"SETTINGS":{"REST_SERVICE_KEY":{"TYPE":"VALUE","VALUE":"sk_live_7f3a"}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.settings.update
     ```
 
@@ -84,12 +97,12 @@ This method updates the payment system settings. The structure of the settings i
       const response = await $b24.actions.v2.call.make<boolean>({
         method: 'sale.paysystem.settings.update',
         params: {
-          ID: 11,
+          ID: 45,
           PERSON_TYPE_ID: 1,
           SETTINGS: {
-            REST_SERVICE_KEY_IFRAME: {
+            REST_SERVICE_KEY: {
               TYPE: 'VALUE',
-              VALUE: 'NEW_KEY',
+              VALUE: 'sk_live_7f3a',
             },
           },
         },
@@ -123,12 +136,12 @@ This method updates the payment system settings. The structure of the settings i
           const response = await $b24.actions.v2.call.make({
             method: 'sale.paysystem.settings.update',
             params: {
-              ID: 11,
+              ID: 45,
               PERSON_TYPE_ID: 1,
               SETTINGS: {
-                REST_SERVICE_KEY_IFRAME: {
+                REST_SERVICE_KEY: {
                   TYPE: 'VALUE',
-                  VALUE: 'NEW_KEY',
+                  VALUE: 'sk_live_7f3a',
                 },
               },
             },
@@ -159,15 +172,15 @@ This method updates the payment system settings. The structure of the settings i
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     settings = {
-        "REST_SERVICE_KEY_IFRAME": {
+        "REST_SERVICE_KEY": {
             "TYPE": "VALUE",
-            "VALUE": "NEW_KEY",
+            "VALUE": "sk_live_7f3a",
         },
     }
 
     try:
         bitrix_response = client.sale.paysystem.settings.update(
-            sale_payment_id=11,
+            sale_payment_id=45,
             person_type_id=1,
             settings=settings,
         ).response
@@ -195,12 +208,12 @@ This method updates the payment system settings. The structure of the settings i
             ->call(
                 'sale.paysystem.settings.update',
                 [
-                    'ID'            => 11,
+                    'ID'            => 45,
                     'PERSON_TYPE_ID' => 1,
                     'SETTINGS'      => [
-                        'REST_SERVICE_KEY_IFRAME' => [
+                        'REST_SERVICE_KEY' => [
                             'TYPE'  => 'VALUE',
-                            'VALUE' => 'NEW_KEY',
+                            'VALUE' => 'sk_live_7f3a',
                         ],
                     ],
                 ]
@@ -224,12 +237,12 @@ This method updates the payment system settings. The structure of the settings i
 
     ```js
     BX24.callMethod('sale.paysystem.settings.update', {
-        'ID': 11,
+        'ID': 45,
         'PERSON_TYPE_ID': 1,
         'SETTINGS': {
-            'REST_SERVICE_KEY_IFRAME': {
+            'REST_SERVICE_KEY': {
                 'TYPE': 'VALUE',
-                'VALUE': 'NEW_KEY',
+                'VALUE': 'sk_live_7f3a',
             }
         }
     }, 
@@ -253,12 +266,12 @@ This method updates the payment system settings. The structure of the settings i
     $result = CRest::call(
         'sale.paysystem.settings.update',
         [
-            'ID' => 11,
+            'ID' => 45,
             'PERSON_TYPE_ID' => 1,
             'SETTINGS' => [
-                'REST_SERVICE_KEY_IFRAME' => [
+                'REST_SERVICE_KEY' => [
                     'TYPE' => 'VALUE',
-                    'VALUE' => 'NEW_KEY',
+                    'VALUE' => 'sk_live_7f3a',
                 ]
             ]
         ]
@@ -274,12 +287,12 @@ This method updates the payment system settings. The structure of the settings i
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.paysystem.settings.update", b24.Params{
-    	"ID":             11,
+    	"ID":             45,
     	"PERSON_TYPE_ID": 1,
     	"SETTINGS": b24.Params{
-    		"REST_SERVICE_KEY_IFRAME": b24.Params{
+    		"REST_SERVICE_KEY": b24.Params{
     			"TYPE":  "VALUE",
-    			"VALUE": "NEW_KEY",
+    			"VALUE": "sk_live_7f3a",
     		},
     	},
     })
@@ -299,10 +312,10 @@ This method updates the payment system settings. The structure of the settings i
     ```rust
     // REST v1
     let params = json!({
-        "ID": 11,
+        "ID": 45,
         "PERSON_TYPE_ID": 1,
         "SETTINGS": {
-            "REST_SERVICE_KEY_IFRAME": {"TYPE": "VALUE", "VALUE": "NEW_KEY"}
+            "REST_SERVICE_KEY": {"TYPE": "VALUE", "VALUE": "sk_live_7f3a"}
         }
     });
     let result: Value = client.call_json("sale.paysystem.settings.update", &params).await?;
@@ -336,9 +349,13 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | Result of updating the payment system settings ||
+[`boolean`](../data-types.md) | Result of updating the settings:
+- `true` — the settings are saved
+- `false` — one of the settings could not be saved. The settings passed in `SETTINGS` before it are already saved
+
+The saved settings are returned by the [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) method ||
 || **time**
-[`time`](../data-types.md) | Information about the request execution time ||
+[`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -357,10 +374,12 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Insufficient permissions to read settings | 403 ||
-|| `ERROR_CHECK_FAILURE` | Value of one of the required fields is not specified or the specified payment system is not found (details in the error description) | 400 ||
-|| `ERROR_HANDLER_NOT_FOUND` | Value of the `SETTINGS` field is not specified or an empty object is passed | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user is not a CRM administrator, the payment system runs on a system handler, or the handler was added by another application ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter ID is not defined | The `ID` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Pay system not found | A payment system with the specified `ID` is not found. The `sale.paysystem.update` and `sale.paysystem.delete` methods return a different code in this case — `ERROR_PAY_SYSTEM_NOT_FOUND` ||
+|| `400` | `ERROR_CHECK_FAILURE` | The value of SETTINGS[REST_SERVICE_ID] is not valid | The code value in `SETTINGS` is passed as a string or a number instead of an object with the `TYPE` and `VALUE` fields. The error text contains the setting code ||
+|| `400` | `ERROR_HANDLER_NOT_FOUND` | Parameter SETTINGS is not defined or empty | The `SETTINGS` parameter is not passed, or an empty object is passed. Despite its name, the code is not related to the handler: make sure the request passes a non-empty `SETTINGS` ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}
@@ -374,7 +393,7 @@ HTTP Status: **400**, **403**
 - [{#T}](./sale-pay-system-add.md)
 - [{#T}](./sale-pay-system-update.md)
 - [{#T}](./sale-pay-system-list.md)
-- [{#T}](./sale-pay-system-settings-get.md)
 - [{#T}](./sale-pay-system-delete.md)
-- [{#T}](./sale-pay-system-pay-payment.md)
+- [{#T}](./sale-pay-system-settings-get.md)
 - [{#T}](./sale-pay-system-settings-payment-get.md)
+- [{#T}](./sale-pay-system-pay-payment.md)

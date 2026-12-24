@@ -23,7 +23,7 @@ The method `sale.status.get` retrieves the values of all fields of the status.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_status.id`](../data-types.md) | Symbolic identifier of the status ||
+[`sale_status.id`](../data-types.md#sale_status) | Symbolic identifier of the status. You can retrieve identifiers using the [sale.status.list](./sale-status-list.md) method ||
 |#
 
 ## Code Examples
@@ -65,10 +65,10 @@ The method `sale.status.get` retrieves the values of all fields of the status.
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type SaleStatusGetResult = {
       status: {
-        color: string
+        color: string | null
         id: string
         notify: string
-        sort: number
+        sort: number | null
         type: string
         xmlId: string | null
       }
@@ -286,7 +286,9 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **status**
-[`sale_status`](../data-types.md) | Information about the status ||
+[`sale_status`](../data-types.md#sale_status) | Object with information about the status. Nested in `result`.
+
+For default statuses, such as `N` and `F`, the `xmlId` field is returned as `null` ||
 || **time**
 [`time`](../../data-types.md) | Information about the execution time of the request ||
 |#
@@ -307,11 +309,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201340400001` | Status not found ||
-|| `200040300010` | Insufficient permissions to read the status ||
-|| `100` | Parameter `id` not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201340400001` | status is not exists | The status with the passed identifier is not found ||
+|| `400` | `200040300010` | Access Denied | No read permission for the Online Store module ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

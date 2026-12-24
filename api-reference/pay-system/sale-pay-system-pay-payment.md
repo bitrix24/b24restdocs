@@ -11,11 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`pay_system`](../scopes/permissions.md)
 >
-> Who can execute the method: a user with permissions to create and edit orders in CRM
+> Who can execute the method: a user with permission to create or edit orders in CRM
 
-This method is used to pay for an order through a specific payment system. It is called after processing the response from the payment system.
-
-To perform the payment, there must be a payment associated with the specified payment system in the system.
+The method `sale.paysystem.pay.payment` marks an order payment as paid after the payment service has confirmed the transaction.
 
 ## Method Parameters
 
@@ -25,12 +23,40 @@ To perform the payment, there must be a payment associated with the specified pa
 || **Name**
 `type` | **Description** ||
 || **PAYMENT_ID*** 
-[`sale_order_payment.id`](../sale/data-types.md) | Payment identifier
+[`sale_order_payment.id`](../sale/data-types.md#sale_order_payment) | Identifier of the payment to be marked as paid. You can retrieve the identifier with the [sale.payment.list](../sale/payment/sale-payment-list.md) method.
+
+The payment must be linked to the payment system from `PAY_SYSTEM_ID`: the `paySystemId` field of the payment must contain this identifier. The order of the payment must not be canceled
 || 
 || **PAY_SYSTEM_ID*** 
-[`sale_paysystem.ID`](../sale/data-types.md) | Payment system identifier
+[`sale_paysystem.ID`](../sale/data-types.md#sale_paysystem) | Identifier of the payment system through which the payment was made. You can retrieve the identifier with the [sale.paysystem.list](./sale-pay-system-list.md) method
 || 
+|| **PS_INVOICE_ID**
+[`string`](../data-types.md) | Payment identifier in the payment service. Saved to the `psInvoiceId` field of the payment
+||
+|| **PS_STATUS_CODE**
+[`string`](../data-types.md) | Payment status code in the payment service, for example `succeeded`. Saved to the `psStatusCode` field of the payment. Defaults to `Y`
+||
+|| **PS_STATUS_DESCRIPTION**
+[`string`](../data-types.md) | Payment status description. Saved to the `psStatusDescription` field of the payment
+||
+|| **PS_STATUS_MESSAGE**
+[`string`](../data-types.md) | Payment service message about the payment. Saved to the `psStatusMessage` field of the payment
+||
+|| **PS_SUM**
+[`double`](../data-types.md) | Amount confirmed by the payment service. Saved to the `psSum` field of the payment. The parameter does not change the payment amount `sum`
+||
+|| **PS_CURRENCY**
+[`string`](../data-types.md) | Currency of the `PS_SUM` amount, for example `EUR`. Saved to the `psCurrency` field of the payment
+||
+|| **PS_CARD_NUMBER**
+[`string`](../data-types.md) | Masked number of the card the customer paid with, for example `424242******4242`
+||
+|| **PS_RECURRING_TOKEN**
+[`string`](../data-types.md) | Payment service token for recurring charges without customer involvement
+||
 |#
+
+Parameters with the `PS_` prefix are optional. The method saves them in the payment together with the `psStatus` = `Y` flag, the payment service response date `psResponseDate`, and the payment date `payVoucherDate`. You can check the saved data with the [sale.payment.get](../sale/payment/sale-payment-get.md) method.
 
 ## Code Examples
 
@@ -44,7 +70,7 @@ To perform the payment, there must be a payment associated with the specified pa
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"PAYMENT_ID":1,"PAY_SYSTEM_ID":1}' \
+    -d '{"PAYMENT_ID":673,"PAY_SYSTEM_ID":45,"PS_INVOICE_ID":"txn_20261224_0042","PS_STATUS_CODE":"succeeded","PS_SUM":100,"PS_CURRENCY":"EUR"}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.pay.payment
     ```
 
@@ -54,7 +80,7 @@ To perform the payment, there must be a payment associated with the specified pa
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"PAYMENT_ID":1,"PAY_SYSTEM_ID":1,"auth":"**put_access_token_here**"}' \
+    -d '{"PAYMENT_ID":673,"PAY_SYSTEM_ID":45,"PS_INVOICE_ID":"txn_20261224_0042","PS_STATUS_CODE":"succeeded","PS_SUM":100,"PS_CURRENCY":"EUR","auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.pay.payment
     ```
 
@@ -72,8 +98,12 @@ To perform the payment, there must be a payment associated with the specified pa
       const response = await $b24.actions.v2.call.make<boolean>({
         method: 'sale.paysystem.pay.payment',
         params: {
-          PAYMENT_ID: 1,
-          PAY_SYSTEM_ID: 1,
+          PAYMENT_ID: 673,
+          PAY_SYSTEM_ID: 45,
+          PS_INVOICE_ID: 'txn_20261224_0042',
+          PS_STATUS_CODE: 'succeeded',
+          PS_SUM: 100,
+          PS_CURRENCY: 'EUR',
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -105,8 +135,12 @@ To perform the payment, there must be a payment associated with the specified pa
           const response = await $b24.actions.v2.call.make({
             method: 'sale.paysystem.pay.payment',
             params: {
-              PAYMENT_ID: 1,
-              PAY_SYSTEM_ID: 1,
+              PAYMENT_ID: 673,
+              PAY_SYSTEM_ID: 45,
+              PS_INVOICE_ID: 'txn_20261224_0042',
+              PS_STATUS_CODE: 'succeeded',
+              PS_SUM: 100,
+              PS_CURRENCY: 'EUR',
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -136,8 +170,8 @@ To perform the payment, there must be a payment associated with the specified pa
 
     try:
         bitrix_response = client.sale.paysystem.pay.payment(
-            payment_id=1,
-            paysystem_id=1,
+            payment_id=673,
+            paysystem_id=45,
         ).response
         result = bitrix_response.result
         print(result)
@@ -163,8 +197,12 @@ To perform the payment, there must be a payment associated with the specified pa
             ->call(
                 'sale.paysystem.pay.payment',
                 [
-                    'PAYMENT_ID'    => 1,
-                    'PAY_SYSTEM_ID' => 1,
+                    'PAYMENT_ID'     => 673,
+                    'PAY_SYSTEM_ID'  => 45,
+                    'PS_INVOICE_ID'  => 'txn_20261224_0042',
+                    'PS_STATUS_CODE' => 'succeeded',
+                    'PS_SUM'         => 100,
+                    'PS_CURRENCY'    => 'EUR',
                 ]
             );
     
@@ -182,8 +220,12 @@ To perform the payment, there must be a payment associated with the specified pa
 
     ```js
     BX24.callMethod('sale.paysystem.pay.payment', {
-            "PAYMENT_ID": 1,
-            "PAY_SYSTEM_ID": 1,
+            "PAYMENT_ID": 673,
+            "PAY_SYSTEM_ID": 45,
+            "PS_INVOICE_ID": "txn_20261224_0042",
+            "PS_STATUS_CODE": "succeeded",
+            "PS_SUM": 100,
+            "PS_CURRENCY": "EUR",
         }, 
         function(result) 
         { 
@@ -207,8 +249,12 @@ To perform the payment, there must be a payment associated with the specified pa
     $result = CRest::call(
         'sale.paysystem.pay.payment',
         [
-            'PAYMENT_ID' => 1,
-            'PAY_SYSTEM_ID' => 1
+            'PAYMENT_ID' => 673,
+            'PAY_SYSTEM_ID' => 45,
+            'PS_INVOICE_ID' => 'txn_20261224_0042',
+            'PS_STATUS_CODE' => 'succeeded',
+            'PS_SUM' => 100,
+            'PS_CURRENCY' => 'EUR'
         ]
     );
 
@@ -222,8 +268,12 @@ To perform the payment, there must be a payment associated with the specified pa
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.paysystem.pay.payment", b24.Params{
-    	"PAYMENT_ID":    1,
-    	"PAY_SYSTEM_ID": 1,
+    	"PAYMENT_ID":     673,
+    	"PAY_SYSTEM_ID":  45,
+    	"PS_INVOICE_ID":  "txn_20261224_0042",
+    	"PS_STATUS_CODE": "succeeded",
+    	"PS_SUM":         100,
+    	"PS_CURRENCY":    "EUR",
     })
     if err != nil {
     	return fmt.Errorf("sale.paysystem.pay.payment: %w", err)
@@ -240,7 +290,14 @@ To perform the payment, there must be a payment associated with the specified pa
 
     ```rust
     // REST v1
-    let params = json!({"PAYMENT_ID": 1, "PAY_SYSTEM_ID": 1});
+    let params = json!({
+        "PAYMENT_ID": 673,
+        "PAY_SYSTEM_ID": 45,
+        "PS_INVOICE_ID": "txn_20261224_0042",
+        "PS_STATUS_CODE": "succeeded",
+        "PS_SUM": 100,
+        "PS_CURRENCY": "EUR"
+    });
     let result: Value = client.call_json("sale.paysystem.pay.payment", &params).await?;
     ```
 
@@ -272,9 +329,11 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | Payment result ||
+[`boolean`](../data-types.md) | `true` — the payment is marked as paid: the `paid` field of the payment takes the value `Y`, and `datePaid` records the time of the call.
+
+A repeated call for an already paid payment also returns `true`. You can remove the paid mark with the [sale.payment.update](../sale/payment/sale-payment-update.md) method ||
 || **time**
-[`time`](../data-types.md) | Information about the request execution time ||
+[`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -283,8 +342,8 @@ HTTP Status: **400**, **403**
 
 ```json
 {
-    "error": "ERROR_CHECK_FAILURE",
-    "error_description": "Pay system not found"
+    "error": "ERROR_PROCESS_REQUEST_RESULT",
+    "error_description": "Order #1203 canceled"
 }
 ```
 
@@ -293,10 +352,13 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Insufficient permissions to change the payment status | 403 ||
-|| `ERROR_CHECK_FAILURE` | One of the required fields is missing, the specified payment system is not found, or the payment with the specified `ID` and payment system is not found (details can be found in the error description) | 400 ||
-|| `ERROR_PROCESS_REQUEST_RESULT` | Error processing the request by the payment system (details can be found in the error description) | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `403` | `ACCESS_DENIED` | Access denied! | No permission to create or edit orders ||
+|| `400` | `ERROR_CHECK_FAILURE` | Empty field PAY_SYSTEM_ID! | The `PAY_SYSTEM_ID` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Pay system not found | A payment system with the specified `PAY_SYSTEM_ID` is not found. The `sale.paysystem.update` and `sale.paysystem.delete` methods return a different code in this case — `ERROR_PAY_SYSTEM_NOT_FOUND` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Empty field PAYMENT_ID | The `PAYMENT_ID` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Payment with ID=673 and PAY_SYSTEM_ID=45 not found | The payment is not found or is linked to another payment system. The error text contains the passed identifiers ||
+|| `400` | `ERROR_PROCESS_REQUEST_RESULT` | Order #1203 canceled | The order to which the payment belongs is canceled. The error text contains the order number ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}
@@ -314,3 +376,4 @@ HTTP Status: **400**, **403**
 - [{#T}](./sale-pay-system-settings-get.md)
 - [{#T}](./sale-pay-system-settings-update.md)
 - [{#T}](./sale-pay-system-settings-payment-get.md)
+- [{#T}](../sale/payment/sale-payment-get.md)

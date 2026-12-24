@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow changing settings")
 
-This method deletes a payment system.
+The method `sale.paysystem.delete` deletes a payment system that works through a REST handler.
 
 ## Method Parameters
 
@@ -23,8 +23,12 @@ This method deletes a payment system.
 || **Name**
 `type` | **Description** ||
 || **ID***
-[`sale_paysystem.ID`](../sale/data-types.md) | Identifier of the payment system ||
+[`sale_paysystem.ID`](../sale/data-types.md#sale_paysystem) | Identifier of the payment system. It is returned by the method [sale.paysystem.add](./sale-pay-system-add.md). Identifiers of existing payment systems can be retrieved using the method [sale.paysystem.list](./sale-pay-system-list.md).
+
+The method deletes only payment systems with a REST handler. For system payment systems, for example those with the `bill` or `inner` handler, the method returns the `ACCESS_DENIED` error ||
 |#
+
+The payment system is deleted together with its logo, payer type restrictions, and handler setting values. The REST handler remains — you can delete it using the method [sale.paysystem.handler.delete](./sale-pay-system-handler-delete.md) once no payment systems use it.
 
 ## Code Examples
 
@@ -38,7 +42,7 @@ This method deletes a payment system.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":1}' \
+    -d '{"ID":45}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.delete
     ```
 
@@ -48,7 +52,7 @@ This method deletes a payment system.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":1,"auth":"**put_access_token_here**"}' \
+    -d '{"ID":45,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.delete
     ```
 
@@ -66,7 +70,7 @@ This method deletes a payment system.
       const response = await $b24.actions.v2.call.make<boolean>({
         method: 'sale.paysystem.delete',
         params: {
-          ID: 1,
+          ID: 45,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -98,7 +102,7 @@ This method deletes a payment system.
           const response = await $b24.actions.v2.call.make({
             method: 'sale.paysystem.delete',
             params: {
-              ID: 1,
+              ID: 45,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -128,7 +132,7 @@ This method deletes a payment system.
 
     try:
         bitrix_response = client.sale.paysystem.delete(
-            bitrix_id=1,
+            bitrix_id=45,
         ).response
         result = bitrix_response.result
         print(result)
@@ -154,7 +158,7 @@ This method deletes a payment system.
             ->call(
                 'sale.paysystem.delete',
                 [
-                    'ID' => 1
+                    'ID' => 45
                 ]
             );
     
@@ -172,7 +176,7 @@ This method deletes a payment system.
 
     ```js
     BX24.callMethod('sale.paysystem.delete', {
-            "ID": 1
+            "ID": 45
         },
         function(result)
         {
@@ -196,7 +200,7 @@ This method deletes a payment system.
     $result = CRest::call(
         'sale.paysystem.delete',
         [
-            'ID' => 1
+            'ID' => 45
         ]
     );
 
@@ -210,7 +214,7 @@ This method deletes a payment system.
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.paysystem.delete", b24.Params{
-    	"ID": 1,
+    	"ID": 45,
     })
     if err != nil {
     	return fmt.Errorf("sale.paysystem.delete: %w", err)
@@ -227,7 +231,7 @@ This method deletes a payment system.
 
     ```rust
     // REST v1
-    let params = json!({"ID": 1});
+    let params = json!({"ID": 45});
     let result: Value = client.call_json("sale.paysystem.delete", &params).await?;
     ```
 
@@ -241,14 +245,14 @@ HTTP Status: **200**
 {
     "result": true,
     "time": {
-        "start": 1712135335.026931,
-        "finish": 1712135335.407762,
-        "duration": 0.3808310031890869,
-        "processing": 0.0336611270904541,
-        "date_start": "2024-04-03T11:08:55+02:00",
-        "date_finish": "2024-04-03T11:08:55+02:00",
-        "operating_reset_at": 1705765533,
-        "operating": 3.3076241016387939
+        "start": 1798120389.521289,
+        "finish": 1798120389.577775,
+        "duration": 0.056485891342163086,
+        "processing": 0.03143191337585449,
+        "date_start": "2026-12-24T14:53:09+01:00",
+        "date_finish": "2026-12-24T14:53:09+01:00",
+        "operating_reset_at": 1798120980,
+        "operating": 0
     }
 }
 ```
@@ -259,9 +263,11 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | Result of the payment system deletion ||
+[`boolean`](../data-types.md) | Deletion result:
+- `true` — the payment system is deleted
+- `false` — an internal error occurred while deleting the record from the database. The method does not return the error text ||
 || **time**
-[`time`](../data-types.md) | Information about the request execution time ||
+[`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -280,10 +286,10 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Access denied. The application is trying to modify a payment system added by another application, or there are insufficient rights to delete the payment system | 403 ||
-|| `ERROR_PAY_SYSTEM_NOT_FOUND` | Payment system with the specified `ID` not found | 400 ||
-|| `ERROR_CHECK_FAILURE` | Parameter `ID` is not specified | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter ID is not defined | The `ID` parameter is not passed or its value is not numeric ||
+|| `400` | `ERROR_PAY_SYSTEM_NOT_FOUND` | Pay system not found | The payment system with the specified `ID` is not found, for example, it has already been deleted ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions, the payment system is a system one, or its handler was created by another application ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The `mail.recipient.listemployees` method searches for employees by name or email.
+The `mail.recipient.listemployees` method searches for employees by first name, last name, or position.
 
 ## Method Parameters
 
@@ -29,15 +29,17 @@ The `mail.recipient.listemployees` method searches for employees by name or emai
 || **Name**
 `type` | **Description** ||
 || **query***
-[`string`](../../data-types.md) | Search string by employee name or email.
+[`string`](../../data-types.md) | A search string by the employee's first name, last name, or position. The method does not search by e-mail.
 
-At least one character must be specified ||
+Words shorter than 2 characters are ignored: a query of one letter finds nothing. Pass a non-empty search string: a string of spaces returns all employees ||
 || **pagination**
 [`object`](../../data-types.md) | Pagination parameters:
-- `page` — page number
-- `limit` — number of records per page, default `50`, maximum `200`
-- `offset` — record offset. If `page` and `limit` are provided, the offset is calculated automatically ||
+- `page` — page number. If passed, `offset` is ignored
+- `limit` — number of records per page, greater than `0`, default `50`. A value greater than `200` is reduced to `200`
+- `offset` — record offset, not less than `0` ||
 |#
+
+The results include active employees with a filled-in e-mail who belong to departments of the company structure. Extranet users are not included. The order of records in the response is not defined.
 
 ## Code Examples
 
@@ -225,7 +227,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -247,7 +249,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -280,7 +282,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     		"limit":  20,
     		"offset": 0,
     	},
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("mail.recipient.listemployees: %w", err)
     }
@@ -328,7 +330,7 @@ HTTP status: **200**
             {
                 "id": 7,
                 "email": "user@example.com",
-                "name": "John Smith"
+                "name": "Smith John"
             }
         ]
     },
@@ -337,8 +339,8 @@ HTTP status: **200**
         "finish": 1779820087.962438,
         "duration": 0.9624381065368652,
         "processing": 0,
-        "date_start": "2026-05-26T21:28:07+03:00",
-        "date_finish": "2026-05-26T21:28:07+03:00",
+        "date_start": "2026-05-26T19:28:07+01:00",
+        "date_finish": "2026-05-26T19:28:07+01:00",
         "operating_reset_at": 1779820687,
         "operating": 0
     }
@@ -357,11 +359,11 @@ HTTP status: **200**
 || **items[]**
 [`object`](../../data-types.md) | Employee object ||
 || **id**
-[`integer`](../../data-types.md) | Employee identifier ||
+[`integer`](../../data-types.md) | User identifier ||
 || **email**
-[`string`](../../data-types.md) | Employee email ||
+[`string`](../../data-types.md) | Employee e-mail. Pass it as an element of the `to`, `cc`, or `bcc` array to the [mail.message.send](../message/mail-message-send.md) method ||
 || **name**
-[`string`](../../data-types.md) | Employee name ||
+[`string`](../../data-types.md) | Last name and first name of the employee in the "Last name First name" format ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
@@ -377,8 +379,8 @@ HTTP status: **400**
         "message": "Error validating request object",
         "validation": [
             {
-                "message": "Mandatory field `query` is missing",
-                "field": "query"
+                "message": "Parameter \"query\" is required.",
+                "field": "MISSING_QUERY"
             }
         ]
     }
@@ -404,7 +406,7 @@ Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 || **Field** | **Error description** | **How to fix** ||
 || `limit`
 `offset`
-`page` | Unable to recognize pagination parameter `#PAGE#` | Provide numeric values. `limit` must not be equal to `0` ||
+`page` | Incorrect "pagination" parameter value: `{"limit":0}` | Provide numeric values: `limit` greater than `0`, `offset` not less than `0` ||
 |#
 
 #### Request Validation Errors
@@ -412,7 +414,7 @@ Error code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `query` | Required field `query` is not specified | Provide `query` in the request body ||
+|| `MISSING_QUERY` | `Parameter "query" is required.` | Provide a non-empty `query` string in the request body ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

@@ -32,7 +32,7 @@ No parameters.
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
     -d '{}' \
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.status.getfields
+    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.status.getFields
     ```
 
 - cURL (OAuth)
@@ -42,7 +42,7 @@ No parameters.
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
     -d '{"auth":"**put_access_token_here**"}' \
-    https://**put_your_bitrix24_address**/rest/sale.status.getfields
+    https://**put_your_bitrix24_address**/rest/sale.status.getFields
     ```
 
 - JS (TS)
@@ -69,7 +69,7 @@ No parameters.
 
     try {
       const response = await $b24.actions.v2.call.make<StatusFieldsResult>({
-        method: 'sale.status.getfields',
+        method: 'sale.status.getFields',
         params: {},
         requestId: Text.getUuidRfc4122()
       })
@@ -99,7 +99,7 @@ No parameters.
           const $b24 = await B24Js.initializeB24Frame()
 
           const response = await $b24.actions.v2.call.make({
-            method: 'sale.status.getfields',
+            method: 'sale.status.getFields',
             params: {},
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -151,7 +151,7 @@ No parameters.
         $response = $b24Service
             ->core
             ->call(
-                'sale.status.getfields',
+                'sale.status.getFields',
                 []
             );
     
@@ -169,7 +169,7 @@ No parameters.
 
     ```js
     BX24.callMethod(
-        "sale.status.getfields", {},
+        "sale.status.getFields", {},
         function(result) {
             if (result.error()) {
                 console.error(result.error());
@@ -185,7 +185,7 @@ No parameters.
     ```php
     require_once('crest.php');
 
-    $result = CRest::call('sale.status.getfields', []);
+    $result = CRest::call('sale.status.getFields', []);
 
     echo '<PRE>';
     print_r($result);
@@ -196,9 +196,9 @@ No parameters.
 
     ```go
     // client and ctx are already created — see the Go SDK section
-    res, err := client.Core().Call(ctx, "sale.status.getfields", nil, b24.WithIdempotent())
+    res, err := client.Core().Call(ctx, "sale.status.getFields", nil, b24.WithIdempotent())
     if err != nil {
-    	return fmt.Errorf("sale.status.getfields: %w", err)
+    	return fmt.Errorf("sale.status.getFields: %w", err)
     }
 
     // The method wraps the response in an object with the "status" key.
@@ -214,7 +214,7 @@ No parameters.
 
     ```rust
     // REST v1
-    let result: Value = client.call_json("sale.status.getfields", &()).await?;
+    let result: Value = client.call_json("sale.status.getFields", &()).await?;
     ```
 
 {% endlist %}
@@ -284,7 +284,9 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **status**
-[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the identifier of the [sale_status](../data-types.md) object, and `value` is an object of type [rest_field_description](../../data-types.md)
+[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the identifier of the [sale_status](../data-types.md#sale_status) object, and `value` is an object of type [rest_field_description](../data-types.md#rest_field_description). Nested in `result`.
+
+The `id` field has the `isImmutable: true` flag: the identifier cannot be changed after the status is created, you can only create a new status
 ||
 || **time**
 [`time`](../../data-types.md) | Information about the execution time of the request ||
@@ -296,8 +298,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error":200040300010,
+    "error_description":"Access Denied"
 }
 ```
 
@@ -306,9 +308,8 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient permissions to read available status fields ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200040300010` | Access Denied | No read permission for the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

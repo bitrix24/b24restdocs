@@ -11,11 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`landing`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "modify settings" access permission for the page
+> Who can execute the method: a user with "Edit settings" access permission for the page
 
 The method `landing.template.setLandingRef` sets the bindings of included areas for the page. It only works with page bindings and does not alter site bindings.
-
-Included areas of the template are separate pages used as parts of the layout, such as the header, footer, or sidebar.
 
 ## Method Parameters
 
@@ -29,9 +27,11 @@ Included areas of the template are separate pages used as parts of the layout, s
 
 The page identifier can be obtained using the [landing.landing.getList](../page/methods/landing-landing-get-list.md) method. ||
 || **data**
-[`object`](../../data-types.md) \| [`array`](../../data-types.md) | Set of bindings for the included areas of the page. [(detailed description)](#data)
+[`object`](../../data-types.md) | Set of bindings for the included areas of the page [(detailed description)](#data).
 
 Provide the complete final set of bindings for the page. The method will update existing bindings, add new ones, and remove those not present in `data`.
+
+Pass `data` as an object with area numbers as keys. If you pass an array, its indexes become the area numbers, starting from `0`.
 
 If the parameter is not provided, an empty object `{}` or an empty array `[]` is passed, the method will remove all current bindings of included areas for the page. ||
 |#
@@ -41,10 +41,10 @@ If the parameter is not provided, an empty object `{}` or an empty array `[]` is
 #|
 || **Name**
 `type` | **Description** ||
-|| **<AREA_ID>**
+|| **&lt;area_number&gt;**
 [`integer`](../../data-types.md) | Identifier of the page to be assigned to the corresponding included area.
 
-The key is the identifier of the template area, and the value is the identifier of the page.
+The key is the number of the template area, and the value is the identifier of the page.
 
 Area identifiers depend on the page template. They can be determined from the template, for example, through the [landing.template.getlist](./landing-template-get-list.md) method and the `CONTENT` field: in the markup, areas are denoted as `#AREA_1#`, `#AREA_2#`, and so on.
 
@@ -52,9 +52,12 @@ In `data`, only the numeric part of such an identifier should be passed: `1`, `2
 
 If a key for a saved area is not provided in `data` or if a value of `0`, an empty string, `null`, or a negative number is passed for it, the binding will be removed.
 
-Ensure to provide correct identifiers for the area and page. If such an area does not exist in the template or a page with such an identifier does not exist, the method will not report an error.
+The method does not check the data against the template and does not report errors in it:
 
-A page that is not yet assigned as an area can be assigned only if the user has the "change settings" permission for this page. Otherwise, the binding is not saved, and the method does not report an error ||
+- the binding is saved even for an area number that does not exist in the template, and even if no template is selected for the page
+- if a page with the passed identifier does not exist, the method skips this binding. The previous binding of this area is removed, because `data` defines the complete set
+
+A page that is not yet assigned as an area can be assigned only if the user has the "Edit settings" permission for this page. Otherwise, the binding is not saved, and the method does not report an error ||
 |#
 
 ## Code Examples
@@ -350,9 +353,9 @@ HTTP Status: **200**
 || **result**
 [`boolean`](../../data-types.md) | Result of the call.
 
-The method returns `true` if the request is processed without error. If the same bindings are already saved for the page, the method will return `true`.
+The method returns `true` if the request completed without error.
 
-If the user does not have "modify settings" access permission for the page, the changes will not be applied. In this case, the method will return `true`. ||
+The method may return `true` if nothing has changed. For example, when the same bindings are already saved for the page, the user does not have the "Edit settings" permission, or only values that are not saved are passed. To make sure the bindings are saved, retrieve them using the [landing.template.getLandingRef](./landing-template-get-landing-ref.md) method ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
@@ -364,7 +367,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "ENTITY_NOT_FOUND",
-    "error_description": "Entity not found"
+    "error_description": "Entity was not found"
 }
 ```
 
@@ -373,10 +376,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | Required parameter `id` is missing. ||
-|| `ENTITY_NOT_FOUND` | Page not found or unavailable. ||
-|| `ACCESS_DENIED` | Insufficient rights to modify page settings. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | Required parameter `id` is missing ||
+|| `400` | `ENTITY_NOT_FOUND` | Entity was not found | The page with this `id` was not found, was deleted, or is unavailable to the user. The method returns the same error if `id` is not a number ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the "Sites and Stores" section. If the user has access to the section but does not have the "Edit settings" permission, the method does not return an error: it returns `true` and changes nothing ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

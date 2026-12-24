@@ -23,8 +23,14 @@ The method `sale.status.delete` deletes an order or delivery status. Deleting an
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_status.id`](../data-types.md) | Status identifier ||
+[`sale_status.id`](../data-types.md#sale_status) | Status identifier. You can retrieve identifiers using the [sale.status.list](./sale-status-list.md) method.
+
+System statuses `N`, `F`, `DN`, and `DF` cannot be deleted ||
 |#
+
+The method does not check whether the status is used in orders or shipments. The deletion succeeds, and orders and shipments retain the identifier of the deleted status. Move them to another status before deleting.
+
+Status names are not deleted along with the status. Delete them using the [sale.statusLang.deleteByFilter](../status-lang/sale-status-lang-delete-by-filter.md) method.
 
 ## Code Examples
 
@@ -255,7 +261,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../data-types.md) | Result of status deletion ||
+[`boolean`](../../data-types.md) | Result of status deletion. Returns `true` on success. The method does not return `false`: on failure, `error` is returned ||
 || **time**
 [`time`](../../data-types.md) | Information about the request execution time ||
 |#
@@ -265,7 +271,7 @@ HTTP Status: **200**
 HTTP Status: **400**
 
 ```json
-{ 
+{
     "error":201340400001,
     "error_description":"status does not exist"
 }
@@ -276,17 +282,16 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201340400001` | Status to be deleted not found ||
-|| `200040300020` | Insufficient permissions to delete status ||
-|| `201350000002` | Error occurs when trying to delete certain [system statuses](./index.md):
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201340400001` | status is not exists | The status to be deleted is not found ||
+|| `400` | `200040300020` | Access Denied | No write permission for the Online Store module ||
+|| `400` | `201350000002` | delete status type loced | Attempt to delete a [system status](./index.md):
 - `N`
 - `F`
 - `DN`
 - `DF`
 ||
-|| `100` | Parameter `id` not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

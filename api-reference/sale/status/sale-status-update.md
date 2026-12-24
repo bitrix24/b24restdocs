@@ -23,12 +23,12 @@ The method `sale.status.update` updates the status of an order or delivery.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_status.id`](../data-types.md) | Symbolic identifier of the status ||
+[`sale_status.id`](../data-types.md#sale_status) | Symbolic identifier of the status. You can retrieve identifiers using the [sale.status.list](./sale-status-list.md) method ||
 || **fields***
-[`object`](../../data-types.md) | Field values for updating the status ||
+[`object`](../../data-types.md) | Field values for updating the status [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
@@ -38,7 +38,9 @@ The method `sale.status.update` updates the status of an order or delivery.
 || **type***
 [`string`](../../data-types.md) | Status type:
 - `O` — order status
-- `D` — delivery status ||
+- `D` — delivery status
+
+The parameter is required even if the type does not change. In this case, pass the current status type ||
 || **notify**
 [`string`](../../data-types.md) | Indicator of whether to send an email notification to the user when the order or delivery transitions to this status.
 
@@ -56,6 +58,15 @@ Possible values:
 Can be used for synchronization with the order or delivery status by identifier in an external system
 ||
 |#
+
+Fields not passed in `fields` retain their previous values. The status identifier cannot be changed.
+
+The example below changes the status type from `O` to `D`. You can change the type only if the status is not in use:
+
+- order status `O` — no orders have this status
+- delivery status `D` — no shipments have this status
+
+The type of system statuses `N`, `F`, `DN`, and `DF` cannot be changed.
 
 ## Code Examples
 
@@ -96,10 +107,10 @@ Can be used for synchronization with the order or delivery status by identifier 
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type StatusUpdateResult = {
       status: {
-        color: string
+        color: string | null
         id: string
         notify: string
-        sort: number
+        sort: number | null
         type: string
         xmlId: string
       }
@@ -382,7 +393,7 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **status**
-[`sale_status`](../data-types.md) | Object with information about the updated status ||
+[`sale_status`](../data-types.md#sale_status) | Object with information about the updated status. Nested in `result` ||
 || **time**
 [`time`](../../data-types.md) | Information about the execution time of the request ||
 |#
@@ -393,8 +404,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "Required fields: type"
+    "error":"0",
+    "error_description":"Required fields: type"
 }
 ```
 
@@ -403,21 +414,20 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201340400001` | Status with the provided identifier not found ||
-|| `200040300020` | Insufficient permissions to update the status ||
-|| `201350000003` | Status type value not provided or the provided value is incorrect ||
-|| `201350000006` | Error occurs when trying to change the type of certain [system statuses](./index.md):
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201340400001` | status is not exists | The status with the passed identifier is not found ||
+|| `400` | `200040300020` | Access Denied | No write permission for the Online Store module ||
+|| `400` | `201350000003` | Unknown status type | `type` contains a value other than `O` and `D` ||
+|| `400` | `201350000006` | Error changing status. Type cannot be changed | Attempt to change the type of a [system status](./index.md):
 
-- statuses `F` and `N` must always have type `O` (order)
-- statuses `DF` and `DN` must always have type `D` (delivery)
+- statuses `F` and `N` always have type `O`
+- statuses `DF` and `DN` always have type `D`
 ||
-|| `201350000007` | Error occurs when trying to change the order status type if orders are already attached to this status ||
-|| `201350000008` | Error occurs when trying to change the delivery status type if deliveries are already attached to this status ||
-|| `100` | Parameter `id` not specified ||
-|| `100` | Parameter `fields` not specified or empty ||
-|| `0` | Required fields of the `fields` structure not provided ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| `400` | `201350000007` | Error changing status type. There are orders using this type | Attempt to change the type of an order status that is set for orders ||
+|| `400` | `201350000008` | Error changing status type. There are shipments using this type | Attempt to change the type of a delivery status that is set for shipments ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `0` | Required fields: type | The required field `type` is not passed ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

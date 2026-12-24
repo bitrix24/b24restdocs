@@ -24,6 +24,10 @@ You can subscribe to workgroup events through:
 - [outbound webhook](../../../local-integrations/local-webhooks.md)
 - [application](../../../settings/app-installation/index.md) and the method [event.bind](../../events/event-bind.md)
 
+In `event.bind`, you can pass the event name in any case; the handler receives it in uppercase, for example `ONSONETGROUPADD`.
+
+The event passes only the group identifier in `data.FIELDS.ID`. To retrieve group data, such as the name, owner, and type, call the [socialnetwork.api.workgroup.get](../socialnetwork-api-workgroup-get.md) method with this identifier in the `params.groupId` parameter. It requires the `socialnetwork` scope. After the `onSonetGroupDelete` event, the group no longer exists, and the method does not return its data. Other methods for working with groups are described in the [section overview](../index.md).
+
 An example of a handler for the event is described in the article [How to Test Your Handler for Processing Bitrix24 Events](../../events/test-handler.md).
 
 ## Server Availability for Sending and Receiving Events
@@ -39,6 +43,6 @@ An example of a handler for the event is described in the article [How to Test Y
 #|
 || **Event** | **Triggered By** ||
 || [onSonetGroupAdd](./on-sonet-group-add.md) | When a workgroup is added manually or by the method [sonet_group.create](../sonet-group-create.md) ||
-|| [onSonetGroupUpdate](./on-sonet-group-update.md) | When a workgroup is edited manually or by the method [sonet_group.update](../sonet-group-update.md) ||
+|| [onSonetGroupUpdate](./on-sonet-group-update.md) | When a workgroup is edited manually, by the method [sonet_group.update](../sonet-group-update.md), and when the owner is changed by the method [sonet_group.setowner](../sonet-group-setowner.md). The event does not report which fields have changed. The event is not triggered when the member list changes ||
 || [onSonetGroupDelete](./on-sonet-group-delete.md) | When a workgroup is deleted manually or by the method [sonet_group.delete](../sonet-group-delete.md) ||
 |#

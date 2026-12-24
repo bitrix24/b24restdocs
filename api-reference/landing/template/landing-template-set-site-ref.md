@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`landing`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with "modify settings" access permission for the site
+> Who can execute the method: a user with "Edit settings" access permission for the site
 
 The method `landing.template.setSiteRef` saves the bindings of included areas for the site. It only works with site bindings and does not change the bindings of individual pages.
 
@@ -27,7 +27,11 @@ The method `landing.template.setSiteRef` saves the bindings of included areas fo
 
 The site identifier can be obtained using the [landing.site.getList](../site/landing-site-get-list.md) method. ||
 || **data**
-[`object`](../../data-types.md) \| [`array`](../../data-types.md) | A set of bindings for the included areas of the site [(detailed description)](#data).
+[`object`](../../data-types.md) | A set of bindings for the included areas of the site [(detailed description)](#data).
+
+Provide the complete final set of bindings for the site. The method updates existing bindings, adds new ones, and removes those not present in `data`.
+
+Pass `data` as an object with area numbers as keys. If you pass an array, its indexes become the area numbers, starting from `0`.
 
 If the parameter is not provided or an empty object `{}` or array `[]` is passed, the method will remove all current bindings of included areas for this site. ||
 |#
@@ -37,16 +41,21 @@ If the parameter is not provided or an empty object `{}` or array `[]` is passed
 #|
 || **Name**
 `type` | **Description** ||
-|| **<AREA_ID>**
+|| **&lt;area_number&gt;**
 [`integer`](../../data-types.md) | Identifier of the page to be assigned to the corresponding included area.
 
-The key is the identifier of the template area, and the value is the page identifier.
+The key is the number of the template area, and the value is the page identifier.
 
 Area identifiers depend on the site template. They can be determined by the template, for example, through the [landing.template.getlist](./landing-template-get-list.md) method and the `CONTENT` field: in the markup, areas are denoted as `#AREA_1#`, `#AREA_2#`, and so on.
 
 In `data`, only the numeric part of such an identifier should be passed: `1`, `2`. If a key is not provided for a saved area in `data` or if a value of `0`, an empty string, `null`, or a negative number is passed, the binding will be removed.
 
-A page that is not yet assigned as an area can be assigned only if the user has the "change settings" permission for this page. Otherwise, the binding is not saved, and the method does not report an error ||
+The method does not check the data against the template and does not report errors in it:
+
+- the binding is saved even for an area number that does not exist in the template, and even if no template is selected for the site
+- if a page with the passed identifier does not exist, the method skips this binding. The previous binding of this area is removed, because `data` defines the complete set
+
+A page that is not yet assigned as an area can be assigned only if the user has the "Edit settings" permission for this page. Otherwise, the binding is not saved, and the method does not report an error ||
 |#
 
 ## Code Examples
@@ -344,7 +353,7 @@ HTTP Status: **200**
 
 The method returns `true` if the request completed without error.
 
-The method may return `true` if nothing has changed. For example, when the same bindings are already saved for the site, the user does not have permission to modify settings, or only values that are not saved are passed. ||
+The method may return `true` if nothing has changed. For example, when the same bindings are already saved for the site, the user does not have the "Edit settings" permission, or only values that are not saved are passed. To make sure the bindings are saved, retrieve them using the [landing.template.getSiteRef](./landing-template-get-site-ref.md) method ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time. ||
 |#
@@ -356,7 +365,7 @@ HTTP Status: **400**
 ```json
 {
     "error": "ENTITY_NOT_FOUND",
-    "error_description": "Entity not found"
+    "error_description": "Entity was not found"
 }
 ```
 
@@ -365,10 +374,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `MISSING_PARAMS` | The required parameter `id` is missing. ||
-|| `ENTITY_NOT_FOUND` | The site is not found or is unavailable. ||
-|| `ACCESS_DENIED` | The user does not have permission to modify site settings. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `MISSING_PARAMS` | Some of the call parameters were missing: id | The required parameter `id` is missing ||
+|| `400` | `ENTITY_NOT_FOUND` | Entity was not found | The site with this `id` was not found, was deleted, or is unavailable to the user. The method returns the same error if `id` is not a number ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the "Sites and Stores" section. If the user has access to the section but does not have the "Edit settings" permission, the method does not return an error: it returns `true` and changes nothing ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

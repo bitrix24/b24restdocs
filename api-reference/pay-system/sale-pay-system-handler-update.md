@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow to modify settings")
 
-This method updates the REST handler for the payment system.
+The method `sale.paysystem.handler.update` updates the REST handler for the payment system.
 
 ## Method Parameters
 
@@ -23,9 +23,9 @@ This method updates the REST handler for the payment system.
 || **Name**
 `type` | **Description** ||
 || **ID*** 
-[`sale_paysystem_handler.ID`](../sale/data-types.md) | Identifier of the REST handler ||
+[`sale_paysystem_handler.ID`](../sale/data-types.md#sale_paysystem_handler) | Identifier of the REST handler. The identifier is returned by the [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) method, and the list of handlers by the [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) method ||
 || **FIELDS*** 
-[`object`](../data-types.md) | Set of values for updating (detailed description provided [below](#fields-parameter)) ||
+[`object`](../data-types.md) | Set of values for updating (detailed description provided [below](#fields-parameter)). Only the passed fields are updated ||
 |#
 
 ### FIELDS Parameter
@@ -34,14 +34,24 @@ This method updates the REST handler for the payment system.
 || **Name**
 `type` | **Description** ||
 || **NAME** 
-[`string`](../data-types.md) | Name of the handler ||
+[`string`](../data-types.md) | Name of the handler, from 1 to 255 characters ||
 || **CODE** 
-[`string`](../data-types.md) | Unique code of the handler in the system ||
+[`string`](../data-types.md) | Code of the handler, up to 50 characters. Must be unique among all handlers of the Bitrix24 account. The character restrictions are the same as in [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) ||
 || **SETTINGS** 
-[`object`](../data-types.md) | Handler settings. The format is similar to that in [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) ||
+[`object`](../data-types.md) | Handler settings. The format is similar to the `SETTINGS` parameter in [sale.paysystem.handler.add](./sale-pay-system-handler-add.md#settings-parameter).
+
+The object replaces the saved settings entirely: pass `CODES`, the operating mode `FORM_DATA`, `CHECKOUT_DATA`, or `IFRAME_DATA`, and the other keys, even if they do not change. The current settings are returned by the [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) method: take `SETTINGS` from it, change the required keys, and pass the entire object ||
 || **SORT** 
-[`integer`](../data-types.md) | Sorting ||
+[`integer`](../data-types.md) | Sorting. If not passed, the current value does not change ||
 |#
+
+{% note warning "" %}
+
+When updating, the method checks only `CLIENT_TYPE` and the `FIELDS` descriptions in the operating modes within `SETTINGS`. The presence of `CODES` and `ACTION_URI` is not checked: if they are not passed, they are removed from the settings.
+
+If you change `CODE`, payment systems created with this handler keep the old code and lose their link to the handler. Change the code only if there are no payment systems with this handler. You can check this with the [sale.paysystem.list](./sale-pay-system-list.md) method filtered by `ACTION_FILE`.
+
+{% endnote %}
 
 ## Code Examples
 
@@ -55,7 +65,7 @@ This method updates the REST handler for the payment system.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":3,"FIELDS":{"CODE":"newresthandlercode","NAME":"New Handler Name","SORT":200,"SETTINGS":{"CURRENCY":["EUR","CHF"],"FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","PARAMS":{"serviceid":"REST_SERVICE_ID_2","invoiceNumber":"PAYMENT_ID_2","Sum":"PAYMENT_SHOULD_PAY_2","customer":"PAYMENT_BUYER_ID_2"},"CODES":{"REST_SERVICE_ID_2":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_2":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID_2":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY_2":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY_2":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID_2":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}}}}}}' \
+    -d '{"ID":3,"FIELDS":{"CODE":"newresthandlercode","NAME":"New Handler Name","SORT":200,"SETTINGS":{"CURRENCY":["EUR","CHF"],"FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","FIELDS":{"serviceid":{"CODE":"REST_SERVICE_ID_2"},"invoiceNumber":{"CODE":"PAYMENT_ID_2","VISIBLE":"Y"},"Sum":{"CODE":"PAYMENT_SHOULD_PAY_2"},"customer":{"CODE":"PAYMENT_BUYER_ID_2"}}},"CODES":{"REST_SERVICE_ID_2":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_2":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID_2":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY_2":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY_2":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID_2":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}}}}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.handler.update
     ```
 
@@ -65,7 +75,7 @@ This method updates the REST handler for the payment system.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":3,"FIELDS":{"CODE":"newresthandlercode","NAME":"New Handler Name","SORT":200,"SETTINGS":{"CURRENCY":["EUR","CHF"],"FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","PARAMS":{"serviceid":"REST_SERVICE_ID_2","invoiceNumber":"PAYMENT_ID_2","Sum":"PAYMENT_SHOULD_PAY_2","customer":"PAYMENT_BUYER_ID_2"},"CODES":{"REST_SERVICE_ID_2":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_2":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID_2":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY_2":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY_2":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID_2":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}}}}},"auth":"**put_access_token_here**"}' \
+    -d '{"ID":3,"FIELDS":{"CODE":"newresthandlercode","NAME":"New Handler Name","SORT":200,"SETTINGS":{"CURRENCY":["EUR","CHF"],"FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","FIELDS":{"serviceid":{"CODE":"REST_SERVICE_ID_2"},"invoiceNumber":{"CODE":"PAYMENT_ID_2","VISIBLE":"Y"},"Sum":{"CODE":"PAYMENT_SHOULD_PAY_2"},"customer":{"CODE":"PAYMENT_BUYER_ID_2"}}},"CODES":{"REST_SERVICE_ID_2":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_2":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID_2":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY_2":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY_2":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID_2":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}}}}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.handler.update
     ```
 
@@ -89,15 +99,15 @@ This method updates the REST handler for the payment system.
             NAME: 'New handler name',
             SORT: 200,
             SETTINGS: {
-              CURRENCY: ['USD', 'BYN'],
+              CURRENCY: ['USD', 'EUR'],
               FORM_DATA: {
                 ACTION_URI: 'http://example.com/payment_form.php',
                 METHOD: 'POST',
-                PARAMS: {
-                  serviceid: 'REST_SERVICE_ID_2',
-                  invoiceNumber: 'PAYMENT_ID_2',
-                  Sum: 'PAYMENT_SHOULD_PAY_2',
-                  customer: 'PAYMENT_BUYER_ID_2',
+                FIELDS: {
+                  serviceid: { CODE: 'REST_SERVICE_ID_2' },
+                  invoiceNumber: { CODE: 'PAYMENT_ID_2', VISIBLE: 'Y' },
+                  Sum: { CODE: 'PAYMENT_SHOULD_PAY_2' },
+                  customer: { CODE: 'PAYMENT_BUYER_ID_2' },
                 },
               },
               CODES: {
@@ -185,15 +195,15 @@ This method updates the REST handler for the payment system.
                 NAME: 'New handler name',
                 SORT: 200,
                 SETTINGS: {
-                  CURRENCY: ['USD', 'BYN'],
+                  CURRENCY: ['USD', 'EUR'],
                   FORM_DATA: {
                     ACTION_URI: 'http://example.com/payment_form.php',
                     METHOD: 'POST',
-                    PARAMS: {
-                      serviceid: 'REST_SERVICE_ID_2',
-                      invoiceNumber: 'PAYMENT_ID_2',
-                      Sum: 'PAYMENT_SHOULD_PAY_2',
-                      customer: 'PAYMENT_BUYER_ID_2',
+                    FIELDS: {
+                      serviceid: { CODE: 'REST_SERVICE_ID_2' },
+                      invoiceNumber: { CODE: 'PAYMENT_ID_2', VISIBLE: 'Y' },
+                      Sum: { CODE: 'PAYMENT_SHOULD_PAY_2' },
+                      customer: { CODE: 'PAYMENT_BUYER_ID_2' },
                     },
                   },
                   CODES: {
@@ -283,11 +293,11 @@ This method updates the REST handler for the payment system.
             "FORM_DATA": {
                 "ACTION_URI": "http://example.com/payment_form.php",
                 "METHOD": "POST",
-                "PARAMS": {
-                    "serviceid": "REST_SERVICE_ID_2",
-                    "invoiceNumber": "PAYMENT_ID_2",
-                    "Sum": "PAYMENT_SHOULD_PAY_2",
-                    "customer": "PAYMENT_BUYER_ID_2",
+                "FIELDS": {
+                    "serviceid": {"CODE": "REST_SERVICE_ID_2"},
+                    "invoiceNumber": {"CODE": "PAYMENT_ID_2", "VISIBLE": "Y"},
+                    "Sum": {"CODE": "PAYMENT_SHOULD_PAY_2"},
+                    "customer": {"CODE": "PAYMENT_BUYER_ID_2"},
                 },
             },
             "CODES": {
@@ -378,11 +388,11 @@ This method updates the REST handler for the payment system.
                             'FORM_DATA' => [
                                 'ACTION_URI' => 'http://example.com/payment_form.php',
                                 'METHOD'     => 'POST',
-                                'PARAMS'     => [
-                                    'serviceid'    => 'REST_SERVICE_ID_2',
-                                    'invoiceNumber' => 'PAYMENT_ID_2',
-                                    'Sum'          => 'PAYMENT_SHOULD_PAY_2',
-                                    'customer'     => 'PAYMENT_BUYER_ID_2',
+                                'FIELDS'     => [
+                                    'serviceid'     => ['CODE' => 'REST_SERVICE_ID_2'],
+                                    'invoiceNumber' => ['CODE' => 'PAYMENT_ID_2', 'VISIBLE' => 'Y'],
+                                    'Sum'           => ['CODE' => 'PAYMENT_SHOULD_PAY_2'],
+                                    'customer'      => ['CODE' => 'PAYMENT_BUYER_ID_2'],
                                 ],
                             ],
                             'CODES'    => [
@@ -466,11 +476,11 @@ This method updates the REST handler for the payment system.
                     "FORM_DATA": {
                         "ACTION_URI": "http://example.com/payment_form.php",
                         "METHOD": "POST",
-                        "PARAMS": {
-                            "serviceid": "REST_SERVICE_ID_2",
-                            "invoiceNumber": "PAYMENT_ID_2",
-                            "Sum": "PAYMENT_SHOULD_PAY_2",
-                            "customer": "PAYMENT_BUYER_ID_2"
+                        "FIELDS": {
+                            "serviceid": {"CODE": "REST_SERVICE_ID_2"},
+                            "invoiceNumber": {"CODE": "PAYMENT_ID_2", "VISIBLE": "Y"},
+                            "Sum": {"CODE": "PAYMENT_SHOULD_PAY_2"},
+                            "customer": {"CODE": "PAYMENT_BUYER_ID_2"}
                         }
                     },
                     "CODES": {
@@ -552,11 +562,11 @@ This method updates the REST handler for the payment system.
                     'FORM_DATA' => [
                         'ACTION_URI' => 'http://example.com/payment_form.php',
                         'METHOD' => 'POST',
-                        'PARAMS' => [
-                            'serviceid' => 'REST_SERVICE_ID_2',
-                            'invoiceNumber' => 'PAYMENT_ID_2',
-                            'Sum' => 'PAYMENT_SHOULD_PAY_2',
-                            'customer' => 'PAYMENT_BUYER_ID_2'
+                        'FIELDS' => [
+                            'serviceid' => ['CODE' => 'REST_SERVICE_ID_2'],
+                            'invoiceNumber' => ['CODE' => 'PAYMENT_ID_2', 'VISIBLE' => 'Y'],
+                            'Sum' => ['CODE' => 'PAYMENT_SHOULD_PAY_2'],
+                            'customer' => ['CODE' => 'PAYMENT_BUYER_ID_2']
                         ]
                     ],
                     'CODES' => [
@@ -630,54 +640,54 @@ This method updates the REST handler for the payment system.
                 "FORM_DATA": {
                     "ACTION_URI": "http://example.com/payment_form.php",
                     "METHOD": "POST",
-                    "PARAMS": {
-                        "serviceid": "REST_SERVICE_ID_2",
-                        "invoiceNumber": "PAYMENT_ID_2",
-                        "Sum": "PAYMENT_SHOULD_PAY_2",
-                        "customer": "PAYMENT_BUYER_ID_2"
+                    "FIELDS": {
+                        "serviceid": {"CODE": "REST_SERVICE_ID_2"},
+                        "invoiceNumber": {"CODE": "PAYMENT_ID_2", "VISIBLE": "Y"},
+                        "Sum": {"CODE": "PAYMENT_SHOULD_PAY_2"},
+                        "customer": {"CODE": "PAYMENT_BUYER_ID_2"}
+                    }
+                },
+                "CODES": {
+                    "REST_SERVICE_ID_2": {
+                        "NAME": "Store Number",
+                        "DESCRIPTION": "Store Number",
+                        "SORT": "100"
                     },
-                    "CODES": {
-                        "REST_SERVICE_ID_2": {
-                            "NAME": "Store Number",
-                            "DESCRIPTION": "Store Number",
-                            "SORT": "100"
-                        },
-                        "REST_SERVICE_KEY_2": {
-                            "NAME": "Secret Key",
-                            "DESCRIPTION": "Secret Key",
-                            "SORT": "300"
-                        },
-                        "PAYMENT_ID_2": {
-                            "NAME": "Payment Number",
-                            "SORT": "400",
-                            "GROUP": "PAYMENT",
-                            "DEFAULT": {
-                                "PROVIDER_KEY": "PAYMENT",
-                                "PROVIDER_VALUE": "ACCOUNT_NUMBER"
-                            }
-                        },
-                        "PAYMENT_SHOULD_PAY_2": {
-                            "NAME": "Payment Amount",
-                            "SORT": "600",
-                            "GROUP": "PAYMENT",
-                            "DEFAULT": {
-                                "PROVIDER_KEY": "PAYMENT",
-                                "PROVIDER_VALUE": "SUM"
-                            }
-                        },
-                        "PS_CHANGE_STATUS_PAY_2": {
-                            "NAME": "Automatic Payment Status Change",
-                            "SORT": "700",
-                            "INPUT": {"TYPE": "Y/N"}
-                        },
-                        "PAYMENT_BUYER_ID_2": {
-                            "NAME": "Buyer Code",
-                            "SORT": "1000",
-                            "GROUP": "PAYMENT",
-                            "DEFAULT": {
-                                "PROVIDER_KEY": "ORDER",
-                                "PROVIDER_VALUE": "USER_ID"
-                            }
+                    "REST_SERVICE_KEY_2": {
+                        "NAME": "Secret Key",
+                        "DESCRIPTION": "Secret Key",
+                        "SORT": "300"
+                    },
+                    "PAYMENT_ID_2": {
+                        "NAME": "Payment Number",
+                        "SORT": "400",
+                        "GROUP": "PAYMENT",
+                        "DEFAULT": {
+                            "PROVIDER_KEY": "PAYMENT",
+                            "PROVIDER_VALUE": "ACCOUNT_NUMBER"
+                        }
+                    },
+                    "PAYMENT_SHOULD_PAY_2": {
+                        "NAME": "Payment Amount",
+                        "SORT": "600",
+                        "GROUP": "PAYMENT",
+                        "DEFAULT": {
+                            "PROVIDER_KEY": "PAYMENT",
+                            "PROVIDER_VALUE": "SUM"
+                        }
+                    },
+                    "PS_CHANGE_STATUS_PAY_2": {
+                        "NAME": "Automatic Payment Status Change",
+                        "SORT": "700",
+                        "INPUT": {"TYPE": "Y/N"}
+                    },
+                    "PAYMENT_BUYER_ID_2": {
+                        "NAME": "Buyer Code",
+                        "SORT": "1000",
+                        "GROUP": "PAYMENT",
+                        "DEFAULT": {
+                            "PROVIDER_KEY": "ORDER",
+                            "PROVIDER_VALUE": "USER_ID"
                         }
                     }
                 }
@@ -715,7 +725,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result** 
-[`boolean`](../data-types.md) | Result of updating the REST handler ||
+[`boolean`](../data-types.md) | `true` if the handler is updated. The method also returns `true` for an empty `FIELDS` object. You can check the saved values with the [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) method ||
 || **time** 
 [`time`](../data-types.md) | Information about the execution time of the request ||
 |#
@@ -736,17 +746,17 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Access denied. The application is trying to modify a handler added by another application, or insufficient rights to update the handler | 403 ||
-|| `ERROR_CHECK_FAILURE` | Possible reasons:
-- the value of the `ID` field or `FIELDS` is not specified
-- `FIELDS[SETTINGS]` is not passed as an object, or it contains an invalid `CLIENT_TYPE`
-- in `FORM_DATA`, `CHECKOUT_DATA`, or `IFRAME_DATA`, the `FIELDS` parameter is not passed as an object — `Parameter SETTINGS[<mode>][FIELDS] is invalid`
-- a form field description is not an object, has no `CODE` key, or `CODE` is an empty string — `Parameter SETTINGS[<mode>][FIELDS] contains invalid field` | 400 ||
-|| `ERROR_HANDLER_NOT_FOUND` | Handler with the specified `ID` not found | 400 ||
-|| `ERROR_HANDLER_UPDATE` | Other errors. For detailed information about the error, see `error_description` | 400 ||
-|| `ERROR_HANDLER_ALREADY_EXIST` | Handler already exists! A handler with the code specified in the `CODE` parameter already exists | 400 ||
-|| `ERROR_UNEXPECTED_ANSWER` | Unexpected server response | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions, or the application is modifying a handler added by another application ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter FIELDS is not defined | The `FIELDS` parameter is not passed or is not passed as an object ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter FIELDS[SETTINGS] is invalid | `FIELDS.SETTINGS` is not passed as an object ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter value FIELDS[SETTINGS][CLIENT_TYPE] is invalid | A value other than `b2c` and `b2b` is passed in `CLIENT_TYPE` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[FORM_DATA][FIELDS] is invalid | `FIELDS` in the operating mode is not passed as an object. For `CHECKOUT_DATA` and `IFRAME_DATA`, the error text contains the corresponding key ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[FORM_DATA][FIELDS] contains invalid field | A field description in `FIELDS` is not an object, has no `CODE` key, or `CODE` is an empty string. For `CHECKOUT_DATA` and `IFRAME_DATA`, the error text contains the corresponding key ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter CODE contains invalid characters | An empty string or invalid characters are passed in `FIELDS.CODE` ||
+|| `400` | `ERROR_HANDLER_NOT_FOUND` | Handler not found | `ID` is not passed, or a handler with this `ID` is not found ||
+|| `400` | `ERROR_HANDLER_ALREADY_EXIST` | Handler already exists! | Another handler with the code from `FIELDS.CODE` already exists ||
+|| `400` | `ERROR_HANDLER_UPDATE` | The length of "NAME" should be at least 1 characters. | An empty string is passed in `FIELDS.NAME`. If `FIELDS.CODE` is longer than 50 characters, the method returns this code with the text `The length of "CODE" should not exceed 50 characters.` ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

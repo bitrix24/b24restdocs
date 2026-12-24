@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow to modify settings")
 
-This method updates the payment system.
+The method `sale.paysystem.update` updates a payment system that works through a REST handler.
 
 ## Method Parameters
 
@@ -23,9 +23,13 @@ This method updates the payment system.
 || **Name**
 `type` | **Description** ||
 || **ID*** 
-[`sale_paysystem.ID`](../sale/data-types.md) | Identifier of the payment system ||
+[`sale_paysystem.ID`](../sale/data-types.md#sale_paysystem) | Identifier of the payment system. It is returned by the method [sale.paysystem.add](./sale-pay-system-add.md). Identifiers of existing payment systems can be retrieved using the method [sale.paysystem.list](./sale-pay-system-list.md).
+
+The method updates only payment systems with a REST handler. For system payment systems, for example those with the `bill` or `inner` handler, the method returns the `ACCESS_DENIED` error ||
 || **FIELDS** 
-[`object`](../data-types.md) | Object containing new field values (detailed description provided [below](#fields-parameter)) ||
+[`object`](../data-types.md) | New field values of the payment system [(detailed description)](#fields-parameter).
+
+Pass only the fields you need to change. If the parameter is not passed, the method changes nothing and returns `true` ||
 |#
 
 ### FIELDS Parameter
@@ -34,28 +38,38 @@ This method updates the payment system.
 || **Name**
 `type` | **Description** ||
 || **NAME** 
-[`string`](../data-types.md) | Name of the payment system ||
+[`string`](../data-types.md) | Name of the payment system. The `PSA_NAME` title does not change ||
 || **DESCRIPTION** 
 [`string`](../data-types.md) | Description of the payment system ||
 || **PERSON_TYPE_ID** 
-[`sale_person_type.id`](../sale/data-types.md) | Identifier of the payer type ||
+[`sale_person_type.id`](../sale/data-types.md#sale_person_type) | Identifier of the payer type. Identifiers can be retrieved using the method [sale.persontype.list](../sale/person-type/sale-person-type-list.md).
+
+The payer type must belong to the `ENTITY_REGISTRY_TYPE` binding type of the payment system, otherwise the method returns the `ERROR_PERSON_TYPE_NOT_FOUND` error ||
 || **BX_REST_HANDLER** 
-[`sale_paysystem_handler.CODE`](../sale/data-types.md#sale_paysystem_handler) | Code of the REST handler specified when adding the handler using the [sale.paysystem.handler.add](./sale-pay-system-handler-add.md) method ||
+[`sale_paysystem_handler.CODE`](../sale/data-types.md#sale_paysystem_handler) | Code of the REST handler — the `CODE` parameter of the method [sale.paysystem.handler.add](./sale-pay-system-handler-add.md).
+
+Handler codes can be retrieved using the method [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) ||
 || **ACTIVE** 
-[`string`](../data-types.md) | Indicator of the payment system's activity. Possible values:
-- `Y` — yes
-- `N` — no
-||
+[`string`](../data-types.md) | Payment system activity. Possible values:
+- `Y` — active
+- `N` — inactive
+
+With any other value, the method saves nothing and returns `false` without an error description ||
 || **LOGOTYPE** 
-[`string`](../data-types.md) | Logo of the payment system (image in Base64 format) ||
+[`string`](../data-types.md) | Logo of the payment system — the image content in Base64 without the `data:` prefix. Instead of a string, you can pass an array `["file_name.png", "Base64 content"]` to set the file name ||
 || **NEW_WINDOW** 
-[`string`](../data-types.md) | Flag for the "Open in new window" setting. Possible values:
+[`string`](../data-types.md) | The "Open in new window" setting. Possible values:
 - `Y` — yes
 - `N` — no
-||
+
+With any other value, the method saves nothing and returns `false` without an error description ||
 || **XML_ID** 
-[`string`](../data-types.md) | External identifier of the payment system ||
+[`string`](../data-types.md) | External identifier of the payment system, for example a code in an accounting system ||
 |#
+
+The method does not change the `ENTITY_REGISTRY_TYPE` binding type or the handler settings: these fields in `FIELDS` are ignored. Handler settings are changed by the method [sale.paysystem.settings.update](./sale-pay-system-settings-update.md).
+
+Parameter keys can be passed in any case: the method converts them to uppercase.
 
 ## Code Examples
 
@@ -69,7 +83,7 @@ This method updates the payment system.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":12,"FIELDS":{"NAME":"New Payment System Name","DESCRIPTION":"New Payment System Description","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlercode","ACTIVE":"Y","NEW_WINDOW":"N","LOGOTYPE":"/* base64 image */"}}' \
+    -d '{"ID":45,"FIELDS":{"NAME":"Online card payment","DESCRIPTION":"Bank card payment on the website and in the app","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlerform","ACTIVE":"Y","NEW_WINDOW":"N","LOGOTYPE":"/* base64 image */"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.update
     ```
 
@@ -79,7 +93,7 @@ This method updates the payment system.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"ID":12,"FIELDS":{"NAME":"New Payment System Name","DESCRIPTION":"New Payment System Description","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlercode","ACTIVE":"Y","NEW_WINDOW":"N","LOGOTYPE":"/* base64 image */"},"auth":"**put_access_token_here**"}' \
+    -d '{"ID":45,"FIELDS":{"NAME":"Online card payment","DESCRIPTION":"Bank card payment on the website and in the app","PERSON_TYPE_ID":1,"BX_REST_HANDLER":"resthandlerform","ACTIVE":"Y","NEW_WINDOW":"N","LOGOTYPE":"/* base64 image */"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.update
     ```
 
@@ -97,12 +111,12 @@ This method updates the payment system.
       const response = await $b24.actions.v2.call.make<boolean>({
         method: 'sale.paysystem.update',
         params: {
-          ID: 12,
+          ID: 45,
           FIELDS: {
-            NAME: 'New payment system name',
-            DESCRIPTION: 'New payment system description',
+            NAME: 'Online card payment',
+            DESCRIPTION: 'Bank card payment on the website and in the app',
             PERSON_TYPE_ID: 1,
-            BX_REST_HANDLER: 'resthandlercode',
+            BX_REST_HANDLER: 'resthandlerform',
             ACTIVE: 'Y',
             NEW_WINDOW: 'N',
             LOGOTYPE: '/* base64 image */',
@@ -138,12 +152,12 @@ This method updates the payment system.
           const response = await $b24.actions.v2.call.make({
             method: 'sale.paysystem.update',
             params: {
-              ID: 12,
+              ID: 45,
               FIELDS: {
-                NAME: 'New payment system name',
-                DESCRIPTION: 'New payment system description',
+                NAME: 'Online card payment',
+                DESCRIPTION: 'Bank card payment on the website and in the app',
                 PERSON_TYPE_ID: 1,
-                BX_REST_HANDLER: 'resthandlercode',
+                BX_REST_HANDLER: 'resthandlerform',
                 ACTIVE: 'Y',
                 NEW_WINDOW: 'N',
                 LOGOTYPE: '/* base64 image */',
@@ -176,10 +190,10 @@ This method updates the payment system.
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "NAME": "New payment system name",
-        "DESCRIPTION": "New payment system description",
+        "NAME": "Online card payment",
+        "DESCRIPTION": "Bank card payment on the website and in the app",
         "PERSON_TYPE_ID": 1,
-        "BX_REST_HANDLER": "resthandlercode",
+        "BX_REST_HANDLER": "resthandlerform",
         "ACTIVE": "Y",
         "NEW_WINDOW": "N",
         "LOGOTYPE": "/* base64 image */",
@@ -187,7 +201,7 @@ This method updates the payment system.
 
     try:
         bitrix_response = client.sale.paysystem.update(
-            bitrix_id=12,
+            bitrix_id=45,
             fields=fields,
         ).response
         result = bitrix_response.result
@@ -214,12 +228,12 @@ This method updates the payment system.
             ->call(
                 'sale.paysystem.update',
                 [
-                    'ID'          => 12,
+                    'ID'          => 45,
                     'FIELDS'      => [
-                        'NAME'           => 'New Payment System Name',
-                        'DESCRIPTION'    => 'New Payment System Description',
+                        'NAME'           => 'Online card payment',
+                        'DESCRIPTION'    => 'Bank card payment on the website and in the app',
                         'PERSON_TYPE_ID' => 1,
-                        'BX_REST_HANDLER' => 'resthandlercode',
+                        'BX_REST_HANDLER' => 'resthandlerform',
                         'ACTIVE'         => 'Y',
                         'NEW_WINDOW'     => 'N',
                         'LOGOTYPE'       => '/* base64 image */',
@@ -244,12 +258,12 @@ This method updates the payment system.
     ```js
     BX24.callMethod('sale.paysystem.update',
     {
-        "ID": 12,
+        "ID": 45,
         "FIELDS": {
-            "NAME": "New Payment System Name",
-            "DESCRIPTION": "New Payment System Description",
+            "NAME": "Online card payment",
+            "DESCRIPTION": "Bank card payment on the website and in the app",
             "PERSON_TYPE_ID": 1,
-            "BX_REST_HANDLER": 'resthandlercode',
+            "BX_REST_HANDLER": 'resthandlerform',
             "ACTIVE": 'Y',
             'NEW_WINDOW': 'N',
             'LOGOTYPE': '/* base64 image */',
@@ -277,12 +291,12 @@ This method updates the payment system.
     $result = CRest::call(
         'sale.paysystem.update',
         [
-            'ID' => 12,
+            'ID' => 45,
             'FIELDS' => [
-                'NAME' => 'New Payment System Name',
-                'DESCRIPTION' => 'New Payment System Description',
+                'NAME' => 'Online card payment',
+                'DESCRIPTION' => 'Bank card payment on the website and in the app',
                 'PERSON_TYPE_ID' => 1,
-                'BX_REST_HANDLER' => 'resthandlercode',
+                'BX_REST_HANDLER' => 'resthandlerform',
                 'ACTIVE' => 'Y',
                 'NEW_WINDOW' => 'N',
                 'LOGOTYPE' => '/* base64 image */',
@@ -300,12 +314,12 @@ This method updates the payment system.
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.paysystem.update", b24.Params{
-    	"ID": 12,
+    	"ID": 45,
     	"FIELDS": b24.Params{
-    		"NAME":            "New Payment System Name",
-    		"DESCRIPTION":     "New Payment System Description",
+    		"NAME":            "Online card payment",
+    		"DESCRIPTION":     "Bank card payment on the website and in the app",
     		"PERSON_TYPE_ID":  1,
-    		"BX_REST_HANDLER": "resthandlercode",
+    		"BX_REST_HANDLER": "resthandlerform",
     		"ACTIVE":          "Y",
     		"NEW_WINDOW":      "N",
     		"LOGOTYPE":        "/* base64 image */",
@@ -327,12 +341,12 @@ This method updates the payment system.
     ```rust
     // REST v1
     let params = json!({
-        "ID": 12,
+        "ID": 45,
         "FIELDS": {
-            "NAME": "New Payment System Name",
-            "DESCRIPTION": "New Payment System Description",
+            "NAME": "Online card payment",
+            "DESCRIPTION": "Bank card payment on the website and in the app",
             "PERSON_TYPE_ID": 1,
-            "BX_REST_HANDLER": "resthandlercode",
+            "BX_REST_HANDLER": "resthandlerform",
             "ACTIVE": "Y",
             "NEW_WINDOW": "N",
             "LOGOTYPE": "/* base64 image */"
@@ -351,14 +365,14 @@ HTTP Status: **200**
 {
     "result": true,
     "time": {
-        "start": 1712135335.026931,
-        "finish": 1712135335.407762,
-        "duration": 0.3808310031890869,
-        "processing": 0.0336611270904541,
-        "date_start": "2024-04-03T11:08:55+02:00",
-        "date_finish": "2024-04-03T11:08:55+02:00",
-        "operating_reset_at": 1705765533,
-        "operating": 3.3076241016387939
+        "start": 1798120596.177908,
+        "finish": 1798120596.403364,
+        "duration": 0.22545599937438965,
+        "processing": 0.1989898681640625,
+        "date_start": "2026-12-24T14:56:36+01:00",
+        "date_finish": "2026-12-24T14:56:36+01:00",
+        "operating_reset_at": 1798120920,
+        "operating": 0.4447958469390869
     }
 }
 ```
@@ -369,9 +383,13 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result** 
-[`boolean`](../data-types.md) | Result of the payment system update ||
+[`boolean`](../data-types.md) | Update result:
+- `true` — the changes are saved
+- `false` — the changes are not saved, for example because of an invalid `ACTIVE` or `NEW_WINDOW` value
+
+You can check the new values using the method [sale.paysystem.list](./sale-pay-system-list.md) ||
 || **time** 
-[`time`](../data-types.md) | Information about the request execution time ||
+[`time`](../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -380,8 +398,8 @@ HTTP Status: **400**, **403**
 
 ```json
 {
-    "error": "ERROR_HANDLER_NOT_FOUND",
-    "error_description": "Handler not found"
+    "error": "ERROR_PAY_SYSTEM_NOT_FOUND",
+    "error_description": "Pay system not found"
 }
 ```
 
@@ -390,12 +408,12 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #| 
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Access denied. The application is trying to modify a payment system added by another application, or insufficient rights to modify the payment system | 403 ||
-|| `ERROR_HANDLER_NOT_FOUND` | The handler specified in the `BX_REST_HANDLER` parameter was not found | 400 ||
-|| `ERROR_PERSON_TYPE_NOT_FOUND` | The payer type specified in the `PERSON_TYPE_ID` parameter was not found | 400 ||
-|| `ERROR_PAY_SYSTEM_NOT_FOUND` | The payment system with the specified `ID` was not found | 400 ||
-|| `ERROR_CHECK_FAILURE` | The `ID` parameter is not specified | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_HANDLER_NOT_FOUND` | Handler not found | The handler with the code from `FIELDS.BX_REST_HANDLER` is not found ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter ID is not defined | The `ID` parameter is not passed or its value is not numeric ||
+|| `400` | `ERROR_PAY_SYSTEM_NOT_FOUND` | Pay system not found | The payment system with the specified `ID` is not found ||
+|| `400` | `ERROR_PERSON_TYPE_NOT_FOUND` | Incorrect person type id! | The payer type from `FIELDS.PERSON_TYPE_ID` is not found or belongs to a different binding type ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions, the payment system is a system one, or its handler was created by another application ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

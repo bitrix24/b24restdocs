@@ -45,10 +45,10 @@ In Bitrix24, there is a default set of statuses for orders and deliveries. Some 
 
 ## How to Get Started
 
-1. Select the status type: `O` for an order or `D` for a delivery.
-2. Check existing statuses using [sale.status.list](./sale-status-list.md).
-3. Create a new status using [sale.status.add](./sale-status-add.md) if the default statuses are not enough.
-4. Add status names for the required languages using [sale.statusLang.*](../status-lang/index.md).
+1. Select the status type: `O` for an order or `D` for a delivery
+2. Check existing statuses using [sale.status.list](./sale-status-list.md)
+3. Create a new status using [sale.status.add](./sale-status-add.md) if the default statuses are not enough. Set the status identifier yourself: one or two Latin letters, for example `A` or `PR`. Digits and other characters are not allowed. The identifier must be unique regardless of case and across statuses of both types: you cannot create a delivery status with the identifier `N` if an order status already uses it
+4. Add status names for the required languages using [sale.statusLang.*](../status-lang/index.md)
 
 ## Overview of Methods {#all-methods}
 

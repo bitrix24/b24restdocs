@@ -21,11 +21,11 @@ The payment system operates in conjunction with the payer type, payment, order, 
 
 **Payer Type.** The parameter `PERSON_TYPE_ID` defines which type of payer the payment system operates for.
 
-**Payment.** The parameters `PAYMENT_ID` and `PAY_SYSTEM_ID` link the payment to a specific payment system. The payment settings are returned by the method [sale.paysystem.settings.payment.get](./sale-pay-system-settings-payment-get.md), and the payment is initiated by [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md).
+**Payment.** The parameters `PAYMENT_ID` and `PAY_SYSTEM_ID` link the payment to a specific payment system. The payment settings are returned by the method [sale.paysystem.settings.payment.get](./sale-pay-system-settings-payment-get.md). Once the payment service confirms the payment, mark the payment as paid with [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md).
 
 **Order.** In the CRM invoice scenario, payment is executed through the associated order at the API level. When paying the invoice, the system changes the payment status of that order. The link between the invoice and the order is returned by the method [crm.orderentity.list](../crm/universal/order-entity/crm-order-entity-list.md).
 
-**REST Handler.** The code `BX_REST_HANDLER` connects the payment system with an external payment provider.
+**REST Handler.** The code `BX_REST_HANDLER` connects the payment system with an external payment provider. Handler codes are returned by the method [sale.paysystem.handler.list](./sale-pay-system-handler-list.md). Only payment systems with a REST handler can be updated and deleted via the API. System payment systems, for example those with the `bill` handler, are read-only and available through [sale.paysystem.list](./sale-pay-system-list.md). A handler can be deleted once no payment systems use it.
 
 ## Payment System Binding Types
 
@@ -58,14 +58,16 @@ The mode defines how the customer reaches the payment. The mode is set when the 
 3. Create the payment system using the method [sale.paysystem.add](./sale-pay-system-add.md). Pass `PERSON_TYPE_ID`, the handler code `BX_REST_HANDLER`, and the binding type `ENTITY_REGISTRY_TYPE`.
 4. Check the result using the method [sale.paysystem.list](./sale-pay-system-list.md). If necessary, update the data using the method [sale.paysystem.update](./sale-pay-system-update.md).
 5. Configure the operational parameters using the methods [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) and [sale.paysystem.settings.update](./sale-pay-system-settings-update.md).
-6. To process the order payment, obtain `PAYMENT_ID` using the method [sale.payment.list](../sale/payment/sale-payment-list.md), then initiate the payment through [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md).
+6. To process the order payment, obtain `PAYMENT_ID` using the method [sale.payment.list](../sale/payment/sale-payment-list.md). Once the payment service confirms the payment, mark the payment as paid using the method [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md).
 7. For the CRM invoice, use a separate scenario: obtain `orderId` via [crm.orderentity.list](../crm/universal/order-entity/crm-order-entity-list.md), then find `PAYMENT_ID` in [sale.payment.list](../sale/payment/sale-payment-list.md) with the filter `{"=orderId": <orderId>}` and pass this identifier to [crm.item.payment.pay](../crm/universal/payment/crm-item-payment-pay.md).
 
 ## What the Methods Return
 
-- [sale.paysystem.list](./sale-pay-system-list.md) returns an array of payment systems with identifiers, names, payer types, and binding types. The full structure of the [`sale_paysystem`](../sale/data-types.md#sale_paysystem) object is described in the data type reference
-- [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) returns a settings object: its keys are codes from the handler's `CODES`, and its values are payment system settings
-- [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md) returns a boolean `result` indicating the outcome of the order payment. A response example is provided on the method page
+- [sale.paysystem.add](./sale-pay-system-add.md) returns the identifier of the new payment system, while [sale.paysystem.update](./sale-pay-system-update.md) and [sale.paysystem.delete](./sale-pay-system-delete.md) return a boolean `result`
+- [sale.paysystem.list](./sale-pay-system-list.md) returns an array of payment systems with identifiers, names, payer types, and binding types. The method returns all matching records in a single response without pagination, and the filter supports exact matches only. The full structure of the [`sale_paysystem`](../sale/data-types.md#sale_paysystem) object is described in the data type reference
+- [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) returns a settings object: its keys are codes from the handler's `CODES`, and its values are objects with the `TYPE` and `VALUE` keys, for example `{"REST_SERVICE_ID": {"TYPE": "VALUE", "VALUE": "shop-001"}}`
+- [sale.paysystem.settings.payment.get](./sale-pay-system-settings-payment-get.md) returns the resolved setting values for a specific payment rather than their sources, for example `{"REST_SERVICE_ID": "shop-001"}`
+- [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md) returns a boolean `result` indicating whether the payment was marked as paid. A response example is provided on the method page
 
 ## Overview of Methods {#all-methods}
 
@@ -94,7 +96,7 @@ The mode defines how the customer reaches the payment. The mode is set when the 
 || [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) | Returns settings for the payment system ||
 || [sale.paysystem.settings.update](./sale-pay-system-settings-update.md) | Updates settings for the payment system ||
 || [sale.paysystem.settings.payment.get](./sale-pay-system-settings-payment-get.md) | Returns settings for the payment system for a specific payment ||
-|| [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md) | Initiates payment for an order through the selected payment system ||
+|| [sale.paysystem.pay.payment](./sale-pay-system-pay-payment.md) | Marks an order payment as paid after the payment service confirms it ||
 |#
 
 Methods for old CRM invoices are listed in the [deprecated methods group](./outdated/index.md).

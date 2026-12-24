@@ -21,6 +21,10 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 The method `tasks.task.file.attach` adds files from Drive to a task. The user must have read access to the file or higher.
 
+The method of the previous version [tasks.task.files.attach](./tasks-task-files-attach.md) attaches one file `fileId` per call, while this method attaches several files from the `fileIds` array.
+
+The method does not check whether the file was attached earlier: a repeated call with the same identifier attaches the file to the task again.
+
 ## Method Parameters
 
 {% include [Note on required parameters](../../_includes/required.md) %}
@@ -31,9 +35,11 @@ The method `tasks.task.file.attach` adds files from Drive to a task. The user mu
 || **taskId***
 [`integer`](../data-types.md) | The identifier of the task to which files need to be attached.
 
-The task identifier can be obtained when [creating a new task](./tasks-task-add-rest-v3.md) or by using the old method of [getting the task list](./tasks-task-list-rest-v3.md) ||
+The task identifier can be obtained when [creating a new task](./tasks-task-add-rest-v3.md) or by using the method of [getting the task list](./tasks-task-list-rest-v3.md) ||
 || **fileIds***
-[`integer[]`](../data-types.md) | An array of file identifiers from Drive.
+[`integer[]`](../data-types.md) | An array of file identifiers from Drive, for example `[1065, 1077]`. Pass numbers, not strings. You need the Drive object identifier `ID`, not the file identifier `FILE_ID`.
+
+With an empty array, the method returns `true` and attaches nothing.
 
 File identifiers can be obtained in two ways.
 
@@ -204,7 +210,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
             ->getResult();
 
         echo 'Success: ' . print_r($result, true);
-        processData($result);
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -309,9 +314,11 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../data-types.md) | The root element of the response.
+[`object`](../data-types.md) | The root element of the response. Contains an object with the operation result ||
+|| **result.result**
+[`boolean`](../data-types.md) | `true` if the files are attached. On failure, the method returns an error, not `false`.
 
-Contains an object with the key `result` and the value `true` if the file was successfully attached ||
+The method does not return attachment identifiers. You can retrieve them using the method of the previous version [tasks.task.get](./tasks-task-get.md) in the `ufTaskWebdavFiles` field ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -345,10 +352,23 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 
 #|
 || **Field** | **Error Description** | **How to Fix** ||
-|| `taskId`
-`fileIds` | The required field `#FIELD#` is missing | Add the specified field to the request body ||
-|| `#FIELD#` | The field `#FIELD#` requires data type `#TYPE#` for this request | Ensure the provided value is of the correct type ||
-|| — | Insufficient permissions | No access to the specified file or task ||
+|| `taskId` | Required field "taskId" is missing | Add `taskId` to the request body ||
+|| `fileIds` | Required field "fileIds" is missing | Add `fileIds` to the request body ||
+|| `taskId` | This request requires data type "int" in field "taskId" | Pass the task identifier as a number ||
+|| `fileIds` | This request requires data type "array" in field "fileIds" | Pass the file identifiers as an array ||
+|| `fileIds` | This request requires data type "integer" in field "fileIds" | Pass the array elements as numbers, not strings ||
+|| — | `File could not be found.` | There is no file with this identifier on Drive, or `FILE_ID` is passed instead of the Drive object `ID` ||
+|| — | `Insufficient permission.` | No access to the specified file ||
+|| — | Empty message `""` | There is no task with this `taskId`. Check the identifier using the [tasks.task.get](./tasks-task-get-rest-v3.md) method ||
+|#
+
+#### Access Error
+
+Error Code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
+
+#|
+|| **Field** | **Error Description** | **How to Fix** ||
+|| — | Access denied | No permission to attach files to the task. Check the permission using the [tasks.task.access.get](./tasks-task-access-get.md) method ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}
@@ -358,3 +378,4 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 - [{#T}](./tasks-task-update-rest-v3.md)
 - [{#T}](./tasks-task-chat-message-send.md)
 - [{#T}](./tasks-task-delete-rest-v3.md)
+- [{#T}](./tasks-task-files-attach.md)

@@ -23,10 +23,10 @@ The method `sale.status.add` creates a status for an order or delivery.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | Field values for creating the status ||
+[`object`](../../data-types.md) | Field values for creating the status [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
@@ -34,9 +34,13 @@ The method `sale.status.add` creates a status for an order or delivery.
 || **Name**
 `type` | **Description** ||
 || **id***
-[`sale_status.id`](../data-types.md) | Symbolic identifier of the status.
+[`sale_status.id`](../data-types.md#sale_status) | Symbolic identifier of the status.
 
-The status identifier must be unique regardless of its type. This means you cannot add two statuses with the same identifier (one for an order and another for delivery).
+The identifier consists of one or two Latin letters in any case, for example `A`, `PR`, or `pr`. Digits and other characters are not allowed.
+
+The status identifier must be unique regardless of its type and case. You cannot add two statuses with the same identifier, one for an order and another for delivery. If the status `QA` exists, you cannot create the status `qa`.
+
+The identifier cannot be changed after creation
 ||
 || **type***
 [`string`](../../data-types.md) | Type of status:
@@ -59,6 +63,10 @@ Possible values:
 Can be used for synchronization with the order or delivery status by identifier in an external system.
 ||
 |#
+
+If `notify` is not passed, the status is created with the value `N`. If `xmlId` is not passed, the system generates an external code like `bx_6b2d24b0cc017`. The `sort` and `color` fields without a value are returned as `null`.
+
+The method does not set the status name. To display the status with a name, add it using the [sale.statusLang.add](../status-lang/sale-status-lang-add.md) method.
 
 ## Code Examples
 
@@ -99,10 +107,10 @@ Can be used for synchronization with the order or delivery status by identifier 
     // Shape of the payload returned in result (match the "response handling" section of the page)
     type SaleStatusAddResult = {
       status: {
-        color: string
+        color: string | null
         id: string
         notify: string
-        sort: number
+        sort: number | null
         type: string
         xmlId: string
       }
@@ -385,7 +393,7 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **status**
-[`sale_status`](../data-types.md) | Object with information about the added status ||
+[`sale_status`](../data-types.md#sale_status) | Object with information about the added status. Nested in `result` ||
 || **time**
 [`time`](../../data-types.md) | Information about the request execution time ||
 |#
@@ -406,15 +414,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `201350000001` | Status with the provided identifier already exists ||
-|| `201350000003` | Status type value not provided or the provided value is incorrect ||
-|| `201350000004` | Empty status identifier value provided ||
-|| `201350000005` | Status identifier length limit exceeded ||
-|| `200040300020` | Insufficient permissions to add status ||
-|| `100` | Parameter `fields` not specified or empty ||
-|| `0` | Required fields not provided ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `201350000001` | Duplicate entry for key [id] | A status with this identifier already exists. Case is ignored: after `QA`, you cannot create `qa` ||
+|| `400` | `201350000003` | Unknown status type | `type` contains a value other than `O` and `D` ||
+|| `400` | `201350000004` | Status ID is not specified | An empty `id` value is passed ||
+|| `400` | `201350000005` | Status ID string is too long ( >2) | `id` contains more than two characters ||
+|| `400` | `BX_INVALID_VALUE` | Format of "Status ID" is incorrect | `id` contains digits or characters other than Latin letters ||
+|| `400` | `200040300020` | Access Denied | No write permission for the Online Store module ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `0` | Required fields: type | The required field `type` is not passed ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

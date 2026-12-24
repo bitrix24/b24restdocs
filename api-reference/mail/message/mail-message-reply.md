@@ -43,7 +43,7 @@ You can retrieve available addresses using the [mail.mailbox.senders](../mailbox
 
 The method looks up a name first in the user's mail address book and then among employees. If several matches or no matches are found, the method returns the `RESOLVE_RECIPIENTS_ERROR` error. To avoid depending on the lookup, pass e-mail addresses.
 
-You can retrieve address book addresses using the [mail.recipient.listContacts](../recipient/mail-recipient-listcontacts.md) method, and employee addresses using the [mail.recipient.listEmployees](../recipient/mail-recipient-listemployees.md) method ||
+You can retrieve address book addresses using the [mail.recipient.listcontacts](../recipient/mail-recipient-listcontacts.md) method, and employee addresses using the [mail.recipient.listemployees](../recipient/mail-recipient-listemployees.md) method ||
 || **subject***
 [`string`](../../data-types.md) | E-mail subject. An empty string is not allowed ||
 || **body***

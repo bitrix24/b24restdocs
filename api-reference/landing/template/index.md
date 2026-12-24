@@ -45,6 +45,7 @@ The table below lists the external codes `XML_ID` of the system templates. To ob
 || `header_footer` | With header and footer ||
 || `without_left` | Without left sidebar ||
 || `without_right` | Without right sidebar ||
+|| `header_only` | With header only ||
 |#
 
 ## How Included Areas Work
@@ -59,25 +60,29 @@ In the template, each area is designated as `#AREA_N#`, where `N` is the area nu
 
 - `#AREA_2#` — the second additional area
 
-To configure the areas, you need to know:
+If you delete a page assigned to an area, its binding is deleted along with it.
 
-- the identifier of the site or page for which the binding is saved, and the identifier of the page that needs to be inserted into the area. The site identifier can be obtained using the [landing.site.getList](../site/landing-site-get-list.md) method, while the page identifier can be obtained using the [landing.landing.getList](../page/methods/landing-landing-get-list.md) method
+## Procedure
 
-- the area number from the `CONTENT` of the template. The `CONTENT` field is returned by the [landing.template.getlist](./landing-template-get-list.md) method, and its structure is described in the article [Template Fields](./fields.md)
+1. Retrieve the templates using the [landing.template.getlist](./landing-template-get-list.md) method with `select` set to `["ID", "XML_ID", "AREA_COUNT", "CONTENT"]`. In `CONTENT`, find the `#AREA_N#` macros: the number `N` is the area number that is passed as a key in `data`. The structure of the field is described in the article [Template Fields](./fields.md)
 
-- the final set of bindings for reading or writing. The necessary methods are listed in the [overview below](#all-methods)
+2. Retrieve the site identifier using the [landing.site.getList](../site/landing-site-get-list.md) method or the page identifier using the [landing.landing.getList](../page/methods/landing-landing-get-list.md) method. Use the same method to find the page to insert into the area. If a template has not been selected yet, pass its `ID` in the `TPL_ID` field of the site or page
+
+3. Save the bindings using the [landing.template.setSiteRef](./landing-template-set-site-ref.md) method for a site or [landing.template.setLandingRef](./landing-template-set-landing-ref.md) for a page. In `data`, pass the complete set of bindings as an object, for example `{"1": 614, "2": 615}`: areas missing from `data` are unbound
+
+4. Check the result using the [landing.template.getSiteRef](./landing-template-get-site-ref.md) or [landing.template.getLandingRef](./landing-template-get-landing-ref.md) method. The method returns an object like `{"1": "614", "2": "615"}`, or `true` if there are no bindings. If the set does not match the one you passed, check the area numbers, the page identifiers, and the "Edit settings" permission: if any of them is wrong, the setter method still returns `true`
 
 ## Overview of Methods {#all-methods}
 
 > Scope: [`landing`](../../scopes/permissions.md)
 >
-> Who can execute the method: depending on the method
+> Who can execute the method: `landing.template.getlist` — a user with access to the "Sites and Stores" section, `getSiteRef` and `getLandingRef` — a user with the "View" permission for the site, `setSiteRef` and `setLandingRef` — a user with the "Edit settings" permission for the site or page
 
 ### View Templates
 
 #|
 || **Method** | **Description** ||
-|| [landing.template.getlist](./landing-template-get-list.md) | Retrieves a list of view templates ||
+|| [landing.template.getlist](./landing-template-get-list.md) | Retrieves a list of view templates with [template fields](./fields.md) ||
 |#
 
 ### Included Areas of the Site

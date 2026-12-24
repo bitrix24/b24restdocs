@@ -50,8 +50,11 @@ Available fields:
 - `filterable` — filter availability flag
 - `sortable` — sorting availability flag
 - `editable` — editability flag
+- `editableGroups` — editability groups
 - `multiple` — multiple value flag
-- `elementType` — item type for composite fields ||
+- `elementType` — item type for composite fields
+
+If the parameter is not passed, the method returns all description properties ||
 |#
 
 ## Code Examples
@@ -240,7 +243,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -262,7 +265,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -341,8 +344,8 @@ HTTP status: **200**
         "finish": 1769780771.081992,
         "duration": 0.08199191093444824,
         "processing": 0,
-        "date_start": "2026-05-25T16:46:11+03:00",
-        "date_finish": "2026-05-25T16:46:11+03:00",
+        "date_start": "2026-01-30T14:46:11+01:00",
+        "date_finish": "2026-01-30T14:46:11+01:00",
         "operating_reset_at": 1769781371,
         "operating": 0
     }
@@ -357,7 +360,9 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Object containing response data ||
 || **item**
-[`object`](../../data-types.md) | Object containing the field description. The response structure depends on `select` ||
+[`object`](../../data-types.md) | Object containing the field description. The response structure depends on `select`.
+
+For all recipient fields, `filterable` and `sortable` are `false`: the recipient methods have no filtering or sorting ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
@@ -394,11 +399,11 @@ Error code: `BITRIX_REST_V3_EXCEPTION_ACCESSDENIEDEXCEPTION`
 |#
 
 #### Data Not Found Errors
-Error code: `BITRIX_REST_V3_REALISATION_EXCEPTION_FIELDNOTFOUNDEXCEPTION`
+Error code: `BITRIX_REST_V3_REALISATION_EXCEPTION_FIELDNOTFOUNDEXCEPTION`, HTTP status **404**
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `name` | Field `#FIELD#` not found | Specify an existing field name ||
+|| `name` | Field `phone` was not found | Pass one of the names: `id`, `email`, `name` ||
 |#
 
 #### Request Validation Errors
@@ -415,14 +420,14 @@ Error code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `select` | Unknown field `#FIELD#` for entity `DtoFieldDto` | Pass only fields from the list: `name`, `type`, `title`, `description`, `validationRules`, `requiredGroups`, `filterable`, `sortable`, `editable`, `multiple`, `elementType` ||
+|| `select` | Unknown field `unknownField` found in entity `DtoFieldDto` | Pass only fields from the list: `name`, `type`, `title`, `description`, `validationRules`, `requiredGroups`, `filterable`, `sortable`, `editable`, `editableGroups`, `multiple`, `elementType` ||
 |#
 
 Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `select` | Unable to recognize select expression `#SELECT#` | Pass `select` as a string array, for example `["name","type"]` ||
+|| `select` | Invalid field in "select": `["name"]` | Pass `select` as an array of strings without nested arrays, for example `["name","type"]` ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

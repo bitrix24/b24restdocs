@@ -40,7 +40,9 @@ The method `landing.template.getlist` retrieves a list of view templates for the
 }
 ```
 
-The list of available fields is described [below](#params) ||
+The list of available fields is described [below](#params).
+
+If `params` is not passed or an empty object `{}` is passed, the method returns all fields of all templates of the account, including inactive ones ||
 |#
 
 ### Parameter params {#params}
@@ -53,19 +55,23 @@ The list of available fields is described [below](#params) ||
 
 If the parameter is not provided, the method returns all available fields of the template.
 
-Fields like `CREATED_BY.NAME` are not supported ||
+Fields like `CREATED_BY.NAME` are not supported. An unknown field in `select` results in the `SYSTEM_ERROR` error ||
 || **filter**
 [`object`](../../data-types.md) | A filter for fields from the [fields of the View Template object](./fields.md).
 
 If the parameter is not provided, the method returns all templates of the current account, including inactive ones.
 
-Fields like `CREATED_BY.NAME` are not supported ||
+You can specify an operator before the field name: `=` — equal to, `!` — not equal to, `>`, `>=`, `<`, `<=` — comparison. To select several values, pass an array, for example `{"=XML_ID": ["empty", "header_only"]}`. Search for templates by `XML_ID`, not by `TITLE`: the database stores the title in a different form than the one returned in the response, so a filter by `TITLE` finds nothing.
+
+Fields like `CREATED_BY.NAME` are not supported. An unknown field in `filter` results in the `SYSTEM_ERROR` error ||
 || **order**
 [`object`](../../data-types.md) | Sorting in the format `{"FIELD": "ASC"}` or `{"FIELD": "DESC"}`.
 
-Multiple fields can be provided. If the parameter is not provided, the method does not apply any sorting ||
+Multiple fields can be provided. If the parameter is not provided, templates are returned in ascending order of `ID` ||
 || **group**
-[`array`](../../data-types.md) | An array of field names for grouping, such as `["ACTIVE"]` or `["ACTIVE", "SORT"]`.
+[`string[]`](../../data-types.md) | An array of field names for grouping, such as `["ACTIVE"]` or `["ACTIVE", "SORT"]`.
+
+The method returns unique combinations of values of the fields from `select`. Specify only the grouping fields in `select`: if `select` contains `ID` or is not passed, each template is returned as a separate row and grouping has no effect.
 
 Calculated fields via `runtime` are not supported ||
 || **limit**
@@ -162,11 +168,8 @@ If `limit` is not specified, the method returns all found templates without rest
     }
 
     try {
-      // landing.template.getlist returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // landing.template.getlist returns all matching templates unless `limit` is set;
+      // page through the result with `limit` and `offset`, not `start`
       const response = await $b24.actions.v2.call.make<TemplateItem[]>({
         method: 'landing.template.getlist',
         params: {
@@ -217,11 +220,8 @@ If `limit` is not specified, the method returns all found templates without rest
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // landing.template.getlist returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // landing.template.getlist returns all matching templates unless `limit` is set;
+          // page through the result with `limit` and `offset`, not `start`
           const response = await $b24.actions.v2.call.make({
             method: 'landing.template.getlist',
             params: {
@@ -504,19 +504,19 @@ HTTP Status: **200**
     "result": [
         {
             "ID": "1",
-            "TITLE": "With Header and Footer",
-            "XML_ID": "header_footer",
+            "TITLE": "Empty",
+            "XML_ID": "empty",
             "SORT": "100",
             "ACTIVE": "Y",
-            "DATE_MODIFY": "10/10/2022 03:25:30 pm"
+            "DATE_MODIFY": "04/20/2020 01:48:10 pm"
         },
         {
-            "ID": "2",
+            "ID": "3",
             "TITLE": "With Left Sidebar",
             "XML_ID": "sidebar_left",
             "SORT": "200",
             "ACTIVE": "Y",
-            "DATE_MODIFY": "10/10/2022 03:25:30 pm"
+            "DATE_MODIFY": "04/20/2020 01:48:10 pm"
         }
     ],
     "time": {
@@ -551,9 +551,9 @@ If nothing is found by the filter, the method returns `result: []` ||
 || **Name**
 `type` | **Description** ||
 || **FIELD**
-[`string`](../../data-types.md) \| [`integer`](../../data-types.md) \| `null` | A field of the view template from the [fields of the View Template object](./fields.md), if it was included in the selection.
+[`string`](../../data-types.md) | A field of the view template from the [fields of the View Template object](./fields.md), if it was included in the selection. All values are returned as strings, including the numeric fields `ID`, `SORT`, and `AREA_COUNT`. To find out the area numbers of a template, add the `AREA_COUNT` and `CONTENT` fields to `select`: in `CONTENT`, the areas are denoted by the macros `#AREA_1#`, `#AREA_2#`, and so on.
 
-For the fields `DATE_CREATE` and `DATE_MODIFY`, the method always returns a string, for example `04/20/2020 12:48:10 pm` ||
+For the fields `DATE_CREATE` and `DATE_MODIFY`, the method always returns a string, for example `04/20/2020 01:48:10 pm` ||
 |#
 
 Response Features:
@@ -577,10 +577,10 @@ HTTP Status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `ACCESS_DENIED` | Insufficient permissions to work with the "Sites and Stores" section ||
-|| `TYPE_ERROR` | Data type error while processing the call parameters ||
-|| `SYSTEM_ERROR` | Internal error during method execution ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ACCESS_DENIED` | Insufficient permission. | The user does not have access to the "Sites and Stores" section ||
+|| `400` | `TYPE_ERROR` | Invalid type of the call argument: params | `params` is passed as something other than an object, for example as a string ||
+|| `400` | `SYSTEM_ERROR` | Internal error. See the event log for details. | A nonexistent field is passed in `select` or `filter` ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

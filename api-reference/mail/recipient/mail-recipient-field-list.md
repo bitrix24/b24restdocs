@@ -42,8 +42,11 @@ Available fields:
 - `filterable` — filter availability flag
 - `sortable` — sorting availability flag
 - `editable` — editability flag
+- `editableGroups` — editability groups
 - `multiple` — multiple value flag
-- `elementType` — item type for composite fields ||
+- `elementType` — item type for composite fields
+
+If the parameter is not passed, the method returns all description properties ||
 |#
 
 ## Code Examples
@@ -104,11 +107,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
     }
 
     try {
-      // mail.recipient.field.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v3.callList.make() returns every record as one
-      // array, $b24.actions.v3.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
       const response = await $b24.actions.v3.call.make<FieldListResult>({
         method: 'mail.recipient.field.list',
         params: {
@@ -119,7 +117,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
             'filterable',
             'sortable',
           ],
-          start: 0,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -147,11 +144,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // mail.recipient.field.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v3.callList.make() returns every record as one
-          // array, $b24.actions.v3.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
           const response = await $b24.actions.v3.call.make({
             method: 'mail.recipient.field.list',
             params: {
@@ -162,7 +154,6 @@ The new API call differs by adding the `/api/` segment to the request URL:
                 'filterable',
                 'sortable',
               ],
-              start: 0,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -216,6 +207,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -252,7 +244,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -275,7 +267,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -376,8 +368,8 @@ HTTP status: **200**
         "finish": 1779820087.962438,
         "duration": 0.9624381065368652,
         "processing": 0,
-        "date_start": "2026-05-26T21:28:07+03:00",
-        "date_finish": "2026-05-26T21:28:07+03:00",
+        "date_start": "2026-05-26T19:28:07+01:00",
+        "date_finish": "2026-05-26T19:28:07+01:00",
         "operating_reset_at": 1779820687,
         "operating": 0
     }
@@ -392,7 +384,9 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Object with response data ||
 || **items**
-[`array`](../../data-types.md) | Array of objects with field descriptions. The response structure depends on `select` ||
+[`array`](../../data-types.md) | Array of objects with field descriptions. The response structure depends on `select`.
+
+A recipient has three fields: `id` of type `int`, and `email` and `name` of type `string`. For all fields, `description` is `null`, `validationRules` is an empty array, and `editable`, `filterable`, and `sortable` are `false`: the recipient methods have no filtering or sorting ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -405,7 +399,7 @@ HTTP status: **400**
 {
     "error": {
         "code": "BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION",
-        "message": "Unknown field `unknownField` for entity `DtoFieldDto`"
+        "message": "Unknown field `unknownField` found in entity `DtoFieldDto`"
     }
 }
 ```
@@ -428,14 +422,14 @@ Error code: `BITRIX_REST_V3_EXCEPTION_UNKNOWNDTOPROPERTYEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `select` | Unknown field `#FIELD#` for entity `DtoFieldDto` | Pass only fields from the list: `name`, `type`, `title`, `description`, `validationRules`, `requiredGroups`, `filterable`, `sortable`, `editable`, `multiple`, `elementType` ||
+|| `select` | Unknown field `unknownField` found in entity `DtoFieldDto` | Pass only fields from the list: `name`, `type`, `title`, `description`, `validationRules`, `requiredGroups`, `filterable`, `sortable`, `editable`, `editableGroups`, `multiple`, `elementType` ||
 |#
 
 Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDSELECTEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to fix** ||
-|| `select` | Unable to recognize select expression `#SELECT#` | Pass `select` as an array of strings, for example `["name","type"]` ||
+|| `select` | Invalid field in "select": `["name"]` | Pass `select` as an array of strings without nested arrays, for example `["name","type"]` ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}

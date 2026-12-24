@@ -1441,13 +1441,27 @@ A selectable option of an additional service of type **list** (`enum`). It is re
 || **DESCRIPTION**
 [`string`](../data-types.md) | Description of the payment system ||
 || **XML_ID**
-[`string`](../data-types.md) | Character code ||
+[`string`](../data-types.md) | External identifier of the payment system ||
 || **PERSON_TYPE_ID**
 [`sale_person_type.id`](#sale_person_type) | Identifier of the payer type ||
 || **ACTION_FILE**
 [`string`](../data-types.md) | For REST payment systems, this is the code of the REST handler specified when adding the handler using the method [sale.paysystem.handler.add](../pay-system/sale-pay-system-handler-add.md).
 
 For system payment systems, this is the code of the system payment system handler ||
+|| **RESULT_FILE**
+[`string`](../data-types.md) | Service field of legacy handlers. For REST payment systems, it returns `null` ||
+|| **HAVE_PAYMENT**
+[`string`](../data-types.md) | Service flag: the handler has a payment scenario. Possible values: `Y`, `N`. For REST payment systems — `N` ||
+|| **HAVE_ACTION**
+[`string`](../data-types.md) | Service flag of legacy handlers: an `action.php` action file exists. Possible values: `Y`, `N`. For REST payment systems — `N` ||
+|| **HAVE_RESULT**
+[`string`](../data-types.md) | Service flag: the handler can check the payment status. Possible values: `Y`, `N`. For REST payment systems — `N` ||
+|| **HAVE_PREPAY**
+[`string`](../data-types.md) | Service flag: the handler supports prepayment. Possible values: `Y`, `N`. For REST payment systems — `N` ||
+|| **HAVE_PRICE**
+[`string`](../data-types.md) | Service flag: the handler calculates the payment cost. Possible values: `Y`, `N`. For REST payment systems — `N` ||
+|| **HAVE_RESULT_RECEIVE**
+[`string`](../data-types.md) | Service flag: the handler receives notifications from the payment service about the payment result. Possible values: `Y`, `N`. For REST payment systems — `Y` ||
 || **ACTIVE**
 [`string`](../data-types.md) | Indicates whether the payment system is active. Possible values:
 - `Y` — yes

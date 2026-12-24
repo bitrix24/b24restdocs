@@ -13,7 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: any user
 
-The method `tasks.task.add` adds a new task.
+{% note info "" %}
+
+The method has a REST 3.0 version with the same name — [tasks.task.add](./tasks-task-add-rest-v3.md). It is called at an address with `/rest/api/`. It accepts fields in camelCase (`title`, `creatorId`, `responsibleId`) instead of `TITLE` and `RESPONSIBLE_ID`, requires the creator `creatorId`, and returns the task in `result.item` instead of `result.task`.
+
+{% endnote %}
+
+The method `tasks.task.add` adds a new task and returns it with all fields.
 
 ## Method Parameters
 
@@ -33,9 +39,11 @@ Check which required custom fields are set for tasks in your Bitrix24. All requi
 
 {% endnote %}
 
-In the `DEPENDS_ON` field, pass an array of IDs of the tasks this task depends on. The method takes into account only tasks the user can read: a link to an inaccessible task is not created, and no error is returned.
+In the `UF_CRM_TASK` field, pass an array of links to CRM objects with a type prefix: `L_` — lead, `C_` — contact, `CO_` — company, `D_` — deal, for example `["L_4", "D_10"]`. In the `UF_TASK_WEBDAV_FILES` field, pass an array of Drive file IDs with the `n` prefix, for example `["n12345"]`.
 
-You can pass the parameter `SE_PARAMETER` to the method — a list of objects with additional task parameters. Possible values for `CODE`:
+In the `DEPENDS_ON` field, pass an array of IDs of the tasks `integer[]` this task depends on. The method takes into account only tasks the user can read: a link to an inaccessible task is not created, and no error is returned.
+
+You can pass the parameter `SE_PARAMETER` to the method — a list of objects with additional task parameters. In `VALUE`, pass `Y` to enable the parameter or `N` to disable it. Possible values for `CODE`:
 - `1` — deadlines are determined by the deadlines of subtasks
 - `2` — automatically complete the task when subtasks are completed (and vice versa)
 - `3` — do not complete the task without a result
@@ -94,7 +102,6 @@ Let's add a task with files and CRM object bindings. To attach a file to the tas
     declare const $b24: B24Frame
 
     // Minimal shape of result.task; the API returns the full task object
-    // Shape of the payload returned in result (match the "response handling" section of the page)
     type TaskAddResult = {
       task: { id: string }
     }
@@ -527,8 +534,8 @@ HTTP Status: **200**
         "finish": 1758188172.101309,
         "duration": 0.958698034286499,
         "processing": 0.9341180324554443,
-        "date_start": "2025-09-18T12:36:11+03:00",
-        "date_finish": "2025-09-18T12:36:12+03:00",
+        "date_start": "2025-09-18T10:36:11+01:00",
+        "date_finish": "2025-09-18T10:36:12+01:00",
         "operating_reset_at": 1758188771,
         "operating": 0.9340989589691162
     }
@@ -541,8 +548,10 @@ HTTP Status: **200**
 `type` | **Description** ||
 || **result**
 [`object`](../data-types.md) | Object with response data ||
-|| **task**
-[`object`](../data-types.md) | Object with [task description](./fields.md) after the operation is performed ||
+|| **result.task**
+[`object`](../data-types.md) | Object with [task description](./fields.md) after the operation is performed. Response keys are in camelCase, not in uppercase as in the input fields: the task ID is `result.task.id`, the responsible person is `result.task.responsibleId`.
+
+The `creator` and `responsible` objects contain data on the creator and the responsible person: `id`, `name`, `link` — profile link, `icon` — avatar, `workPosition` — job title. The `action` object contains the current user's permissions for actions with the task, for example `edit`, `remove`, `complete`, with the values `true` or `false` ||
 || **time**
 [`time`](../data-types.md#time) | Information about the request execution time ||
 |#
@@ -587,6 +596,7 @@ HTTP Status: **400**
 - [{#T}](./tasks-task-list.md)
 - [{#T}](./tasks-task-delete.md)
 - [{#T}](./tasks-task-get-fields.md)
+- [{#T}](./tasks-task-add-rest-v3.md)
 - [{#T}](../../tutorials/tasks/how-to-create-task-with-file.md)
 - [{#T}](../../tutorials/tasks/how-to-connect-task-to-spa.md)
 - [{#T}](../../tutorials/tasks/how-to-create-comment-with-file.md)

@@ -13,9 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow to modify settings")
 
-This method returns a list of REST handlers for the payment system.
+The method `sale.paysystem.handler.list` returns a list of REST handlers for payment systems.
+
+## Method Parameters
 
 No parameters required.
+
+The method returns all REST handlers of the Bitrix24 account in a single list, without pagination, filtering, or sorting. The list also includes handlers added by other applications. An application can modify or delete only the handlers it added itself — for handlers of other applications, the [sale.paysystem.handler.update](./sale-pay-system-handler-update.md) and [sale.paysystem.handler.delete](./sale-pay-system-handler-delete.md) methods return `ACCESS_DENIED`.
 
 ## Code Examples
 
@@ -63,16 +67,10 @@ No parameters required.
     }
 
     try {
-      // sale.paysystem.handler.list returns a single page (max 50 records). For the whole result set
-      // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-      // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-      // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-      // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+      // sale.paysystem.handler.list returns all handlers in one response, without pagination
       const response = await $b24.actions.v2.call.make<HandlerItem[]>({
         method: 'sale.paysystem.handler.list',
-        params: {
-          start: 0,
-        },
+        params: {},
         requestId: Text.getUuidRfc4122()
       })
 
@@ -100,16 +98,10 @@ No parameters required.
           // Initialize the SDK inside a Bitrix24 frame
           const $b24 = await B24Js.initializeB24Frame()
 
-          // sale.paysystem.handler.list returns a single page (max 50 records). For the whole result set
-          // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-          // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-          // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-          // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+          // sale.paysystem.handler.list returns all handlers in one response, without pagination
           const response = await $b24.actions.v2.call.make({
             method: 'sale.paysystem.handler.list',
-            params: {
-              start: 0,
-            },
+            params: {},
             requestId: B24Js.Text.getUuidRfc4122()
           })
 
@@ -137,9 +129,7 @@ No parameters required.
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     try:
-        bitrix_response = client.sale.paysystem.handler.list(
-            start=0,
-        ).response
+        bitrix_response = client.sale.paysystem.handler.list().response
         result = bitrix_response.result
         print(result)
     except BitrixAPIError as error:
@@ -228,21 +218,13 @@ No parameters required.
     for _, it := range items {
     	fmt.Println(it.ID, it.Name)
     }
-
-    // Total and Next are filled in by list methods; for a full
-    // list traversal, use client.Core().Pages and Scan.
-    if res.Total != nil {
-    	fmt.Println("total:", *res.Total)
-    }
     ```
 
 - Rust
 
     ```rust
     // REST v1
-    let page = client.call("sale.paysystem.handler.list", &()).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("sale.paysystem.handler.list", &json!({})).await?;
     ```
 
 {% endlist %}
@@ -271,7 +253,9 @@ HTTP Status: **200**
                             "VISIBLE": "Y",
                             "CODE": {
                                 "NAME": "Phone Number",
-                                "TYPE": "STRING"
+                                "INPUT": {
+                                    "TYPE": "STRING"
+                                }
                             }
                         },
                         "paymentId": {
@@ -353,7 +337,9 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`sale_paysystem_handler[]`](../sale/data-types.md) | List of registered REST handlers for payment systems ||
+[`sale_paysystem_handler[]`](../sale/data-types.md#sale_paysystem_handler) | List of REST handlers for payment systems. Each handler is returned with the fields `ID`, `NAME`, `CODE`, `SORT`, and `SETTINGS`. `ID` and `SORT` are returned as strings.
+
+`SETTINGS` is returned in the form in which it was saved when the handler was added or updated. Empty objects in `SETTINGS`, for example `"CODES": {}`, are returned as an empty array `[]`. If there are no handlers, `result` is an empty array ||
 || **time**
 [`time`](../data-types.md) | Information about the request execution time ||
 |#
@@ -374,8 +360,8 @@ HTTP Status: **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Access denied. The application is trying to modify a handler added by another application, or lacks sufficient rights to update the handler | 403 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions ||
 |#
 
 {% include [system errors](../../_includes/system-errors.md) %}

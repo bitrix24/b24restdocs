@@ -21,21 +21,23 @@ The method `sale.status.list` retrieves a list of statuses.
 || **Name**
 `type` | **Description** ||
 || **select**
-[`array`](../../data-types.md) | An array of fields to select (see fields of the [sale_status](../data-types.md) object).
+[`array`](../../data-types.md) | An array of fields to select (see fields of the [sale_status](../data-types.md#sale_status) object).
 
 If the array is not provided or an empty array is passed, all available status fields will be selected.
+
+The method silently ignores an unknown field in `select` and returns all fields without an error
 ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering selected property groups in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
+[`object`](../../data-types.md) | An object for filtering statuses in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
 
-Possible values for `field` correspond to the fields of the [sale_status](../data-types.md) object.
+Possible values for `field` correspond to the fields of the [sale_status](../data-types.md#sale_status) object. The method silently ignores an unknown field in `filter` and returns all statuses without an error.
 
 An additional prefix can be assigned to the key to specify the filter behavior. Possible prefix values:
 - `>=` — greater than or equal to
 - `>` — greater than
 - `<=` — less than or equal to
 - `<` — less than
-- `%` — LIKE, substring search. The `%` symbol in the filter value does not need to be passed. The search looks for the substring in any position of the string.
+- `%` — LIKE, substring search. The `%` symbol in the filter value does not need to be passed. The search looks for the substring in any position of the string, for example, `{"%id": "D"}` returns the statuses `D`, `DD`, `DF`, `DN`
 - `=%` — LIKE, substring search. The `%` symbol needs to be passed in the value. Examples:
     - `"mol%"` — searches for values starting with "mol"
     - `"%mol"` — searches for values ending with "mol"
@@ -54,11 +56,13 @@ An additional prefix can be assigned to the key to specify the filter behavior. 
 || **order**
 [`object`](../../data-types.md) | An object for sorting selected statuses in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
 
-Possible values for `field` correspond to the fields of the [sale_status](../data-types.md) object.
+Possible values for `field` correspond to the fields of the [sale_status](../data-types.md#sale_status) object.
 
 Possible values for `order`:
 - `asc` — in ascending order
 - `desc` — in descending order
+
+By default, statuses are sorted by `id` in ascending order
  ||
 || **start**
 [`integer`](../../data-types.md) | This parameter is used to manage pagination.
@@ -115,8 +119,8 @@ The formula for calculating the `start` parameter value:
         id: string
         type: string
         notify: string
-        color: string
-        sort: number
+        color: string | null
+        sort: number | null
         xmlId: string | null
       }[]
     }
@@ -239,7 +243,7 @@ The formula for calculating the `start` parameter value:
             order={
                 "type": "asc",
             },
-            start='1712655587.593758',
+            start=0,
         ).response
         result = bitrix_response.result
         print(result)
@@ -442,10 +446,12 @@ HTTP status: **200**
 `type` | **Description** ||
 || **result**
 [`object`](../../data-types.md) | The root element of the response ||
-|| **status**
-[`sale_status[]`](../data-types.md) | An array of objects with information about the selected statuses ||
+|| **statuses**
+[`sale_status[]`](../data-types.md#sale_status) | An array of objects with information about the selected statuses. Nested in `result` ||
 || **total**
-[`integer`](../../data-types.md) | The total number of records found ||
+[`integer`](../../data-types.md) | The total number of records found. Returned at the top level of the response, next to `result` ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next page. Returned if more than 50 records are found. The response example has no such key: an account usually has fewer than 50 statuses ||
 || **time**
 [`time`](../../data-types.md) | Information about the execution time of the request ||
 |#
@@ -456,8 +462,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 0,
-    "error_description": "error"
+    "error":200040300010,
+    "error_description":"Access Denied"
 }
 ```
 
@@ -466,9 +472,8 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | Insufficient permissions to read statuses ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200040300010` | Access Denied | No read permission for the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

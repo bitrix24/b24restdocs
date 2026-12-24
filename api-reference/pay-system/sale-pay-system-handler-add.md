@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: CRM administrator (permission "Allow changing settings")
 
-This method adds a REST handler for the payment system.
+The method `sale.paysystem.handler.add` adds a REST handler for the payment system and returns its identifier.
 
 ## Method Parameters
 
@@ -23,26 +23,34 @@ This method adds a REST handler for the payment system.
 || **Name**
 `type` | **Description** ||
 || **NAME***
-[`string`](../data-types.md) | Name of the REST handler ||
+[`string`](../data-types.md) | Name of the REST handler, from 1 to 255 characters ||
 || **SORT**
 [`integer`](../data-types.md) | Sorting order. Default is `100` ||
 || **CODE***
-[`string`](../data-types.md) | Code of the REST handler. Must be unique among all handlers ||
+[`string`](../data-types.md) | Code of the REST handler, up to 50 characters. Must be unique among all handlers of the Bitrix24 account.
+
+The code cannot be empty and must not contain the characters ```\ / : * ? " ' < > | ~ # & ;```.
+
+This code identifies the handler in the `BX_REST_HANDLER` parameter when creating a payment system with the [sale.paysystem.add](./sale-pay-system-add.md) method ||
 || **SETTINGS***
 [`object`](../data-types.md) | Handler settings (detailed description provided [below](#settings-parameter)) ||
 |#
+
+Top-level parameter names can be passed in any case. Pass the keys inside `SETTINGS` in uppercase, as in the tables below.
 
 ### SETTINGS Parameter
 
 {% include [Note on required parameters](../../_includes/required.md) %}
 
-Depending on the operating mode used, at least one of the following parameters must be present: `FORM_DATA`, `CHECKOUT_DATA`, `IFRAME_DATA`.
+Depending on the operating mode used, at least one of the following parameters must be present: `FORM_DATA`, `CHECKOUT_DATA`, `IFRAME_DATA`. If several are passed, `IFRAME_DATA` is used for payment, then `CHECKOUT_DATA`, then `FORM_DATA`.
 
 #|
 || **Name**
 `type` | **Description** ||
 || **CODES***
 [`object`](../data-types.md) | List of handler parameters. Keys are parameter codes (`string`), values are parameter descriptions (detailed description provided [below](#codes-parameter)).
+
+The key is required but can be an empty object `{}`. The [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) method returns an empty object as an empty array `[]`.
 
 Parameter values will be available to the administrator for filling in the settings of the created payment system. They can be specified when adding the payment system in the method [sale.paysystem.add](./sale-pay-system-add.md) in the `SETTINGS` parameter and modified using the method [sale.paysystem.settings.update](./sale-pay-system-settings-update.md) ||
 || **FORM_DATA**
@@ -56,7 +64,7 @@ Parameter values will be available to the administrator for filling in the setti
 - `b2c` — individuals
 - `b2b` — legal entities
 
-Default value is `b2c`
+Values are case-sensitive: `B2B` returns the error `Parameter value SETTINGS[CLIENT_TYPE] is invalid`. Default value is `b2c`
 ||
 || **CURRENCY**
 [`crm_currency.CURRENCY[]`](../crm/data-types.md) | List of currencies supported by the payment system. Default is empty ||
@@ -79,11 +87,12 @@ Default value is `b2c`
 [`object`](../data-types.md) | Description of the default value (detailed description provided [below](#default-parameter))
 ||
 || **INPUT**
-[`object`](../data-types.md) | Object describing the input field. The structure of the object contains the `TYPE` parameter — the type of the field. Supported fields: 
+[`object`](../data-types.md) | Object describing the input field. The structure of the object contains the `TYPE` parameter — the type of the field. Supported fields:
 - `STRING` — string
 - `Y/N` — checkbox
 - `ENUM` — list
- ||
+
+For `ENUM`, the options are passed in the `OPTIONS` key as an object where the key is the option code and the value is its name, for example `{"TYPE": "ENUM", "OPTIONS": {"TEST": "Test", "REGULAR": "Live"}}`. If `INPUT` is not passed, a string is used ||
 |#
 
 ### DEFAULT Parameter
@@ -94,19 +103,23 @@ Default value is `b2c`
 || **PROVIDER_KEY**
 [`string`](../data-types.md) | Key of the provider from which the default value will be taken. Possible key values are listed [below](#possible-values-for-provider_key) ||
 || **PROVIDER_VALUE**
-[`string`](../data-types.md) | Code of the value that will be taken from the provider. Possible key values are listed [below](#possible-values-for-provider_value) ||
+[`string`](../data-types.md) | Code of the value that will be taken from the provider. Possible key values are listed [below](#possible-values-for-provider_value).
+
+For `PROVIDER_KEY` with the values `VALUE` and `INPUT`, pass the default value itself ||
 |#
+
+Default values from `DEFAULT` are substituted into the payment system settings when it is created with the [sale.paysystem.add](./sale-pay-system-add.md) method. The [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) method returns them as `{"TYPE": "<PROVIDER_KEY>", "VALUE": "<PROVIDER_VALUE>"}`.
 
 ### Possible Values for PROVIDER_KEY 
 
 #|
 || **Name** | **Description** ||
 || **ORDER** | Order ||
-|| **PROPERTY** | Invoice properties ||
+|| **PROPERTY** | Order property; for invoices — invoice property. Pass the property identifier in `PROVIDER_VALUE`. For a property of the Location type, you can pass `<ID>_COUNTRY`, `<ID>_REGION`, or `<ID>_CITY` to retrieve the country, region, or city ||
 || **PAYMENT** | Payment ||
 || **USER** | User ||
-|| **VALUE** | Arbitrary string type value ||
-|| **Y\N** | Checkbox ||
+|| **VALUE** | Arbitrary string. Pass the string in `PROVIDER_VALUE` ||
+|| **INPUT** | Value of the input field from `INPUT` for the `Y/N` and `ENUM` types. Pass `Y` or `N` in `PROVIDER_VALUE` for a checkbox, or the option code from `OPTIONS` for a list ||
 |#
 
 ### Possible Values for PROVIDER_VALUE 
@@ -154,7 +167,7 @@ Default value is `b2c`
 - `PAY_RETURN_COMMENT` — return comment
 ||
 || **USER** | 
-- `ID` — buyer code,
+- `ID` — buyer code
 - `LOGIN` — login
 - `NAME` — first name
 - `SECOND_NAME` — middle name
@@ -212,7 +225,7 @@ Form data (the `FIELDS` values from `FORM_DATA`) will be sent to `ACTION_URI`. I
 || **Name**
 `type` | **Description** ||
 || **ACTION_URI***
-[`string`](../data-types.md) | URL to which the form is sent ||
+[`string`](../data-types.md) | URL to which the form is sent. A full address with the `http` or `https` protocol and a host name is required, or a path from the site root starting with `/`. Otherwise, instead of the form, the buyer sees the error `ACTION_URI parameter is missing` ||
 || **METHOD**
 [`string`](../data-types.md) | HTTP method used when submitting the form. Default is empty, in which case the GET method is used ||
 || **FIELDS**
@@ -258,9 +271,12 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
 || **NAME**
 [`string`](../data-types.md) | Name of the field ||
 || **INPUT**
-[`object`](../data-types.md) | Description of the input field. Contains the `TYPE` key — the type of the field, which can take values: 
+[`object`](../data-types.md) | Description of the input field. Contains the `TYPE` key — the type of the field, which can take values:
 - `STRING` — string
 - `Y/N` — checkbox
+- `ENUM` — list; the options are passed in the `OPTIONS` key, as in the [CODES parameter](#codes-parameter)
+
+If `INPUT` is not passed, the field is displayed as a string
 ||
 |#
 
@@ -276,7 +292,7 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Handler.Rest FORM","CODE":"resthandlerform","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","FIELDS":{"phone":{"VISIBLE":"Y","CODE":{"NAME":"Phone Number","TYPE":"STRING"}},"selection":{"VISIBLE":"Y","CODE":{"NAME":"Illusion of Choice","INPUT":{"TYPE":"Y/N"}}},"paymentId":{"CODE":"PAYMENT_ID","VISIBLE":"Y"},"serviceid":{"CODE":"REST_SERVICE_ID"}}},"CODES":{"REST_SERVICE_ID":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}},"PS_WORK_MODE":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}}' \
+    -d '{"NAME":"Handler.Rest FORM","CODE":"resthandlerform","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","FIELDS":{"phone":{"VISIBLE":"Y","CODE":{"NAME":"Phone Number","INPUT":{"TYPE":"STRING"}}},"selection":{"VISIBLE":"Y","CODE":{"NAME":"Illusion of Choice","INPUT":{"TYPE":"Y/N"}}},"paymentId":{"CODE":"PAYMENT_ID","VISIBLE":"Y"},"serviceid":{"CODE":"REST_SERVICE_ID"}}},"CODES":{"REST_SERVICE_ID":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}},"PS_WORK_MODE":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.handler.add
     ```
 
@@ -286,7 +302,7 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Handler.Rest FORM","CODE":"resthandlerform","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","FIELDS":{"phone":{"VISIBLE":"Y","CODE":{"NAME":"Phone Number","TYPE":"STRING"}},"selection":{"VISIBLE":"Y","CODE":{"NAME":"Illusion of Choice","INPUT":{"TYPE":"Y/N"}}},"paymentId":{"CODE":"PAYMENT_ID","VISIBLE":"Y"},"serviceid":{"CODE":"REST_SERVICE_ID"}}},"CODES":{"REST_SERVICE_ID":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}},"PS_WORK_MODE":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}},"auth":"**put_access_token_here**"}' \
+    -d '{"NAME":"Handler.Rest FORM","CODE":"resthandlerform","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","FORM_DATA":{"ACTION_URI":"http://example.com/payment_form.php","METHOD":"POST","FIELDS":{"phone":{"VISIBLE":"Y","CODE":{"NAME":"Phone Number","INPUT":{"TYPE":"STRING"}}},"selection":{"VISIBLE":"Y","CODE":{"NAME":"Illusion of Choice","INPUT":{"TYPE":"Y/N"}}},"paymentId":{"CODE":"PAYMENT_ID","VISIBLE":"Y"},"serviceid":{"CODE":"REST_SERVICE_ID"}}},"CODES":{"REST_SERVICE_ID":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PAYMENT_ID":{"NAME":"Payment Number","SORT":"400","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"ACCOUNT_NUMBER"}},"PAYMENT_SHOULD_PAY":{"NAME":"Payment Amount","SORT":"600","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"PAYMENT","PROVIDER_VALUE":"SUM"}},"PS_CHANGE_STATUS_PAY":{"NAME":"Automatic Payment Status Change","SORT":"700","INPUT":{"TYPE":"Y/N"}},"PAYMENT_BUYER_ID":{"NAME":"Buyer Code","SORT":"1000","GROUP":"PAYMENT","DEFAULT":{"PROVIDER_KEY":"ORDER","PROVIDER_VALUE":"USER_ID"}},"PS_WORK_MODE":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.handler.add
     ```
 
@@ -318,7 +334,9 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
                   VISIBLE: 'Y',
                   CODE: {
                     NAME: 'Phone number',
-                    TYPE: 'STRING',
+                    INPUT: {
+                      TYPE: 'STRING',
+                    },
                   },
                 },
                 selection: {
@@ -442,7 +460,9 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
                       VISIBLE: 'Y',
                       CODE: {
                         NAME: 'Phone number',
-                        TYPE: 'STRING',
+                        INPUT: {
+                          TYPE: 'STRING',
+                        },
                       },
                     },
                     selection: {
@@ -561,7 +581,9 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
                     "VISIBLE": "Y",
                     "CODE": {
                         "NAME": "Phone number",
-                        "TYPE": "STRING",
+                        "INPUT": {
+                            "TYPE": "STRING",
+                        },
                     },
                 },
                 "selection": {
@@ -649,8 +671,10 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
                                 'phone'     => [
                                     'VISIBLE' => 'Y',
                                     'CODE'    => [
-                                        'NAME' => 'Phone Number',
-                                        'TYPE' => 'STRING',
+                                        'NAME'  => 'Phone Number',
+                                        'INPUT' => [
+                                            'TYPE' => 'STRING',
+                                        ],
                                     ],
                                 ],
                                 'selection' => [
@@ -766,7 +790,9 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
                             "VISIBLE": "Y",
                             "CODE": {
                                 "NAME": "Phone Number",
-                                "TYPE": "STRING"
+                                "INPUT": {
+                                    "TYPE": "STRING"
+                                }
                             }
                         },
                         "selection": {
@@ -882,7 +908,9 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
                             'VISIBLE' => 'Y',
                             'CODE' => [
                                 'NAME' => 'Phone Number',
-                                'TYPE' => 'STRING'
+                                'INPUT' => [
+                                    'TYPE' => 'STRING'
+                                ]
                             ]
                         ],
                         'selection' => [
@@ -986,7 +1014,7 @@ Default value is `N`, the field is displayed in the form as `hidden` ||
                 "FIELDS": {
                     "phone": {
                         "VISIBLE": "Y",
-                        "CODE": {"NAME": "Phone Number", "TYPE": "STRING"}
+                        "CODE": {"NAME": "Phone Number", "INPUT": {"TYPE": "STRING"}}
                     },
                     "selection": {
                         "VISIBLE": "Y",
@@ -1117,7 +1145,7 @@ If nothing is returned, the default error `Error registering order in payment sy
 || **Name**
 `type` | **Description** ||
 || **ACTION_URI***
-[`string`](../data-types.md) | URL to which the request for payment creation is sent ||
+[`string`](../data-types.md) | URL to which the request for payment creation is sent. Bitrix24 sends a POST request from its server, so a full address with a protocol that is accessible from the internet is required. The script must respond with the HTTP status `200` and return JSON. The address format is not checked when the handler is added ||
 || **FIELDS**
 [`object`](../data-types.md) | Description of fields sent to `ACTION_URI`. The format is similar to the `FIELDS` field in the form operating mode (`FORM_DATA`) ||
 |#
@@ -1134,7 +1162,7 @@ If nothing is returned, the default error `Error registering order in payment sy
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Handler.Rest CHECKOUT","CODE":"resthandlercheckout","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","CHECKOUT_DATA":{"ACTION_URI":"http://example.com/payment_checkout.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_CHECKOUT"},"serviceid":{"CODE":"REST_SERVICE_ID_CHECKOUT"}}},"CODES":{"REST_SERVICE_ID_CHECKOUT":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_CHECKOUT":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_CHECKOUT":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}}' \
+    -d '{"NAME":"Handler.Rest CHECKOUT","CODE":"resthandlercheckout","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","CHECKOUT_DATA":{"ACTION_URI":"http://example.com/payment_checkout.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_CHECKOUT"},"serviceid":{"CODE":"REST_SERVICE_ID_CHECKOUT"}}},"CODES":{"REST_SERVICE_ID_CHECKOUT":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_CHECKOUT":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_CHECKOUT":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.handler.add
     ```
 
@@ -1144,7 +1172,7 @@ If nothing is returned, the default error `Error registering order in payment sy
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Handler.Rest CHECKOUT","CODE":"resthandlercheckout","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","CHECKOUT_DATA":{"ACTION_URI":"http://example.com/payment_checkout.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_CHECKOUT"},"serviceid":{"CODE":"REST_SERVICE_ID_CHECKOUT"}}},"CODES":{"REST_SERVICE_ID_CHECKOUT":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_CHECKOUT":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_CHECKOUT":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}},"auth":"**put_access_token_here**"}' \
+    -d '{"NAME":"Handler.Rest CHECKOUT","CODE":"resthandlercheckout","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","CHECKOUT_DATA":{"ACTION_URI":"http://example.com/payment_checkout.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_CHECKOUT"},"serviceid":{"CODE":"REST_SERVICE_ID_CHECKOUT"}}},"CODES":{"REST_SERVICE_ID_CHECKOUT":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_CHECKOUT":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_CHECKOUT":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.handler.add
     ```
 
@@ -1623,9 +1651,11 @@ Data sent in `BX_SYSTEM_PARAMS`:
 || **PAYMENT_ID**
 [`sale_order_payment.id`](../sale/data-types.md) | Identifier of the payment ||
 || **SUM**
-[`string`](../data-types.md) | Payment amount ||
+[`double`](../data-types.md) | Payment amount ||
 || **CURRENCY**
 [`string`](../data-types.md) | Currency ||
+|| **EXTERNAL_PAYMENT_ID**
+[`string`](../data-types.md) | Identifier of the payment in the payment system, if it is already saved in the payment ||
 |#
 
 You can get values in the iframe through the `message` event handler, for example:
@@ -1691,7 +1721,7 @@ document.addEventListener("DOMContentLoaded", function() {
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Handler.Rest IFrame","CODE":"resthandleriframe","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","IFRAME_DATA":{"ACTION_URI":"http://example.com/payment_iframe.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_IFRAME"},"serviceid":{"CODE":"REST_SERVICE_ID_IFRAME"}}},"CODES":{"REST_SERVICE_ID_IFRAME":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_IFRAME":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_IFRAME":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}}' \
+    -d '{"NAME":"Handler.Rest IFrame","CODE":"resthandleriframe","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","IFRAME_DATA":{"ACTION_URI":"http://example.com/payment_iframe.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_IFRAME"},"serviceid":{"CODE":"REST_SERVICE_ID_IFRAME"}}},"CODES":{"REST_SERVICE_ID_IFRAME":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_IFRAME":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_IFRAME":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.paysystem.handler.add
     ```
 
@@ -1701,7 +1731,7 @@ document.addEventListener("DOMContentLoaded", function() {
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"NAME":"Handler.Rest IFrame","CODE":"resthandleriframe","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","IFRAME_DATA":{"ACTION_URI":"http://example.com/payment_iframe.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_IFRAME"},"serviceid":{"CODE":"REST_SERVICE_ID_IFRAME"}}},"CODES":{"REST_SERVICE_ID_IFRAME":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_IFRAME":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_IFRAME":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}},"auth":"**put_access_token_here**"}' \
+    -d '{"NAME":"Handler.Rest IFrame","CODE":"resthandleriframe","SORT":100,"SETTINGS":{"CURRENCY":["USD"],"CLIENT_TYPE":"b2c","IFRAME_DATA":{"ACTION_URI":"http://example.com/payment_iframe.php","FIELDS":{"serviceKey":{"CODE":"REST_SERVICE_KEY_IFRAME"},"serviceid":{"CODE":"REST_SERVICE_ID_IFRAME"}}},"CODES":{"REST_SERVICE_ID_IFRAME":{"NAME":"Store Number","DESCRIPTION":"Store Number","SORT":"100"},"REST_SERVICE_KEY_IFRAME":{"NAME":"Secret Key","DESCRIPTION":"Secret Key","SORT":"300"},"PS_WORK_MODE_IFRAME":{"NAME":"Payment System Operating Mode","SORT":"1100","INPUT":{"TYPE":"ENUM","OPTIONS":{"TEST":"Test","REGULAR":"Live"}}}}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.paysystem.handler.add
     ```
 
@@ -2177,7 +2207,7 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`sale_paysystem_handler.ID`](../sale/data-types.md#sale_paysystem_handler) | Identifier of the created handler, used later for updating and deleting it ||
+[`sale_paysystem_handler.ID`](../sale/data-types.md#sale_paysystem_handler) | Identifier of the created handler. Pass it in `ID` of the [sale.paysystem.handler.update](./sale-pay-system-handler-update.md) and [sale.paysystem.handler.delete](./sale-pay-system-handler-delete.md) methods. It is returned as a number, and in the [sale.paysystem.handler.list](./sale-pay-system-handler-list.md) response — as a string ||
 || **time**
 [`time`](../data-types.md) | Information about the request execution time ||
 |#
@@ -2198,15 +2228,22 @@ HTTP Status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Status** ||
-|| `ACCESS_DENIED` | Insufficient permissions to add the handler | 403 ||
-|| `ERROR_CHECK_FAILURE` | Required field value is not specified or one of the field values is incorrect.
-
-For form field descriptions in `FORM_DATA`, `CHECKOUT_DATA`, or `IFRAME_DATA`, the method returns an error:
-- `Parameter SETTINGS[<mode>][FIELDS] is invalid` — `FIELDS` is not passed as an object
-- `Parameter SETTINGS[<mode>][FIELDS] contains invalid field` — a field description is not an object, has no `CODE` key, or `CODE` is an empty string | 400 ||
-|| `ERROR_HANDLER_ALREADY_EXIST` | A handler with the code specified in the `CODE` parameter already exists in the system | 400 ||
-|| `ERROR_HANDLER_ADD` | Other errors. For detailed information about the error, see `error_description` | 400 ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter NAME is not defined | The `NAME` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter CODE is not defined | The `CODE` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter CODE contains invalid characters | An empty string or invalid characters are passed in `CODE` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS is not defined | The `SETTINGS` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[CODES] is not defined | `SETTINGS` has no `CODES` key ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[FORM_DATA] or SETTINGS[CHECKOUT_DATA] or SETTINGS[IFRAME_DATA] is not defined | None of the operating modes is passed in `SETTINGS` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[FORM_DATA][ACTION_URI] is not defined | `ACTION_URI` is not passed in `FORM_DATA` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[IFRAME_DATA][ACTION_URI] is not defined | `ACTION_URI` is not passed in `IFRAME_DATA` or `CHECKOUT_DATA`. For `CHECKOUT_DATA`, the method returns the same text with `IFRAME_DATA` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter value SETTINGS[CLIENT_TYPE] is invalid | A value other than `b2c` and `b2b` is passed in `CLIENT_TYPE` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[FORM_DATA][FIELDS] is invalid | `FIELDS` is not passed as an object. For `CHECKOUT_DATA` and `IFRAME_DATA`, the error text contains the corresponding key ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter SETTINGS[FORM_DATA][FIELDS] contains invalid field | A field description in `FIELDS` is not an object, has no `CODE` key, or `CODE` is an empty string. For `CHECKOUT_DATA` and `IFRAME_DATA`, the error text contains the corresponding key ||
+|| `400` | `ERROR_HANDLER_ALREADY_EXIST` | Handler already exists! | A handler with the code from `CODE` already exists ||
+|| `400` | `ERROR_HANDLER_ADD` | The length of "NAME" should be at least 1 characters. | An empty string is passed in `NAME` ||
+|| `400` | `ERROR_HANDLER_ADD` | The length of "CODE" should not exceed 50 characters. | `CODE` is longer than 50 characters ||
 |#
 
 {% include [System Errors](../../_includes/system-errors.md) %}

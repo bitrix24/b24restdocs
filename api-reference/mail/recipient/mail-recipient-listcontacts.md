@@ -19,7 +19,7 @@ This method belongs to REST 3.0. The call specifics and response format of the n
 
 {% endnote %}
 
-The `mail.recipient.listcontacts` method searches for contacts in the current user's address book.
+The `mail.recipient.listcontacts` method searches for contacts in the current user's address book by name or address.
 
 ## Method Parameters
 
@@ -29,14 +29,14 @@ The `mail.recipient.listcontacts` method searches for contacts in the current us
 || **Name**
 `type` | **Description** ||
 || **query**
-[`string`](../../data-types.md) | Search string by contact name or email.
+[`string`](../../data-types.md) | A substring of the contact's name or address. The search is case-insensitive.
 
-If not provided, the method returns the latest contacts ||
+If the parameter is not passed, the method returns contacts from the current user's address book, from newest to oldest ||
 || **pagination**
 [`object`](../../data-types.md) | Pagination parameters:
-- `page` — page number
-- `limit` — number of records per page, default is `50`, maximum `200`
-- `offset` — record offset. If `page` and `limit` are provided, the offset is calculated automatically ||
+- `page` — page number. If passed, `offset` is ignored
+- `limit` — number of records per page, greater than `0`, default is `50`. A value greater than `200` is reduced to `200`
+- `offset` — record offset, not less than `0` ||
 |#
 
 ## Code Examples
@@ -225,7 +225,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - BX24.js
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```js
     BX24.callMethod(
@@ -247,7 +247,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
 
 - PHP CRest
 
-    SDKs do not yet support the `/rest/api/` address in calls. Use direct HTTP requests, for example, via `curl` or `fetch`.
+    The SDK does not yet support calls to the `/rest/api/` address. Use a direct HTTP request, for example via cURL or fetch.
 
     ```php
     require_once('crest.php');
@@ -280,7 +280,7 @@ The new API call differs by adding the `/api/` segment to the request URL:
     		"limit":  20,
     		"offset": 0,
     	},
-    })
+    }, b24.WithIdempotent())
     if err != nil {
     	return fmt.Errorf("mail.recipient.listcontacts: %w", err)
     }
@@ -337,8 +337,8 @@ HTTP status: **200**
         "finish": 1779820087.962438,
         "duration": 0.9624381065368652,
         "processing": 0,
-        "date_start": "2026-05-26T21:28:07+03:00",
-        "date_finish": "2026-05-26T21:28:07+03:00",
+        "date_start": "2026-05-26T19:28:07+01:00",
+        "date_finish": "2026-05-26T19:28:07+01:00",
         "operating_reset_at": 1779820687,
         "operating": 0
     }
@@ -357,11 +357,11 @@ HTTP status: **200**
 || **items[]**
 [`object`](../../data-types.md) | Contact object ||
 || **id**
-[`integer`](../../data-types.md) | Contact identifier ||
+[`integer`](../../data-types.md) | Identifier of the entry in the current user's address book. This is not a CRM contact ID ||
 || **email**
-[`string`](../../data-types.md) | Contact email ||
+[`string`](../../data-types.md) | Contact e-mail. Pass it as an element of the `to`, `cc`, or `bcc` array to the [mail.message.send](../message/mail-message-send.md) method ||
 || **name**
-[`string`](../../data-types.md) | Contact name ||
+[`string`](../../data-types.md) | Contact name. It can be an empty string or match the part of the address before `@` ||
 || **time**
 [`time`](../../data-types.md#time) | Request execution time information ||
 |#
@@ -374,7 +374,7 @@ HTTP status: **400**
 {
     "error": {
         "code": "BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION",
-        "message": "Unable to recognize pagination parameter `{\"limit\":\"abc\"}`"
+        "message": "Incorrect \"pagination\" parameter value: {\"limit\":0}."
     }
 }
 ```
@@ -398,7 +398,7 @@ Error code: `BITRIX_REST_V3_EXCEPTION_INVALIDPAGINATIONEXCEPTION`
 || **Field** | **Error description** | **How to fix** ||
 || `limit`
 `offset`
-`page` | Unable to recognize pagination parameter `#PAGE#` | Provide numeric values. `limit` must not be equal to `0` ||
+`page` | Incorrect "pagination" parameter value: `{"limit":0}` | Provide numeric values: `limit` greater than `0`, `offset` not less than `0` ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}
