@@ -19,6 +19,8 @@ The method `BX24.placement.getInterface` retrieves information about the JS inte
 BX24.placement.getInterface(callback);
 ```
 
+A command is an action that the Bitrix24 interface performs at the widget's request. For example, `getStatus` in the call card returns the call data. An event is a message that the interface itself sends to the widget. For example, `CallCard::CallStateChanged` arrives when the call state changes.
+
 Each placement has its own set of commands and events. Check it with this method before calling [BX24.placement.call](bx24-placement-call.md) and before subscribing through [BX24.placement.bindEvent](bx24-placement-bind-event.md).
 
 Bitrix24 silently ignores an unknown command and a subscription to an unregistered event, without raising an error.
@@ -34,7 +36,7 @@ Bitrix24 silently ignores an unknown command and a subscription to an unregister
 [`callable`](../../data-types.md) | Callback function. It receives an object with the fields `command` and `event` ||
 |#
 
-The method is asynchronous: it returns nothing, and the list of commands and events arrives only in the callback function. Write the code that checks the interface inside it. The [BX24.placement.info](bx24-placement-info.md) method, by contrast, returns the context immediately.
+The method is asynchronous. In BX24.js, the list of commands and events arrives in the callback function, so write the code that checks the interface inside it. In b24jssdk, the method returns a promise. The [BX24.placement.info](bx24-placement-info.md) method, by contrast, returns the context immediately.
 
 ## Code Examples
 
@@ -89,6 +91,18 @@ The method is asynchronous: it returns nothing, and the list of commands and eve
     ```
 
 {% endlist %}
+
+This is how a widget checks that the command exists in the current placement and only then invokes it:
+
+```js
+BX24.placement.getInterface(function (result) {
+    if (result.command.includes('getStatus')) {
+        BX24.placement.call('getStatus', {}, function (status) {
+            console.info(status.CALL_ID);
+        });
+    }
+});
+```
 
 ## Result
 

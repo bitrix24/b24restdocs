@@ -49,17 +49,19 @@ An interface event cannot be unsubscribed from, and calling [BX24.placement.bind
 #|
 || **Scenario** | **What to use** | **What arrives in the handler** ||
 || The application gained access to the created call card | [BackgroundCallCard::initialized](initialized.md) | The initial call data and the CRM bindings ||
-|| The operator clicks the call control buttons | [BackgroundCallCard::muteButtonClick](mute-button-click.md), [BackgroundCallCard::holdButtonClick](hold-button-click.md), [BackgroundCallCard::hangupButtonClick](hang-up-button-click.md), [BackgroundCallCard::answerButtonClick](answer-button-click.md) | The data of the specific action in the interface ||
-|| The operator works with the call transfer | [BackgroundCallCard::transferButtonClick](transfer-button-click.md), [BackgroundCallCard::cancelTransferButtonClick](cancel-transfer-button-click.md), [BackgroundCallCard::completeTransferButtonClick](complete-transfer-button-click.md) | The data of the transfer scenario ||
+|| The operator clicks the call control buttons | [BackgroundCallCard::muteButtonClick](mute-button-click.md), [BackgroundCallCard::holdButtonClick](hold-button-click.md), [BackgroundCallCard::hangupButtonClick](hang-up-button-click.md), [BackgroundCallCard::answerButtonClick](answer-button-click.md) | `true` or `false` for the microphone and hold buttons, no data for the other buttons ||
+|| The operator works with the call transfer | [BackgroundCallCard::transferButtonClick](transfer-button-click.md), [BackgroundCallCard::cancelTransferButtonClick](cancel-transfer-button-click.md), [BackgroundCallCard::completeTransferButtonClick](complete-transfer-button-click.md) | The other party's number and the transfer target for `transferButtonClick`, no data for the others ||
 || The card started loading the client data from the CRM, or the call was bound to another CRM object | [BackgroundCallCard::entityChanged](entity-changed.md) | The client's number and the current CRM binding ||
-|| You need additional actions from the card interface, for example to save a comment or enter a digit on the keypad | [BackgroundCallCard::addCommentButtonClick](add-comment-button-click.md), [BackgroundCallCard::dialpadButtonClick](dialpad-button-click.md), [BackgroundCallCard::notifyAdminButtonClick](notify-admin-button-click.md), [BackgroundCallCard::skipButtonClick](skip-button-click.md), [BackgroundCallCard::makeCallButtonClick](make-call-button-click.md), [BackgroundCallCard::closeButtonClick](close-button-click.md) | The value selected by the user or the parameters of the action ||
+|| You need additional actions from the card interface, for example to save a comment or enter a digit on the keypad | [BackgroundCallCard::addCommentButtonClick](add-comment-button-click.md), [BackgroundCallCard::dialpadButtonClick](dialpad-button-click.md), [BackgroundCallCard::notifyAdminButtonClick](notify-admin-button-click.md), [BackgroundCallCard::skipButtonClick](skip-button-click.md), [BackgroundCallCard::makeCallButtonClick](make-call-button-click.md), [BackgroundCallCard::closeButtonClick](close-button-click.md) | The comment text or the pressed key, no data for the other buttons ||
 |#
 
 Which buttons the operator sees in each state of the card and which event they trigger is shown on the page [{#T}](../card.md).
 
 ## Example of Data in the Handler
 
-Most events pass a single value to the handler: `true` or `false` for the microphone and hold buttons, and an empty array for the "Call" and "Hang Up" buttons. An object with the call data arrives in two events — `entityChanged` and `initialized`. When the card opens and loads the CRM data, `entityChanged` arrives first. The transfer data — the number and the target — arrives as an object in `transferButtonClick`.
+The data arrives as the first argument of the handler. Its form for each event is specified in the [table](#all-events). If there is no data, the handler receives an empty array in BX24.js.
+
+When the card opens and loads the CRM data, `entityChanged` arrives before `initialized`.
 
 Here is the data of an incoming call from a client who exists in the CRM as a contact.
 
@@ -106,11 +108,11 @@ If the call is not bound to the CRM, `CRM_ENTITY_TYPE` arrives as an empty strin
 #|
 || **Event** | **Triggered** | **Data in the handler** ||
 || [BackgroundCallCard::initialized](initialized.md) | After the call card is created | An object with the call data ||
-|| [BackgroundCallCard::addCommentButtonClick](add-comment-button-click.md) | When a comment is saved in the call card | A string with the comment text ||
-|| [BackgroundCallCard::muteButtonClick](mute-button-click.md) | When the microphone button is clicked | `boolean` — the state of the microphone ||
-|| [BackgroundCallCard::holdButtonClick](hold-button-click.md) | When the hold call button is clicked | `boolean` — the hold state ||
+|| [BackgroundCallCard::addCommentButtonClick](add-comment-button-click.md) | When a comment is saved in the call card | A string with the comment text, for example `"Call back tomorrow"` ||
+|| [BackgroundCallCard::muteButtonClick](mute-button-click.md) | When the microphone button is clicked | `true` — the microphone is muted, `false` — unmuted ||
+|| [BackgroundCallCard::holdButtonClick](hold-button-click.md) | When the hold call button is clicked | `true` — the call is on hold, `false` — the hold is released ||
 || [BackgroundCallCard::closeButtonClick](close-button-click.md) | When the close call card button is clicked | No data ||
-|| [BackgroundCallCard::transferButtonClick](transfer-button-click.md) | When an operator is selected to transfer the call to | An object with the number and the target of the transfer ||
+|| [BackgroundCallCard::transferButtonClick](transfer-button-click.md) | When an operator is selected to transfer the call to | An object with the number and the target of the transfer, for example `{"phoneNumber": "+493012345678", "target": 12}` ||
 || [BackgroundCallCard::cancelTransferButtonClick](cancel-transfer-button-click.md) | When the "continue call" button is clicked | No data ||
 || [BackgroundCallCard::completeTransferButtonClick](complete-transfer-button-click.md) | When the "redirect" button is clicked | No data ||
 || [BackgroundCallCard::hangupButtonClick](hang-up-button-click.md) | When the "hang up" button is clicked | No data ||
@@ -119,7 +121,7 @@ If the call is not bound to the CRM, `CRM_ENTITY_TYPE` arrives as an empty strin
 || [BackgroundCallCard::answerButtonClick](answer-button-click.md) | When the "answer" button is clicked | No data ||
 || [BackgroundCallCard::entityChanged](entity-changed.md) | When the CRM object linked to the call is loaded or changed | An object with the number and the CRM binding ||
 || [BackgroundCallCard::makeCallButtonClick](make-call-button-click.md) | When the "call" or "redial" button is clicked | No data ||
-|| [BackgroundCallCard::dialpadButtonClick](dialpad-button-click.md) | When one of the numeric buttons of the phone is pressed | A string with the pressed key ||
+|| [BackgroundCallCard::dialpadButtonClick](dialpad-button-click.md) | When one of the numeric buttons of the phone is pressed | A string with the pressed key, for example `"8"` ||
 || [BackgroundCallCard::notifyAdminButtonClick](notify-admin-button-click.md) | When the "notify administrator" button is clicked | No data ||
 |#
 
@@ -128,7 +130,7 @@ If the call is not bound to the CRM, `CRM_ENTITY_TYPE` arrives as an empty strin
 #|
 || **Problem** | **Cause and what to do** ||
 || The handler is never invoked | The widget is open outside the `PAGE_BACKGROUND_WORKER` placement. In other placements, the `BackgroundCallCard::*` events are not registered, and the subscription silently fails ||
-|| The widget is in the right placement, but events do not arrive | The call is not an external one. Events are emitted only for a card raised with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method; for calls made by Bitrix24 itself, the interface stays silent ||
+|| The widget is in the right placement, but events do not arrive | The call is not an external one. Register it with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method: events do not arrive for calls made by Bitrix24 itself ||
 || The handler is not invoked for one event only | The event name is misspelled or uses different capitalization. The list of events of the current placement is returned by [BX24.placement.getInterface](../../bx24-placement-get-interface.md) ||
 || Events arrive, but the card management commands return an error | The commands were invoked before the [BackgroundCallCard::initialized](initialized.md) event, when there was no card yet ||
 || The application waits for a confirmation that the event was handled | The events are one-way: a handler cannot return a value to Bitrix24, and the application reacts with a separate command call or REST method call ||

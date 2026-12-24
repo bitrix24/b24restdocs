@@ -13,17 +13,17 @@ Choose a tool for working with an AI agent:
 >
 > Who can subscribe: any user
 
+The `BackgroundCallCard::nextButtonClick` event is intended for the "Next" button in the CRM call campaign card: the operator clicks it to move on to the next client in the list.
+
 {% note warning "Event Not Delivered to the Application" %}
 
 The event exists in the placement interface, but in the current version it does not reach the application. The "Next" button is available only in the CRM call campaign card, while the `BackgroundCallCard::*` events arrive only from the external call card shown by the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. There is no replacement.
 
 {% endnote %}
 
-The `BackgroundCallCard::nextButtonClick` event is intended for the "Next" button in the CRM call campaign card: the operator clicks it to move on to the next client in the list.
-
 {% note info "" %}
 
-The event operates within the application context in the `PAGE_BACKGROUND_WORKER` placement. This is a JS interface event, not a REST event: you cannot subscribe to it with a request to `/rest/`.
+This is a JS interface event of the `PAGE_BACKGROUND_WORKER` placement, not a REST event: you cannot subscribe to it with a request to `/rest/`.
 
 {% endnote %}
 
@@ -99,14 +99,12 @@ For this event — `BackgroundCallCard::nextButtonClick` ||
 
 ## Errors
 
-Check the following conditions.
-
-- The widget is open in the `PAGE_BACKGROUND_WORKER` placement. In other placements, the `BackgroundCallCard::*` events are not registered, and the subscription silently fails
-- The event name is passed without typos and with the correct capitalization. The list of events available in the current placement is returned by [BX24.placement.getInterface](../../bx24-placement-get-interface.md)
-- The call was raised by the application with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. For calls made by Bitrix24 itself, the `BackgroundCallCard::*` events are not emitted at all
+If the handler is not invoked, there is no error in the code: in the current version, the event arrives neither in a call campaign nor during an external call. The event name is still included in the list returned by [BX24.placement.getInterface](../../bx24-placement-get-interface.md).
 
 ## Continue Learning
 
+- [{#T}](../../bx24-placement-bind-event.md)
 - [{#T}](./index.md)
+- [{#T}](./skip-button-click.md)
 - [{#T}](../card.md)
 - [{#T}](../index.md)

@@ -9,7 +9,7 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-The `PAGE_BACKGROUND_WORKER` placement is used by telephony applications that need to work with the call card from an invisible background frame on Bitrix24 pages. Through the JS interface of the placement, the application changes the state of the card, manages the operator's actions, and handles interface events.
+The `PAGE_BACKGROUND_WORKER` placement is used by telephony applications that need to work with the call card from an invisible background frame on Bitrix24 pages. Through the JS interface of the placement, the application changes the appearance of the card and learns about the operator's actions.
 
 {% note warning "" %}
 
@@ -24,13 +24,14 @@ The commands and events of this section are not REST methods. The application ca
 ## Getting Started with PAGE_BACKGROUND_WORKER
 
 1. Register the `PAGE_BACKGROUND_WORKER` placement with the [placement.bind](../../placement-bind.md) method. The method works only from the application context: the placement cannot be bound with a webhook. Who can register widgets is described on the method page
-2. During registration, pass the required `OPTIONS[errorHandlerUrl]` parameter. An application can have only one handler for this placement. If a common handler already exists, the method does not register a personal handler for an individual user and returns the `ERROR_PLACEMENT_MAX_COUNT` error. Details are in the article [{#T}](../../universal/background-worker.md)
+2. During registration, pass the required `OPTIONS[errorHandlerUrl]` parameter. An application can have only one common handler for this placement. If you also need personal handlers for individual users, register them before the common one; otherwise, the method returns the `ERROR_PLACEMENT_MAX_COUNT` error. Details are in the article [{#T}](../../universal/background-worker.md)
 3. Check the registration scenario and the requirements for the handler on the page [{#T}](./webrtc-scenario.md)
-4. Register the call with the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method — the same method shows the call card. Subscribe to the card events in advance, in the code of the background handler: the handler does not receive events sent before the subscription
-5. Wait for the [BackgroundCallCard::initialized](./events/initialized.md) event. Before it, there is no card, and the card management commands return the `Call card is undefined` error. Only [CallCardGetListUiStates](./call-card-get-list-ui-states.md) works without a card
-6. Manage the card with commands through [BX24.placement.call](../bx24-placement-call.md) and subscribe to the operator's actions through [BX24.placement.bindEvent](../bx24-placement-bind-event.md)
+4. Subscribe to the card events with the [BX24.placement.bindEvent](../bx24-placement-bind-event.md) method when the background handler loads: it does not receive events sent before the subscription
+5. Register the call with the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method — the same method shows the call card
+6. Wait for the [BackgroundCallCard::initialized](./events/initialized.md) event: it indicates that the card has been created
+7. Manage the card with commands through [BX24.placement.call](../bx24-placement-call.md). Before the sixth step, only the [CallCardGetListUiStates](./call-card-get-list-ui-states.md) command works
 
-The fourth step is mandatory. The commands and events work only with the card of an external call shown by the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method. During a regular Bitrix24 call, the card looks the same, but the `BackgroundCallCard::*` events do not arrive, and the commands respond with the `Call card is undefined` error.
+The commands and events work only with the card of the external call registered in the fifth step. During a regular Bitrix24 call, the card looks the same, but the application cannot manage it.
 
 A minimal working cycle: the application waits for the card to be created, switches it to the required state, and listens to the operator's buttons.
 
@@ -38,7 +39,15 @@ A minimal working cycle: the application waits for the card to be created, switc
 BX24.ready(function () {
     BX24.init(function () {
         BX24.placement.bindEvent('BackgroundCallCard::initialized', function (eventData) {
-            // the card is created — now it can be managed
+            // eventData: {CALL_ID: 'externalCall.6e8971b8...', PHONE_NUMBER: '+493012345678', CALL_DIRECTION: 'incoming', ...}
+            // the card is created — for an incoming call, show "Answer" and "Ignore"
+            BX24.placement.call('CallCardSetUiState', {uiState: 'incoming'}, function (result) {
+                console.log(result); // [] — the state is changed
+            });
+        });
+
+        BX24.placement.bindEvent('BackgroundCallCard::answerButtonClick', function () {
+            // the operator answered — connect the call and show the conversation buttons
             BX24.placement.call('CallCardSetUiState', {uiState: 'connected'}, function (result) {
                 console.log(result);
             });
@@ -53,19 +62,28 @@ BX24.ready(function () {
 
 ## How a Placement Command Call Works
 
-A command is invoked by name: pass the command name as the first argument of [BX24.placement.call](../bx24-placement-call.md), the parameters object as the second, and the callback function as the third. If a command has no parameters, pass an empty object `{}` as the second argument. The parameters each command accepts are shown in the table of the [Commands Overview](#all-methods).
+A command is invoked by name: pass the command name as the first argument of [BX24.placement.call](../bx24-placement-call.md), the parameters object as the second, and the callback function as the third. If a command has no parameters, pass an empty object `{}` as the second argument. It can be omitted — in BX24.js, the callback function then becomes the second argument. The parameters each command accepts are shown in the table of the [Commands Overview](#all-methods).
 
 The result depends on the command.
 
-- The card management commands — `CallCardSetMute`, `CallCardSetHold`, `CallCardSetUiState`, `CallCardSetCardTitle`, `CallCardSetStatusText`, `CallCardClose` — pass an empty array to the callback function
-- `CallCardGetListUiStates` returns an array of the available interface states. This command works even without an active card and has no error codes of its own
+- The card management commands — `CallCardSetMute`, `CallCardSetHold`, `CallCardSetUiState`, `CallCardSetCardTitle`, `CallCardSetStatusText`, `CallCardClose` — pass an empty array `[]` to the callback function
+- `CallCardGetListUiStates` returns an array of state codes, for example `["incoming", "outgoing", "connected"]`. The full list is on the [command](./call-card-get-list-ui-states.md) page
 - In the browser, `CallCardStartTimer` and `CallCardStopTimer` do not invoke the callback function at all: on success, there is no result. In the Bitrix24 desktop application, they return an empty array
 
-If there is no call card, an array with the object `{result: 'error', errorCode: 'Call card is undefined'}` arrives instead of the result. If the command was invoked in another placement, the callback function is not invoked at all — the placement interface ignores an unknown command.
+If there is no call card, in the browser all commands except `CallCardGetListUiStates` pass an error instead of the result:
 
-Some checks are performed only by the Bitrix24 desktop application: the codes `missing field muted`, `missing field held`, `missing field title`, and `missing field statusText` come from it. The format of `missing field muted` differs — this code arrives as a single object, without being wrapped in an array.
+```json
+[
+    {
+        "result": "error",
+        "errorCode": "Call card is undefined"
+    }
+]
+```
 
-Events arrive in the callback function passed to [BX24.placement.bindEvent](../bx24-placement-bind-event.md). The handler receives either the data of the call and the card or the data of a specific operator action — the content is described on the page of each event.
+If the command was invoked in another placement, the callback function is not invoked at all — the placement interface ignores an unknown command.
+
+Events arrive in the callback function passed to [BX24.placement.bindEvent](../bx24-placement-bind-event.md). The data that each event passes is shown in the table of the [Overview of Events](./events/index.md#all-events).
 
 How the card itself is arranged, which areas it has, and which buttons are available in each state is shown on the page [{#T}](./card.md).
 
@@ -120,10 +138,11 @@ How the card itself is arranged, which areas it has, and which buttons are avail
 
 #|
 || **Problem** | **Cause and what to do** ||
-|| The command returns `Call card is undefined` | There is no call card, or the call was not registered with the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method. Invoke commands only after the [BackgroundCallCard::initialized](./events/initialized.md) event ||
+|| The command returns `Call card is undefined` | The card has not been created yet or is already closed. Invoke commands only after the [BackgroundCallCard::initialized](./events/initialized.md) event ||
 || The callback function is not invoked at all | The widget is open outside the `PAGE_BACKGROUND_WORKER` placement, or the command name is misspelled. Check the list of available commands with the [BX24.placement.getInterface](../bx24-placement-get-interface.md) method. For the `CallCardStartTimer` and `CallCardStopTimer` commands, silence in the browser is the normal behavior on success ||
-|| The widget is in the right placement, but events do not arrive and commands return `Call card is undefined` | The call is not an external one. The card has to be raised by the handler itself with the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method; this interface does not work for calls made by Bitrix24 itself ||
-|| The `CallCardSetUiState` command returns `Invalid ui state` | The state is not in the list of supported ones. Retrieve the list with the [CallCardGetListUiStates](./call-card-get-list-ui-states.md) command ||
+|| The widget is in the right placement, but events do not arrive and commands return `Call card is undefined` | The call is not an external one. Register it with the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method: this interface does not work for calls made by Bitrix24 itself ||
+|| The command returns `missing field muted`, `missing field held`, `missing field title`, or `missing field statusText` | A required command parameter was not passed. The codes arrive only from the Bitrix24 desktop application. The `missing field muted` code arrives as a single object, without being wrapped in an array ||
+|| The `CallCardSetUiState` command returns `Invalid ui state` | An unknown state code was passed. Retrieve the list of codes with the [CallCardGetListUiStates](./call-card-get-list-ui-states.md) command ||
 || The handler stopped being invoked, the registration disappeared | The widget responded for longer than five seconds more than ten times a day, and Bitrix24 deleted the registration, reporting it to `OPTIONS[errorHandlerUrl]`. Details are in the article [{#T}](../../universal/background-worker.md) ||
 |#
 

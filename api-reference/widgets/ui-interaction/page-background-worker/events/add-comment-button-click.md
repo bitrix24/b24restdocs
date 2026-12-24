@@ -29,18 +29,18 @@ The event operates within the application context in the `PAGE_BACKGROUND_WORKER
 
 Data is passed to the callback function passed to [BX24.placement.bindEvent](../../bx24-placement-bind-event.md) {.b24-info}
 
-```js
-callback("Operator's comment");
+The handler receives a single value — a string with the comment text:
+
+```json
+"Call back tomorrow after 12:00"
 ```
 
 ## Event Handler Parameters
 
-{% include [Note on required parameters](../../../../../_includes/required.md) %}
-
 #|
 || **Parameter**
 `type` | **Description** ||
-|| **eventData***
+|| **eventData**
 [`string`](../../../../data-types.md) | The entire content of the comment field at the moment of saving.
 
 It can be an empty string if the operator saved the field without text. The field is not cleared after saving, so a repeated save passes the whole text again ||
@@ -114,11 +114,11 @@ For this event — `BackgroundCallCard::addCommentButtonClick` ||
 
 ## Errors
 
-Check the following conditions.
+If the event does not arrive, check the following conditions.
 
 - The widget is open in the `PAGE_BACKGROUND_WORKER` placement. In other placements, the `BackgroundCallCard::*` events are not registered, and the subscription silently fails
 - The event name is passed without typos and with the correct capitalization. The list of events available in the current placement is returned by [BX24.placement.getInterface](../../bx24-placement-get-interface.md)
-- The call was raised by the application with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. For calls made by Bitrix24 itself, the `BackgroundCallCard::*` events are not emitted at all
+- The call was raised by the application with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. For calls made by Bitrix24 itself, the `BackgroundCallCard::*` events do not arrive
 
 ## Continue Learning
 

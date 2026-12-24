@@ -19,6 +19,15 @@ The method `BX24.placement.info` retrieves the handler call context: the code of
 BX24.placement.info();
 ```
 
+## When to Use
+
+The method is needed when the widget has to determine where it was opened:
+
+- one handler is registered in several placements — the widget uses `placement` to choose which interface to show
+- the widget is opened from a CRM item card or from the context menu of an item in a list — the widget uses `options` to determine which item to work with and requests its data with REST methods
+
+The [BX24.placement.getInterface](bx24-placement-get-interface.md) method shows which commands and events a placement has. The [BX24.placement.call](bx24-placement-call.md) method invokes a command.
+
 ## Parameters
 
 The method takes no parameters and returns the result immediately, without a callback function.
@@ -73,8 +82,16 @@ The code runs in the widget frame after the library is initialized: in [BX24.js]
 
 ## Result
 
+An example for a widget opened from the context menu of a lead in a list:
+
 ```json
-{"placement":"CRM_LEAD_LIST_MENU","options":{"ID":"1348"}}
+{
+    "placement": "CRM_LEAD_LIST_MENU",
+    "options": {
+        "ID": "1348",
+        "URI": "/crm/lead/list/"
+    }
+}
 ```
 
 ### Returned Data

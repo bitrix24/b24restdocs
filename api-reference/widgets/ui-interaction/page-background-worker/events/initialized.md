@@ -27,24 +27,31 @@ The event operates within the application context in the `PAGE_BACKGROUND_WORKER
 
 Data is passed to the callback function passed to [BX24.placement.bindEvent](../../bx24-placement-bind-event.md) {.b24-info}
 
-```js
-callback({
+```json
+{
     "CALL_ID": "externalCall.a33fa16db5c695dbda7d8dadb66696a2.1795102259",
     "PHONE_NUMBER": "+19001234567",
     "LINE_NUMBER": "sip-line-1",
     "LINE_NAME": "Support line",
     "CRM_ENTITY_TYPE": "CONTACT",
     "CRM_ENTITY_ID": 123,
-    "CRM_BINDINGS": [{"ENTITY_TYPE": "DEAL", "ENTITY_ID": 789}],
+    "CRM_BINDINGS": [
+        {
+            "ENTITY_TYPE": "DEAL",
+            "ENTITY_ID": 789
+        },
+        {
+            "ENTITY_TYPE": "CONTACT",
+            "ENTITY_ID": 123
+        }
+    ],
     "CALL_DIRECTION": "outgoing",
     "CALL_STATE": "idle",
     "CALL_LIST_MODE": false
-});
+}
 ```
 
 ## Event Handler Parameters
-
-{% include [Note on required parameters](../../../../../_includes/required.md) %}
 
 #|
 || **Parameter**
@@ -71,10 +78,6 @@ An empty string if the call is not bound to the CRM ||
 [`integer`](../../../../data-types.md) | The identifier of the CRM object the call is bound to.
 
 `0` if the call is not bound to the CRM ||
-|| **CRM_ACTIVITY_ID**
-[`integer`](../../../../data-types.md) | The identifier of the CRM activity created for the call.
-
-In this event, the key does not arrive: the `BackgroundCallCard::*` events arrive only from the external call card ||
 || **CRM_BINDINGS**
 [`object[]`](../../../../data-types.md) | The bindings of the call to CRM objects [(detailed description)](#crm_bindings).
 
@@ -90,18 +93,14 @@ Possible values:
 || **CALL_STATE**
 [`string`](../../../../data-types.md) | The state of the call.
 
-Possible values:
-
-- `idle` — no connection
-- `connecting` — establishing connection
-- `connected` — connection established
-
-In this event, it is always `idle`: the state of the card interface is set by the application with the [CallCardSetUiState](../call-card-set-ui-state.md) command ||
+In this event, it is always `idle` — no connection. The state of the card interface is set by the application with the [CallCardSetUiState](../call-card-set-ui-state.md) command ||
 || **CALL_LIST_MODE**
 [`boolean`](../../../../data-types.md) | Indicator of the call campaign mode.
 
 In this event, it is always `false`. The call campaign card is not an external one: the `BackgroundCallCard::*` events do not arrive from it ||
 |#
+
+The data does not contain a CRM activity identifier: the activity for an external call is created by the [telephony.externalCall.finish](../../../../telephony/telephony-external-call-finish.md) method when the call is ended.
 
 ### CRM_BINDINGS Parameter {#crm_bindings}
 
@@ -195,11 +194,11 @@ For this event — `BackgroundCallCard::initialized` ||
 
 ## Errors
 
-Check the following conditions.
+If the event does not arrive, check the following conditions.
 
 - The widget is open in the `PAGE_BACKGROUND_WORKER` placement. In other placements, the `BackgroundCallCard::*` events are not registered, and the subscription silently fails
 - The event name is passed without typos and with the correct capitalization. The list of events available in the current placement is returned by [BX24.placement.getInterface](../../bx24-placement-get-interface.md)
-- The call was raised by the application with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. For calls made by Bitrix24 itself, the `BackgroundCallCard::*` events are not emitted at all
+- The call was raised by the application with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. For calls made by Bitrix24 itself, the `BackgroundCallCard::*` events do not arrive
 
 ## Continue Learning
 

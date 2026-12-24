@@ -13,7 +13,13 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the command: an employee with access to the application
 
-The `CallCardGetListUiStates` command returns the list of call card interface states that can be passed to the `uiState` parameter of the [CallCardSetUiState](./call-card-set-ui-state.md) command. The application can use this list to check that the required state is supported before switching the card.
+The `CallCardGetListUiStates` command returns the main call card interface states — they can be passed to the `uiState` parameter of the [CallCardSetUiState](./call-card-set-ui-state.md) command. The application can use this list to check that the required state is supported before switching the card.
+
+The list does not depend on the call or the current state of the card, so it is enough to retrieve it once when the widget loads. If an unknown state is passed to `CallCardSetUiState`, the command returns the `Invalid ui state` error, and the card does not change.
+
+The list does not include the internal states `idle`, `externalCard`, and `sipPhoneError`, but `CallCardSetUiState` accepts them too.
+
+The command does not need an open call card: it can be called both before the [BackgroundCallCard::initialized](./events/initialized.md) event and after the card is closed.
 
 {% note info "" %}
 
@@ -33,17 +39,11 @@ BX24.placement.call('CallCardGetListUiStates', {}, function (result) {
 
 ## Command Parameters
 
-The command takes no parameters. In BX24.js, pass an empty object `{}` as the second argument; in B24JsSDK, the second argument can be omitted.
+The command takes no parameters. Pass an empty object `{}` as the second argument. It can be omitted — in BX24.js, the callback function is then passed as the second argument.
 
 ## Code Examples
 
 {% include [Note on examples](../../../../_includes/examples.md) %}
-
-{% note info "" %}
-
-The command does not need an open call card: it can be called both before the [BackgroundCallCard::initialized](./events/initialized.md) event and after the card is closed.
-
-{% endnote %}
 
 {% list tabs %}
 
@@ -90,6 +90,18 @@ The command does not need an open call card: it can be called both before the [B
 
 {% endlist %}
 
+This is how the application checks a state before switching the card. The `CallCardSetUiState` command itself works only after the [BackgroundCallCard::initialized](./events/initialized.md) event:
+
+```js
+BX24.placement.call('CallCardGetListUiStates', {}, function (uiStates) {
+    if (uiStates.includes('connected')) {
+        BX24.placement.call('CallCardSetUiState', {uiState: 'connected'}, function (result) {
+            console.log(result);
+        });
+    }
+});
+```
+
 ## Command Result
 
 ```json
@@ -128,7 +140,9 @@ Possible values:
 - `moneyError` — an error caused by insufficient funds
 - `redial` — redial
 
-The list does not include the internal states `idle`, `externalCard`, and `sipPhoneError`, although `CallCardSetUiState` accepts them too. In the `externalCard` state, Bitrix24 shows the external call card: it has only the "Close" button at the bottom.
+The appearance of the card in each state is shown on the page [{#T}](./card.md).
+
+In the internal `externalCard` state, which is not in the list, Bitrix24 opens the external call card: it has only the "Close" button at the bottom.
 
 ## Errors
 

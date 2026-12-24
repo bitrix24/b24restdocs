@@ -33,6 +33,10 @@ Some placements have commands and events of their own — the call card, for exa
 ```js
 BX24.ready(function () {
     BX24.init(function () {
+        // the placement code and parameters — info returns them immediately
+        console.log(BX24.placement.info()); // {placement: 'CALL_CARD', options: {PHONE_NUMBER: '+493012345678', ...}}
+
+        // getInterface passes the result to the callback function
         BX24.placement.getInterface(function (result) {
             // result.command — available commands, result.event — available events
             console.log(result);
@@ -41,7 +45,7 @@ BX24.ready(function () {
 });
 ```
 
-The result for a widget opened in the `CALL_CARD` call card:
+The result of `BX24.placement.getInterface` for a widget opened in the `CALL_CARD` call card:
 
 ```json
 {
@@ -58,12 +62,25 @@ To invoke a command from `command`, pass its name, parameters, and a callback fu
 // inside BX24.init, as in the example above
 // the getStatus command has no parameters, so pass an empty object
 BX24.placement.call('getStatus', {}, function (status) {
-    console.log(status.CALL_ID, status.CALL_STATE);
+    console.log(status.CALL_ID, status.CALL_STATE); // externalCall.440f80ef... connected
 });
 
 BX24.placement.bindEvent('CallCard::CallStateChanged', function (callState) {
-    console.log(callState);
+    console.log(callState); // connected
 });
+```
+
+The response fields are described on the page of the [getStatus](./call-card/get-status.md) command.
+
+If the placement recognizes a command but cannot run it, the error arrives in the same function. For example, this is how the commands of the `PAGE_BACKGROUND_WORKER` background widget that manage the call card respond in the browser when there is no card:
+
+```json
+[
+    {
+        "result": "error",
+        "errorCode": "Call card is undefined"
+    }
+]
 ```
 
 ## Limitations and Features
@@ -80,7 +97,7 @@ Some placements support not only the basic `BX24.placement.*` methods but also c
 || **Placement** | **What is available** ||
 || [Call card `CALL_CARD`](./call-card/index.md) | Data of the current call, control over the auto-closing of the card, and call card events ||
 || [CRM card, activity, and list](#crm-card) | The `reloadData` command for refreshing data in the CRM interface ||
-|| [Activity in the CRM timeline](../crm/detail-activity-area.md) | Commands for rendering the standard activity interface: `setLayout`, `setLayoutItemState`, `setPrimaryButtonState`, `setSecondaryButtonState`, `bindLayoutEventCallback`, `bindValueChangeCallback`, `lock`, `unlock`, `finish` ||
+|| [Activity in the CRM timeline](../crm/detail-activity-area.md) | Commands for rendering the standard activity interface: `setLayout`, `setLayoutItemState`, `setPrimaryButtonState`, `setSecondaryButtonState`, `bindLayoutEventCallback`, `bindValueChangeCallback`, `bindPrimaryButtonClickCallback`, `bindSecondaryButtonClickCallback`, `bindEntityUpdateCallback`, `lock`, `unlock`, `finish` ||
 || [Client search in the CRM card](../crm/detail-search.md) | The `crmShowFoundEntities` and `crmShowCreatedEntity` commands and the `onCrmEntityIsNeedToCreate` event ||
 || [Requisite autocomplete](../crm/requisites-autocomplete/requisite-autocomplete.md) | The `crmShowFoundEntities` and `crmShowCreatedEntity` commands and the `onCrmEntityIsNeedToCreate` event ||
 || [Background placement `PAGE_BACKGROUND_WORKER`](./page-background-worker/index.md) | Control over the call card interface from a background widget and events of the operator's actions ||
@@ -97,8 +114,8 @@ Besides the commands of the placement, general methods are available to every wi
 The `reloadData` command refreshes data in the CRM interface after the application performs an action. It is invoked through [BX24.placement.call](./bx24-placement-call.md) and is available to widgets of three placement families:
 
 - `CRM_*_DETAIL_TAB` — a tab of the item card, the card form is refreshed
-- `CRM_*_DETAIL_ACTIVITY` — an activity in the card timeline, the same card is refreshed
-- `CRM_*_LIST_MENU` — a menu item above the item list, the list is refreshed
+- `CRM_*_DETAIL_ACTIVITY` — an activity in the card timeline, the same card is refreshed. The command is not available if the activity is open in the [standard interface](../crm/detail-activity-area.md)
+- `CRM_*_LIST_MENU` — an item in the context menu of a list item, the list is refreshed
 
 ```js
 BX24.placement.call('reloadData', {}, function () {
@@ -106,7 +123,7 @@ BX24.placement.call('reloadData', {}, function () {
 });
 ```
 
-The command only refreshes the interface and invokes the callback function without arguments. It does not change the data itself: first save the changes with REST methods, then call `reloadData` so that the user sees them.
+The command only refreshes the interface and invokes the callback function without passing any data to it. It does not change the data itself: first save the changes with REST methods, then call `reloadData` so that the user sees them.
 
 ## Overview of Methods {#all-methods}
 

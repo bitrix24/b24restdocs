@@ -27,24 +27,24 @@ The event operates within the application context in the `PAGE_BACKGROUND_WORKER
 
 Data is passed to the callback function passed to [BX24.placement.bindEvent](../../bx24-placement-bind-event.md) {.b24-info}
 
-```js
-callback(true);
+The handler receives a single value — `true` or `false`. For example, when the operator mutes the microphone:
+
+```json
+true
 ```
 
 ## Event Handler Parameters
 
-{% include [Note on required parameters](../../../../../_includes/required.md) %}
-
 #|
 || **Parameter**
 `type` | **Description** ||
-|| **eventData***
-[`boolean`](../../../../data-types.md) | The state of the microphone button in the card after it is clicked.
+|| **eventData**
+[`boolean`](../../../../data-types.md) | The state of the microphone after the click.
 
 Possible values:
 
-- `true` — muted
-- `false` — unmuted ||
+- `true` — the operator muted the microphone
+- `false` — the operator unmuted the microphone ||
 |#
 
 ## Event Subscription Parameters
@@ -115,11 +115,11 @@ For this event — `BackgroundCallCard::muteButtonClick` ||
 
 ## Errors
 
-Check the following conditions.
+If the event does not arrive, check the following conditions.
 
 - The widget is open in the `PAGE_BACKGROUND_WORKER` placement. In other placements, the `BackgroundCallCard::*` events are not registered, and the subscription silently fails
 - The event name is passed without typos and with the correct capitalization. The list of events available in the current placement is returned by [BX24.placement.getInterface](../../bx24-placement-get-interface.md)
-- The call was raised by the application with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. For calls made by Bitrix24 itself, the `BackgroundCallCard::*` events are not emitted at all
+- The call was raised by the application with the [telephony.externalCall.register](../../../../telephony/telephony-external-call-register.md) method. For calls made by Bitrix24 itself, the `BackgroundCallCard::*` events do not arrive
 
 ## Continue Learning
 

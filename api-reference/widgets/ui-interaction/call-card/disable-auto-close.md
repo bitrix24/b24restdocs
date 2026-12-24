@@ -13,14 +13,16 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the command: any user
 
-The `disableAutoClose` command disables the automatic closing of the call card and resets the delayed-closing timer to 65 seconds if it has already started.
+The `disableAutoClose` command prevents the call card from closing right after the conversation.
 
 You can use the command to:
 
 - give the operator time after the conversation, for example to finish filling in the widget form with the call results
-- allow more time if needed: calling the command again restarts the countdown
+- extend this time if it is not enough
 
-Without the command, the card closes right after the call ends, and the widget closes with it. The block lasts a limited time: after the call ends, the card stays on screen for 65 seconds and then closes by itself, even if the block has not been lifted. Once the widget has saved the data, restore auto-closing with the [enableAutoClose](./enable-auto-close.md) command.
+Without the command, the card closes right after the call ends, and the widget closes with it. Therefore, invoke the command before the conversation ends, for example when the widget opens.
+
+With the block in place, the card stays on screen for 65 seconds after the call ends and then closes by itself. Invoking the command again restarts this countdown. Once the widget has saved the data, restore auto-closing with the [enableAutoClose](./enable-auto-close.md) command.
 
 {% note info "" %}
 
@@ -40,7 +42,7 @@ BX24.placement.call('disableAutoClose', {}, function (result) {
 
 ## Command Parameters
 
-The command takes no parameters. Pass an empty object `{}` as the second argument.
+The command takes no parameters. Pass an empty object `{}` as the second argument. It can be omitted — in BX24.js, the callback function is then passed as the second argument.
 
 ## Code Examples
 
@@ -89,15 +91,21 @@ The command takes no parameters. Pass an empty object `{}` as the second argumen
 
 {% endlist %}
 
+When the form is saved, lift the block — if the call has already ended, the card closes:
+
+```js
+BX24.placement.call('enableAutoClose', {}, function (result) {
+    console.log(result);
+});
+```
+
 ## Command Result
+
+An empty array arrives on a successful call:
 
 ```json
 []
 ```
-
-### Returned Data
-
-An empty array on a successful call.
 
 ## Errors
 

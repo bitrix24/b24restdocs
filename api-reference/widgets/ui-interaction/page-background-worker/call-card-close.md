@@ -15,7 +15,17 @@ Choose a tool for working with an AI agent:
 
 The `CallCardClose` command closes the call card. It is usually called when the conversation has ended in the application's WebRTC client and the card needs to be removed from Bitrix24.
 
-The command works only with the call card of an external call, which the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method shows. For calls made by Bitrix24 itself, the command returns the `Call card is undefined` error in the browser. Call the command after the [BackgroundCallCard::initialized](./events/initialized.md) event: before it and after the card is closed, the same error is returned.
+If the operator clicked the "Close" button themselves, the command is not needed: Bitrix24 sends the [BackgroundCallCard::closeButtonClick](./events/close-button-click.md) event to the application and closes the card.
+
+The command works only with the call card of an external call, which the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method shows. Call the command after the [BackgroundCallCard::initialized](./events/initialized.md) event, when the card has already been created.
+
+{% note warning "" %}
+
+Closing the card does not end the call. To end it in Bitrix24, call the [telephony.externalCall.finish](../../../telephony/telephony-external-call-finish.md) method.
+
+After the card is closed, it can no longer be managed: only the [CallCardGetListUiStates](./call-card-get-list-ui-states.md) command works, and the others return an error.
+
+{% endnote %}
 
 {% note info "" %}
 
@@ -35,15 +45,7 @@ BX24.placement.call('CallCardClose', {}, function (result) {
 
 ## Command Parameters
 
-The command takes no parameters. In BX24.js, pass an empty object `{}` as the second argument; in B24JsSDK, the second argument can be omitted.
-
-{% note warning %}
-
-After `CallCardClose` is invoked, the card can no longer be managed: all commands except [CallCardGetListUiStates](./call-card-get-list-ui-states.md) return the `Call card is undefined` error.
-
-Closing the card does not end the call. To end it in Bitrix24, call the [telephony.externalCall.finish](../../../telephony/telephony-external-call-finish.md) method.
-
-{% endnote %}
+The command takes no parameters. Pass an empty object `{}` as the second argument. It can be omitted — in BX24.js, the callback function is then passed as the second argument.
 
 ## Code Examples
 
@@ -51,7 +53,7 @@ Closing the card does not end the call. To end it in Bitrix24, call the [telepho
 
 {% note info "" %}
 
-The examples show the command call itself. In an application, it is usually placed in the [BackgroundCallCard::initialized](./events/initialized.md) event handler.
+The examples show the command call itself. In an application, run it when the conversation has ended, for example in the handler of the [BackgroundCallCard::hangupButtonClick](./events/hang-up-button-click.md) event — the operator clicked "Hang Up".
 
 {% endnote %}
 
@@ -106,7 +108,7 @@ The examples show the command call itself. In an application, it is usually plac
 
 ### Returned Data
 
-An empty array on a successful call. In the browser, the card closes immediately. The [BackgroundCallCard::closeButtonClick](./events/close-button-click.md) event arrives only when the operator clicks "Close" themselves. It does not arrive after the command.
+An empty array on a successful call. In the browser, the card closes immediately. The `BackgroundCallCard::closeButtonClick` event does not arrive after the command.
 
 ## Errors
 
@@ -125,7 +127,7 @@ The command error arrives in the same callback function: instead of the usual re
 
 #|
 || **Code** | **Description** | **Value** ||
-|| `Call card is undefined` | The call card is unavailable | There is no external call card. The command was called:
+|| `Call card is undefined` | The call card is unavailable | There is no external call card. In the browser, this code arrives if the command was called:
 
 - before the `BackgroundCallCard::initialized` event
 - after the card was closed

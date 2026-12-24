@@ -16,8 +16,18 @@ Choose a tool for working with an AI agent:
 The method `BX24.placement.call` invokes an interface command registered by the current placement.
 
 ```js
-BX24.placement.call(command, parameters[, callback]);
+BX24.placement.call(command[, parameters][, callback]);
 ```
+
+## When to Use
+
+A command is needed when the widget changes what the user sees or takes data from an open Bitrix24 window:
+
+- refresh a CRM item card after the application has changed the data — the `reloadData` command
+- write a value into a custom field in the card — the `setValue` command
+- retrieve the data of the current call — the `getStatus` command
+
+Bitrix24 data still has to be read and written with REST methods. `BX24.placement.call` itself is a JS library method: it cannot be invoked with a request to `/rest/`.
 
 ## Parameters
 
@@ -28,8 +38,10 @@ BX24.placement.call(command, parameters[, callback]);
 `type` | **Description** ||
 || **command***
 [`string`](../../data-types.md) | The name of the command to invoke ||
-|| **parameters***
-[`any`](../../data-types.md) | Passed parameters. The value type depends on the command: object, string, number, array, or `null`. Commands without parameters accept an empty object `{}` ||
+|| **parameters**
+[`any`](../../data-types.md) | The command parameters. The value type depends on the command: object, string, number, array, or `null`.
+
+If the command has no parameters, pass an empty object `{}` or omit this argument. In BX24.js, the callback function is then passed as the second argument ||
 || **callback**
 [`callable`](../../data-types.md) | Callback function. It receives the result of the command ||
 |#
@@ -40,22 +52,20 @@ For example, the command `setValue` of the `USERFIELD_TYPE` placement accepts th
 BX24.placement.call('setValue', value, () => {});
 ```
 
-## Available Commands
+## Available Commands {#commands}
 
-The set of commands is defined by the placement where the widget is open. There is no single list covering all placements: check it with [BX24.placement.getInterface](bx24-placement-get-interface.md).
-
-In the b24jssdk library, the second argument is optional: omit it for commands without parameters.
+The set of commands is defined by the placement where the widget is open. The commands of the main placements are listed in the table, and the exact list for the open placement is returned by the [BX24.placement.getInterface](bx24-placement-get-interface.md) method.
 
 #|
 || **Placement** | **Commands** ||
 || [`CALL_CARD`](./call-card/index.md) | `getStatus`, `disableAutoClose`, `enableAutoClose` ||
 || [`PAGE_BACKGROUND_WORKER`](./page-background-worker/index.md) | `CallCardSetMute`, `CallCardSetHold`, `CallCardSetUiState`, `CallCardGetListUiStates`, `CallCardSetCardTitle`, `CallCardSetStatusText`, `CallCardStartTimer`, `CallCardStopTimer`, `CallCardClose` ||
 || [`CALENDAR_GRIDVIEW`](../../calendar/calendar-grid-view.md) | `getEvents`, `viewEvent`, `addEvent`, `editEvent`, `deleteEvent` ||
-|| [`CRM_*_DETAIL_TAB`, `CRM_*_DETAIL_ACTIVITY`, `CRM_*_LIST_MENU`](./index.md#crm-card) | `reloadData` — refreshes the CRM item card or the item list ||
-|| [Activity in the CRM timeline](../crm/detail-activity-area.md) | `setLayout`, `setLayoutItemState`, `setPrimaryButtonState`, `setSecondaryButtonState`, `bindLayoutEventCallback`, `bindValueChangeCallback`, `lock`, `unlock`, `finish` — rendering of the standard activity interface ||
-|| [Client search and requisite autocomplete](../crm/detail-search.md) | `crmShowFoundEntities`, `crmShowCreatedEntity` — pass the found options and the created CRM object ||
+|| [`CRM_*_DETAIL_TAB`, `CRM_*_DETAIL_ACTIVITY`, `CRM_*_LIST_MENU`](./index.md#crm-card) | `reloadData` — refreshes the CRM item card or the item list. In `CRM_*_DETAIL_ACTIVITY`, it is available if the activity is open without the standard interface ||
+|| [`CRM_*_DETAIL_ACTIVITY` with the standard activity interface](../crm/detail-activity-area.md) | `setLayout`, `setLayoutItemState`, `setPrimaryButtonState`, `setSecondaryButtonState`, `bindLayoutEventCallback`, `bindValueChangeCallback`, `bindPrimaryButtonClickCallback`, `bindSecondaryButtonClickCallback`, `bindEntityUpdateCallback`, `lock`, `unlock`, `finish` — rendering of the standard activity interface ||
+|| [`CRM_DETAIL_SEARCH`](../crm/detail-search.md), [`CRM_REQUISITE_AUTOCOMPLETE`](../crm/requisites-autocomplete/requisite-autocomplete.md) | `crmShowFoundEntities`, `crmShowCreatedEntity` — pass the found options and the created CRM object ||
 || [`USERFIELD_TYPE`](../user-field/index.md) | `setValue`, `getValue`. For a usage example, see the tutorial [{#T}](../../../tutorials/crm/crm-widgets/widget-as-field-in-lead-page.md) ||
-|| [Block on a website](../../landing/embedding/block.md) | `refreshBlock` — redraws the block after the application makes changes ||
+|| [`LANDING_BLOCK_*`](../../landing/embedding/block.md) | `refreshBlock` — redraws the block after the application makes changes ||
 || [Settings of a robot application](../../../tutorials/bizproc/setting-robot.md) | `setPropertyValue` — writes property values into the robot form ||
 |#
 
@@ -65,7 +75,7 @@ Besides the commands of the placement, general methods are available to the widg
 
 {% include [Note on examples](../../../_includes/examples.md) %}
 
-The example retrieves the current call data from a widget opened in the `CALL_CARD` call card.
+The example retrieves the current call data from a widget opened in the `CALL_CARD` call card. To register a widget in this placement, the application also needs the `telephony` scope.
 
 {% list tabs %}
 
@@ -112,21 +122,35 @@ The example retrieves the current call data from a widget opened in the `CALL_CA
 
 {% endlist %}
 
+The response fields are described on the page of the [getStatus](./call-card/get-status.md) command.
+
 A background widget in `PAGE_BACKGROUND_WORKER` invokes its own `CallCard*` commands with the same method. This is how it changes the call card title. The command works while an external call card is open — after the [BackgroundCallCard::initialized](./page-background-worker/events/initialized.md) event:
 
 ```js
 BX24.placement.call('CallCardSetCardTitle', {title: 'Call from CRM'}, function (result) {
-    console.log(result);
+    if (result.length && result[0].result === 'error') {
+        console.error(result[0].errorCode);
+    } else {
+        console.log('Title changed');
+    }
 });
 ```
 
 ## Result
 
-The result is defined by the command itself: some commands pass data to the callback function, others pass an empty array, and still others do not invoke it at all. What a particular command returns is described on its page.
+The result arrives in the callback function and depends on the command:
 
-For example, the `CallCardSetCardTitle` command of a background widget passes an empty array `[]` after a successful action, and the `getValue` command of a `USERFIELD_TYPE` field passes the field value itself. `CallCardStartTimer`, however, does not invoke the callback function after successfully starting the timer.
+- data — for example, `getStatus` returns the call data, and `getValue` returns the field value
+- an empty array `[]` — the action is complete, for example `CallCardSetCardTitle` has changed the title. In BX24.js, `reloadData` responds in the same way
+- nothing — the function is not invoked. This is how `CallCardStartTimer` behaves in the browser when the timer has started
 
-A command returns its error to the same place — the JS interface has no separate error channel. For example, the `CallCard*` call card control commands, including `CallCardStartTimer`, pass an array with an object when there is no active external call card:
+In b24jssdk, the result is returned by a promise. If there is no response, the promise resolves after 900 milliseconds with the value `{ isSafely: true }`.
+
+What a particular command returns is described in the section of its placement — see the links in the table [above](#commands).
+
+## Errors
+
+A command error arrives in the same callback function. For example, this is how the `CallCard*` commands, except `CallCardGetListUiStates`, respond in the browser when there is no external call card:
 
 ```json
 [
@@ -137,14 +161,11 @@ A command returns its error to the same place — the JS interface has no separa
 ]
 ```
 
-The exception is `CallCardGetListUiStates`: it does not check for a card and always returns the list of states.
-
-## Errors
-
 A placement silently ignores an unknown command: the callback function is not invoked and no error arrives. A call made from a placement where the command does not exist behaves the same way.
 
-Check two conditions:
+If the function was not invoked, check three conditions:
 
+- the command returns a result on success. In the browser, `CallCardStartTimer` and `CallCardStopTimer` invoke the function only on an error
 - the widget is open in the placement where the command is registered. The current placement is returned by [BX24.placement.info](bx24-placement-info.md)
 - the command name is passed without typos and with the correct capitalization. The list of available commands is returned by [BX24.placement.getInterface](bx24-placement-get-interface.md)
 

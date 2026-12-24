@@ -13,9 +13,9 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the command: an employee to whom Bitrix24 showed the call card, if they have access to the application
 
-The `CallCardStartTimer` command shows the timer in the call card and starts counting the conversation time.
+The `CallCardStartTimer` command shows the timer in the call card and starts counting the conversation time. It is needed when the application itself decides when to start counting the time. By default, the timer starts automatically as soon as the card switches to the `connected` state.
 
-The command works only with the call card of an external call, which the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method shows. For calls made by Bitrix24 itself, the command returns the `Call card is undefined` error in the browser. Call the command after the [BackgroundCallCard::initialized](./events/initialized.md) event: before it and after the card is closed, the same error is returned.
+The command works only with the call card of an external call, which the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method shows. Call the command after the [BackgroundCallCard::initialized](./events/initialized.md) event, when the card has already been created.
 
 {% note info "" %}
 
@@ -23,26 +23,35 @@ The command operates within the application context in the `PAGE_BACKGROUND_WORK
 
 {% endnote %}
 
-The command is needed when the application counts the conversation time itself. When the card switches to the `connected` state, the timer starts automatically — the automatic start can be disabled with the `disableAutoStartTimer` parameter of the [CallCardSetUiState](./call-card-set-ui-state.md) command.
+## How the Timer Works
 
-The countdown runs from the moment of the first start, not from the command call. If the timer is already running, the command changes nothing. If the timer was stopped with the [CallCardStopTimer](./call-card-stop-timer.md) command, `CallCardStartTimer` starts it again and shows the entire time since the first start, including the time while the timer was stopped.
+- The timer is already running — the command changes nothing
+- The timer was stopped with the [CallCardStopTimer](./call-card-stop-timer.md) command — the command starts it again and shows the entire time since the first start, including the pause
+- You need to count from zero — stop the timer and switch the card to any state other than `connected`. The timer is hidden and reset, and on the next switch to `connected`, it starts counting from zero again
 
-To start counting from zero, stop the timer and switch the card to any state other than `connected`. The timer is hidden and reset. On the next switch to `connected`, the timer starts counting again from zero. If you do not need the automatic start, switch the card to `connected` with `disableAutoStartTimer: true` and call `CallCardStartTimer`.
+To start the timer manually, disable the automatic start with the `disableAutoStartTimer` parameter of the [CallCardSetUiState](./call-card-set-ui-state.md) command:
+
+```js
+BX24.placement.call('CallCardSetUiState', {uiState: 'connected', disableAutoStartTimer: true}, function () {
+    BX24.placement.call('CallCardStartTimer', {}, function (result) {
+        console.log(result);
+    });
+});
+```
 
 ## How to Call the Command
 
-The command is invoked from the widget with the [BX24.placement.call](../bx24-placement-call.md) method. The third argument is the callback function, which receives the result of the command.
+The command is invoked from the widget with the [BX24.placement.call](../bx24-placement-call.md) method. The third argument is the callback function. In the browser, it receives only an error: on success, the function is not invoked.
 
 ```js
 BX24.placement.call('CallCardStartTimer', {}, function (result) {
-    // in the browser, the callback function is not invoked on success
     console.log(result);
 });
 ```
 
 ## Command Parameters
 
-The command takes no parameters. In BX24.js, pass an empty object `{}` as the second argument; in B24JsSDK, the second argument can be omitted.
+The command takes no parameters. Pass an empty object `{}` as the second argument. It can be omitted — in BX24.js, the callback function is then passed as the second argument.
 
 ## Code Examples
 
@@ -50,7 +59,7 @@ The command takes no parameters. In BX24.js, pass an empty object `{}` as the se
 
 {% note info "" %}
 
-The examples show the command call itself. In an application, it is usually placed in the [BackgroundCallCard::initialized](./events/initialized.md) event handler.
+The examples show the command call itself. In an application, run it when the WebRTC client has connected the parties. By this time, the [BackgroundCallCard::initialized](./events/initialized.md) event must have already arrived.
 
 {% endnote %}
 
@@ -76,7 +85,7 @@ The examples show the command call itself. In an application, it is usually plac
 
     declare const $b24: B24Frame
 
-    // on success, the command sends no response — do not wait for it
+    // in the browser, on success, the command sends no response — do not wait for it
     $b24.placement.call('CallCardStartTimer')
     ```
 
@@ -89,7 +98,7 @@ The examples show the command call itself. In an application, it is usually plac
       document.addEventListener('DOMContentLoaded', async () => {
         const $b24 = await B24Js.initializeB24Frame()
 
-        // on success, the command sends no response — do not wait for it
+        // in the browser, on success, the command sends no response — do not wait for it
         $b24.placement.call('CallCardStartTimer')
       })
     </script>
@@ -99,7 +108,7 @@ The examples show the command call itself. In an application, it is usually plac
 
 ## Command Result
 
-In the browser, a successful call returns nothing: the callback function is not invoked, and the timer appears in the card.
+In the browser, there is no response on success, and the timer appears in the card. In b24jssdk, the promise resolves after 900 milliseconds with the value `{ isSafely: true }`. On an error, the promise resolves with the array from the [Errors](#errors) section.
 
 In the Bitrix24 desktop application, an empty array arrives after a successful call.
 
@@ -107,7 +116,7 @@ In the Bitrix24 desktop application, an empty array arrives after a successful c
 []
 ```
 
-## Errors
+## Errors {#errors}
 
 The command error arrives in the same callback function: instead of the usual result, it receives an array with an object whose `result` equals `error`.
 
@@ -124,7 +133,11 @@ The command error arrives in the same callback function: instead of the usual re
 
 #|
 || **Code** | **Description** | **Value** ||
-|| `Call card is undefined` | The call card is unavailable | There is no active call card to manage. The same code arrives when the card exists but the call is not an external one: the interface only works with a card raised by the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method ||
+|| `Call card is undefined` | The call card is unavailable | There is no external call card. In the browser, this code arrives if the command was called:
+
+- before the `BackgroundCallCard::initialized` event
+- after the card was closed
+- during a call that was not registered with the [telephony.externalCall.register](../../../telephony/telephony-external-call-register.md) method, for example, a call made by Bitrix24 itself ||
 |#
 
 If the command is invoked in another placement, the callback function will not be invoked at all: the placement interface ignores an unknown command. To check that the `CallCardStartTimer` command is available, use the [BX24.placement.getInterface](../bx24-placement-get-interface.md) method.

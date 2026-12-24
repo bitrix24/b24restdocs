@@ -19,7 +19,15 @@ The method `BX24.placement.bindEvent` sets an event handler for the interface. T
 BX24.placement.bindEvent(event, callback);
 ```
 
-These are interface events, not [REST events](../../events/index.md): the handler runs in the browser, in the widget code, and it is not registered with the [event.bind](../../events/event-bind.md) method.
+## When to Use
+
+A subscription is needed when the widget has to respond immediately to what happens in the interface:
+
+- the call state has changed in the call card — the widget refreshes its data
+- the operator clicked the "Hang Up" button — the telephony application ends the conversation in its own WebRTC client
+- the user switched to another period in the calendar — the widget loads the events for that period
+
+These are interface events, not [REST events](../../events/index.md). The handler runs in the browser and works while the widget is open. If the application has to learn about changes even without an open widget, for example about a new deal, subscribe it to a REST event with the [event.bind](../../events/event-bind.md) method.
 
 ## Parameters
 
@@ -31,12 +39,12 @@ These are interface events, not [REST events](../../events/index.md): the handle
 || **event***
 [`string`](../../data-types.md) | The name of the event to which the handler subscribes ||
 || **callback***
-[`callable`](../../data-types.md) | Callback function.
+[`callable`](../../data-types.md) | Callback function. It receives the event data as the first argument.
 
-The `callback` handler may or may not receive data depending on the event it subscribes to ||
+The data type depends on the event: object, string, or boolean value. If the event has no data, an empty array arrives in BX24.js ||
 |#
 
-You need to subscribe to each event separately: there is no subscription to all events at once.
+Subscribe to each event separately and only once — when the widget loads. You cannot unsubscribe from an event, and calling the method again with the same name adds a second handler. The widget does not receive events that arrived before the subscription.
 
 ## Available Events
 
@@ -47,7 +55,7 @@ The set of events is defined by the placement where the widget is open.
 || [`CALL_CARD`](./call-card/index.md) | `CallCard::EntityChanged`, `CallCard::BeforeClose`, `CallCard::CallStateChanged` ||
 || [`PAGE_BACKGROUND_WORKER`](./page-background-worker/events/index.md) | 16 `BackgroundCallCard::*` events — from `initialized` to the operator's button clicks ||
 || [`CALENDAR_GRIDVIEW`](../../calendar/calendar-grid-view.md) | `Calendar.customView:refreshEntries`, `Calendar.customView:decreaseViewRangeDate`, `Calendar.customView:increaseViewRangeDate`, `Calendar.customView:adjustToDate` ||
-|| [Client search and requisite autocomplete](../crm/detail-search.md) | `onCrmEntityIsNeedToCreate` — the user selected an option offered by the application ||
+|| [`CRM_DETAIL_SEARCH`](../crm/detail-search.md), [`CRM_REQUISITE_AUTOCOMPLETE`](../crm/requisites-autocomplete/requisite-autocomplete.md) | `onCrmEntityIsNeedToCreate` — the user selected an option offered by the application ||
 |#
 
 ## Code Examples
@@ -111,7 +119,11 @@ BX24.placement.bindEvent('BackgroundCallCard::initialized', function (eventData)
 
 ## Result
 
-The method returns nothing. Data arrives in `callback` every time the event occurs — the set of arguments is described on the page of the specific event. A handler cannot return a value back to Bitrix24: events are one-way, and the application reacts with a separate command call or REST method call.
+In BX24.js, the method returns nothing, and data arrives in `callback` every time the event occurs.
+
+In b24jssdk, the method returns a promise. If an event arrives within the first 900 milliseconds after the subscription, the promise resolves with its data, and subsequent events arrive in `callback`.
+
+The contents of the data are described on the page of the specific event. A handler cannot return a value back to Bitrix24: events are one-way, and the application reacts with a separate command call or REST method call.
 
 ## Errors
 
