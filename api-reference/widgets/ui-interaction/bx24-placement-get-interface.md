@@ -21,7 +21,7 @@ BX24.placement.getInterface(callback);
 
 A command is an action that the Bitrix24 interface performs at the widget's request. For example, `getStatus` in the call card returns the call data. An event is a message that the interface itself sends to the widget. For example, `CallCard::CallStateChanged` arrives when the call state changes.
 
-Each placement has its own set of commands and events. Check it with this method before calling [BX24.placement.call](bx24-placement-call.md) and before subscribing through [BX24.placement.bindEvent](bx24-placement-bind-event.md).
+Each placement has its own set of commands and events. For the main placements, it is listed in the tables of [commands](bx24-placement-call.md#commands) and [events](bx24-placement-bind-event.md#events). Check the exact set for the open placement with this method before calling [BX24.placement.call](bx24-placement-call.md) and before subscribing through [BX24.placement.bindEvent](bx24-placement-bind-event.md).
 
 Bitrix24 silently ignores an unknown command and a subscription to an unregistered event, without raising an error.
 

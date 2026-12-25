@@ -46,7 +46,7 @@ The data type depends on the event: object, string, or boolean value. If the eve
 
 Subscribe to each event separately and only once — when the widget loads. You cannot unsubscribe from an event, and calling the method again with the same name adds a second handler. The widget does not receive events that arrived before the subscription.
 
-## Available Events
+## Available Events {#events}
 
 The set of events is defined by the placement where the widget is open.
 
@@ -123,7 +123,28 @@ In BX24.js, the method returns nothing, and data arrives in `callback` every tim
 
 In b24jssdk, the method returns a promise. If an event arrives within the first 900 milliseconds after the subscription, the promise resolves with its data, and subsequent events arrive in `callback`.
 
-The contents of the data are described on the page of the specific event. A handler cannot return a value back to Bitrix24: events are one-way, and the application reacts with a separate command call or REST method call.
+The [CallCard::CallStateChanged](./call-card/call-card-call-state-changed.md) event passes a string — the call state:
+
+```json
+"connected"
+```
+
+The [BackgroundCallCard::initialized](./page-background-worker/events/initialized.md) event passes an object with the call data. A shortened example:
+
+```json
+{
+    "CALL_ID": "externalCall.a33fa16db5c695dbda7d8dadb66696a2.1795102259",
+    "PHONE_NUMBER": "+19001234567",
+    "CRM_ENTITY_TYPE": "CONTACT",
+    "CRM_ENTITY_ID": 123,
+    "CALL_DIRECTION": "outgoing",
+    "CALL_STATE": "idle"
+}
+```
+
+The full contents of the data are described on the page of the specific event.
+
+A handler cannot return a value back to Bitrix24: events are one-way, and the application reacts with a separate command call or REST method call.
 
 ## Errors
 

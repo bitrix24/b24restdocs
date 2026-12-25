@@ -122,8 +122,6 @@ The example retrieves the current call data from a widget opened in the `CALL_CA
 
 {% endlist %}
 
-The response fields are described on the page of the [getStatus](./call-card/get-status.md) command.
-
 A background widget in `PAGE_BACKGROUND_WORKER` invokes its own `CallCard*` commands with the same method. This is how it changes the call card title. The command works while an external call card is open — after the [BackgroundCallCard::initialized](./page-background-worker/events/initialized.md) event:
 
 ```js
@@ -143,6 +141,21 @@ The result arrives in the callback function and depends on the command:
 - data — for example, `getStatus` returns the call data, and `getValue` returns the field value
 - an empty array `[]` — the action is complete, for example `CallCardSetCardTitle` has changed the title. In BX24.js, `reloadData` responds in the same way
 - nothing — the function is not invoked. This is how `CallCardStartTimer` behaves in the browser when the timer has started
+
+A shortened response of the `getStatus` command:
+
+```json
+{
+    "CALL_ID": "externalCall.440f80efd51b08c719713286819ab5d7.1795683625",
+    "PHONE_NUMBER": "+491701234567",
+    "CRM_ENTITY_TYPE": "CONTACT",
+    "CRM_ENTITY_ID": 4597,
+    "CALL_DIRECTION": "incoming",
+    "CALL_STATE": "connected"
+}
+```
+
+The full response and field descriptions are on the page of the [getStatus](./call-card/get-status.md) command.
 
 In b24jssdk, the result is returned by a promise. If there is no response, the promise resolves after 900 milliseconds with the value `{ isSafely: true }`.
 
