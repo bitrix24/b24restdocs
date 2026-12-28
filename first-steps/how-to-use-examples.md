@@ -31,7 +31,7 @@ The [{#T}](../settings/how-to-call-rest-api/general-principles.md) article expla
 || `Rust` | [B24RustSDK](../sdk/b24rustsdk/index.md) | Server-side Rust, a method call by name | [inbound webhook](../local-integrations/local-webhooks.md) or [OAuth 2.0](../settings/oauth/index.md) ||
 |#
 
-The set of tabs varies across pages: each page contains only the examples prepared for that specific method. If there is no B24PhpSDK example, use CRest or construct the call based on the method parameter descriptions.
+The set of tabs varies across pages: each page contains only the examples prepared for that specific method. If there is no B24PhpSDK example, construct the call based on the method parameter descriptions. You can also use CRest for the classic REST API.
 
 Tab labels are not formatted identically everywhere: a tab with a B24JsSDK example might be labeled `JS`.
 
@@ -39,7 +39,7 @@ Check the label against the code: you can recognize a tab by the object used for
 
 `cURL` tabs are suitable when you need to test a method, view a raw response, or call the API where you cannot connect an SDK, such as from a terminal or a third-party service. For a production integration, use an SDK: it handles authorization and parses the response.
 
-Additional capabilities differ between SDKs: for example, B24JsSDK refreshes tokens and respects request limits on its own. B24GoSDK retries a request by default when the limit is exceeded and refreshes tokens once the client is configured. B24PhpSDK, BX24.js, and CRest do not support [REST 3.0](../api-reference/rest-v3.md#sdk) methods. If multiple SDKs fit, compare them in the [SDK Overview](../sdk/index.md).
+Additional capabilities differ between SDKs: for example, B24JsSDK refreshes tokens and respects request limits on its own. B24GoSDK retries a request by default when the limit is exceeded and refreshes tokens once the client is configured. B24PhpSDK v3 for PHP 8.4+ supports [REST 3.0](../api-reference/rest-v3.md#sdk). Pass `ApiVersion::v3` as the third argument to `core->call`, as shown in the [lead search example](../sdk/b24phpsdk/index.md#lead-like). BX24.js and CRest do not support REST 3.0. If multiple SDKs fit, compare them in the [SDK Overview](../sdk/index.md).
 
 ## What to Substitute for Placeholders
 

@@ -183,6 +183,50 @@ echo 'Created deal ID: ' . $dealId;
 
 A universal call is convenient for methods that do not yet have a dedicated wrapper in the SDK. However, the IDE does not suggest the method signature as precisely as it does for a call through a ready-made service.
 
+### Find Leads by City Prefix {#lead-like}
+
+In B24PhpSDK 3.9.0 and later, use `like()` to match a pattern against a string field. The field must support this operator. For example, [crm.lead.list in REST 3.0](../../api-reference/crm/rest-v3/items/crm-entity-list-rest-v3.md#filter) supports pattern matching on `address.city` in the lead address.
+
+Install the package with `composer require bitrix24/b24phpsdk:"^3.9"`. Make sure leads are enabled in CRM. Set the `BITRIX24_WEBHOOK` environment variable to the full URL of an inbound webhook with the `crm` scope. The script can only see leads accessible to the webhook creator.
+
+Save the code as `lead-like.php` next to `composer.json`. Replace the numbers in `[101, 102, 103, 104]` with your test lead IDs and run `php lead-like.php`. The third argument, `ApiVersion::v3`, selects the REST version for this call.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Bitrix24\SDK\Core\Contracts\ApiVersion;
+use Bitrix24\SDK\Filters\AbstractFilterBuilder;
+use Bitrix24\SDK\Filters\Types\StringFieldConditionBuilder;
+use Bitrix24\SDK\Services\ServiceBuilderFactory;
+
+require __DIR__ . '/vendor/autoload.php';
+
+$webhook = getenv('BITRIX24_WEBHOOK');
+if ($webhook === false || $webhook === '') {
+    throw new RuntimeException('Set BITRIX24_WEBHOOK.');
+}
+
+$b24Service = ServiceBuilderFactory::createServiceBuilderFromWebhook($webhook);
+$filter = new class extends AbstractFilterBuilder {};
+$filter->addCondition('id', 'in', [101, 102, 103, 104]);
+$city = new StringFieldConditionBuilder('address.city', $filter);
+$city->like('Бор%');
+
+$response = $b24Service->core->call('crm.lead.list', [
+    'select' => ['id'],
+    'filter' => $filter->toArray(),
+], ApiVersion::v3);
+
+$ids = array_column($response->getResponseData()->getResult()['items'], 'id');
+print_r($ids);
+```
+
+The script prints the IDs of the selected leads whose city names start with “Бор” (Bor). The pattern `Бор%` matches “Бор” (Bor) and “Борисоглебск” (Borisoglebsk). It excludes “Сосновый Бор” (Sosnovy Bor) and empty addresses.
+
+In a pattern, `%` matches zero or more characters and `_` matches exactly one. Use `\%` and `\_` to match literal `%` and `_` characters. The SDK sends the pattern unchanged. An empty string or an unpaired trailing backslash raises `Bitrix24\SDK\Core\Exceptions\InvalidArgumentException`. If the server rejects a condition, check the field’s supported operators and length limit. Retrying the request without that condition could return unrelated records.
+
 ## Videos with Examples
 
 The text scenarios above show the minimal path to the first call. You can use the videos as an additional walkthrough after the setup.
