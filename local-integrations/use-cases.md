@@ -30,7 +30,7 @@ For more details on these tools, read the [Inbound and Outbound Webhooks](./loca
 
 1. Define the integration task.
 2. Select a scenario and tool in the [table](#choose-tutorial).
-3. Verify the `scope` of the methods and the permissions of the user on whose behalf the integration performs requests.
+3. Verify the `scope` of the methods and the permissions of the user on whose behalf the integration performs requests. The `scope` is selected when you create the webhook or the application. The inbound webhook URL contains a secret code: keep it on the server and never place it in code that runs in the browser.
 4. Prepare the data and identifiers. If Bitrix24 needs to open an application page or send an event to it, prepare a handler—a page with a URL accessible from an external network.
 5. Execute the methods in the specified order and verify the result.
 
@@ -44,3 +44,8 @@ For more details on these tools, read the [Inbound and Outbound Webhooks](./loca
 || Create a task and attach a file to it | Inbound webhook or local application | [How to create a task with an attached file](../tutorials/tasks/how-to-create-task-with-file.md) ||
 || Create a chatbot for Bitrix24 | Inbound webhook or local application | [Chatbots 2.0: quick start](../api-reference/chat-bots/chat-bots-v2/quick-start.md) ||
 |#
+
+If a row lists both tools, choose based on what the integration needs:
+
+- **Inbound webhook**: requests are sent by your server or script, no interface in Bitrix24 is needed, and the methods can be called on behalf of the employee who created the webhook. To react to data changes, add an [outbound webhook](./local-webhooks.md).
+- **Local application**: you need a page or widget in the Bitrix24 interface, event subscriptions through an application handler, or methods that work only in the application context, such as [placement.bind](../api-reference/widgets/placement-bind.md). To choose the application type, see [{#T}](./local-apps.md).

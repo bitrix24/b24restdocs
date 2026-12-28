@@ -212,7 +212,7 @@ $b24Service = ServiceBuilderFactory::createServiceBuilderFromWebhook($webhook);
 $filter = new class extends AbstractFilterBuilder {};
 $filter->addCondition('id', 'in', [101, 102, 103, 104]);
 $city = new StringFieldConditionBuilder('address.city', $filter);
-$city->like('Бор%');
+$city->like('Ber%');
 
 $response = $b24Service->core->call('crm.lead.list', [
     'select' => ['id'],
@@ -223,7 +223,7 @@ $ids = array_column($response->getResponseData()->getResult()['items'], 'id');
 print_r($ids);
 ```
 
-The script prints the IDs of the selected leads whose city names start with “Бор” (Bor). The pattern `Бор%` matches “Бор” (Bor) and “Борисоглебск” (Borisoglebsk). It excludes “Сосновый Бор” (Sosnovy Bor) and empty addresses.
+The script prints the IDs of the selected leads whose city names start with “Ber”. The match is case-insensitive: the pattern `Ber%` matches “Berlin”, “berlin”, and “Bernau”. It excludes “Bad Berleburg” and empty addresses.
 
 In a pattern, `%` matches zero or more characters and `_` matches exactly one. Use `\%` and `\_` to match literal `%` and `_` characters. The SDK sends the pattern unchanged. An empty string or an unpaired trailing backslash raises `Bitrix24\SDK\Core\Exceptions\InvalidArgumentException`. If the server rejects a condition, check the field’s supported operators and length limit. Retrying the request without that condition could return unrelated records.
 

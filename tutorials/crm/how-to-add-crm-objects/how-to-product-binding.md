@@ -55,6 +55,8 @@ For server-side JS examples with `B24Hook`, Node.js 20 or 22 and higher is requi
 
 For examples using b24pysdk, Python 3.9 or newer is required.
 
+The inbound webhook URL contains a secret code. The examples read it from environment variables: `B24_HOOK` in JS and PHP, `B24_WEBHOOK_TOKEN` in Python, and `B24_WEBHOOK_URL` in Go and Rust. Do not put the webhook code in files that go into a repository or run in the browser.
+
 ## 1. Find a Product in the Catalog
 
 Call [catalog.product.list](../../../api-reference/catalog/product/catalog-product-list.md) with a filter by `iblockId`. In `select`, pass the mandatory fields `id` and `iblockId`, as well as `name`, to use the product name for diagnostics.
@@ -103,11 +105,14 @@ Call [catalog.product.list](../../../api-reference/catalog/product/catalog-produ
 
     ```python
     # pip install b24pysdk
+    import os
+
     from b24pysdk import BitrixWebhook
 
     token = BitrixWebhook(
         domain="your-domain.bitrix24.com",
-        webhook_token="USER_ID/TOKEN",
+        # B24_WEBHOOK_TOKEN = 'USER_ID/TOKEN'
+        webhook_token=os.environ["B24_WEBHOOK_TOKEN"],
     )
 
     def call_method(method: str, params: dict):
@@ -138,7 +143,8 @@ Call [catalog.product.list](../../../api-reference/catalog/product/catalog-produ
 
     use Bitrix24\SDK\Services\ServiceBuilderFactory;
 
-    $webhookUrl = 'https://your-domain.bitrix24.com/rest/USER_ID/TOKEN/';
+    $webhookUrl = getenv('B24_HOOK');
+    // B24_HOOK = 'https://your-domain.bitrix24.com/rest/USER_ID/TOKEN/'
     $b24 = ServiceBuilderFactory::createServiceBuilderFromWebhook($webhookUrl);
 
     function callMethod($b24, string $method, array $params): array
@@ -496,6 +502,8 @@ The example saves four variations:
 - a product with a fixed discount in the price currency
 - a product with a 10% discount
 
+The `price` field takes the unit price including discounts and taxes, whatever the value of `taxIncluded`: the method calculates the price without tax from `price` and `taxRate` and retains `taxIncluded` as a flag. That is why the example passes the catalog price increased by 20% for the line item with tax added on top, and the catalog price as is for the line item with tax included.
+
 For the fixed discount, the example takes the smaller value: 100 currency units or half of the product price. This ensures the final price of the product line item does not become negative.
 
 {% note info "" %}
@@ -516,7 +524,7 @@ The [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/
         return [
             {
                 productId: productId,
-                price: price,
+                price: price * 1.2,
                 taxRate: 20,
                 taxIncluded: 'N',
                 quantity: 1,
@@ -524,7 +532,7 @@ The [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/
             },
             {
                 productId: productId,
-                price: price * 1.2,
+                price: price,
                 taxRate: 20,
                 taxIncluded: 'Y',
                 quantity: 1,
@@ -569,7 +577,7 @@ The [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/
         return [
             {
                 "productId": product_id,
-                "price": base_price,
+                "price": base_price * 1.2,
                 "taxRate": 20,
                 "taxIncluded": "N",
                 "quantity": 1,
@@ -577,7 +585,7 @@ The [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/
             },
             {
                 "productId": product_id,
-                "price": base_price * 1.2,
+                "price": base_price,
                 "taxRate": 20,
                 "taxIncluded": "Y",
                 "quantity": 1,
@@ -621,7 +629,7 @@ The [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/
         return [
             [
                 'productId' => $productId,
-                'price' => $basePrice,
+                'price' => $basePrice * 1.2,
                 'taxRate' => 20,
                 'taxIncluded' => 'N',
                 'quantity' => 1,
@@ -629,7 +637,7 @@ The [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/
             ],
             [
                 'productId' => $productId,
-                'price' => $basePrice * 1.2,
+                'price' => $basePrice,
                 'taxRate' => 20,
                 'taxIncluded' => 'Y',
                 'quantity' => 1,
@@ -674,11 +682,11 @@ The [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/
     fixedDiscount := math.Min(100, basePrice/2)
 
     rows := []b24.Params{
-    	// Tax 20%, tax is NOT included in the price.
-    	{"productId": chosenID, "price": basePrice,
-    		"taxRate": 20, "taxIncluded": "N", "quantity": 1, "sort": 10},
-    	// Tax 20%, tax is included in the price.
+    	// Tax 20% is added on top: price takes the price including tax.
     	{"productId": chosenID, "price": basePrice * 1.2,
+    		"taxRate": 20, "taxIncluded": "N", "quantity": 1, "sort": 10},
+    	// Tax 20% is already included in the catalog price.
+    	{"productId": chosenID, "price": basePrice,
     		"taxRate": 20, "taxIncluded": "Y", "quantity": 1, "sort": 20},
     	// A fixed discount: discountTypeId = 1.
     	{"productId": chosenID, "price": basePrice - fixedDiscount,
@@ -725,7 +733,7 @@ Short response:
                 "ownerId": 342,
                 "ownerType": "D",
                 "productId": 1243,
-                "price": 1000,
+                "price": 1200,
                 "quantity": 1,
                 "taxRate": 20,
                 "taxIncluded": "N"
@@ -996,11 +1004,11 @@ After adding the functions from the previous steps, select the required object t
     	fixedDiscount := math.Min(100, basePrice/2)
 
     	rows := []b24.Params{
-    		// Tax 20%, tax is NOT included in the price.
-    		{"productId": chosenID, "price": basePrice,
-    			"taxRate": 20, "taxIncluded": "N", "quantity": 1, "sort": 10},
-    		// Tax 20%, tax is included in the price.
+    		// Tax 20% is added on top: price takes the price including tax.
     		{"productId": chosenID, "price": basePrice * 1.2,
+    			"taxRate": 20, "taxIncluded": "N", "quantity": 1, "sort": 10},
+    		// Tax 20% is already included in the catalog price.
+    		{"productId": chosenID, "price": basePrice,
     			"taxRate": 20, "taxIncluded": "Y", "quantity": 1, "sort": 20},
     		// A fixed discount: discountTypeId = 1.
     		{"productId": chosenID, "price": basePrice - fixedDiscount,
@@ -1146,11 +1154,17 @@ After adding the functions from the previous steps, select the required object t
     [Set up the Rust SDK client](../../../sdk/b24rustsdk/index.md) and insert the code in `run` before `Ok(())`.
 
     ```rust
+    // CRM object type and product catalog: the entityTypeId and ownerType pair from the table
+    // in "Prepare the Data", iblockId from the catalog.catalog.list method.
+    let entity_type_id = 2;
+    let owner_type = "D";
+    let iblock_id = 23;
+
     let catalog: Value = client
         .call_json(
             "catalog.product.list",
             &json!({
-                "filter": {"iblockId": 23, "active": "Y"},
+                "filter": {"iblockId": iblock_id, "active": "Y"},
                 "select": ["id", "name", "iblockId"]
             }),
         )
@@ -1179,8 +1193,8 @@ After adding the functions from the previous steps, select the required object t
         .call_json(
             "crm.item.add",
             &json!({
-                "entityTypeId": 2,
-                "fields": {"title": "Demo", "currencyId": price["currency"]}
+                "entityTypeId": entity_type_id,
+                "fields": {"title": "Deal with products", "currencyId": price["currency"]}
             }),
         )
         .await?;
@@ -1189,43 +1203,48 @@ After adding the functions from the previous steps, select the required object t
         .call_json(
             "crm.item.productrow.set",
             &json!({
-                "ownerType": "D",
+                "ownerType": owner_type,
                 "ownerId": id,
                 "productRows": [
                     {
                         "productId": product,
                         "quantity": 1,
-                        "price": base,
+                        "price": base*1.2,
                         "taxRate": 20,
-                        "taxIncluded": "N"
+                        "taxIncluded": "N",
+                        "sort": 10
                     },
                     {
                         "productId": product,
                         "quantity": 1,
-                        "price": base*1.2,
+                        "price": base,
                         "taxRate": 20,
-                        "taxIncluded": "Y"
+                        "taxIncluded": "Y",
+                        "sort": 20
                     },
                     {
                         "productId": product,
                         "quantity": 1,
                         "price": base-discount,
                         "discountTypeId": 1,
-                        "discountSum": discount
+                        "discountSum": discount,
+                        "sort": 30
                     },
                     {
                         "productId": product,
                         "quantity": 1,
                         "price": base*0.9,
                         "discountTypeId": 2,
-                        "discountRate": 10
+                        "discountRate": 10,
+                        "sort": 40
                     }
                 ]
             }),
         )
         .await?;
+    println!("CRM object created #{}", id);
     println!(
-        "{}",
+        "Product rows saved: {}",
         saved["productRows"].as_array().ok_or("Missing rows")?.len()
     );
     ```
@@ -1246,6 +1265,179 @@ You can verify the result via REST using the [crm.item.productrow.list](../../..
 - `=ownerType` — the short symbolic code of the CRM object type
 - `=ownerId` — the identifier of the created CRM object
 
+{% list tabs %}
+
+- JS
+
+    ```js
+    async function getProductRows(ownerType, ownerId) {
+        const result = await call('crm.item.productrow.list', {
+            filter: {
+                '=ownerType': ownerType,
+                '=ownerId': ownerId,
+            },
+        })
+
+        return result.productRows
+    }
+
+    const rows = await getProductRows(crmEntity.ownerType, itemId)
+    console.log(`Product rows: ${rows.length}`)
+    ```
+
+- Python
+
+    ```python
+    def get_product_rows(owner_type: str, owner_id: int):
+        result = call_method("crm.item.productrow.list", {
+            "filter": {
+                "=ownerType": owner_type,
+                "=ownerId": owner_id,
+            },
+        })
+
+        return result["productRows"]
+
+    rows = get_product_rows(crm_entity["ownerType"], item_id)
+    print("Product rows: %s" % len(rows))
+    ```
+
+- PHP
+
+    ```php
+    function getProductRows($b24, string $ownerType, int $ownerId): array
+    {
+        $result = callMethod($b24, 'crm.item.productrow.list', [
+            'filter' => [
+                '=ownerType' => $ownerType,
+                '=ownerId' => $ownerId,
+            ],
+        ]);
+
+        return $result['productRows'];
+    }
+
+    $rows = getProductRows($b24, $crmEntity['ownerType'], $itemId);
+    print('Product rows: ' . count($rows) . PHP_EOL);
+    ```
+
+- Go
+
+    ```go
+    res, err = core.Call(ctx, "crm.item.productrow.list", b24.Params{
+    	// The "=" sign in the key name is part of the filter rather than a typo: it means an exact
+    	// comparison.
+    	"filter": b24.Params{"=ownerType": ownerType, "=ownerId": itemID},
+    }, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("crm.item.productrow.list: %w", err)
+    }
+    rawRows, ok := b24.Unwrap(res.Result, "productRows")
+    if !ok {
+    	return fmt.Errorf("no productRows in %s", res.Result)
+    }
+    var check []json.RawMessage
+    if err := json.Unmarshal(rawRows, &check); err != nil {
+    	return fmt.Errorf("parse the check: %w", err)
+    }
+    fmt.Printf("product rows in object %d: %d\n", itemID, len(check))
+    ```
+
+- Rust
+
+    Insert the code after the code from "Launch the Scenario": it already defines `owner_type` and `id`.
+
+    ```rust
+    let rows: Value = client
+        .call_json(
+            "crm.item.productrow.list",
+            &json!({
+                "filter": {"=ownerType": owner_type, "=ownerId": id}
+            }),
+        )
+        .await?;
+    println!(
+        "Product rows: {}",
+        rows["productRows"].as_array().ok_or("Missing rows")?.len()
+    );
+    ```
+
+{% endlist %}
+
+Short response for a product price of 1000:
+
+```json
+{
+    "result": {
+        "productRows": [
+            {
+                "id": 17654,
+                "ownerId": 342,
+                "ownerType": "D",
+                "productId": 1243,
+                "price": 1200,
+                "priceExclusive": 1000,
+                "quantity": 1,
+                "discountTypeId": 2,
+                "discountRate": 0,
+                "discountSum": 0,
+                "taxRate": 20,
+                "taxIncluded": "N",
+                "sort": 10
+            },
+            {
+                "id": 17656,
+                "ownerId": 342,
+                "ownerType": "D",
+                "productId": 1243,
+                "price": 1000,
+                "priceExclusive": 833.33333333,
+                "quantity": 1,
+                "discountTypeId": 2,
+                "discountRate": 0,
+                "discountSum": 0,
+                "taxRate": 20,
+                "taxIncluded": "Y",
+                "sort": 20
+            },
+            {
+                "id": 17658,
+                "ownerId": 342,
+                "ownerType": "D",
+                "productId": 1243,
+                "price": 900,
+                "priceExclusive": 900,
+                "quantity": 1,
+                "discountTypeId": 1,
+                "discountRate": 10,
+                "discountSum": 100,
+                "taxRate": null,
+                "taxIncluded": "N",
+                "sort": 30
+            },
+            {
+                "id": 17660,
+                "ownerId": 342,
+                "ownerType": "D",
+                "productId": 1243,
+                "price": 900,
+                "priceExclusive": 900,
+                "quantity": 1,
+                "discountTypeId": 2,
+                "discountRate": 10,
+                "discountSum": 100,
+                "taxRate": null,
+                "taxIncluded": "N",
+                "sort": 40
+            }
+        ]
+    },
+    "total": 4
+}
+```
+
+The response contains four line items, and `total` is `4`. `priceExclusive` shows the price without tax: 1000, the catalog price, for the line item with tax added on top, and 833.33 for the line item with tax included. For the discounted line items, the method fills in the second discount field itself: `discountRate` 10 for the fixed discount of 100, and `discountSum` 100 for the 10% discount. After the product rows are saved, the object total `opportunity` is 4000.
+
 ## Errors and Diagnostics
 
 If the method returns an error, check the request data.
@@ -1258,6 +1450,10 @@ If the method returns an error, check the request data.
 || `ENTITY_TYPE_NOT_SUPPORTED` | An unsupported CRM object type was passed in `ownerType` ||
 || `100` | Mandatory parameters were not passed. Check `entityTypeId`, `fields`, `ownerType`, `ownerId`, and `productRows` ||
 |#
+
+If the product lookup function in step 2 throws the "There is no active product in the catalog with a price greater than zero" exception, check `iblockId` and make sure the catalog has an active product with a price greater than zero among the first 50 products.
+
+If step 4 returns an error, the CRM object has already been created. Fix `productRows` and call [crm.item.productrow.set](../../../api-reference/crm/universal/product-rows/crm-item-productrow-set.md) again with the same `itemId`: rerunning the whole scenario creates another CRM object.
 
 ## Key Considerations
 

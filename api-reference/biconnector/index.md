@@ -117,7 +117,7 @@ The methods of this section return an error **inside the `result` field** and wi
 }
 ```
 
-The `time` block is returned as usual in such a response — it cannot be used to tell an error from a success. Check for the error in `result.error`, not in the root of the response. The ready-made SDK wrappers parse only the top level, so they treat such a response as successful: the call returns an object with an `error` field instead of the expected data. [B24RustSDK](../../sdk/b24rustsdk/index.md) is an exception: starting with version 0.2.0, it returns such an error as `Error::Api`.
+The `time` block is returned as usual in such a response — it cannot be used to tell an error from a success. Check for the error in `result.error`, not in the root of the response. The ready-made SDK wrappers parse only the top level, so they treat such a response as successful: the call returns an object with an `error` field instead of the expected data. [B24RustSDK](../../sdk/b24rustsdk/index.md) 0.2.0 and later returns such an error as `Error::Api`.
 
 There is one exception to this rule. If the `order` parameter of the list methods receives a sorting direction other than `ASC` and `DESC`, the response is formed not by the module but by a lower level: the request ends with HTTP status 400, and the `ERROR_ARGUMENT` error is placed in the root of the response rather than in `result`.
 

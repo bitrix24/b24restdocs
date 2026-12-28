@@ -63,7 +63,7 @@ Assign an object method as the button handler and remove it after the third clic
 
 ## Response Handling
 
-The method synchronously returns a result of type `function`. The proxy function passes all of its arguments to `func` and returns the result of `func`.
+The method synchronously returns a result of type `function`. The proxy function passes all of its arguments to `func` and returns the result of `func`. If `func` or `thisObject` is not passed, the method returns `func` without a proxy. If `func` is not a function, the method throws a `TypeError` exception either immediately or when the proxy is called. All cases are listed in [Error Handling](#errors).
 
 ### Returned Data
 
@@ -82,7 +82,7 @@ const counter = { onClick: function () {} };
 BX24.proxy(counter.onClick, counter) === BX24.proxy(counter.onClick, counter); // true
 ```
 
-## Error Handling
+## Error Handling {#errors}
 
 The method does not return error codes.
 
@@ -102,3 +102,4 @@ The method does not return error codes.
 - [{#T}](./index.md)
 - [{#T}](./bx24-proxy-context.md)
 - [{#T}](./bx24-bind.md)
+- [{#T}](./bx24-unbind.md)
