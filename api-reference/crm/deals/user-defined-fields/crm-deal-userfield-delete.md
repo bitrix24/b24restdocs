@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with the "Allow to modify settings" access permission in CRM
+> Who can execute the method: a user with the "Edit CRM preferences" access permission in CRM
 
 {% note warning "DEPRECATED" %}
 
@@ -283,7 +283,7 @@ HTTP status: **400**
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | Empty value | `ID is not defined or invalid.` | The provided `id` is less than or equal to zero or not provided ||
 || `400` | Empty value | `Access denied.` | Occurs when:
-- the user does not have the "Allow to modify settings" access permission in CRM
+- the user does not have the "Edit CRM preferences" access permission in CRM
 - the field with the provided `id` belongs to another object, for example, leads ||
 || `400` | `ERROR_NOT_FOUND` | `The entity with ID 'id' is not found.` | The custom field with the provided `id` does not exist ||
 || `400` | `ERROR_CORE` | `Error deleting UF_CRM_CODE for CRM_DEAL object.` | Unknown error during deletion ||

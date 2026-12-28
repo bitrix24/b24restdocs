@@ -19,29 +19,32 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-This method updates an existing bank detail.
+The `crm.requisite.bankdetail.update` method updates bank detail fields. The passed fields are overwritten, the rest remain unchanged.
 
 ## Method Parameters
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
 
 #|
-|| **parameter** | **Description** ||
+|| **Name**
+`type` | **Description** ||
 || **id***
 [`integer`](../../../data-types.md) | Identifier of the bank details. 
 
 Identifiers of bank details can be obtained using the method [`crm.requisite.bankdetail.list`](./crm-requisite-bank-detail-list.md) ||
 || **fields***
-[`object`](../../../data-types.md) | Set of bank detail fields — an object of the form `{"field": "value"[, ...]}`, the values of which need to be changed. ||
+[`object`](../../../data-types.md) | Set of bank detail fields — an object of the form `{"field": "value"[, ...]}`, the values of which need to be changed [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 #|
 || **Name**
 `type` | **Description** ||
+|| **COUNTRY_ID**
+[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields. Available values are returned by the [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) method ||
 || **NAME**
-[`string`](../../../data-types.md) | Name of the bank details ||
+[`string`](../../../data-types.md) | Name of the bank details. An empty string cannot be passed ||
 || **CODE**
 [`string`](../../../data-types.md) | Symbolic code of the requisite ||
 || **XML_ID**
@@ -52,19 +55,19 @@ The purpose of the field may change by the final developer. Each application ens
 It is recommended to use a unique prefix to avoid collisions with other applications
 ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`. 
+[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`, `Y` by default. Any other value is saved as `Y`.
 
 Currently, the field does not actually affect anything ||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
+[`integer`](../../../data-types.md) | Sorting, `500` by default ||
 || **RQ_BANK_NAME**
 [`string`](../../../data-types.md) | Name of the bank ||
 || **RQ_BANK_ADDR**
 [`string`](../../../data-types.md) | Address of the bank ||
 || **RQ_BANK_CODE**
-[`string`](../../../data-types.md) | Bank Code (for country BR) ||
+[`string`](../../../data-types.md) | Bank code (`Código do banco`, for country BR) ||
 || **RQ_BANK_ROUTE_NUM**
-[`string`](../../../data-types.md) | Bank Routing Number ||
+[`string`](../../../data-types.md) | Bank routing number (`Bank Routing Number`) ||
 || **RQ_BIK**
 [`string`](../../../data-types.md) | BIK ||
 || **RQ_CODEB**
@@ -76,13 +79,13 @@ Currently, the field does not actually affect anything ||
 || **RQ_MFO**
 [`string`](../../../data-types.md) | MFO ||
 || **RQ_ACC_NAME**
-[`string`](../../../data-types.md) | Bank Account Holder Name ||
+[`string`](../../../data-types.md) | Bank account holder name (`Bank Account Holder Name`) ||
 || **RQ_ACC_NUM**
-[`string`](../../../data-types.md) | Bank Account Number ||
+[`string`](../../../data-types.md) | Bank account number (`Bank Account Number`) ||
 || **RQ_ACC_TYPE**
-[`string`](../../../data-types.md) | Account Type (for country BR) ||
+[`string`](../../../data-types.md) | Account type (`Tipo da conta`, for country BR) ||
 || **RQ_AGENCY_NAME**
-[`string`](../../../data-types.md) | Agency (for country BR) ||
+[`string`](../../../data-types.md) | Bank branch name (`Agência`, for country BR) ||
 || **RQ_IIK**
 [`string`](../../../data-types.md) | IIK ||
 || **RQ_ACC_CURRENCY**
@@ -101,6 +104,8 @@ Currently, the field does not actually affect anything ||
 [`string`](../../../data-types.md) | Identifier of the external information base. The purpose of the field may change by the final developer ||
 |#
 
+The `ENTITY_ID` field cannot be changed: the method ignores it and returns `true`. If an empty `fields` is passed, the method returns `true` without making changes. The `DATE_MODIFY` and `MODIFY_BY_ID` fields are filled in automatically.
+
 ## Code Examples
 
 {% include [Note on examples](../../../../_includes/examples.md) %}
@@ -113,7 +118,7 @@ Currently, the field does not actually affect anything ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":357,"fields":{"NAME":"Ltd. Superbank (do not use)","COMMENTS":"Outdated","SORT":10000,"ACTIVE":"N"}}' \
+    -d '{"id":357,"fields":{"NAME":"Main account (do not use)","COMMENTS":"Outdated","SORT":10000,"ACTIVE":"N"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.requisite.bankdetail.update
     ```
 
@@ -123,7 +128,7 @@ Currently, the field does not actually affect anything ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":357,"fields":{"NAME":"Ltd. Superbank (do not use)","COMMENTS":"Outdated","SORT":10000,"ACTIVE":"N"},"auth":"**put_access_token_here**"}' \
+    -d '{"id":357,"fields":{"NAME":"Main account (do not use)","COMMENTS":"Outdated","SORT":10000,"ACTIVE":"N"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.requisite.bankdetail.update
     ```
 
@@ -143,8 +148,8 @@ Currently, the field does not actually affect anything ||
         params: {
           id: 357,
           fields: {
-            NAME: 'PAO Superbank (do not use)',
-            COMMENTS: 'Deprecated',
+            NAME: 'Main account (do not use)',
+            COMMENTS: 'Outdated',
             SORT: 10000,
             ACTIVE: 'N',
           },
@@ -181,8 +186,8 @@ Currently, the field does not actually affect anything ||
             params: {
               id: 357,
               fields: {
-                NAME: 'PAO Superbank (do not use)',
-                COMMENTS: 'Deprecated',
+                NAME: 'Main account (do not use)',
+                COMMENTS: 'Outdated',
                 SORT: 10000,
                 ACTIVE: 'N',
               },
@@ -218,7 +223,7 @@ Currently, the field does not actually affect anything ||
         bitrix_response = client.crm.requisite.bankdetail.update(
             bitrix_id=357,
             fields={
-                "NAME": "Ltd. Superbank (do not use)",
+                "NAME": "Main account (do not use)",
                 "COMMENTS": "Outdated",
                 "SORT": 10000,
                 "ACTIVE": "N",
@@ -250,7 +255,7 @@ Currently, the field does not actually affect anything ||
                 [
                     'id'     => 357,
                     'fields' => [
-                        'NAME'     => 'Ltd. Superbank (do not use)',
+                        'NAME'     => 'Main account (do not use)',
                         'COMMENTS' => 'Outdated',
                         'SORT'     => 10000,
                         'ACTIVE'   => 'N',
@@ -277,7 +282,7 @@ Currently, the field does not actually affect anything ||
             id: 357,
             fields:
             {
-                "NAME": "Ltd. Superbank (do not use)",
+                "NAME": "Main account (do not use)",
                 "COMMENTS": "Outdated",
                 "SORT" : 10000,
                 "ACTIVE": "N"
@@ -305,7 +310,7 @@ Currently, the field does not actually affect anything ||
         [
             'id' => 357,
             'fields' => [
-                'NAME' => 'Ltd. Superbank (do not use)',
+                'NAME' => 'Main account (do not use)',
                 'COMMENTS' => 'Outdated',
                 'SORT' => 10000,
                 'ACTIVE' => 'N'
@@ -325,7 +330,7 @@ Currently, the field does not actually affect anything ||
     res, err := client.Core().Call(ctx, "crm.requisite.bankdetail.update", b24.Params{
     	"id": 357,
     	"fields": b24.Params{
-    		"NAME":     "Ltd. Superbank (do not use)",
+    		"NAME":     "Main account (do not use)",
     		"COMMENTS": "Outdated",
     		"SORT":     10000,
     		"ACTIVE":   "N",
@@ -349,7 +354,7 @@ Currently, the field does not actually affect anything ||
     let params = json!({
         "id": 357,
         "fields": {
-            "NAME": "Ltd. Superbank (do not use)",
+            "NAME": "Main account (do not use)",
             "COMMENTS": "Outdated",
             "SORT": 10000,
             "ACTIVE": "N"
@@ -385,17 +390,14 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Result of updating the bank detail:
-- true — updated
-- false — not updated 
-||
+[`boolean`](../../../data-types.md) | Result of updating the bank detail. Returns `true` on success. If the bank detail cannot be updated, the method returns an error ||
 || **time**
-[`time`](../../../data-types.md) | Information about the request execution time ||
+[`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -409,10 +411,11 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Error text** | **Description** ||
-|| `ID is not defined or invalid` | The identifier of the bank detail is not specified or has an invalid value ||
-|| `The Requisite with ID '357' is not found` | The bank detail with the specified identifier was not found ||
-|| `Access denied` | Insufficient access permissions to update the bank detail. ||
+|| **Code** | **Error text** | **Description** ||
+|| Empty value | ID is not defined or invalid. | `id` is not passed or is not a number ||
+|| Empty value | The RequisiteBankDetail with ID '357' is not found | The bank detail with the specified identifier was not found ||
+|| Empty value | Access denied. | No permission to edit the contact or company that owns the requisite ||
+|| Empty value | Array | An empty string is passed in `NAME`, or a field value failed validation. The error text does not include the reason ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
@@ -424,3 +427,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-bank-detail-list.md)
 - [{#T}](./crm-requisite-bank-detail-delete.md)
 - [{#T}](./crm-requisite-bank-detail-fields.md)
+- [{#T}](../events/on-crm-bank-detail-update.md)

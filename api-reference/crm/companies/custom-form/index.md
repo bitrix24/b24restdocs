@@ -45,8 +45,8 @@ The discontinued methods keep working — you do not have to rewrite existing in
 The permissions depend on whose settings you read or change:
 
 - Any user retrieves the general settings and retrieves, sets, and resets their own personal settings.
-- Only a user with the "Allow to change settings" access permission in CRM can change and reset the general settings, as well as read and change the personal settings of other users. This permission applies to the entire CRM, not to an individual object.
-- The method `crm.company.details.configuration.forceCommonScopeForAll` is available only to a user with the "Allow to change settings" access permission in CRM.
+- Only a user with the "Edit CRM preferences" access permission in CRM can change and reset the general settings, as well as read and change the personal settings of other users. This permission applies to the entire CRM, not to an individual object.
+- The method `crm.company.details.configuration.forceCommonScopeForAll` is available only to a user with the "Edit CRM preferences" access permission in CRM.
 
 ## Connection of Company Cards with Other Objects
 

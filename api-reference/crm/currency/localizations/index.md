@@ -21,7 +21,17 @@ Localizations do not exist on their own: each set of rules belongs to a specific
 
 **Currency identifier.** All methods of this section accept it in the `id` parameter — it is the symbolic currency code according to the ISO 4217 standard, for example, `USD`. The list of codes created in Bitrix24 is returned by the [crm.currency.list](../crm-currency-list.md) method.
 
-**Language code.** A localization is stored separately for each language, for example, `en` or `de`. In the [crm.currency.localizations.set](./crm-currency-localizations-set.md) method, the language code is the key of the `localizations` object; in the [crm.currency.localizations.delete](./crm-currency-localizations-delete.md) method, the codes are passed as an array in the `lids` parameter.
+**Language code.** A localization is stored separately for each language, for example, `en` or `de`. In the [crm.currency.localizations.set](./crm-currency-localizations-set.md) method, the language code is the key of the `localizations` object; in the [crm.currency.localizations.delete](./crm-currency-localizations-delete.md) method, the codes are passed as an array in the `lids` parameter. Language codes are passed in lowercase.
+
+How the methods respond to invalid values:
+
+- without `id`, the `get`, `set`, and `delete` methods return the error `The parameter id is invalid or not defined.`; if `id` is not a string, they return the error `The parameter id is not string.`
+- the methods do not check whether the currency exists: for a non-existent currency, `get` returns an empty array `[]`, and `set` creates a localization with that code
+- the `set` and `delete` methods skip languages whose code does not exist in Bitrix24, for example, `RU` or `zz`, without an error. If no language is processed, the method returns `false`
+- `true` in the `set` response does not guarantee that the values were saved: the method does not write values that fail validation. Check the result with the [crm.currency.localizations.get](./crm-currency-localizations-get.md) method
+- without the required permission, the methods return the error `Access denied.` with an empty code
+
+Error messages of each method are listed on its page; general REST errors are listed in the [Error Codes](../../../../error-codes.md) section.
 
 ## What a Localization Consists Of
 
@@ -38,7 +48,7 @@ The current list of fields with their types is returned by the [crm.currency.loc
 
 ## Using Localization
 
-**Bitrix24.** The display of currency depends on the interface language of Bitrix24 in the employee's account. In the German interface, the amount is displayed in the format `12.345,67 €`, while in English it appears as `€ 12,345.67`.
+**Bitrix24.** The display of currency depends on the interface language of Bitrix24 in the employee's account. For example, the same amount may be displayed as `12.345,67 €` in the German interface and as `€12,345.67` in the English one: the format is set by the currency localization for each language.
 
 **Bitrix24.Sites.** In the site settings, you can choose the language for standard phrases in the builder blocks. The site language affects the price display format in the store blocks.
 
@@ -53,8 +63,8 @@ The current list of fields with their types is returned by the [crm.currency.loc
 
 Permissions depend on the operation:
 
-- a user with read access to CRM objects can read localizations
-- a user with the "Allow to modify settings" permission in CRM can change and delete localizations
+- a user with read access to at least one CRM object can read localizations and their fields
+- a user with the "Edit CRM preferences" permission in CRM can change and delete localizations
 
 ## Overview of Methods {#all-methods}
 

@@ -15,11 +15,13 @@ Choose a tool for working with an AI agent:
 
 {% note warning "DEPRECATED" %}
 
-The development of this method has been halted. Please use the REST 3.0 method [crm.&lt;type&gt;.requisite.bankrequisite.field.list](../../rest-v3/requisites/index.md).
+The development of this method has been halted. Please use the REST 3.0 method [crm.&lt;type&gt;.requisite.bankrequisite.field.list](../../rest-v3/requisites/index.md#bank-fields).
 
 {% endnote %}
 
-The method returns a formal description of the bank details fields.
+The `crm.requisite.bankdetail.fields` method returns a description of bank detail fields: the type, whether the field is required, and whether it can be changed.
+
+## Method Parameters
 
 No parameters.
 
@@ -550,12 +552,12 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | An object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the field identifier and `value` is the object with [field attributes](#attributes) ||
+[`object`](../../../data-types.md) | An object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field` is the identifier of a [bank detail field](#result-fields) and `value` is the object with [field attributes](#attributes) ||
 || **time**
-[`time`](../../../data-types.md) | Information about the request execution time ||
+[`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
-### Description of Bank Details Fields
+#### Bank Detail Fields {#result-fields}
 
 #|
 || **Name**
@@ -567,20 +569,19 @@ HTTP status: **200**
 
 Identifiers of requisites can be obtained using the method [`crm.requisite.list`](../universal/crm-requisite-list.md) ||
 || **COUNTRY_ID**
-[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields (see method [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) for available values).
+[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields. Available values are returned by the [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) method.
 
-The country code of the bank details matches the country code in the linked requisite template, the identifier of which is specified in the `ENTITY_ID` field 
-||
+If the country was not passed on creation, `0` is returned ||
 || **DATE_CREATE**
 [`datetime`](../../../data-types.md) | Create date ||
 || **DATE_MODIFY**
 [`datetime`](../../../data-types.md) | Modification date ||
 || **CREATED_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who created the requisite ||
+[`user`](../../../data-types.md) | Identifier of the user who created the bank detail ||
 || **MODIFY_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who modified the requisite ||
+[`user`](../../../data-types.md) | Identifier of the user who modified the bank detail ||
 || **NAME**
-[`string`](../../../data-types.md) | Name of the bank details ||
+[`string`](../../../data-types.md) | Name of the bank details. The method returns `isRequired: false` for this field, but [crm.requisite.bankdetail.add](./crm-requisite-bank-detail-add.md) returns an error without `NAME` ||
 || **CODE**
 [`string`](../../../data-types.md) | Symbolic code of the requisite ||
 || **XML_ID**
@@ -590,19 +591,19 @@ The purpose of the field may change by the final developer. Each application ens
 
 It is recommended to use a unique prefix to avoid collisions with other applications ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`. 
+[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`, `Y` by default.
 
 Currently, the field does not actually affect anything ||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
+[`integer`](../../../data-types.md) | Sorting, `500` by default ||
 || **RQ_BANK_NAME**
 [`string`](../../../data-types.md) | Name of the bank ||
 || **RQ_BANK_ADDR**
 [`string`](../../../data-types.md) | Address of the bank ||
 || **RQ_BANK_CODE**
-[`string`](../../../data-types.md) | Bank Code (for country BR) ||
+[`string`](../../../data-types.md) | Bank code (`Código do banco`, for country BR) ||
 || **RQ_BANK_ROUTE_NUM**
-[`string`](../../../data-types.md) | Bank Routing Number ||
+[`string`](../../../data-types.md) | Bank routing number (`Bank Routing Number`) ||
 || **RQ_BIK**
 [`string`](../../../data-types.md) | BIK ||
 || **RQ_CODEB**
@@ -614,13 +615,13 @@ Currently, the field does not actually affect anything ||
 || **RQ_MFO**
 [`string`](../../../data-types.md) | MFO ||
 || **RQ_ACC_NAME**
-[`string`](../../../data-types.md) | Bank Account Holder Name ||
+[`string`](../../../data-types.md) | Bank account holder name (`Bank Account Holder Name`) ||
 || **RQ_ACC_NUM**
-[`string`](../../../data-types.md) | Bank Account Number ||
+[`string`](../../../data-types.md) | Bank account number (`Bank Account Number`) ||
 || **RQ_ACC_TYPE**
-[`string`](../../../data-types.md) | Account Type (for country BR) ||
+[`string`](../../../data-types.md) | Account type (`Tipo da conta`, for country BR) ||
 || **RQ_AGENCY_NAME**
-[`string`](../../../data-types.md) | Agency (for country BR) ||
+[`string`](../../../data-types.md) | Bank branch name (`Agência`, for country BR) ||
 || **RQ_IIK**
 [`string`](../../../data-types.md) | IIK ||
 || **RQ_ACC_CURRENCY**
@@ -639,7 +640,7 @@ Currently, the field does not actually affect anything ||
 [`string`](../../../data-types.md) | Identifier of the external information base. The purpose of the field may change by the final developer ||
 |#
 
-### Description of Attributes {#attributes}
+#### Description of Attributes {#attributes}
 
 #|
 || **Name**
@@ -657,7 +658,7 @@ Currently, the field does not actually affect anything ||
 - false — no 
 ||
 || **isImmutable**
-[`boolean`](../../../data-types.md) | "Immutable" attribute. Possible values:
+[`boolean`](../../../data-types.md) | "Immutable" attribute: the value is set on creation and is not changed by the update method. Possible values:
 - true — yes
 - false — no 
 ||
@@ -672,10 +673,12 @@ Currently, the field does not actually affect anything ||
 - false — no
 ||
 || **title**
-[`string`](../../../data-types.md) | Field identifier ||
+[`string`](../../../data-types.md) | Field name in the language of the Bitrix24 account. If there is no name, the field code is returned, for example `RQ_IBAN` ||
 |#
 
 ## Error Handling
+
+{% include notitle [error handling](../../../../_includes/error-info.md) %}
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
 

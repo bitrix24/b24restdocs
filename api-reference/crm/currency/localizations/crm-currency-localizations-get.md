@@ -11,19 +11,21 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user with access to CRM settings
+> Who can execute the method: a user with read access to at least one CRM object
 
-This method retrieves existing currency localizations.
+The `crm.currency.localizations.get` method returns currency localizations for all languages that have them.
 
 ## Method Parameters
+
+{% include [Note on required parameters](../../../../_includes/required.md) %}
 
 #|
 ||  **Name**
 `type`| **Description** ||
-|| **id**
-[`string`](../../../data-types.md) | Currency identifier. 
+|| **id***
+[`string`](../../../data-types.md) | Currency identifier.
 
-Corresponds to the ISO 4217 standard.
+Corresponds to the ISO 4217 standard. Case does not matter: `usd` and `USD` refer to the same currency.
 
 The identifier can be obtained using the [crm.currency.list](../crm-currency-list.md) method.
  ||
@@ -302,7 +304,11 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | An object in the format `{"lang_1": "value_1", ... "lang_N": "value_N"}`, where `lang_N` is the language identifier, and `value` is an object of type [crm_currency_localization](../../data-types.md#crm_currency_localization). ||
+[`object`](../../../data-types.md) | An object in the format `{"lang_1": "value_1", ... "lang_N": "value_N"}`, where `lang_N` is the language code, and `value` is an object of type [crm_currency_localization](../../data-types.md#crm_currency_localization).
+
+All values are returned as strings, for example, `"DECIMALS": "2"`. `FORMAT_STRING` and `THOUSANDS_SEP` may contain HTML character codes, for example, `&euro;` or `&nbsp;`. If the thousands separator is not set, `THOUSANDS_SEP` is `null`.
+
+The method does not check whether the currency exists. If the currency has no localizations or there is no currency with this code, the method returns an empty array `[]` ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
 |#
@@ -323,15 +329,17 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| Empty string | Access denied. | Insufficient access rights. ||
-|| Empty string | The parameter id is invalid or not defined. | Empty currency identifier ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `The parameter id is invalid or not defined.` | The `id` parameter is not passed ||
+|| `400` | Empty value | `The parameter id is not string.` | The `id` parameter is not passed as a string, for example, as an array ||
+|| `400` | Empty value | `Access denied.` | The user does not have read access to any CRM object ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./crm-currency-localizations-set.md)
 - [{#T}](./crm-currency-localizations-delete.md)
 - [{#T}](./crm-currency-localizations-fields.md)

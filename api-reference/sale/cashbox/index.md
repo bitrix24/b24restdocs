@@ -35,7 +35,7 @@ To add a new cash register, first create a cash register handler. It will connec
 
 > Scope: [`cashbox`](../../scopes/permissions.md)
 >
-> Who can perform the methods: CRM administrator with the permission "Allow to change settings"
+> Who can perform the methods: CRM administrator with the permission "Edit CRM preferences"
 
 ### Cash Register Handlers
 

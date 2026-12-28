@@ -49,7 +49,7 @@ The card view is selected by the `scope` parameter, and the specific employee by
 || "My view" of another employee | `scope = P` and the `userId` of that employee | CRM administrator | CRM administrator ||
 |#
 
-A CRM administrator is a user with the "Allow to change settings" access permission. This is a general permission for the entire CRM module; it is not granted for contacts separately.
+A CRM administrator is a user with the "Edit CRM preferences" access permission. This is a general permission for the entire CRM module; it is not granted for contacts separately.
 
 ## Card Configuration Structure
 

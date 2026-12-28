@@ -19,7 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-The method returns bank details by identifier.
+The `crm.requisite.bankdetail.get` method returns all fields of a bank detail by its identifier.
 
 ## Method Parameters
 
@@ -121,7 +121,7 @@ Identifiers of bank details can be obtained using the method [`crm.requisite.ban
         console.error(response.getErrorMessages().join('; '))
       } else {
         const result = response.getData()!.result
-        console.info('Bank detail:', result.ID, result.NAME, result.RQ_BIK)
+        console.info('Bank detail:', result.ID, result.NAME, result.RQ_IBAN)
       }
     } catch (error) {
       // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
@@ -155,7 +155,7 @@ Identifiers of bank details can be obtained using the method [`crm.requisite.ban
           }
 
           const result = response.getData().result
-          console.info('Bank detail:', result.ID, result.NAME, result.RQ_BIK)
+          console.info('Bank detail:', result.ID, result.NAME, result.RQ_IBAN)
         } catch (error) {
           // Thrown on transport or SDK failures (AjaxError, SdkError, etc.)
           console.error(error)
@@ -287,32 +287,32 @@ HTTP status: **200**
     "result": {
         "ID": "357",
         "ENTITY_ID": "27",
-        "COUNTRY_ID": "1",
+        "COUNTRY_ID": "46",
         "DATE_CREATE": "2024-06-03T17:52:22+02:00",
         "DATE_MODIFY": "",
         "CREATED_BY_ID": "1",
         "MODIFY_BY_ID": null,
-        "NAME": "Ltd. Superbank",
+        "NAME": "Main account",
         "CODE": null,
         "XML_ID": "1e4641fd-2dd9-31e6-b2f2-105056c00008",
         "ORIGINATOR_ID": null,
         "ACTIVE": "Y",
         "SORT": "600",
-        "RQ_BANK_NAME": "Ltd. Superbank",
+        "RQ_BANK_NAME": "Berliner Handelsbank AG",
         "RQ_BANK_CODE": null,
-        "RQ_BANK_ADDR": "10001, New York, 19 Miller St.",
+        "RQ_BANK_ADDR": "Kurfürstendamm 21, 10719 Berlin, Germany",
         "RQ_BANK_ROUTE_NUM": null,
-        "RQ_BIK": "123456789",
+        "RQ_BIK": null,
         "RQ_MFO": null,
         "RQ_ACC_NAME": null,
-        "RQ_ACC_NUM": "9876543210",
+        "RQ_ACC_NUM": "0532013000",
         "RQ_ACC_TYPE": null,
         "RQ_IIK": null,
-        "RQ_ACC_CURRENCY": "USD",
-        "RQ_COR_ACC_NUM": "1234567890",
-        "RQ_IBAN": null,
+        "RQ_ACC_CURRENCY": null,
+        "RQ_COR_ACC_NUM": null,
+        "RQ_IBAN": "DE89370400440532013000",
         "RQ_SWIFT": null,
-        "RQ_BIC": null,
+        "RQ_BIC": "COBADEFFXXX",
         "RQ_CODEB": null,
         "RQ_CODEG": null,
         "RQ_RIB": null,
@@ -337,41 +337,35 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | Object containing the values of the bank details fields ||
+[`object`](../../../data-types.md) | Object with the values of the bank detail fields [(detailed description)](#result) ||
 || **time**
-[`time`](../../../data-types.md) | Information about the request execution time ||
+[`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
-### Description of Bank Details Fields
+#### result Object {#result}
 
 #|
 || **Name**
 `type` | **Description** ||
 || **ID**
 [`integer`](../../../data-types.md) | Identifier of the bank details. Automatically created and unique within the account ||
-|| **ENTITY_TYPE_ID**
-[`integer`](../../../data-types.md) | Identifier of the parent object's type. Can only be `Requisite` (value `8`).
-
-Identifiers of object types are returned by the method [crm.enum.ownertype](../../auxiliary/enum/crm-enum-owner-type.md) 
-||
 || **ENTITY_ID**
 [`integer`](../../../data-types.md) | Identifier of the parent object. Currently can only be the identifier of the requisite. 
 
 Identifiers of requisites can be obtained using the method [`crm.requisite.list`](../universal/crm-requisite-list.md) ||
 || **COUNTRY_ID**
-[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields (see method [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) for available values).
+[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields. Available values are returned by the [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) method.
 
-The country code of the bank details matches the country code in the linked requisite template, the identifier of which is specified in the `ENTITY_ID` field 
-||
+If the country was not passed on creation, `0` is returned ||
 || **DATE_CREATE**
 [`datetime`](../../../data-types.md) | Create date ||
 || **DATE_MODIFY**
 [`datetime`](../../../data-types.md) | Modification date ||
 || **CREATED_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who created the requisite ||
+[`user`](../../../data-types.md) | Identifier of the user who created the bank detail ||
 || **MODIFY_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who modified the requisite ||
-|| **NAME^*^**
+[`user`](../../../data-types.md) | Identifier of the user who modified the bank detail ||
+|| **NAME**
 [`string`](../../../data-types.md) | Name of the bank details ||
 || **CODE**
 [`string`](../../../data-types.md) | Symbolic code of the requisite ||
@@ -383,7 +377,7 @@ The purpose of the field may change by the final developer. Each application ens
 It is recommended to use a unique prefix to avoid collisions with other applications 
 ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`. 
+[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`.
 
 Currently, the field does not actually affect anything ||
 || **SORT**
@@ -393,9 +387,9 @@ Currently, the field does not actually affect anything ||
 || **RQ_BANK_ADDR**
 [`string`](../../../data-types.md) | Address of the bank ||
 || **RQ_BANK_CODE**
-[`string`](../../../data-types.md) | Bank Code (for country BR) ||
+[`string`](../../../data-types.md) | Bank code (`Código do banco`, for country BR) ||
 || **RQ_BANK_ROUTE_NUM**
-[`string`](../../../data-types.md) | Bank Routing Number ||
+[`string`](../../../data-types.md) | Bank routing number (`Bank Routing Number`) ||
 || **RQ_BIK**
 [`string`](../../../data-types.md) | BIK ||
 || **RQ_CODEB**
@@ -407,13 +401,13 @@ Currently, the field does not actually affect anything ||
 || **RQ_MFO**
 [`string`](../../../data-types.md) | MFO ||
 || **RQ_ACC_NAME**
-[`string`](../../../data-types.md) | Bank Account Holder Name ||
+[`string`](../../../data-types.md) | Bank account holder name (`Bank Account Holder Name`) ||
 || **RQ_ACC_NUM**
-[`string`](../../../data-types.md) | Bank Account Number ||
+[`string`](../../../data-types.md) | Bank account number (`Bank Account Number`) ||
 || **RQ_ACC_TYPE**
-[`string`](../../../data-types.md) | Account Type (for country BR) ||
+[`string`](../../../data-types.md) | Account type (`Tipo da conta`, for country BR) ||
 || **RQ_AGENCY_NAME**
-[`string`](../../../data-types.md) | Agency (for country BR) ||
+[`string`](../../../data-types.md) | Bank branch name (`Agência`, for country BR) ||
 || **RQ_IIK**
 [`string`](../../../data-types.md) | IIK ||
 || **RQ_ACC_CURRENCY**
@@ -434,7 +428,7 @@ Currently, the field does not actually affect anything ||
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -448,10 +442,10 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Error text** | **Description** ||
-|| `ID is not defined or invalid` | The identifier of the bank details is not defined or has an invalid value ||
-|| `The RequisiteBankDetail with ID '357' is not found` | The bank detail with the specified identifier was not found ||
-|| `Access denied` | Insufficient access permissions to retrieve bank details ||
+|| **Code** | **Error text** | **Description** ||
+|| Empty value | ID is not defined or invalid. | `id` is not passed or is not a number ||
+|| Empty value | The RequisiteBankDetail with ID '357' is not found | The bank detail with the specified identifier was not found ||
+|| Empty value | Access denied. | No permission to read the contact or company that owns the requisite ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}

@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with the "Allow to modify settings" access permission in CRM
+> Who can execute the method: a user with the "Edit CRM preferences" access permission in CRM
 
 {% note warning "DEPRECATED" %}
 
@@ -630,7 +630,7 @@ HTTP status: **400**
 || `400` | Empty value | `Parameter 'fields' must be array.` | The provided `fields` is not an object ||
 || `400` | Empty value | `ID is not defined or invalid.` | The passed `id` is less than or equal to zero or not passed ||
 || `400` | Empty value | `Access denied.` | Occurs when:
-- the user does not have the "Allow to modify settings" access permission in CRM
+- the user does not have the "Edit CRM preferences" access permission in CRM
 - the field with the passed `id` belongs to another object, for example, leads ||
 || `400` | `ERROR_NOT_FOUND` | `The entity with ID 'id' is not found.` | The user field with the passed `id` does not exist ||
 || `400` | `ERROR_CORE` | `List element with XML_ID=xml_id already exists.` | The `XML_ID` of the item is already used by another item of this field ||

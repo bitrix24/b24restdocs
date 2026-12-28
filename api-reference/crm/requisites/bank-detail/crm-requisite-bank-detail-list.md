@@ -19,7 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-Returns a list of banking details based on the filter.
+The `crm.requisite.bankdetail.list` method returns a list of bank details by filter. To retrieve the accounts of a single requisite, pass the `ENTITY_ID` field in `filter`.
 
 ## Method Parameters
 
@@ -29,7 +29,7 @@ Returns a list of banking details based on the filter.
 || **select**
 [`array`](../../../data-types.md) | The array contains a list of fields to select (see [bank detail fields](#fields)).
 
-If the array is not provided or an empty array is passed, all available bank detail fields will be selected. ||
+If the array is not provided or an empty array is passed, all available bank detail fields will be selected. A field that is not in the list causes an error ||
 || **filter**
 [`object`](../../../data-types.md) | An object for filtering the selected bank details in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
 
@@ -56,8 +56,9 @@ An additional prefix can be assigned to the key to specify the filter behavior. 
 - `!%=` — NOT LIKE (similar to `!=%`)
 - `=` — equal, exact match (used by default)
 - `!=` — not equal
-- `!` — not equal 
-||
+- `!` — not equal
+
+The method ignores keys that are not bank detail fields without returning an error. If all filter keys are unknown, all available bank details are returned ||
 || **order**
 [`object`](../../../data-types.md) | An object for sorting the selected bank details in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
 
@@ -66,6 +67,8 @@ Possible values for `field` correspond to [bank detail fields](#fields).
 Possible values for `order`:
 - `asc` — in ascending order
 - `desc` — in descending order
+
+The value is case-insensitive: `ASC` and `asc` work the same way
 ||
 || **start**
 [`integer`](../../../data-types.md) | This parameter is used to manage pagination.
@@ -92,18 +95,17 @@ The formula for calculating the `start` parameter value:
 
 Identifiers of requisites can be obtained using the method [`crm.requisite.list`](../universal/crm-requisite-list.md) ||
 || **COUNTRY_ID**
-[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields (see method [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) for available values).
+[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields. Available values are returned by the [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) method.
 
-The country code of the bank details matches the country code in the linked requisite template, the identifier of which is specified in the `ENTITY_ID` field 
-||
+If the country was not passed on creation, `0` is returned ||
 || **DATE_CREATE**
 [`datetime`](../../../data-types.md) | Create date ||
 || **DATE_MODIFY**
 [`datetime`](../../../data-types.md) | Modification date ||
 || **CREATED_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who created the requisite ||
+[`user`](../../../data-types.md) | Identifier of the user who created the bank detail ||
 || **MODIFY_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who modified the requisite ||
+[`user`](../../../data-types.md) | Identifier of the user who modified the bank detail ||
 || **NAME**
 [`string`](../../../data-types.md) | Name of the bank details ||
 || **CODE**
@@ -115,7 +117,7 @@ The purpose of the field may change by the final developer. Each application ens
 
 It is recommended to use a unique prefix to avoid collisions with other applications ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`. 
+[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`.
 
 Currently, the field does not actually affect anything ||
 || **SORT**
@@ -125,9 +127,9 @@ Currently, the field does not actually affect anything ||
 || **RQ_BANK_ADDR**
 [`string`](../../../data-types.md) | Address of the bank ||
 || **RQ_BANK_CODE**
-[`string`](../../../data-types.md) | Bank Code (for country BR) ||
+[`string`](../../../data-types.md) | Bank code (`Código do banco`, for country BR) ||
 || **RQ_BANK_ROUTE_NUM**
-[`string`](../../../data-types.md) | Bank Routing Number ||
+[`string`](../../../data-types.md) | Bank routing number (`Bank Routing Number`) ||
 || **RQ_BIK**
 [`string`](../../../data-types.md) | BIK ||
 || **RQ_CODEB**
@@ -139,13 +141,13 @@ Currently, the field does not actually affect anything ||
 || **RQ_MFO**
 [`string`](../../../data-types.md) | MFO ||
 || **RQ_ACC_NAME**
-[`string`](../../../data-types.md) | Bank Account Holder Name ||
+[`string`](../../../data-types.md) | Bank account holder name (`Bank Account Holder Name`) ||
 || **RQ_ACC_NUM**
-[`string`](../../../data-types.md) | Bank Account Number ||
+[`string`](../../../data-types.md) | Bank account number (`Bank Account Number`) ||
 || **RQ_ACC_TYPE**
-[`string`](../../../data-types.md) | Account Type (for country BR) ||
+[`string`](../../../data-types.md) | Account type (`Tipo da conta`, for country BR) ||
 || **RQ_AGENCY_NAME**
-[`string`](../../../data-types.md) | Agency (for country BR) ||
+[`string`](../../../data-types.md) | Bank branch name (`Agência`, for country BR) ||
 || **RQ_IIK**
 [`string`](../../../data-types.md) | IIK ||
 || **RQ_ACC_CURRENCY**
@@ -176,7 +178,7 @@ Currently, the field does not actually affect anything ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"order":{"DATE_CREATE":"ASC"},"filter":{"COUNTRY_ID":"1"},"select":["ENTITY_ID","ID","NAME"]}' \
+    -d '{"order":{"DATE_CREATE":"ASC"},"filter":{"ENTITY_ID":27},"select":["ENTITY_ID","ID","NAME"]}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.requisite.bankdetail.list
     ```
 
@@ -186,7 +188,7 @@ Currently, the field does not actually affect anything ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"order":{"DATE_CREATE":"ASC"},"filter":{"COUNTRY_ID":"1"},"select":["ENTITY_ID","ID","NAME"],"auth":"**put_access_token_here**"}' \
+    -d '{"order":{"DATE_CREATE":"ASC"},"filter":{"ENTITY_ID":27},"select":["ENTITY_ID","ID","NAME"],"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.requisite.bankdetail.list
     ```
 
@@ -217,7 +219,7 @@ Currently, the field does not actually affect anything ||
         method: 'crm.requisite.bankdetail.list',
         params: {
           order: { DATE_CREATE: 'ASC' },
-          filter: { COUNTRY_ID: '1' },
+          filter: { ENTITY_ID: 27 },
           select: ['ENTITY_ID', 'ID', 'NAME'],
           start: 0,
         },
@@ -257,7 +259,7 @@ Currently, the field does not actually affect anything ||
             method: 'crm.requisite.bankdetail.list',
             params: {
               order: { DATE_CREATE: 'ASC' },
-              filter: { COUNTRY_ID: '1' },
+              filter: { ENTITY_ID: 27 },
               select: ['ENTITY_ID', 'ID', 'NAME'],
               start: 0,
             },
@@ -293,7 +295,7 @@ Currently, the field does not actually affect anything ||
     try:
         bitrix_response = client.crm.requisite.bankdetail.list(
             order={"DATE_CREATE": "ASC"},
-            filter={"COUNTRY_ID": "1"},
+            filter={"ENTITY_ID": 27},
             select=["ENTITY_ID", "ID", "NAME"],
             start=0,
         ).response
@@ -321,7 +323,7 @@ Currently, the field does not actually affect anything ||
     try:
         bitrix_response = client.crm.requisite.bankdetail.list(
             order={"DATE_CREATE": "ASC"},
-            filter={"COUNTRY_ID": "1"},
+            filter={"ENTITY_ID": 27},
             select=["ENTITY_ID", "ID", "NAME"],
         ).as_list().response
         result = bitrix_response.result
@@ -348,7 +350,7 @@ Currently, the field does not actually affect anything ||
 
     try:
         bitrix_response = client.crm.requisite.bankdetail.list(
-            filter={"COUNTRY_ID": "1"},
+            filter={"ENTITY_ID": 27},
             select=["ENTITY_ID", "ID", "NAME"],
             order={"ID": "DESC"},
         ).as_list_fast(descending=True).response
@@ -378,7 +380,7 @@ Currently, the field does not actually affect anything ||
                 'crm.requisite.bankdetail.list',
                 [
                     'order'  => ['DATE_CREATE' => 'ASC'],
-                    'filter' => ['COUNTRY_ID' => '1'],
+                    'filter' => ['ENTITY_ID' => 27],
                     'select' => ['ENTITY_ID', 'ID', 'NAME'],
                 ]
             );
@@ -403,7 +405,7 @@ Currently, the field does not actually affect anything ||
         "crm.requisite.bankdetail.list",
         {
             order: { "DATE_CREATE": "ASC" },
-            filter: { "COUNTRY_ID": "1" },
+            filter: { "ENTITY_ID": 27 },
             select: [ "ENTITY_ID", "ID", "NAME" ]
         },
         function(result)
@@ -429,7 +431,7 @@ Currently, the field does not actually affect anything ||
         'crm.requisite.bankdetail.list',
         [
             'order' => ['DATE_CREATE' => 'ASC'],
-            'filter' => ['COUNTRY_ID' => '1'],
+            'filter' => ['ENTITY_ID' => 27],
             'select' => ['ENTITY_ID', 'ID', 'NAME']
         ]
     );
@@ -448,7 +450,7 @@ Currently, the field does not actually affect anything ||
     		"DATE_CREATE": "ASC",
     	},
     	"filter": b24.Params{
-    		"COUNTRY_ID": "1",
+    		"ENTITY_ID": 27,
     	},
     	"select": []string{"ENTITY_ID", "ID", "NAME"},
     }, b24.WithIdempotent())
@@ -481,7 +483,7 @@ Currently, the field does not actually affect anything ||
     // REST v1
     let params = json!({
         "order": {"DATE_CREATE": "ASC"},
-        "filter": {"COUNTRY_ID": "1"},
+        "filter": {"ENTITY_ID": 27},
         "select": ["ENTITY_ID", "ID", "NAME"]
     });
     let page = client.call("crm.requisite.bankdetail.list", &params).await?;
@@ -500,31 +502,16 @@ HTTP status: **200**
     "result": [
         {
             "ENTITY_ID": "27",
-            "ID": "11",
-            "NAME": "Chase"
+            "ID": "355",
+            "NAME": "Reserve account"
         },
         {
-            "ENTITY_ID": "30",
-            "ID": "15",
-            "NAME": "Alpha Bank Corp."
-        },
-        {
-            "ENTITY_ID": "30",
-            "ID": "16",
-            "NAME": "Chase Bank Corp."
-        },
-        {
-            "ENTITY_ID": "45",
-            "ID": "17",
-            "NAME": "Chase Bank Corp."
-        },
-        {
-            "ENTITY_ID": "45",
-            "ID": "18",
-            "NAME": "Alpha Bank Corp."
+            "ENTITY_ID": "27",
+            "ID": "357",
+            "NAME": "Main account"
         }
     ],
-    "total": 5,
+    "total": 2,
     "time": {
         "start": 1717498684.70562,
         "finish": 1717498685.13295,
@@ -547,12 +534,12 @@ HTTP status: **200**
 || **total**
 [`integer`](../../../data-types.md) | The total number of records found ||
 || **time**
-[`time`](../../../data-types.md) | Information about the request execution time ||
+[`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -566,8 +553,9 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Error text** | **Description** ||
-|| `Access denied` | Insufficient access permissions to retrieve the list of bank details. ||
+|| **Code** | **Error text** | **Description** ||
+|| Empty value | Access denied. | No permission to read contacts and companies ||
+|| `100` | ```Unknown field definition `FOO` (FOO) for \Bitrix\Crm\BankDetail Entity.``` | A field that bank details do not have is passed in `select` or `order` ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}

@@ -19,7 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-This method deletes a bank detail.
+The `crm.requisite.bankdetail.delete` method deletes a bank detail. The requisite it was linked to remains.
 
 ## Method Parameters
 
@@ -257,17 +257,14 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Result of deleting the bank detail:
-- true — deleted
-- false — not deleted
-||
+[`boolean`](../../../data-types.md) | Result of deleting the bank detail. Returns `true` on success. If the bank detail cannot be deleted, the method returns an error ||
 || **time**
-[`time`](../../../data-types.md) | Information about the request execution time ||
+[`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -281,10 +278,10 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Error text** | **Description** ||
-|| `ID is not defined or invalid` | The identifier of the bank detail is not specified or has an invalid value ||
-|| `The RequisiteBankDetail with ID '357' is not found` | The bank detail with the specified identifier was not found ||
-|| `Access denied` | Insufficient access permissions to delete the bank detail ||
+|| **Code** | **Error text** | **Description** ||
+|| Empty value | ID is not defined or invalid. | `id` is not passed or is not a number ||
+|| Empty value | The RequisiteBankDetail with ID '357' is not found | The bank detail with the specified identifier was not found, for example, it has already been deleted ||
+|| Empty value | Access denied. | No permission to delete the contact or company that owns the requisite ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
@@ -296,3 +293,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-bank-detail-get.md)
 - [{#T}](./crm-requisite-bank-detail-list.md)
 - [{#T}](./crm-requisite-bank-detail-fields.md)
+- [{#T}](../events/on-crm-bank-detail-delete.md)

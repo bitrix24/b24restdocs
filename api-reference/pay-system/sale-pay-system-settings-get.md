@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`pay_system`](../scopes/permissions.md)
 >
-> Who can execute the method: CRM administrator (permission "Allow to modify settings")
+> Who can execute the method: CRM administrator (permission "Edit CRM preferences")
 
 The method `sale.paysystem.settings.get` returns the settings of a payment system created on a REST handler for the specified payer type.
 

@@ -11,7 +11,7 @@ Choose a tool for developing with an AI agent:
 
 > Scope: [`cashbox`](../../scopes/permissions.md)
 >
-> Who can execute the method: CRM administrator (access permission "Allow to modify settings")
+> Who can execute the method: CRM administrator (access permission "Edit CRM preferences")
 
 The method `sale.cashbox.list` retrieves a list of configured cash registers.
 

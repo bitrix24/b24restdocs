@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: administrator, user with the "Allow to modify settings" access permission in CRM
+> Who can execute the method: administrator, user with the "Edit CRM preferences" access permission in CRM
 
 The `crm.requisite.userfield.add` method creates a custom requisite field.
 

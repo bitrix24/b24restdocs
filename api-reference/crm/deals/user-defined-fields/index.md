@@ -57,7 +57,7 @@ The events notify about the configuration of the fields themselves, not about ch
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: depending on the method. A user with the "Allow to modify settings" access permission in CRM can create, modify, and delete a field. Any user with the "read" access permission for deals can retrieve a field and a list of fields. Any user can subscribe to the events
+> Who can execute the method: depending on the method. A user with the "Edit CRM preferences" access permission in CRM can create, modify, and delete a field. Any user with the "read" access permission for deals can retrieve a field and a list of fields. Any user can subscribe to the events
 
 {% list tabs %}
 

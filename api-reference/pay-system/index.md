@@ -54,7 +54,7 @@ The mode defines how the customer reaches the payment. The mode is set when the 
 ## How to Get Started
 
 1. Obtain the payer type identifier `PERSON_TYPE_ID` using the method [sale.persontype.list](../sale/person-type/sale-person-type-list.md).
-2. Register the REST handler using the method [sale.paysystem.handler.add](./sale-pay-system-handler-add.md). Select the handler operating mode. Handlers and payment systems can be configured by a CRM administrator with the "Allow to modify settings" permission.
+2. Register the REST handler using the method [sale.paysystem.handler.add](./sale-pay-system-handler-add.md). Select the handler operating mode. Handlers and payment systems can be configured by a CRM administrator with the "Edit CRM preferences" permission.
 3. Create the payment system using the method [sale.paysystem.add](./sale-pay-system-add.md). Pass `PERSON_TYPE_ID`, the handler code `BX_REST_HANDLER`, and the binding type `ENTITY_REGISTRY_TYPE`.
 4. Check the result using the method [sale.paysystem.list](./sale-pay-system-list.md). If necessary, update the data using the method [sale.paysystem.update](./sale-pay-system-update.md).
 5. Configure the operational parameters using the methods [sale.paysystem.settings.get](./sale-pay-system-settings-get.md) and [sale.paysystem.settings.update](./sale-pay-system-settings-update.md).

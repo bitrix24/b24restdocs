@@ -19,7 +19,7 @@ The development of this method has been halted. Please use the REST 3.0 method [
 
 {% endnote %}
 
-This method creates a new bank detail.
+The `crm.requisite.bankdetail.add` method creates a bank detail and links it to a contact or company requisite.
 
 ## Method Parameters
 
@@ -29,10 +29,10 @@ This method creates a new bank detail.
 || **Name**
 `type` | **Description** ||
 || **fields***
-[`object`](../../../data-types.md) | A set of fields — an object of the form `{"field": "value"[, ...]}` for adding a bank detail ||
+[`object`](../../../data-types.md) | A set of fields — an object of the form `{"field": "value"[, ...]}` for adding a bank detail [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
 
@@ -40,12 +40,11 @@ This method creates a new bank detail.
 || **Name**
 `type` | **Description** ||
 || **ENTITY_ID***
-[`integer`](../../../data-types.md) | Parent object identifier. Currently, it can only be an attribute identifier. Attribute identifiers can be obtained using the [`crm.requisite.list`](../universal/crm-requisite-list.md) method. ||
+[`integer`](../../../data-types.md) | Parent object identifier. Currently, it can only be a requisite identifier. Attribute identifiers can be obtained using the [`crm.requisite.list`](../universal/crm-requisite-list.md) method. ||
 || **COUNTRY_ID**
-[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields (see method [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) for available values).
+[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields. Available values are returned by the [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) method.
 
-The country code of the bank details matches the country code in the linked requisite template, the identifier of which is specified in the `ENTITY_ID` field 
-||
+If the field is not passed on creation, `0` is saved. The method does not check the value against the country of the requisite template ||
 || **NAME***
 [`string`](../../../data-types.md) | Name of the bank details ||
 || **CODE**
@@ -57,19 +56,19 @@ The purpose of the field may change by the final developer. Each application ens
 
 It is recommended to use a unique prefix to avoid collisions with other applications ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`. 
+[`char`](../../../data-types.md) | Activity indicator. Uses values `Y` or `N`, `Y` by default. Any other value is saved as `Y`.
 
 Currently, the field does not actually affect anything ||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
+[`integer`](../../../data-types.md) | Sorting, `500` by default ||
 || **RQ_BANK_NAME**
 [`string`](../../../data-types.md) | Name of the bank ||
 || **RQ_BANK_ADDR**
 [`string`](../../../data-types.md) | Address of the bank ||
 || **RQ_BANK_CODE**
-[`string`](../../../data-types.md) | Bank Code (for country BR) ||
+[`string`](../../../data-types.md) | Bank code (`Código do banco`, for country BR) ||
 || **RQ_BANK_ROUTE_NUM**
-[`string`](../../../data-types.md) | Bank Routing Number ||
+[`string`](../../../data-types.md) | Bank routing number (`Bank Routing Number`) ||
 || **RQ_BIK**
 [`string`](../../../data-types.md) | BIK ||
 || **RQ_CODEB**
@@ -81,13 +80,13 @@ Currently, the field does not actually affect anything ||
 || **RQ_MFO**
 [`string`](../../../data-types.md) | MFO ||
 || **RQ_ACC_NAME**
-[`string`](../../../data-types.md) | Bank Account Holder Name ||
+[`string`](../../../data-types.md) | Bank account holder name (`Bank Account Holder Name`) ||
 || **RQ_ACC_NUM**
-[`string`](../../../data-types.md) | Bank Account Number ||
+[`string`](../../../data-types.md) | Bank account number (`Bank Account Number`) ||
 || **RQ_ACC_TYPE**
-[`string`](../../../data-types.md) | Account Type (for country BR) ||
+[`string`](../../../data-types.md) | Account type (`Tipo da conta`, for country BR) ||
 || **RQ_AGENCY_NAME**
-[`string`](../../../data-types.md) | Agency (for country BR) ||
+[`string`](../../../data-types.md) | Bank branch name (`Agência`, for country BR) ||
 || **RQ_IIK**
 [`string`](../../../data-types.md) | IIK ||
 || **RQ_ACC_CURRENCY**
@@ -106,6 +105,8 @@ Currently, the field does not actually affect anything ||
 [`string`](../../../data-types.md) | Identifier of the external information base. The purpose of the field may change by the final developer ||
 |#
 
+The method saves the `RQ_*` fields for any `COUNTRY_ID` value. The `ID`, `DATE_CREATE`, and `CREATED_BY_ID` fields are filled in automatically; passed values are ignored.
+
 ## Code Examples
 
 {% include [Note on examples](../../../../_includes/examples.md) %}
@@ -118,7 +119,7 @@ Currently, the field does not actually affect anything ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"ENTITY_ID":27,"COUNTRY_ID":1,"NAME":"Superbank","RQ_BANK_NAME":"Ltd. Superbank","RQ_BANK_ADDR":"10001, New York, 19 Miller St.","RQ_BIK":"123456789","RQ_ACC_NUM":"9876543210","RQ_ACC_CURRENCY":"USD","RQ_COR_ACC_NUM":"1234567890","XML_ID":"1e4641fd-2dd9-31e6-b2f2-105056c00008","ACTIVE":"Y","SORT":600}}' \
+    -d '{"fields":{"ENTITY_ID":27,"COUNTRY_ID":46,"NAME":"Main account","RQ_BANK_NAME":"Berliner Handelsbank AG","RQ_BANK_ADDR":"Kurfürstendamm 21, 10719 Berlin, Germany","RQ_BIC":"COBADEFFXXX","RQ_ACC_NUM":"0532013000","RQ_IBAN":"DE89370400440532013000","XML_ID":"1e4641fd-2dd9-31e6-b2f2-105056c00008","ACTIVE":"Y","SORT":600}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.requisite.bankdetail.add
     ```
 
@@ -128,7 +129,7 @@ Currently, the field does not actually affect anything ||
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"ENTITY_ID":27,"COUNTRY_ID":1,"NAME":"Superbank","RQ_BANK_NAME":"Ltd. Superbank","RQ_BANK_ADDR":"10001, New York, 19 Miller St.","RQ_BIK":"123456789","RQ_ACC_NUM":"9876543210","RQ_ACC_CURRENCY":"USD","RQ_COR_ACC_NUM":"1234567890","XML_ID":"1e4641fd-2dd9-31e6-b2f2-105056c00008","ACTIVE":"Y","SORT":600},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"ENTITY_ID":27,"COUNTRY_ID":46,"NAME":"Main account","RQ_BANK_NAME":"Berliner Handelsbank AG","RQ_BANK_ADDR":"Kurfürstendamm 21, 10719 Berlin, Germany","RQ_BIC":"COBADEFFXXX","RQ_ACC_NUM":"0532013000","RQ_IBAN":"DE89370400440532013000","XML_ID":"1e4641fd-2dd9-31e6-b2f2-105056c00008","ACTIVE":"Y","SORT":600},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.requisite.bankdetail.add
     ```
 
@@ -148,14 +149,13 @@ Currently, the field does not actually affect anything ||
         params: {
           fields: {
             ENTITY_ID: 27,           // Requisite ID
-            COUNTRY_ID: 1,           // Country code
-            NAME: 'Superbank',       // Bank detail name
-            RQ_BANK_NAME: 'JSC Superbank',  // Bank name
-            RQ_BANK_ADDR: '10001, New York, 19 Miller St.',
-            RQ_BIK: '123456789',
-            RQ_ACC_NUM: '9876543210',
-            RQ_ACC_CURRENCY: 'USD',
-            RQ_COR_ACC_NUM: '1234567890',
+            COUNTRY_ID: 46,           // Country code (Germany)
+            NAME: 'Main account',       // Bank detail name
+            RQ_BANK_NAME: 'Berliner Handelsbank AG',  // Bank name
+            RQ_BANK_ADDR: 'Kurfürstendamm 21, 10719 Berlin, Germany',
+            RQ_BIC: 'COBADEFFXXX',
+            RQ_ACC_NUM: '0532013000',
+            RQ_IBAN: 'DE89370400440532013000',
             XML_ID: '1e4641fd-2dd9-31e6-b2f2-105056c00008',
             ACTIVE: 'Y',
             SORT: 600,
@@ -193,14 +193,13 @@ Currently, the field does not actually affect anything ||
             params: {
               fields: {
                 ENTITY_ID: 27,           // Requisite ID
-                COUNTRY_ID: 1,           // Country code
-                NAME: 'Superbank',       // Bank detail name
-                RQ_BANK_NAME: 'JSC Superbank',  // Bank name
-                RQ_BANK_ADDR: '10001, New York, 19 Miller St.',
-                RQ_BIK: '123456789',
-                RQ_ACC_NUM: '9876543210',
-                RQ_ACC_CURRENCY: 'USD',
-                RQ_COR_ACC_NUM: '1234567890',
+                COUNTRY_ID: 46,           // Country code (Germany)
+                NAME: 'Main account',       // Bank detail name
+                RQ_BANK_NAME: 'Berliner Handelsbank AG',  // Bank name
+                RQ_BANK_ADDR: 'Kurfürstendamm 21, 10719 Berlin, Germany',
+                RQ_BIC: 'COBADEFFXXX',
+                RQ_ACC_NUM: '0532013000',
+                RQ_IBAN: 'DE89370400440532013000',
                 XML_ID: '1e4641fd-2dd9-31e6-b2f2-105056c00008',
                 ACTIVE: 'Y',
                 SORT: 600,
@@ -237,14 +236,13 @@ Currently, the field does not actually affect anything ||
         bitrix_response = client.crm.requisite.bankdetail.add(
             fields={
                 "ENTITY_ID": 27,
-                "COUNTRY_ID": 1,
-                "NAME": "Superbank",
-                "RQ_BANK_NAME": "Ltd. Superbank",
-                "RQ_BANK_ADDR": "10001, New York, 19 Miller St.",
-                "RQ_BIK": "123456789",
-                "RQ_ACC_NUM": "9876543210",
-                "RQ_ACC_CURRENCY": "USD",
-                "RQ_COR_ACC_NUM": "1234567890",
+                "COUNTRY_ID": 46,
+                "NAME": "Main account",
+                "RQ_BANK_NAME": "Berliner Handelsbank AG",
+                "RQ_BANK_ADDR": "Kurfürstendamm 21, 10719 Berlin, Germany",
+                "RQ_BIC": "COBADEFFXXX",
+                "RQ_ACC_NUM": "0532013000",
+                "RQ_IBAN": "DE89370400440532013000",
                 "XML_ID": "1e4641fd-2dd9-31e6-b2f2-105056c00008",
                 "ACTIVE": "Y",
                 "SORT": 600,
@@ -276,14 +274,13 @@ Currently, the field does not actually affect anything ||
                 [
                     'fields' => [
                         'ENTITY_ID'       => 27,
-                        'COUNTRY_ID'      => 1,
-                        'NAME'            => 'Superbank',
-                        'RQ_BANK_NAME'    => 'Ltd. Superbank',
-                        'RQ_BANK_ADDR'    => '10001, New York, 19 Miller St.',
-                        'RQ_BIK'          => '123456789',
-                        'RQ_ACC_NUM'      => '9876543210',
-                        'RQ_ACC_CURRENCY' => 'USD',
-                        'RQ_COR_ACC_NUM'  => '1234567890',
+                        'COUNTRY_ID'      => 46,
+                        'NAME'            => 'Main account',
+                        'RQ_BANK_NAME'    => 'Berliner Handelsbank AG',
+                        'RQ_BANK_ADDR'    => 'Kurfürstendamm 21, 10719 Berlin, Germany',
+                        'RQ_BIC'          => 'COBADEFFXXX',
+                        'RQ_ACC_NUM'      => '0532013000',
+                        'RQ_IBAN'         => 'DE89370400440532013000',
                         'XML_ID'          => '1e4641fd-2dd9-31e6-b2f2-105056c00008',
                         'ACTIVE'          => 'Y',
                         'SORT'            => 600,
@@ -312,14 +309,13 @@ Currently, the field does not actually affect anything ||
             fields:
             {
                 "ENTITY_ID": 27,                 // Identifier of the detail
-                "COUNTRY_ID": 1,                 // Country code (USA)
-                "NAME": "Superbank",              // Name of the bank detail
-                "RQ_BANK_NAME": "Ltd. Superbank",  // Bank name
-                "RQ_BANK_ADDR": "10001, New York, 19 Miller St.",
-                "RQ_BIK": "123456789",
-                "RQ_ACC_NUM": "9876543210",
-                "RQ_ACC_CURRENCY": "USD",
-                "RQ_COR_ACC_NUM": "1234567890",
+                "COUNTRY_ID": 46,                 // Country code (Germany)
+                "NAME": "Main account",              // Name of the bank detail
+                "RQ_BANK_NAME": "Berliner Handelsbank AG",  // Bank name
+                "RQ_BANK_ADDR": "Kurfürstendamm 21, 10719 Berlin, Germany",
+                "RQ_BIC": "COBADEFFXXX",
+                "RQ_ACC_NUM": "0532013000",
+                "RQ_IBAN": "DE89370400440532013000",
                 "XML_ID":"1e4641fd-2dd9-31e6-b2f2-105056c00008",
                 "ACTIVE":"Y",
                 "SORT":600
@@ -345,14 +341,13 @@ Currently, the field does not actually affect anything ||
         [
             'fields' => [
                 'ENTITY_ID' => 27,
-                'COUNTRY_ID' => 1,
-                'NAME' => 'Superbank',
-                'RQ_BANK_NAME' => 'Ltd. Superbank',
-                'RQ_BANK_ADDR' => '10001, New York, 19 Miller St.',
-                'RQ_BIK' => '123456789',
-                'RQ_ACC_NUM' => '9876543210',
-                'RQ_ACC_CURRENCY' => 'USD',
-                'RQ_COR_ACC_NUM' => '1234567890',
+                'COUNTRY_ID' => 46,
+                'NAME' => 'Main account',
+                'RQ_BANK_NAME' => 'Berliner Handelsbank AG',
+                'RQ_BANK_ADDR' => 'Kurfürstendamm 21, 10719 Berlin, Germany',
+                'RQ_BIC' => 'COBADEFFXXX',
+                'RQ_ACC_NUM' => '0532013000',
+                'RQ_IBAN' => 'DE89370400440532013000',
                 'XML_ID' => '1e4641fd-2dd9-31e6-b2f2-105056c00008',
                 'ACTIVE' => 'Y',
                 'SORT' => 600
@@ -372,14 +367,13 @@ Currently, the field does not actually affect anything ||
     res, err := client.Core().Call(ctx, "crm.requisite.bankdetail.add", b24.Params{
     	"fields": b24.Params{
     		"ENTITY_ID":       27,
-    		"COUNTRY_ID":      1,
-    		"NAME":            "Superbank",
-    		"RQ_BANK_NAME":    "Ltd. Superbank",
-    		"RQ_BANK_ADDR":    "10001, New York, 19 Miller St.",
-    		"RQ_BIK":          "123456789",
-    		"RQ_ACC_NUM":      "9876543210",
-    		"RQ_ACC_CURRENCY": "USD",
-    		"RQ_COR_ACC_NUM":  "1234567890",
+    		"COUNTRY_ID":      46,
+    		"NAME":            "Main account",
+    		"RQ_BANK_NAME":    "Berliner Handelsbank AG",
+    		"RQ_BANK_ADDR":    "Kurfürstendamm 21, 10719 Berlin, Germany",
+    		"RQ_BIC":          "COBADEFFXXX",
+    		"RQ_ACC_NUM":      "0532013000",
+    		"RQ_IBAN":         "DE89370400440532013000",
     		"XML_ID":          "1e4641fd-2dd9-31e6-b2f2-105056c00008",
     		"ACTIVE":          "Y",
     		"SORT":            600,
@@ -403,14 +397,13 @@ Currently, the field does not actually affect anything ||
     let params = json!({
         "fields": {
             "ENTITY_ID": 27,
-            "COUNTRY_ID": 1,
-            "NAME": "Superbank",
-            "RQ_BANK_NAME": "Ltd. Superbank",
-            "RQ_BANK_ADDR": "10001, New York, 19 Miller St.",
-            "RQ_BIK": "123456789",
-            "RQ_ACC_NUM": "9876543210",
-            "RQ_ACC_CURRENCY": "USD",
-            "RQ_COR_ACC_NUM": "1234567890",
+            "COUNTRY_ID": 46,
+            "NAME": "Main account",
+            "RQ_BANK_NAME": "Berliner Handelsbank AG",
+            "RQ_BANK_ADDR": "Kurfürstendamm 21, 10719 Berlin, Germany",
+            "RQ_BIC": "COBADEFFXXX",
+            "RQ_ACC_NUM": "0532013000",
+            "RQ_IBAN": "DE89370400440532013000",
             "XML_ID": "1e4641fd-2dd9-31e6-b2f2-105056c00008",
             "ACTIVE": "Y",
             "SORT": 600
@@ -448,12 +441,12 @@ HTTP status: **200**
 || **result**
 [`integer`](../../../data-types.md) | Identifier of the created bank detail ||
 || **time**
-[`time`](../../../data-types.md) | Information about the request execution time ||
+[`time`](../../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
 
-HTTP status: **40x**, **50x**
+HTTP status: **400**
 
 ```json
 {
@@ -467,9 +460,10 @@ HTTP status: **40x**, **50x**
 ### Possible Error Codes
 
 #|
-|| **Error text** | **Description** ||
-|| `ENTITY_ID is not defined or invalid` | The identifier of the detail is not defined or has an invalid value ||
-|| `Access denied` | No permission to add objects of the requisite owner's type or to edit the owner itself, or the requisite was not found ||
+|| **Code** | **Error text** | **Description** ||
+|| Empty value | ENTITY_ID is not defined or invalid. | `ENTITY_ID` is not passed or is not a number ||
+|| Empty value | Access denied. | No permission to add objects of the requisite owner's type or to edit the owner itself, or the requisite with the passed `ENTITY_ID` was not found ||
+|| Empty value | Array | The `NAME` field is not passed, an empty string is passed, or a field value failed validation. The error text does not include the reason ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
@@ -481,3 +475,4 @@ HTTP status: **40x**, **50x**
 - [{#T}](./crm-requisite-bank-detail-list.md)
 - [{#T}](./crm-requisite-bank-detail-delete.md)
 - [{#T}](./crm-requisite-bank-detail-fields.md)
+- [{#T}](../events/on-crm-bank-detail-add.md)

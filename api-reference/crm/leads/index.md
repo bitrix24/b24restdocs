@@ -102,7 +102,9 @@ There are two embedding scenarios:
 
 **A lead may not be retained as a lead.** Bitrix24 has two CRM operating modes. In classic mode, a lead remains in the system after creation. In simple mode there are no leads: the system immediately converts a created lead into a deal, and it can no longer be retrieved with the [crm.lead.get](./crm-lead-get.md) method. Check the mode with the [crm.settings.mode.get](../crm-settings-mode-get.md) method before building a scenario around leads.
 
-**Conversion is not available in REST.** There is no separate method for converting a lead into a contact, company, or deal. Through the API, you can only move the lead to a successful stage with the [crm.lead.update](./crm-lead-update.md) method — no new objects are created, and they have to be created with separate calls to [crm.contact.add](../contacts/crm-contact-add.md), [crm.company.add](../companies/crm-company-add.md), and [crm.deal.add](../deals/crm-deal-add.md).
+**Conversion uses a REST 3.0 method.** To create a deal, contact, or company from a lead, use the [crm.lead.convert](../rest-v3/items/crm-lead-convert-rest-v3.md) method. It works the same way as conversion in the lead card and moves the lead to the `CONVERTED` stage. If you move a lead to a successful stage with the [crm.lead.update](./crm-lead-update.md) method, no new objects are created.
+
+**Errors when reading a lead.** If there is no lead with the passed `id`, the [crm.lead.get](./crm-lead-get.md) method returns the `Not found` error. If the user has no permission to read the lead, the method returns `Access denied`. Common REST error codes are described in the article [{#T}](../../../error-codes.md).
 
 **A repeat lead is determined by the system.** The repeat lead indicator `IS_RETURN_CUSTOMER` is read-only: it is set to `Y` automatically when the lead has the `CONTACT_ID` or `COMPANY_ID` field filled. `IS_RETURN_CUSTOMER` cannot be passed directly to [crm.lead.add](./crm-lead-add.md) or [crm.lead.update](./crm-lead-update.md) — the value is recalculated.
 

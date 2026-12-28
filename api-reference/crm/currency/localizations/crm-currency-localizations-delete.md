@@ -11,9 +11,9 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user with access to modify CRM settings
+> Who can execute the method: a user with the "Edit CRM preferences" permission in CRM
 
-This method deletes currency localizations for the specified languages.
+The `crm.currency.localizations.delete` method deletes currency localizations for the specified languages.
 
 ## Method Parameters
 
@@ -25,12 +25,14 @@ This method deletes currency localizations for the specified languages.
 || **id***
 [`string`](../../../data-types.md) | Currency identifier.
 
-Corresponds to the ISO 4217 standard.
+Corresponds to the ISO 4217 standard. Case does not matter: `usd` and `USD` refer to the same currency.
 
 The identifier can be obtained using the [crm.currency.list](../crm-currency-list.md) method
  ||
 || **lids***
-[`array`](../../../data-types.md) | Array of language identifiers for which localizations need to be deleted ||
+[`array`](../../../data-types.md) | Array of language codes for which localizations need to be deleted, for example, `["en","de"]`.
+
+Codes are passed in lowercase. The list of languages for which the currency has localizations is returned by the [crm.currency.localizations.get](./crm-currency-localizations-get.md) method ||
 |#
 
 ## Code Examples
@@ -295,12 +297,12 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Returns:
-- `true` — on success
-- `false` — if the operation could not be completed, but there is no error, or the situation is not considered erroneous. Possible reasons:
-  - currency module is missing
-  - an empty array was passed in the `lids` parameter
-  - no localization was deleted
+[`boolean`](../../../data-types.md) | `true` — the localizations were deleted.
+
+`false` — nothing was deleted. The method returns `false` without an error if:
+- the `lids` parameter is not passed, is empty, or is not an array
+- the currency has no localizations for the passed languages, including when a code is passed in a different case, for example, `EN` instead of `en`
+- the currency module is not installed
  ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
@@ -322,15 +324,17 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| Empty string | Access denied. | Insufficient access rights. ||
-|| Empty string | The parameter id is invalid or not defined | Empty currency identifier ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `The parameter id is invalid or not defined.` | The `id` parameter is not passed ||
+|| `400` | Empty value | `The parameter id is not string.` | The `id` parameter is not passed as a string, for example, as an array ||
+|| `400` | Empty value | `Access denied.` | The user does not have the "Edit CRM preferences" permission in CRM ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./crm-currency-localizations-get.md)
 - [{#T}](./crm-currency-localizations-set.md)
 - [{#T}](./crm-currency-localizations-fields.md)

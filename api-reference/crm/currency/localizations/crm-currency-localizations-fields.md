@@ -11,9 +11,11 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user with access to CRM settings
+> Who can execute the method: a user with read access to at least one CRM object
 
-This method retrieves the available currency localization fields, which are settings dependent on the language.
+The `crm.currency.localizations.fields` method returns a description of the currency localization fields — the amount display settings that depend on the language.
+
+## Method Parameters
 
 No parameters.
 
@@ -39,8 +41,8 @@ No parameters.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{}' \
-    https://**put_your_bitrix24_address**/rest/crm.currency.localizations.fields?auth=**put_access_token_here**
+    -d '{"auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/crm.currency.localizations.fields
     ```
 
 - JS (TS)
@@ -321,7 +323,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`object`](../../../data-types.md) | An object containing a list of available fields in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field_N` is the identifier of the [crm_currency_localization](../../data-types.md#crm_currency_localization) object, and `value` is an object of type [crm_rest_field_description](../../data-types.md#crm_rest_field_description). ||
+[`object`](../../../data-types.md) | An object containing a list of available fields in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, where `field_N` is the identifier of the [crm_currency_localization](../../data-types.md#crm_currency_localization) object, and `value` is an object of type [crm_rest_field_description](../../data-types.md#crm_rest_field_description).
+
+The `type` field contains the value type used for writing. The [crm.currency.localizations.get](./crm-currency-localizations-get.md) method returns all values as strings, for example, `"DECIMALS": "2"` ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
 |#
@@ -342,14 +346,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| Empty string | Access denied. | Insufficient access rights. ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `Access denied.` | The user does not have read access to any CRM object ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./crm-currency-localizations-get.md)
 - [{#T}](./crm-currency-localizations-set.md)
 - [{#T}](./crm-currency-localizations-delete.md)

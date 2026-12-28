@@ -11,7 +11,7 @@ Choose a tool for developing with an AI agent:
 
 > Scope: [`cashbox`](../../scopes/permissions.md)
 >
-> Who can execute the method: CRM administrator (access permission "Allow to change settings")
+> Who can execute the method: CRM administrator (access permission "Edit CRM preferences")
 
 The method `sale.cashbox.handler.delete` deletes the REST cashbox handler.
 

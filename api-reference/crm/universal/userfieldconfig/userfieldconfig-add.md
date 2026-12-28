@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`userfieldconfig`](../../../scopes/permissions.md), module scope from `moduleId` (for example, [`crm`](../../../scopes/permissions.md))
 >
-> Who can execute the method: a user with permission to modify object settings in the `moduleId` module (for `crm` — permission "Allow to modify settings")
+> Who can execute the method: a user with permission to modify object settings in the `moduleId` module (for `crm` — permission "Edit CRM preferences")
 
 The `userfieldconfig.add` method adds a new custom field.
 

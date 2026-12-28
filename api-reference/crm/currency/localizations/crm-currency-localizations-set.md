@@ -11,9 +11,15 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: any user with access to modify CRM settings
+> Who can execute the method: a user with the "Edit CRM preferences" permission in CRM
 
-This method updates localizations for a currency or adds them if the localization for the specified language does not exist.
+The `crm.currency.localizations.set` method changes currency localizations for the passed languages and adds them if a language has no localization yet.
+
+{% note warning %}
+
+The method does not check whether a currency with the passed code exists and can create a localization for a non-existent currency. Take the code from the response of the [crm.currency.list](../crm-currency-list.md) method.
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -25,15 +31,19 @@ This method updates localizations for a currency or adds them if the localizatio
 || **id***
 [`string`](../../../data-types.md) | Currency identifier.
 
-Corresponds to the ISO 4217 standard.
+Corresponds to the ISO 4217 standard. Case does not matter: `usd` and `USD` refer to the same currency.
 
 The identifier can be obtained using the [crm.currency.list](../crm-currency-list.md) method
  ||
 || **localizations***
 [`object`](../../../data-types.md) | Currency localization parameters.
-An object in the format `{"lang_1": "value_1", ... "lang_N": "value_N"}`, where `lang_N` is the language identifier for which to add/change the localization, and `value` is an object of type [crm_currency_localization](../../data-types.md#crm_currency_localization).
+An object in the format `{"lang_1": "value_1", ... "lang_N": "value_N"}`, where `lang_N` is the code of the language for which to add or change the localization, and `value` is an object of type [crm_currency_localization](../../data-types.md#crm_currency_localization).
 
-Existing localizations that are not passed to the method will not be changed.
+The language code is passed in lowercase, for example, `en` or `de`. The method skips languages whose code does not exist in Bitrix24, for example, `RU` or `zz`, without an error. Unknown fields in the localization object are ignored.
+
+To add a localization for a new language, pass `FORMAT_STRING`; the remaining fields get default values. In an existing localization, only the passed fields are changed.
+
+Localizations of languages that are not in the object remain unchanged
   ||
 |#
 
@@ -49,7 +59,7 @@ Existing localizations that are not passed to the method will not be changed.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":"CLF","localizations":{"en":{"FULL_NAME":"Unidad de Fomento","FORMAT_STRING":"CLF#VALUE#","DEC_POINT":".","THOUSANDS_VARIANT":"C","DECIMALS":4},"de":{"FULL_NAME":"Einheit der Entwicklung","FORMAT_STRING":"#VALUE# CLF","DEC_POINT":".","THOUSANDS_VARIANT":"B","DECIMALS":4}}}' \
+    -d '{"id":"CLF","localizations":{"en":{"FULL_NAME":"Unidad de Fomento","FORMAT_STRING":"CLF #","DEC_POINT":".","THOUSANDS_VARIANT":"C","DECIMALS":4},"de":{"FULL_NAME":"Einheit der Entwicklung","FORMAT_STRING":"# CLF","DEC_POINT":".","THOUSANDS_VARIANT":"B","DECIMALS":4}}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.currency.localizations.set
     ```
 
@@ -59,7 +69,7 @@ Existing localizations that are not passed to the method will not be changed.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":"CLF","localizations":{"en":{"FULL_NAME":"Unidad de Fomento","FORMAT_STRING":"CLF#VALUE#","DEC_POINT":".","THOUSANDS_VARIANT":"C","DECIMALS":4},"de":{"FULL_NAME":"Einheit der Entwicklung","FORMAT_STRING":"#VALUE# CLF","DEC_POINT":".","THOUSANDS_VARIANT":"B","DECIMALS":4}},"auth":"**put_access_token_here**"}' \
+    -d '{"id":"CLF","localizations":{"en":{"FULL_NAME":"Unidad de Fomento","FORMAT_STRING":"CLF #","DEC_POINT":".","THOUSANDS_VARIANT":"C","DECIMALS":4},"de":{"FULL_NAME":"Einheit der Entwicklung","FORMAT_STRING":"# CLF","DEC_POINT":".","THOUSANDS_VARIANT":"B","DECIMALS":4}},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.currency.localizations.set
     ```
 
@@ -81,14 +91,14 @@ Existing localizations that are not passed to the method will not be changed.
           localizations: {
             en: {
               FULL_NAME: 'Unidad de Fomento',
-              FORMAT_STRING: 'CLF#VALUE#',
+              FORMAT_STRING: 'CLF #',
               DEC_POINT: '.',
               THOUSANDS_VARIANT: 'C',
               DECIMALS: 4,
             },
-            ru: {
-              FULL_NAME: 'Unit of Account',
-              FORMAT_STRING: '#VALUE# CLF',
+            de: {
+              FULL_NAME: 'Einheit der Entwicklung',
+              FORMAT_STRING: '# CLF',
               DEC_POINT: '.',
               THOUSANDS_VARIANT: 'B',
               DECIMALS: 4,
@@ -129,14 +139,14 @@ Existing localizations that are not passed to the method will not be changed.
               localizations: {
                 en: {
                   FULL_NAME: 'Unidad de Fomento',
-                  FORMAT_STRING: 'CLF#VALUE#',
+                  FORMAT_STRING: 'CLF #',
                   DEC_POINT: '.',
                   THOUSANDS_VARIANT: 'C',
                   DECIMALS: 4,
                 },
-                ru: {
-                  FULL_NAME: 'Unit of Account',
-                  FORMAT_STRING: '#VALUE# CLF',
+                de: {
+                  FULL_NAME: 'Einheit der Entwicklung',
+                  FORMAT_STRING: '# CLF',
                   DEC_POINT: '.',
                   THOUSANDS_VARIANT: 'B',
                   DECIMALS: 4,
@@ -176,14 +186,14 @@ Existing localizations that are not passed to the method will not be changed.
             localizations={
                 "en": {
                     "FULL_NAME": "Unidad de Fomento",
-                    "FORMAT_STRING": "CLF#VALUE#",
+                    "FORMAT_STRING": "CLF #",
                     "DEC_POINT": ".",
                     "THOUSANDS_VARIANT": "C",
                     "DECIMALS": 4,
                 },
                 "de": {
                     "FULL_NAME": "Einheit der Entwicklung",
-                    "FORMAT_STRING": "#VALUE# CLF",
+                    "FORMAT_STRING": "# CLF",
                     "DEC_POINT": ".",
                     "THOUSANDS_VARIANT": "B",
                     "DECIMALS": 4,
@@ -218,14 +228,14 @@ Existing localizations that are not passed to the method will not be changed.
                     'localizations' => [
                         'en' => [
                             'FULL_NAME'        => 'Unidad de Fomento',
-                            'FORMAT_STRING'    => 'CLF#VALUE#',
+                            'FORMAT_STRING'    => 'CLF #',
                             'DEC_POINT'        => '.',
                             'THOUSANDS_VARIANT' => 'C',
                             'DECIMALS'         => 4,
                         ],
                         'de' => [
                             'FULL_NAME'        => 'Einheit der Entwicklung',
-                            'FORMAT_STRING'    => '#VALUE# CLF',
+                            'FORMAT_STRING'    => '# CLF',
                             'DEC_POINT'        => '.',
                             'THOUSANDS_VARIANT' => 'B',
                             'DECIMALS'         => 4,
@@ -256,16 +266,14 @@ Existing localizations that are not passed to the method will not be changed.
             localizations: {
                 en: {
                     FULL_NAME: 'Unidad de Fomento',
-                    FORMAT_STRING: 'CLF#VALUE#',
+                    FORMAT_STRING: 'CLF #',
                     DEC_POINT: '.',
                     THOUSANDS_VARIANT: 'C',
                     DECIMALS: 4,
                 },
-                ru: {
+                de: {
                     FULL_NAME: 'Einheit der Entwicklung',
-                    FORMAT_STRING: '#VALUE
-
-# CLF',
+                    FORMAT_STRING: '# CLF',
                     DEC_POINT: '.',
                     THOUSANDS_VARIANT: 'B',
                     DECIMALS: 4,
@@ -304,16 +312,14 @@ Existing localizations that are not passed to the method will not be changed.
             'localizations' => [
                 'en' => [
                     'FULL_NAME' => 'Unidad de Fomento',
-                    'FORMAT_STRING' => 'CLF#VALUE#',
+                    'FORMAT_STRING' => 'CLF #',
                     'DEC_POINT' => '.',
                     'THOUSANDS_VARIANT' => 'C',
                     'DECIMALS' => 4,
                 ],
                 'de' => [
                     'FULL_NAME' => 'Einheit der Entwicklung',
-                    'FORMAT_STRING' => '#VALUE
-
-# CLF',
+                    'FORMAT_STRING' => '# CLF',
                     'DEC_POINT' => '.',
                     'THOUSANDS_VARIANT' => 'B',
                     'DECIMALS' => 4,
@@ -336,14 +342,14 @@ Existing localizations that are not passed to the method will not be changed.
     	"localizations": b24.Params{
     		"en": b24.Params{
     			"FULL_NAME":         "Unidad de Fomento",
-    			"FORMAT_STRING":     "CLF#VALUE#",
+    			"FORMAT_STRING":     "CLF #",
     			"DEC_POINT":         ".",
     			"THOUSANDS_VARIANT": "C",
     			"DECIMALS":          4,
     		},
-    		"ru": b24.Params{
+    		"de": b24.Params{
     			"FULL_NAME":         "Einheit der Entwicklung",
-    			"FORMAT_STRING":     "#VALUE# CLF",
+    			"FORMAT_STRING":     "# CLF",
     			"DEC_POINT":         ".",
     			"THOUSANDS_VARIANT": "B",
     			"DECIMALS":          4,
@@ -370,14 +376,14 @@ Existing localizations that are not passed to the method will not be changed.
         "localizations": {
             "en": {
                 "FULL_NAME": "Unidad de Fomento",
-                "FORMAT_STRING": "CLF#VALUE#",
+                "FORMAT_STRING": "CLF #",
                 "DEC_POINT": ".",
                 "THOUSANDS_VARIANT": "C",
                 "DECIMALS": 4
             },
             "de": {
                 "FULL_NAME": "Einheit der Entwicklung",
-                "FORMAT_STRING": "#VALUE# CLF",
+                "FORMAT_STRING": "# CLF",
                 "DEC_POINT": ".",
                 "THOUSANDS_VARIANT": "B",
                 "DECIMALS": 4
@@ -414,12 +420,15 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`boolean`](../../../data-types.md) | Returns:
-- `true` — on success
-- `false` – if the operation could not be completed, but there is no error, or the situation is not considered erroneous. Possible scenarios:
-  - currency module is missing
-  - an empty object with localizations was passed
-  - no localization was added/changed
+[`boolean`](../../../data-types.md) | `true` — localization fields were passed for at least one Bitrix24 language.
+
+`true` does not guarantee that the values were saved. The method does not write values that fail validation and does not return an error. For example, the localization does not change if `FORMAT_STRING` is not passed for a new language, an empty `FORMAT_STRING` is passed, or the decimal separator matches the thousands separator. Check the result with the [crm.currency.localizations.get](./crm-currency-localizations-get.md) method.
+
+`false` — nothing was changed. The method returns `false` without an error if:
+- the `localizations` parameter is not passed, is empty, or is not an object
+- none of the language codes match the Bitrix24 language codes
+- the localization objects contain no known fields
+- the currency module is not installed
  ||
 || **time**
 [`time`](../../../data-types.md) | Information about the request execution time ||
@@ -441,15 +450,17 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Value** ||
-|| Empty string | Access denied. | Insufficient access rights. ||
-|| Empty string | The parameter id is invalid or not defined. | Empty currency identifier ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | Empty value | `The parameter id is invalid or not defined.` | The `id` parameter is not passed ||
+|| `400` | Empty value | `The parameter id is not string.` | The `id` parameter is not passed as a string, for example, as an array ||
+|| `400` | Empty value | `Access denied.` | The user does not have the "Edit CRM preferences" permission in CRM ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./crm-currency-localizations-get.md)
 - [{#T}](./crm-currency-localizations-delete.md)
 - [{#T}](./crm-currency-localizations-fields.md)

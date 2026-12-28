@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`crm`](../../../scopes/permissions.md)
 >
-> Who can execute the method: a user with the "Allow to modify settings" access permission in CRM
+> Who can execute the method: a user with the "Edit CRM preferences" access permission in CRM
 
 {% note warning "DEPRECATED" %}
 
@@ -1045,7 +1045,7 @@ If both `USER_TYPE_ID` and `FIELD_NAME` are not provided, both errors are return
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | Empty value | `Access denied.` | The user does not have the "Allow to modify settings" access permission in CRM ||
+|| `400` | Empty value | `Access denied.` | The user does not have the "Edit CRM preferences" access permission in CRM ||
 || `400` | Empty value | `The 'FIELD_NAME' field is not found.` | Either an empty `FIELD_NAME` was provided, or it was not provided at all ||
 || `400` | `ERROR_CORE` | `The field name is too long (exceeds 50 symbols).` | The full field name including the prefix `UF_CRM_` contains more than 50 characters, that is, more than 43 characters were provided in `FIELD_NAME` ||
 || `400` | `ERROR_CORE` | `The field name contains invalid symbols. Valid symbols are: A-Z, 0-9 and _.` | The provided `FIELD_NAME` contains characters other than `A-Z`, `0-9`, and `_` ||

@@ -9,24 +9,19 @@ Choose a tool for working with an AI agent:
 
 {% endnote %}
 
-Bank details are a strict sequence of numbers required for conducting operations with a bank account. They can be used to send a cashless payment or deposit money into the account through the cashier.
+A bank detail stores bank account data: the bank name and address, account number, BIC, correspondent account, IBAN, and SWIFT. It is linked to a contact or company [requisite](../universal/index.md) via the `ENTITY_ID` field. A single requisite can have multiple bank details.
 
-The mandatory bank details include:
-- account number
-- correspondent account number
-- bank identification code (BIC) and full name of the bank
-
-In CRM, bank details are linked to the universal details object. Multiple bank details can be associated with a single detail.
+Development of the `crm.requisite.bankdetail.*` methods has stopped. For new integrations, use the REST 3.0 methods [crm.&lt;type&gt;.requisite.bankrequisite.*](../../rest-v3/requisites/index.md). In REST 3.0, bank detail fields are named in camelCase and described in the [Bank Details Fields](../../rest-v3/requisites/index.md#bank-fields) section.
 
 > Quick navigation: [All Methods](#all-methods)
 
 ## Getting Started
 
 1. Retrieve the details identifier `ENTITY_ID` using the [crm.requisite.list](../universal/crm-requisite-list.md) method
-2. Create a bank detail using the [crm.requisite.bankdetail.add](./crm-requisite-bank-detail-add.md) method
+2. Create a bank detail using the [crm.requisite.bankdetail.add](./crm-requisite-bank-detail-add.md) method: pass `ENTITY_ID`, `NAME`, and the `RQ_*` account fields
 3. Update account data using the [crm.requisite.bankdetail.update](./crm-requisite-bank-detail-update.md) method
 4. Retrieve a bank detail by ID using the [crm.requisite.bankdetail.get](./crm-requisite-bank-detail-get.md) method
-5. Find Company details by filter using the [crm.requisite.bankdetail.list](./crm-requisite-bank-detail-list.md) method
+5. Find the bank details of a requisite by the `ENTITY_ID` filter using the [crm.requisite.bankdetail.list](./crm-requisite-bank-detail-list.md) method
 6. Delete a bank detail using the [crm.requisite.bankdetail.delete](./crm-requisite-bank-detail-delete.md) method
 
 ## Bank Detail Identifiers
@@ -34,6 +29,10 @@ In CRM, bank details are linked to the universal details object. Multiple bank d
 - `ID` — the bank detail identifier. It is returned by the [crm.requisite.bankdetail.add](./crm-requisite-bank-detail-add.md), [crm.requisite.bankdetail.get](./crm-requisite-bank-detail-get.md), and [crm.requisite.bankdetail.list](./crm-requisite-bank-detail-list.md) methods
 - `ENTITY_ID` — the identifier of the details to which the bank detail is linked. It can be retrieved using the [crm.requisite.list](../universal/crm-requisite-list.md) method
 - `COUNTRY_ID` — the country identifier for the set of bank fields. Available values are returned by the [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) method
+
+The link to a requisite cannot be changed: the [crm.requisite.bankdetail.update](./crm-requisite-bank-detail-update.md) method ignores the `ENTITY_ID` field. When a requisite is deleted with the [crm.requisite.delete](../universal/crm-requisite-delete.md) method, its bank details are deleted as well.
+
+The [onCrmBankDetailAdd](../events/on-crm-bank-detail-add.md), [onCrmBankDetailUpdate](../events/on-crm-bank-detail-update.md), and [onCrmBankDetailDelete](../events/on-crm-bank-detail-delete.md) events notify you when bank details are added, updated, or deleted.
 
 ## Bank Detail Fields
 
@@ -45,22 +44,21 @@ Mandatory fields are marked with `*`.
 || **ID**
 [`integer`](../../../data-types.md) | Identifier of the bank details. Automatically created and unique within the account ||
 || **ENTITY_ID***
-[`integer`](../../../data-types.md) | Parent object identifier. Currently, it can only be an attribute identifier.
+[`integer`](../../../data-types.md) | Parent object identifier. Currently, it can only be a requisite identifier. It does not change after creation.
 
 Attribute identifiers can be obtained using the [`crm.requisite.list`](../universal/crm-requisite-list.md) method ||
 || **COUNTRY_ID**
-[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields (see method [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) for available values).
+[`integer`](../../../data-types.md) | Identifier of the country corresponding to the set of bank details fields. Available values are returned by the [crm.requisite.preset.countries](../presets/crm-requisite-preset-countries.md) method.
 
-The country code of the bank details matches the country code in the linked requisite template, the identifier of which is specified in the `ENTITY_ID` field
-||
+If the field is not passed on creation, `0` is saved. The method does not check the value against the country of the requisite template ||
 || **DATE_CREATE**
 [`datetime`](../../../data-types.md) | Create date ||
 || **DATE_MODIFY**
 [`datetime`](../../../data-types.md) | Modification date ||
 || **CREATED_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who created the requisite ||
+[`user`](../../../data-types.md) | Identifier of the user who created the bank detail ||
 || **MODIFY_BY_ID**
-[`user`](../../../data-types.md) | Identifier of the user who modified the requisite ||
+[`user`](../../../data-types.md) | Identifier of the user who modified the bank detail ||
 || **NAME***
 [`string`](../../../data-types.md) | Name of the bank details ||
 || **CODE**
@@ -72,11 +70,11 @@ The purpose of the field may be changed by the end developer. Each application e
 
 It is recommended to use a unique prefix to avoid collisions with other applications ||
 || **ACTIVE**
-[`char`](../../../data-types.md) | Activity flag. Uses values `Y` or `N`.
+[`char`](../../../data-types.md) | Activity flag. Uses values `Y` or `N`, `Y` by default. Any other value is saved as `Y`.
 
 Currently, the field does not actually affect anything ||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
+[`integer`](../../../data-types.md) | Sorting, `500` by default ||
 || **RQ_BANK_NAME**
 [`string`](../../../data-types.md) | Name of the bank ||
 || **RQ_BANK_ADDR**

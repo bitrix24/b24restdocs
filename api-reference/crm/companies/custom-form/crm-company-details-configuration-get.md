@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method:
 >  - any user can retrieve their own and shared settings,
->  - a user with the "Allow to modify settings" access permission in CRM can retrieve others' settings.
+>  - a user with the "Edit CRM preferences" access permission in CRM can retrieve others' settings.
 
 {% note warning "DEPRECATED" %}
 
@@ -703,7 +703,7 @@ HTTP status: **400**
 
 #|
 || **Code** | **Description** | **Value** ||
-|| Empty value | `Access denied` | The user does not have the "Allow to modify settings" permission to retrieve others' settings ||
+|| Empty value | `Access denied` | The user does not have the "Edit CRM preferences" permission to retrieve others' settings ||
 |#
 
 {% include [System errors](../../../../_includes/system-errors.md) %}

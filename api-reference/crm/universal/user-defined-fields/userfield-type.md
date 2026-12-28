@@ -56,7 +56,7 @@ The `crm.*.userfield.add` methods are deprecated, but they create fields with ap
 
 In the `crm.*.userfield.add` methods, the full code is passed in `fields.USER_TYPE_ID`; in `userfieldconfig.add`, in `field.userTypeId`. For example, for an application with `ID: 123` and the `userfield1` type, the code is `rest_123_userfield1`.
 
-The `crm.*.userfield.add` methods require the `crm` scope, and the `userfieldconfig.add` method requires the `userfieldconfig` and `crm` scopes. All of these methods require the "Allow to modify settings" access permission in CRM.
+The `crm.*.userfield.add` methods require the `crm` scope, and the `userfieldconfig.add` method requires the `userfieldconfig` and `crm` scopes. All of these methods require the "Edit CRM preferences" access permission in CRM.
 
 ## Errors When Working with Custom Field Types
 

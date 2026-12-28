@@ -40,7 +40,7 @@ In both scenarios, the examples work with deal fields. For another CRM object, t
 To run the examples, you need:
 
 - An inbound webhook with scopes `crm` and `userfieldconfig`. The webhook executes requests with the permissions of the user who created it. Do not publish the secret webhook code in client-side code or repositories — store it in environment variables, as shown in the JS example. In the PHP and Python examples, a placeholder is used instead of the webhook address; replace it with your own method for storing the secret.
-- The "Allow to change settings" permission for the webhook user. This is a general permission for CRM configurations: it is granted to a role as a whole and is not set separately for deals or other objects. The exception is SPAs within an automated solution: for these, the permission is checked at the level of the solution itself. Without this permission, [userfieldconfig.add](../../api-reference/crm/universal/userfieldconfig/userfieldconfig-add.md) and [userfieldconfig.update](../../api-reference/crm/universal/userfieldconfig/userfieldconfig-update.md) will return an access error.
+- The "Edit CRM preferences" permission for the webhook user. This is a general permission for CRM configurations: it is granted to a role as a whole and is not set separately for deals or other objects. The exception is SPAs within an automated solution: for these, the permission is checked at the level of the solution itself. Without this permission, [userfieldconfig.add](../../api-reference/crm/universal/userfieldconfig/userfieldconfig-add.md) and [userfieldconfig.update](../../api-reference/crm/universal/userfieldconfig/userfieldconfig-update.md) will return an access error.
 
 For server-side JS examples with `B24Hook`, Node.js 18, 20, 22, or newer is required; for new projects, 22 or newer is required. B24JsSDK is an ES module: save the code in a `.mjs` file or add `"type": "module"` to `package.json`. For examples using `b24pysdk`, Python 3.9 or newer is required; for version 3 examples using [B24PhpSDK](../../sdk/b24phpsdk/index.md), PHP 8.4 or newer is required.
 
@@ -232,7 +232,7 @@ To create a custom field, use the [userfieldconfig.add](../../api-reference/crm/
     	// The error code is compared with errors.Is rather than as a string: a typo in the
     	// literal would compile and silently take a different branch.
     	if errors.Is(err, b24.ErrAccessDenied) {
-    		return fmt.Errorf("the \"Allow to change settings\" permission is required in CRM: %w", err)
+    		return fmt.Errorf("the \"Edit CRM preferences\" permission is required in CRM: %w", err)
     	}
     	return fmt.Errorf("userfieldconfig.add: %w", err)
     }
@@ -975,7 +975,7 @@ The example assembles the second scenario in its entirety: it finds a deal field
     		// The error code is compared with errors.Is rather than as a string: a typo in the
     		// literal would compile and silently take a different branch.
     		if errors.Is(err, b24.ErrAccessDenied) {
-    			return fmt.Errorf("the \"Allow to change settings\" permission is required in CRM: %w", err)
+    			return fmt.Errorf("the \"Edit CRM preferences\" permission is required in CRM: %w", err)
     		}
     		return fmt.Errorf("userfieldconfig.add: %w", err)
     	}
