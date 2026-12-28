@@ -14,12 +14,14 @@ cd b24-demo
 Add these lines to the `[dependencies]` section of `Cargo.toml`.
 
 ```toml
-bitrix24 = { version = "0.1.0", features = ["typed"] }
+bitrix24 = { version = "0.2.0", features = ["typed"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-To test with a local copy of SDK 0.1.0, place the `b24rustsdk` directory next to `b24-demo`. In the `bitrix24` dependency, replace `version = "0.1.0"` with `path = "../b24rustsdk"`.
+If your project already uses version 0.1, review the [breaking changes](https://github.com/bitrix24/b24rustsdk/blob/main/CHANGELOG.md#migration-from-01) before upgrading.
+
+To test with a local copy of the SDK, place the `b24rustsdk` directory next to `b24-demo`. In the `bitrix24` dependency, replace `version = "0.2.0"` with `path = "../b24rustsdk"`.
 
 ## Make your first request
 
@@ -72,4 +74,6 @@ Replace the webhook client constructor with `Client::from_session(session)?` for
 
 ## Check BI Connector responses
 
-[BI Connector](../../api-reference/biconnector/index.md#errors) methods can return HTTP 200 with an error inside `result.error`. In version 0.1.0, check the `error` field of the value returned by `call_json`. In a batch, inspect each command’s data after `BatchResult::get`. The server may run later commands even with `halt = true`. Check which changes took effect before retrying.
+[BI Connector](../../api-reference/biconnector/index.md#errors) methods can return HTTP 200 with an error inside `result.error`. Starting with version 0.2.0, the SDK returns it as `Error::Api`, so you do not need to check the `error` field after `call_json`. Version 0.1.0 treats such a response as successful.
+
+In a batch, `BatchResult::get` returns the error of the failed command. Bitrix24 treats that command as successful and may run later commands even with `halt = true`. Check which changes took effect before retrying.

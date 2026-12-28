@@ -420,7 +420,7 @@ If there are only a few dialogs, request `LIMIT` = `200`: if the response return
 
 - Rust
 
-    SDK 0.1.0 fails to parse the response when the server returns `total = -1`. On success, check `hasMore` and follow the [pagination rules](#pagination).
+    Use SDK 0.2.0 or later. Version 0.1.0 fails to parse the response when the server returns `total = -1`. Check `hasMore` and follow the [pagination rules](#pagination).
 
     ```rust
     // REST v1
