@@ -108,6 +108,8 @@ You can call batch 3.0 using a direct HTTP request or B24JsSDK.
 
 The `JS (TS)` and `JS (UMD)` examples require B24JsSDK version 2.0 or later.
 
+The B24JsSDK `isHaltOnError` option has no effect on execution in batch 3.0: the SDK passes it to subrequests in the `parallel` field, and Bitrix24 does not process this field. The batch always stops at the first error. For details, see [Error Handling](#errors).
+
 ### Independent Calls
 
 If the subrequest results are not related, pass them in a single array without `$ref` and `$refArray` references:
@@ -177,7 +179,6 @@ If the subrequest results are not related, pass them in a single array without `
           },
         ],
         options: {
-          isHaltOnError: true,
           returnAjaxResult: true,
           requestId: Text.getUuidRfc4122(),
         },
@@ -224,7 +225,6 @@ If the subrequest results are not related, pass them in a single array without `
               },
             ],
             options: {
-              isHaltOnError: true,
               returnAjaxResult: true,
               requestId: B24Js.Text.getUuidRfc4122(),
             },
@@ -378,7 +378,6 @@ The subrequests are executed in the following order:
           },
         ],
         options: {
-          isHaltOnError: true,
           returnAjaxResult: true,
           requestId: Text.getUuidRfc4122(),
         },
@@ -458,7 +457,6 @@ The subrequests are executed in the following order:
               },
             ],
             options: {
-              isHaltOnError: true,
               returnAjaxResult: true,
               requestId: B24Js.Text.getUuidRfc4122(),
             },
@@ -568,9 +566,18 @@ Method data is located in `item`, `items`, or `result`, depending on the called 
 [`time`](../../api-reference/data-types.md#time) | Information about the batch execution time ||
 |#
 
-## Error Handling
+## Error Handling {#errors}
 
-If an error occurs in the batch request itself or in a nested call, batch returns an `error` object at the top level and does not return an array of successful results. Check the HTTP status and error code. The general error format is described in the [REST 3.0 overview](../../api-reference/rest-v3.md#response).
+Subrequests are executed in order. If a subrequest fails, for example, if it does not find an object by ID, batch stops execution and returns only an `error` object at the top level:
+
+- the results of the subrequests executed before the error are not included in the response
+- the changes made by these subrequests are retained. For example, if the first subrequest creates a task and the second one fails, the task remains
+- the subrequests after the error are not executed
+- the response does not contain the index or name of the subrequest that caused the error
+
+Batch 3.0 has no parameter that continues execution after an error, such as `halt` in the [previous version of batch](./batch.md).
+
+An error in the batch itself, such as an invalid element format or a `$ref` reference to a nonexistent path, is also returned as an `error` object at the top level. Check the HTTP status and error code. The general error format is described in the [REST 3.0 overview](../../api-reference/rest-v3.md#response).
 
 Example of an error when referencing a nonexistent path in `$ref`:
 
