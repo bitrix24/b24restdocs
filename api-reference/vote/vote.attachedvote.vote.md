@@ -125,7 +125,7 @@ Multiple questions in one voting are available in feed posts; only one question 
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"ballot":{"1":["2","3"],"2":["5"]}}' \
+    -d '{"attachId":1,"ballot":{"1":["2","3"],"2":["5"]}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/vote.AttachedVote.vote
     ```
 
@@ -135,7 +135,7 @@ Multiple questions in one voting are available in feed posts; only one question 
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"attachId":**put_attach_id**,"ballot":{"1":["2","3"],"2":["5"]},"auth":"**put_access_token_here**"}' \
+    -d '{"attachId":1,"ballot":{"1":["2","3"],"2":["5"]},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/vote.AttachedVote.vote
     ```
 
@@ -280,7 +280,7 @@ Multiple questions in one voting are available in feed posts; only one question 
             ->call(
                 'vote.AttachedVote.vote',
                 [
-                    'attachId' => **put_attach_id**,
+                    'attachId' => 1,
                     'ballot' => [
                         '1' => ['2', '3'],
                         '2' => ['5']
@@ -307,7 +307,7 @@ Multiple questions in one voting are available in feed posts; only one question 
     BX24.callMethod(
         "vote.AttachedVote.vote",
         {
-            "attachId": **put_attach_id**,
+            "attachId": 1,
             "ballot": {
                 "1": ["2", "3"],
                 "2": ["5"]
@@ -335,7 +335,7 @@ Multiple questions in one voting are available in feed posts; only one question 
     $result = CRest::call(
         'vote.AttachedVote.vote',
         [
-            'attachId' => **put_attach_id**,
+            'attachId' => 1,
             'ballot' => [
                 '1' => ['2', '3'],
                 '2' => ['5']
@@ -352,7 +352,7 @@ Multiple questions in one voting are available in feed posts; only one question 
 
     ```rust
     // REST v1
-    let params = json!({"attachId": 12, "ballot": {"1": ["2", "3"], "2": ["5"]}});
+    let params = json!({"attachId": 1, "ballot": {"1": ["2", "3"], "2": ["5"]}});
     let result: Value = client.call_json("vote.AttachedVote.vote", &params).await?;
     ```
 
