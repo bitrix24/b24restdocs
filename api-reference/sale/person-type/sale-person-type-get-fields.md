@@ -13,7 +13,7 @@ Choose a tool for working with an AI agent:
 >
 > Who can execute the method: administrator
 
-The method `sale.persontype.getFields` retrieves fields of the payer type.
+The method `sale.persontype.getFields` retrieves the description of payer type fields: the type, whether the field is required, and whether it can be modified.
 
 No parameters.
 
@@ -223,8 +223,6 @@ No parameters.
 
 ## Response Handling
 
-The method returns an object containing the key `personType` — a list of fields for the payer type.
-
 HTTP status: **200**
 
 ```json
@@ -270,12 +268,13 @@ HTTP status: **200**
         }
     },
     "time": {
-        "start": 1712325642.686926,
-        "finish": 1712325642.949075,
-        "duration": 0.2621490955352783,
-        "processing": 0.004400968551635742,
-        "date_start": "2024-04-05T16:00:42+02:00",
-        "date_finish": "2024-04-05T16:00:42+02:00",
+        "start": 1798537263.959966,
+        "finish": 1798537263.993403,
+        "duration": 0.03343701362609863,
+        "processing": 0.0013039112091064453,
+        "date_start": "2026-12-29T10:41:03+01:00",
+        "date_finish": "2026-12-29T10:41:03+01:00",
+        "operating_reset_at": 1798537860,
         "operating": 0
     }
 }
@@ -289,11 +288,13 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **personType**
-[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value"}`.
-Where `field` is the identifier of the object [sale_person_type](../data-types.md), and value is an object of type [rest_field_description](../data-types.md#rest_field_description)
-||
+[`object`](../../data-types.md) | Object in the format `{"field_1": "value_1", ... "field_N": "value_N"}`. Nested in `result`.
+
+The `field` key is a field of the [sale_person_type](../data-types.md#sale_person_type) object: `id`, `name`, `code`, `sort`, `active`, `xmlId`. The `value` is a [rest_field_description](../data-types.md#rest_field_description) object with the field type and the `isRequired`, `isReadOnly`, and `isImmutable` flags.
+
+The `isRequired` flag applies to both [sale.persontype.add](./sale-person-type-add.md) and [sale.persontype.update](./sale-person-type-update.md): the `name` field is required in both methods. The `id` field is read-only ||
 || **time**
-[`time`](../../data-types.md) | Information about the request execution time ||
+[`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
 
 ## Error Handling
@@ -302,7 +303,7 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 200040300010,
+    "error": "200040300010",
     "error_description": "Access Denied"
 }
 ```
@@ -311,10 +312,11 @@ HTTP status: **400**
 
 ### Possible Error Codes
 
+The method has no parameters, so its only own error is insufficient permissions.
+
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | No access to read ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200040300010` | Access Denied | No permission to read data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}

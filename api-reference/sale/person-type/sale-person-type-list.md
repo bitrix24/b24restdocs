@@ -15,53 +15,57 @@ Choose a tool for working with an AI agent:
 
 The method `sale.persontype.list` retrieves a list of payer types.
 
-Use the `sale.persontype.list` method when creating a payment system **for orders**. In CRM (for old invoices, deals), the list of payer types is retrieved using the [crm.persontype.list](../../crm/outdated/invoice/crm-person-type-list.md) method.
+{% note info "" %}
+
+The method returns payer types for online store orders. For old CRM invoices, the list of payer types is returned by the [crm.persontype.list](../../crm/outdated/invoice/crm-person-type-list.md) method.
+
+{% endnote %}
 
 ## Method Parameters
 
 #|
-|| **Parameter**
-`type`| **Description** ||
+|| **Name**
+`type` | **Description** ||
 || **select**
-[`array`](../../data-types.md) | An array containing the list of fields to select (see fields of the [sale_person_type](../data-types.md#sale_person_type) object)
+[`array`](../../data-types.md) | An array of fields to retrieve: `id`, `name`, `code`, `sort`, `active`, `xmlId`. The fields are described in the [sale_person_type](../data-types.md#sale_person_type) object.
 
-If not provided or an empty array is passed, all available fields of payer types will be selected
- ||
+If the parameter is not passed or an empty array is passed, all fields are returned. Unknown fields are ignored: if the array contains no known fields, all fields are returned ||
 || **filter**
-[`object`](../../data-types.md) | An object for filtering the selected payer types in the format `{"field_1": "value_1", ... "field_N": "value_N"}`.
+[`object`](../../data-types.md) | An object for filtering payer types in the format `{"field_1": "value_1", ... "field_N": "value_N"}`, such as `{"=active": "Y"}`.
 
-Possible values for `field` correspond to the fields of the [sale_person_type](../data-types.md#sale_person_type) object.
+Possible values for `field`: `id`, `name`, `code`, `sort`, `active`, `xmlId`. Conditions on unknown fields are ignored. Without a filter by `active`, both active and inactive types are returned.
 
 An additional prefix can be assigned to the key to clarify the filter behavior. Possible prefix values:
 - `=` — equals (works with arrays as well)
-- `%` — LIKE, substring search. The % symbol in the filter value does not need to be passed. The search looks for the substring in any position of the string
+- `%` — LIKE, substring search in any position of the string. The % symbol in the filter value does not need to be passed
 - `>` — greater than
 - `<` — less than
 - `!=` — not equal
-- `!%` — NOT LIKE, substring search. The % symbol in the filter value does not need to be passed. The search goes from both sides.
+- `!%` — NOT LIKE, substring search in any position of the string. The % symbol in the filter value does not need to be passed
 - `>=` — greater than or equal to
 - `<=` — less than or equal to
 - `=%` — LIKE, substring search. The % symbol needs to be passed in the value. Examples: 
     - `"mol%"` — searching for values starting with "mol"
     - `"%mol"` — searching for values ending with "mol"
     - `"%mol%"` — searching for values where "mol" can be in any position
-- `%=` — LIKE (see description above)
+- `%=` — same as `=%`
 - `!=%` — NOT LIKE, substring search. The % symbol needs to be passed in the value. Examples:
     - `"mol%"` — searching for values not starting with "mol"
     - `"%mol"` — searching for values not ending with "mol"
     - `"%mol%"` — searching for values where the substring "mol" is not present in any position
-- `!%=` — NOT LIKE (see description above)
+- `!%=` — same as `!=%`
  ||
 || **order**
-[`object`](../../data-types.md) | An object for sorting the selected payer types in the format `{"field_1": "order_1", ... "field_N": "order_N"}`.
+[`object`](../../data-types.md) | An object for sorting payer types in the format `{"field_1": "order_1", ... "field_N": "order_N"}`, such as `{"sort": "ASC"}`.
 
-Possible values for `field` correspond to the fields of the [sale_person_type](../data-types.md#sale_person_type) object
+Possible values for `field`: `id`, `name`, `code`, `sort`, `active`, `xmlId`. Unknown fields are ignored.
 
-Possible values for order:
+Possible values for `order`:
 
 - `asc` — in ascending order
 - `desc` — in descending order
- ||
+
+The value is case-insensitive. By default, the list is sorted by `id` in ascending order ||
 || **start**
 [`integer`](../../data-types.md) | This parameter is used to control pagination.
  
@@ -87,7 +91,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id", "name", "sort"],"filter":{"<=sort":100},"order":{"sort":"DESC"}}' \
+    -d '{"select":["id", "name", "sort"],"filter":{"=active":"Y"},"order":{"sort":"ASC"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.persontype.list
     ```
 
@@ -97,7 +101,7 @@ The formula for calculating the `start` parameter value:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"select":["id", "name", "sort"],"filter":{"<=sort":100},"order":{"sort":"DESC"},"auth":"**put_access_token_here**"}' \
+    -d '{"select":["id", "name", "sort"],"filter":{"=active":"Y"},"order":{"sort":"ASC"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.persontype.list
     ```
 
@@ -130,8 +134,8 @@ The formula for calculating the `start` parameter value:
         method: 'sale.persontype.list',
         params: {
           select: ['id', 'name', 'sort'],
-          filter: { '<=sort': 100 },
-          order: { sort: 'DESC' },
+          filter: { '=active': 'Y' },
+          order: { sort: 'ASC' },
           start: 0,
         },
         requestId: Text.getUuidRfc4122()
@@ -170,8 +174,8 @@ The formula for calculating the `start` parameter value:
             method: 'sale.persontype.list',
             params: {
               select: ['id', 'name', 'sort'],
-              filter: { '<=sort': 100 },
-              order: { sort: 'DESC' },
+              filter: { '=active': 'Y' },
+              order: { sort: 'ASC' },
               start: 0,
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -208,12 +212,12 @@ The formula for calculating the `start` parameter value:
                 "sort",
             ],
             filter={
-                "<=sort": 100,
+                "=active": "Y",
             },
             order={
-                "sort": "DESC",
+                "sort": "ASC",
             },
-            start='1712326352.63409',
+            start=0,
         ).response
         result = bitrix_response.result
         print(result)
@@ -240,8 +244,8 @@ The formula for calculating the `start` parameter value:
                 'sale.persontype.list',
                 [
                     'select' => ["id", "name", "sort"],
-                    'filter' => ['<=sort' => 100],
-                    'order'  => ['sort' => 'DESC']
+                    'filter' => ['=active' => 'Y'],
+                    'order'  => ['sort' => 'ASC']
                 ]
             );
     
@@ -262,8 +266,8 @@ The formula for calculating the `start` parameter value:
         'sale.persontype.list',
         {
             select: ["id", "name", "sort"],
-            filter: {'<=sort': 100},
-            order: {'sort': 'DESC'}
+            filter: {'=active': 'Y'},
+            order: {'sort': 'ASC'}
         },
         function(result)
         {
@@ -284,8 +288,8 @@ The formula for calculating the `start` parameter value:
         'sale.persontype.list',
         [
             'select' => ["id", "name", "sort"],
-            'filter' => ['<=sort' => 100],
-            'order' => ['sort' => 'DESC']
+            'filter' => ['=active' => 'Y'],
+            'order' => ['sort' => 'ASC']
         ]
     );
 
@@ -301,10 +305,10 @@ The formula for calculating the `start` parameter value:
     res, err := client.Core().Call(ctx, "sale.persontype.list", b24.Params{
     	"select": []string{"id", "name", "sort"},
     	"filter": b24.Params{
-    		"<=sort": 100,
+    		"=active": "Y",
     	},
     	"order": b24.Params{
-    		"sort": "DESC",
+    		"sort": "ASC",
     	},
     }, b24.WithIdempotent())
     if err != nil {
@@ -322,8 +326,8 @@ The formula for calculating the `start` parameter value:
     // REST v1
     let params = json!({
         "select": ["id", "name", "sort"],
-        "filter": {"<=sort": 100},
-        "order": {"sort": "DESC"}
+        "filter": {"=active": "Y"},
+        "order": {"sort": "ASC"}
     });
     let page = client.call("sale.persontype.list", &params).await?;
     let result: Value = page.decode()?;
@@ -338,31 +342,34 @@ HTTP status: **200**
 
 ```json
 {
-    "personTypes": [
-        {	
-            "id": 4,
-            "name": "Legal Entity",
-            "sort": "110"
-        },
-        {
-            "id": 3,
-            "name": "Individual",
-            "sort": "100"
-        },
-        {
-            "id": 12,
-            "name": "Legal Entity",
-            "sort": "100"
-        }
-    ],
+    "result": {
+        "personTypes": [
+            {
+                "id": 5,
+                "name": "Individual",
+                "sort": "100"
+            },
+            {
+                "id": 7,
+                "name": "Legal entity",
+                "sort": "110"
+            },
+            {
+                "id": 9,
+                "name": "Wholesale client",
+                "sort": "200"
+            }
+        ]
+    },
     "total": 3,
     "time": {
-        "start": 1712326352.63409,
-        "finish": 1712326352.8319,
-        "duration": 0.197818040847778,
-        "processing": 0.00833678245544434,
-        "date_start": "2024-04-05T16:12:32+02:00",
-        "date_finish": "2024-04-05T16:12:32+02:00",
+        "start": 1798537476.929517,
+        "finish": 1798537476.96239,
+        "duration": 0.032872915267944336,
+        "processing": 0.0034110546112060547,
+        "date_start": "2026-12-29T10:44:36+01:00",
+        "date_finish": "2026-12-29T10:44:36+01:00",
+        "operating_reset_at": 1798538040,
         "operating": 0
     }
 }
@@ -376,11 +383,13 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **personTypes**
-[`sale_person_type[]`](../data-types.md) | Array of objects with information about the selected payer types ||
+[`sale_person_type[]`](../data-types.md#sale_person_type) | Array of payer types. Nested in `result`. Each element contains the fields from `select`, or all fields if `select` is not passed. If nothing is found, an empty array is returned ||
 || **total**
 [`integer`](../../data-types.md) | Total number of records found ||
+|| **next**
+[`integer`](../../data-types.md) | The `start` value for the next page. Returned if more records are found than fit on the current page ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -389,8 +398,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 200040300010,
-    "error_description": "Access Denied"
+    "error": "100",
+    "error_description": "Invalid order \"WRONG\""
 }
 ```
 
@@ -399,14 +408,14 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200040300010` | No access to read ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `100` | Invalid order "WRONG" | A sort direction other than `asc` and `desc` is passed in `order` ||
+|| `400` | `200040300010` | Access Denied | No permission to read data in the Online Store module ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./sale-person-type-add.md)

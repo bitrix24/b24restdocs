@@ -21,24 +21,12 @@ The method `sale.persontype.add` adds a new payer type.
 
 #|
 || **Name**
-`Type` | **Description** ||
+`type` | **Description** ||
 || **fields***
-[`object`](../../data-types.md) | Field values (detailed description provided [below](#parameter-fields)) for creating a new payer type in the form of a structure:
-
-```js
-fields: {
-    name: 'value',
-    code: 'value',
-    sort: 'value',
-    active: 'value',
-    xmlId: 'value'
-}
-```
-
-||
+[`object`](../../data-types.md) | Field values for creating a payer type [(detailed description)](#fields) ||
 |#
 
-### Parameter fields
+### Parameter fields {#fields}
 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
@@ -46,19 +34,26 @@ fields: {
 || **Name**
 `type` | **Description** ||
 || **name***
-[`string`](../../data-types.md) | Name of the payer type ||
+[`string`](../../data-types.md) | Name of the payer type, such as `Wholesale customer`. An empty string or a string of spaces is not accepted ||
 || **code**
-[`string`](../../data-types.md) | Code of the payer type. Must be unique ||
-|| **sort**
-[`string`](../../data-types.md) | Sorting. Default value is `150` ||
-|| **active**
-[`string`](../../data-types.md) | Active flag. Can take values `Y` / `N`. Default is set to `Y` ||
-|| **xmlId**
-[`string`](../../data-types.md) | External identifier.
+[`string`](../../data-types.md) | Character code of the payer type, such as `WHOLESALE`.
 
-Can be used to synchronize the current payer type with a similar position in an external system
-||
+The code must be unique across all payer types, including the system types `CRM_CONTACT` and `CRM_COMPANY`. If no code is passed, `null` is saved ||
+|| **sort**
+[`string`](../../data-types.md) | Sorting — a number passed as a string, such as `"200"`. A value that is not a number is saved as `null`.
+
+Default is `"150"` ||
+|| **active**
+[`string`](../../data-types.md) | Activity flag:
+- `Y` — active
+- `N` — inactive
+
+Default is `Y` ||
+|| **xmlId**
+[`string`](../../data-types.md) | External identifier for synchronizing the payer type with an external system, such as `wholesale`. If not passed, `null` is saved ||
 |#
+
+The method does not specify whether the payer type refers to an individual or a legal entity. To specify this, call the [sale.businessValuePersonDomain.add](../business-value-person-domain/sale-business-value-person-domain-add.md) method after creating the type.
 
 ## Code Examples
 
@@ -68,21 +63,21 @@ Can be used to synchronize the current payer type with a similar position in an 
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"name":"Individual","sort":"100","active":"Y","code":"MY_CRM_COMPANY","xmlId":"myXmlId"}}' \
+    -d '{"fields":{"name":"Wholesale customer","sort":"200","active":"Y","code":"WHOLESALE","xmlId":"wholesale"}}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.persontype.add
     ```
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"fields":{"name":"Individual","sort":"100","active":"Y","code":"MY_CRM_COMPANY","xmlId":"myXmlId"},"auth":"**put_access_token_here**"}' \
+    -d '{"fields":{"name":"Wholesale customer","sort":"200","active":"Y","code":"WHOLESALE","xmlId":"wholesale"},"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.persontype.add
     ```
 
@@ -100,11 +95,11 @@ Can be used to synchronize the current payer type with a similar position in an 
     type PersonTypeAddResult = {
       personType: {
         active: string
-        code: string
+        code: string | null
         id: number
         name: string
-        sort: string
-        xmlId: string
+        sort: string | null
+        xmlId: string | null
       }
     }
 
@@ -113,11 +108,11 @@ Can be used to synchronize the current payer type with a similar position in an 
         method: 'sale.persontype.add',
         params: {
           fields: {
-            name: 'Natural person',
-            sort: '100',
+            name: 'Wholesale customer',
+            sort: '200',
             active: 'Y',
-            code: 'MY_CRM_COMPANY',
-            xmlId: 'myXmlId',
+            code: 'WHOLESALE',
+            xmlId: 'wholesale',
           },
         },
         requestId: Text.getUuidRfc4122()
@@ -151,11 +146,11 @@ Can be used to synchronize the current payer type with a similar position in an 
             method: 'sale.persontype.add',
             params: {
               fields: {
-                name: 'Natural person',
-                sort: '100',
+                name: 'Wholesale customer',
+                sort: '200',
                 active: 'Y',
-                code: 'MY_CRM_COMPANY',
-                xmlId: 'myXmlId',
+                code: 'WHOLESALE',
+                xmlId: 'wholesale',
               },
             },
             requestId: B24Js.Text.getUuidRfc4122()
@@ -185,11 +180,11 @@ Can be used to synchronize the current payer type with a similar position in an 
     from b24pysdk.errors import BitrixAPIError, BitrixSDKException
 
     fields = {
-        "name": "Individual",
-        "sort": "100",
+        "name": "Wholesale customer",
+        "sort": "200",
         "active": "Y",
-        "code": "MY_CRM_COMPANY",
-        "xmlId": "myXmlId",
+        "code": "WHOLESALE",
+        "xmlId": "wholesale",
     }
 
     try:
@@ -221,11 +216,11 @@ Can be used to synchronize the current payer type with a similar position in an 
                 'sale.persontype.add',
                 [
                     'fields' => [
-                        'name'   => 'Individual',
-                        'sort'   => '100',
+                        'name'   => 'Wholesale customer',
+                        'sort'   => '200',
                         'active' => 'Y',
-                        'code'   => 'MY_CRM_COMPANY',
-                        'xmlId'  => 'myXmlId',
+                        'code'   => 'WHOLESALE',
+                        'xmlId'  => 'wholesale',
                     ],
                 ]
             );
@@ -247,11 +242,11 @@ Can be used to synchronize the current payer type with a similar position in an 
         'sale.persontype.add', 
         {
             fields: {
-                name: 'Individual',
-                sort: '100',
+                name: 'Wholesale customer',
+                sort: '200',
                 active: 'Y',
-                code: 'MY_CRM_COMPANY',
-                xmlId: 'myXmlId'
+                code: 'WHOLESALE',
+                xmlId: 'wholesale'
             }
         },
         function(result)
@@ -273,11 +268,11 @@ Can be used to synchronize the current payer type with a similar position in an 
         'sale.persontype.add',
         [
             'fields' => [
-                'name' => 'Individual',
-                'sort' => '100',
+                'name' => 'Wholesale customer',
+                'sort' => '200',
                 'active' => 'Y',
-                'code' => 'MY_CRM_COMPANY',
-                'xmlId' => 'myXmlId'
+                'code' => 'WHOLESALE',
+                'xmlId' => 'wholesale'
             ]
         ]
     );
@@ -293,11 +288,11 @@ Can be used to synchronize the current payer type with a similar position in an 
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.persontype.add", b24.Params{
     	"fields": b24.Params{
-    		"name":   "Individual",
-    		"sort":   "100",
+    		"name":   "Wholesale customer",
+    		"sort":   "200",
     		"active": "Y",
-    		"code":   "MY_CRM_COMPANY",
-    		"xmlId":  "myXmlId",
+    		"code":   "WHOLESALE",
+    		"xmlId":  "wholesale",
     	},
     })
     if err != nil {
@@ -330,11 +325,11 @@ Can be used to synchronize the current payer type with a similar position in an 
     // REST v1
     let params = json!({
         "fields": {
-            "name": "Individual",
-            "sort": "100",
+            "name": "Wholesale customer",
+            "sort": "200",
             "active": "Y",
-            "code": "MY_CRM_COMPANY",
-            "xmlId": "myXmlId"
+            "code": "WHOLESALE",
+            "xmlId": "wholesale"
         }
     });
     let result: Value = client.call_json("sale.persontype.add", &params).await?;
@@ -351,20 +346,21 @@ HTTP status: **200**
     "result": {
         "personType": {
             "active": "Y",
-            "code": "MY_CRM_COMPANY",
-            "id": 68,
-            "name": "Individual",
-            "sort": "100",
-            "xmlId": "myXmlId"
+            "code": "WHOLESALE",
+            "id": 9,
+            "name": "Wholesale customer",
+            "sort": "200",
+            "xmlId": "wholesale"
         }
     },
     "time": {
-        "start": 1712325812.35051,
-        "finish": 1712325812.58676,
-        "duration": 0.236255884170532,
-        "processing": 0.011207103729248,
-        "date_start": "2024-04-05T16:03:32+02:00",
-        "date_finish": "2024-04-05T16:03:32+02:00",
+        "start": 1798537270.065141,
+        "finish": 1798537270.0984,
+        "duration": 0.03325915336608887,
+        "processing": 0.006776094436645508,
+        "date_start": "2026-12-29T10:41:10+01:00",
+        "date_finish": "2026-12-29T10:41:10+01:00",
+        "operating_reset_at": 1798537860,
         "operating": 0
     }
 }
@@ -378,9 +374,9 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response ||
 || **personType**
-[`sale_person_type`](../data-types.md) | Object with information about the added payer type ||
+[`sale_person_type`](../data-types.md#sale_person_type) | Object with information about the added payer type. Nested in `result`. Fields that are not passed are returned with their default values ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -389,7 +385,7 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 200750000005,
+    "error": "200750000005",
     "error_description": "person type code exists"
 }
 ```
@@ -399,19 +395,20 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200750000005` | Insufficient permissions to execute the method ||
-|| `200750000001`
-`200750000006 ` | Failed to create a new payer type ||
-|| `200040300020` | No access to edit ||
-|| `100` | Required parameter `fields` not provided ||
-|| `0` | Required fields not set ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200750000005` | person type code exists | A payer type with this `code` already exists, including the system `CRM_CONTACT` or `CRM_COMPANY` ||
+|| `400` | `200750000006` | The payer type name is not specified | An empty string or a string of spaces is passed in `name` ||
+|| `400` | `200750000001` | add person type error | Failed to create the payer type for another reason ||
+|| `400` | `200040300020` | Access Denied | No permission to modify data in the Online Store module ||
+|| `400` | `100` | Could not find value for parameter {fields} | The `fields` parameter is not passed ||
+|| `400` | `0` | Required fields: name | The `name` field is not passed ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./sale-person-type-update.md)
 - [{#T}](./sale-person-type-get.md)
 - [{#T}](./sale-person-type-list.md)

@@ -20,10 +20,12 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
 {% include [Note on required parameters](../../../_includes/required.md) %}
 
 #|
-|| **Parameter**
-`Type` | **Description** ||
+|| **Name**
+`type` | **Description** ||
 || **id***
-[`sale_person_type.id`](../data-types.md) | The payer type number ||
+[`sale_person_type.id`](../data-types.md#sale_person_type) | Identifier of the payer type, such as `9`.
+
+You can retrieve the identifier using the [sale.persontype.list](./sale-person-type-list.md) method ||
 |#
 
 ## Code Examples
@@ -34,21 +36,21 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
 
 - cURL (Webhook)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":37}' \
+    -d '{"id":9}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.persontype.get
     ```
 
 - cURL (OAuth)
 
-    ```http
+    ```bash
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":37,"auth":"**put_access_token_here**"}' \
+    -d '{"id":9,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.persontype.get
     ```
 
@@ -66,11 +68,11 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
     type PersonTypeGetResult = {
       personType: {
         active: string
-        code: string
+        code: string | null
         id: number
         name: string
-        sort: string
-        xmlId: string
+        sort: string | null
+        xmlId: string | null
       }
     }
 
@@ -78,7 +80,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
       const response = await $b24.actions.v2.call.make<PersonTypeGetResult>({
         method: 'sale.persontype.get',
         params: {
-          id: 37,
+          id: 9,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -110,7 +112,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
           const response = await $b24.actions.v2.call.make({
             method: 'sale.persontype.get',
             params: {
-              id: 37,
+              id: 9,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -140,7 +142,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
 
     try:
         bitrix_response = client.sale.persontype.get(
-            bitrix_id='id',
+            bitrix_id=9,
         ).response
         result = bitrix_response.result
         print(result)
@@ -166,7 +168,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
             ->call(
                 'sale.persontype.get',
                 [
-                    'id' => $id,
+                    'id' => 9,
                 ]
             );
     
@@ -185,7 +187,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
     ```js
     BX24.callMethod(
         'sale.persontype.get', 
-        { id: id }, 
+        { id: 9 },
         function(result)
         {
             if(result.error())
@@ -203,7 +205,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
 
     $result = CRest::call(
         'sale.persontype.get',
-        ['id' => $id]
+        ['id' => 9]
     );
 
     echo '<PRE>';
@@ -211,11 +213,42 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
     echo '</PRE>';
     ```
 
+- Go
+
+    ```go
+    // client and ctx are already created — see the Go SDK section
+    res, err := client.Core().Call(ctx, "sale.persontype.get", b24.Params{
+    	"id": 9,
+    }, b24.WithIdempotent())
+    if err != nil {
+    	return fmt.Errorf("sale.persontype.get: %w", err)
+    }
+
+    // The method wraps the response in an object with the "personType" key.
+    raw, ok := b24.Unwrap(res.Result, "personType")
+    if !ok {
+    	return fmt.Errorf("no personType key in the response")
+    }
+
+    var item struct {
+    	Active string `json:"active"`
+    	Code   string `json:"code"`
+    	ID     b24.ID `json:"id"`
+    	Name   string `json:"name"`
+    	Sort   string `json:"sort"`
+    	XmlID  string `json:"xmlId"`
+    }
+    if err := json.Unmarshal(raw, &item); err != nil {
+    	return fmt.Errorf("parse response: %w", err)
+    }
+    fmt.Println(item.ID, item.Name)
+    ```
+
 - Rust
 
     ```rust
     // REST v1
-    let params = json!({"id": 37});
+    let params = json!({"id": 9});
     let result: Value = client.call_json("sale.persontype.get", &params).await?;
     ```
 
@@ -230,20 +263,21 @@ HTTP status: **200**
     "result": {
         "personType": {
             "active": "Y",
-            "code": null,
-            "id": 37,
-            "name": "Individual",
-            "sort": "1233",
-            "xmlId": null
+            "code": "WHOLESALE",
+            "id": 9,
+            "name": "Wholesale client",
+            "sort": "200",
+            "xmlId": "wholesale"
         }
     },
     "time": {
-        "start": 1712325939.41209,
-        "finish": 1712325939.60039,
-        "duration": 0.188301086425781,
-        "processing": 0.00575995445251465,
-        "date_start": "2024-04-05T16:05:39+02:00",
-        "date_finish": "2024-04-05T16:05:39+02:00",
+        "start": 1798537392.131334,
+        "finish": 1798537392.160573,
+        "duration": 0.02923893928527832,
+        "processing": 0.003156900405883789,
+        "date_start": "2026-12-29T10:43:12+01:00",
+        "date_finish": "2026-12-29T10:43:12+01:00",
+        "operating_reset_at": 1798537980,
         "operating": 0
     }
 }
@@ -257,9 +291,9 @@ HTTP status: **200**
 || **result**
 [`object`](../../data-types.md) | The root element of the response ||
 || **personType**
-[`sale_person_type`](../data-types.md) | Object with information about the updated payer type ||
+[`sale_person_type`](../data-types.md#sale_person_type) | Object with information about the payer type. Nested in `result`. Empty `code` and `xmlId` are returned as `null` ||
 || **time**
-[`time`](../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -268,8 +302,8 @@ HTTP status: **400**
 
 ```json
 {
-    "error": 200040300010,
-    "error_description": "Access Denied"
+    "error": "200740400001",
+    "error_description": "person type is not exists"
 }
 ```
 
@@ -278,16 +312,15 @@ HTTP status: **400**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** ||
-|| `200740400001` | The payer type with the specified `id` does not exist ||
-|| `200040300010` | No access to read ||
-|| `100` | The `id` parameter is not specified ||
-|| `0` | Other errors (e.g., fatal errors) ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `200740400001` | person type is not exists | The payer type with the passed `id` is not found ||
+|| `400` | `200040300010` | Access Denied | No permission to read data in the Online Store module ||
+|| `400` | `100` | Could not find value for parameter {id} | The `id` parameter is not passed ||
 |#
 
 {% include [system errors](../../../_includes/system-errors.md) %}
 
-## Continue Learning 
+## Continue Learning
 
 - [{#T}](./index.md)
 - [{#T}](./sale-person-type-add.md)

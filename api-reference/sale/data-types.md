@@ -1117,21 +1117,21 @@ If the value is empty, `null` ||
 || **Value**
 `type` | **Description** ||
 || **id**
-[`integer`](../data-types.md) | Identifier of the payer type ||
+[`integer`](../data-types.md) | Identifier of the payer type. Read-only ||
 || **name**
-[`string`](../data-types.md) | Name of the payer type ||
+[`string`](../data-types.md) | Name of the payer type, such as `Individual`. Required when creating and updating ||
 || **code**
-[`string`](../data-types.md) | Code of the payer type ||
+[`string`](../data-types.md) | Character code of the payer type, unique across all types. System types have the codes `CRM_CONTACT` and `CRM_COMPANY`. If no code is set, `null` ||
 || **sort**
-[`string`](../data-types.md) | Sorting. Returned as a string, such as `"100"` ||
+[`string`](../data-types.md) | Sorting. Returned as a string, such as `"100"`. Default is `"150"` ||
 || **active**
 [`string`](../data-types.md) | Indicates whether the payer type is active:
 - `Y` — active
-- `N` — inactive ||
-|| **xmlId**
-[`string`](../data-types.md) | External identifier.
+- `N` — inactive
 
-Can be used to synchronize the current payer type with a similar position in an external system ||
+Default is `Y` ||
+|| **xmlId**
+[`string`](../data-types.md) | External identifier for synchronizing the payer type with an external system. If not set, `null` ||
 |#
 
 ### sale_business_value_person_domain
@@ -1364,7 +1364,7 @@ A delivery service setting value. An array of these objects is returned by [sale
 || **Value**
 `type` | **Description** ||
 || **ID**
-[`integer`](../data-types.md) | Identifier of the additional delivery service.
+[`integer`](../data-types.md) | Identifier of the additional delivery service. In the [sale.delivery.extra.service.get](./delivery/extra-service/sale-delivery-extra-service-get.md) response, it is returned as a string, such as `"128"`.
 
 Identifiers of delivery services can be obtained using the method [sale.delivery.extra.service.get](./delivery/extra-service/sale-delivery-extra-service-get.md) ||
 || **TYPE**
@@ -1386,11 +1386,11 @@ Possible values:
 || **CODE**
 [`string`](../data-types.md) | Character code of the service ||
 || **SORT**
-[`integer`](../data-types.md) | Sorting ||
+[`integer`](../data-types.md) | Sorting. Returned as a string in the response, such as `"100"` ||
 || **DESCRIPTION**
 [`string`](../data-types.md) | Description of the service ||
 || **PRICE**
-[`double`](../data-types.md) | Cost of the service in the currency of the delivery service. Relevant only for services of type **single service** (`checkbox`) and **quantitative service** (`quantity`) ||
+[`double`](../data-types.md) | Cost of the service in the currency of the delivery service, or `null`. Returned only for services of type **single service** (`checkbox`) and **quantitative service** (`quantity`) ||
 || **ITEMS**
 [`sale_delivery_extra_service_enum_item[]`](#sale_delivery_extra_service_enum_item) | List of options available for selection.
 
@@ -1399,7 +1399,7 @@ Field relevant only for services of type **list** (`enum`) ||
 
 ### sale_delivery_extra_service_enum_item
 
-A selectable option of an additional service of type **list** (`enum`). It is returned in the `ITEMS` field of the [sale_delivery_extra_service](#sale_delivery_extra_service) object in the [sale.delivery.extra.service.get](./delivery/extra-service/sale-delivery-extra-service-get.md) response and is passed to [sale.delivery.extra.service.add](./delivery/extra-service/sale-delivery-extra-service-add.md).
+A selectable option of an additional service of type **list** (`enum`). It is returned in the `ITEMS` field of the [sale_delivery_extra_service](#sale_delivery_extra_service) object in the [sale.delivery.extra.service.get](./delivery/extra-service/sale-delivery-extra-service-get.md) response and is passed to [sale.delivery.extra.service.add](./delivery/extra-service/sale-delivery-extra-service-add.md) and [sale.delivery.extra.service.update](./delivery/extra-service/sale-delivery-extra-service-update.md).
 
 #|
 || **Value**
@@ -1409,7 +1409,7 @@ A selectable option of an additional service of type **list** (`enum`). It is re
 || **CODE**
 [`string`](../data-types.md) | Character code of the option in the list ||
 || **PRICE**
-[`double`](../data-types.md) | Cost of the service when selecting this option in the currency of the delivery service ||
+[`double`](../data-types.md) | Cost of the service when selecting this option in the currency of the delivery service, or `null` if no cost is set ||
 |#
 
 ### sale_paysystem_handler

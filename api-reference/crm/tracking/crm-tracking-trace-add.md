@@ -25,9 +25,9 @@ The method `crm.tracking.trace.add` creates a Sales Intelligence trace and retur
 || **Name**
 `type` | **Description** ||
 || **TRACE**^*^
-[`string`](../../data-types.md) | JSON string containing trace data.
+[`string`](../../data-types.md) | JSON string containing trace data. The method only checks that the string is valid JSON: an empty object `{}` is also accepted.
 
-You can retrieve a ready-to-use value on the website via `b24Tracker.guest.getTrace()`. A practical scenario is described in the [tutorial](../../../tutorials/crm/how-to-use-analitycs/info-to-analitics.md).
+You can retrieve a ready-to-use value on a website with the Sales Intelligence code installed by calling the JavaScript function `b24Tracker.guest.getTrace()`. The structure of the string is described in the [section overview](./index.md). A practical scenario is described in the [tutorial](../../../tutorials/crm/how-to-use-analitycs/info-to-analitics.md).
 
 If you create `TRACE` manually, pass UTM parameters in the `tags.list` object:
 
@@ -39,7 +39,7 @@ In this example, only one UTM parameter is passed to the trace: `utm_source` wit
 || **ENTITIES**
 [`object[]`](../../data-types.md) | Array of objects to be linked with the trace [(detailed description)](#entities)
 
-If `ENTITIES` is not passed, the method creates a trace without linking it to CRM objects ||
+If `ENTITIES` is not passed, the method creates a trace without linking it to CRM objects. If at least one array element fails validation, the method returns an error and does not create the trace ||
 |#
 
 ### Parameter ENTITIES {#entities}
@@ -48,7 +48,7 @@ If `ENTITIES` is not passed, the method creates a trace without linking it to CR
 || **Name**
 `type` | **Description** ||
 || **TYPE**^*^
-[`string`](../../data-types.md) | CRM object type.
+[`string`](../../data-types.md) | CRM object type. The value must be in uppercase: `lead` causes an error.
 
 Possible values:
 
@@ -63,7 +63,7 @@ Possible values:
 
 You can retrieve the identifier using the [crm.item.list](../universal/crm-item-list.md) method with `entityTypeId` of the required object type.
 
-The user must have modification rights for the specified object ||
+The user must have modification rights for the specified object. The method does not check whether the object exists: for an administrator, a trace with a non-existent `ID` is created without an error ||
 |#
 
 ## Code Examples
@@ -429,7 +429,7 @@ HTTP status: **400**
 || `400` | `ERROR_CORE` | Parameter `TRACE` required. | The `TRACE` parameter is not provided ||
 || `400` | `ERROR_CORE` | Can not parse JSON in parameter `TRACE`. | The value `TRACE` is not a valid JSON string ||
 || `400` | `ERROR_CORE` | Wrong TYPE in parameter `ENTITIES`. Allowed types: COMPANY,CONTACT,DEAL,LEAD,QUOTE | An invalid `TYPE` was passed in `ENTITIES` ||
-|| `400` | `ERROR_CORE` | Wrong ID in parameter `ENTITIES`. | An incorrect `ID` was passed in `ENTITIES` ||
+|| `400` | `ERROR_CORE` | Wrong ID in parameter `ENTITIES`. | `ID` in `ENTITIES` is missing, is not a number, or is less than or equal to `0` ||
 || `400` | `ERROR_CORE` | You have no access to entity `<TYPE>` with ID `<ID>`. | No permission to modify the object specified in `ENTITIES` ||
 |#
 
@@ -437,6 +437,8 @@ HTTP status: **400**
 
 ## Continue Learning
 
+- [{#T}](./crm-tracking-trace-delete.md)
+- [{#T}](./index.md)
 - [{#T}](../../../tutorials/crm/how-to-use-analitycs/info-to-analitics.md)
 - [{#T}](../../../tutorials/crm/how-to-use-analitycs/use-analitics-for-add-lead.md)
 - [{#T}](../../../tutorials/crm/how-to-use-analitycs/use-analitics-for-add-contact.md)

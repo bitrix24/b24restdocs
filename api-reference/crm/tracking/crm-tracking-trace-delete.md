@@ -12,10 +12,10 @@ Choose a tool for working with an AI agent:
 > Scope: [`crm`](../../scopes/permissions.md)
 >
 > Who can execute the method:
-> - any user can delete a trace
-> - a user with permission to modify the object can delete the trace binding to the object
+> - any user can delete a trace that is not bound to CRM objects
+> - a user with permission to modify an object can delete the trace binding to that object
 
-The method `crm.tracking.trace.delete` removes a Sales Intelligence trace.
+The method `crm.tracking.trace.delete` removes a Sales Intelligence trace and its bindings to CRM objects.
 
 ## Method Parameters
 
@@ -27,7 +27,7 @@ The method `crm.tracking.trace.delete` removes a Sales Intelligence trace.
 || **id**^*^
 [`integer`](../../data-types.md) | Identifier of the Sales Intelligence trace.
 
-To fully delete the trace, permissions to modify all related objects are required.
+To fully delete the trace, permissions to modify all related objects are required. If the user has permissions for only some of the objects, the method deletes the accessible bindings and keeps the trace itself, without returning an error.
 
 The identifier can be obtained in the response of the [crm.tracking.trace.add](./crm-tracking-trace-add.md) method ||
 |#
@@ -47,7 +47,7 @@ Example of deleting a Sales Intelligence trace, where:
     curl -X POST \
       -H "Content-Type: application/json" \
       -d '{
-        "id": 125
+        "id": 1581
       }' \
       "https://**put.your-domain-here**/rest/**user_id**/**webhook_code**/crm.tracking.trace.delete.json"
     ```
@@ -58,7 +58,7 @@ Example of deleting a Sales Intelligence trace, where:
     curl -X POST \
       -H "Content-Type: application/json" \
       -d '{
-        "id": 125,
+        "id": 1581,
         "auth": "**put_access_token_here**"
       }' \
       "https://**put.your-domain-here**/rest/crm.tracking.trace.delete.json"
@@ -78,7 +78,7 @@ Example of deleting a Sales Intelligence trace, where:
       const response = await $b24.actions.v2.call.make<null>({
         method: 'crm.tracking.trace.delete',
         params: {
-          id: 125,
+          id: 1581,
         },
         requestId: Text.getUuidRfc4122()
       })
@@ -110,7 +110,7 @@ Example of deleting a Sales Intelligence trace, where:
           const response = await $b24.actions.v2.call.make({
             method: 'crm.tracking.trace.delete',
             params: {
-              id: 125,
+              id: 1581,
             },
             requestId: B24Js.Text.getUuidRfc4122()
           })
@@ -141,7 +141,7 @@ Example of deleting a Sales Intelligence trace, where:
 
     try:
         bitrix_response = client.crm.tracking.trace.delete(
-            bitrix_id=125,
+            bitrix_id=1581,
         )
         result = bitrix_response.response.result
         print(result)
@@ -167,7 +167,7 @@ Example of deleting a Sales Intelligence trace, where:
             ->call(
                 'crm.tracking.trace.delete',
                 [
-                    'id' => 125,
+                    'id' => 1581,
                 ]
             );
 
@@ -188,7 +188,7 @@ Example of deleting a Sales Intelligence trace, where:
     BX24.callMethod(
         'crm.tracking.trace.delete',
         {
-            id: 125
+            id: 1581
         },
         function(result)
         {
@@ -210,7 +210,7 @@ Example of deleting a Sales Intelligence trace, where:
     $result = CRest::call(
         'crm.tracking.trace.delete',
         [
-            'id' => 125,
+            'id' => 1581,
         ]
     );
 
@@ -224,7 +224,7 @@ Example of deleting a Sales Intelligence trace, where:
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "crm.tracking.trace.delete", b24.Params{
-    	"id": 125,
+    	"id": 1581,
     })
     if err != nil {
     	return fmt.Errorf("crm.tracking.trace.delete: %w", err)
@@ -239,7 +239,7 @@ Example of deleting a Sales Intelligence trace, where:
 
     ```rust
     // REST v1
-    let params = json!({"id": 125});
+    let params = json!({"id": 1581});
     let result: Value = client.call_json("crm.tracking.trace.delete", &params).await?;
     ```
 
@@ -273,7 +273,7 @@ HTTP status: **200**
 || **result**
 [`null`](../../data-types.md) | The method does not return data in the response.
 
-If no REST error occurred during the call, the `result` field returns `null`.
+If no REST error occurred during the call, the `result` field returns `null`. The method also returns `null` without an error for a trace that does not exist or has already been deleted. The `result` value does not show whether the trace was deleted completely: if the user has permissions for only some of the linked objects, the method deletes only the accessible bindings and still returns `null`.
 
 Upon successful deletion of the binding, the value is cleared in the "Sales Intelligence" field of the entity to which the trace was bound ||
 || **time**
@@ -297,7 +297,7 @@ HTTP status: **400**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `ERROR_CORE` | Parameter `id` required. | The `id` parameter is missing or an empty value is provided ||
+|| `400` | `ERROR_CORE` | Parameter `id` required. | The `id` parameter is missing, empty, or not a number ||
 |#
 
 {% include [System errors](../../../_includes/system-errors.md) %}
@@ -305,6 +305,7 @@ HTTP status: **400**
 ## Continue Learning
 
 - [{#T}](./crm-tracking-trace-add.md)
+- [{#T}](./index.md)
 - [{#T}](../../../tutorials/crm/how-to-use-analitycs/info-to-analitics.md)
 - [{#T}](../../../tutorials/crm/how-to-use-analitycs/use-analitics-for-add-lead.md)
 - [{#T}](../../../tutorials/crm/how-to-use-analitycs/use-analitics-for-add-contact.md)

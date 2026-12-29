@@ -11,9 +11,15 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`delivery`](../../../scopes/permissions.md)
 >
-> Who can execute the method: administrator
+> Who can execute the method: CRM administrator
 
-The method `sale.delivery.extra.service.add` adds a delivery service.
+The method `sale.delivery.extra.service.add` adds a service to a delivery service or its profile.
+
+{% note info "" %}
+
+The method works only with delivery services and profiles created from REST handlers. For other delivery services, the method returns the `ACCESS_DENIED` error.
+
+{% endnote %}
 
 ## Method Parameters
 
@@ -23,44 +29,51 @@ The method `sale.delivery.extra.service.add` adds a delivery service.
 || **Name**
 `type` | **Description** ||
 || **DELIVERY_ID***
-[`sale_delivery_service.ID`](../../data-types.md) | Identifier of the delivery service to which the created service will be linked.
+[`sale_delivery_service.ID`](../../data-types.md#sale_delivery_service) | Identifier of the delivery service or profile to which the service is linked.
 
-You can obtain the identifiers of delivery services using the [sale.delivery.getlist](../delivery/sale-delivery-get-list.md) method.
+You can retrieve the identifier using the [sale.delivery.getlist](../delivery/sale-delivery-get-list.md) method or from the [sale.delivery.add](../delivery/sale-delivery-add.md) response
 ||
 || **TYPE***
 [`string`](../../../data-types.md) | Type of service. Possible values:
-- `enum` — list (selecting an option from a pre-defined list)
-- `checkbox` — single service (e.g., door delivery)
-- `quantity` — quantitative service (e.g., required number of movers)
+- `enum` — list, the customer selects one option from `ITEMS`
+- `checkbox` — single service, such as door delivery
+- `quantity` — quantity-based service, such as the number of movers. The cost equals `PRICE` multiplied by the quantity
+
+The type cannot be changed after creation
 ||
 || **NAME***
 [`string`](../../../data-types.md) | Name of the service ||
 || **ACTIVE**
-[`string`](../../../data-types.md) | Indicator of service activity. Possible values:
-- `Y` — yes
-- `N` — no
+[`string`](../../../data-types.md) | Service activity flag. Possible values:
+- `Y` — active
+- `N` — inactive
 
-If the value is not provided, `N` is used by default.
+Defaults to `N`. Any value other than `Y` is saved as `N`
 ||
 || **CODE**
-[`string`](../../../data-types.md) | Symbolic code of the service ||
+[`string`](../../../data-types.md) | Symbolic code of the service. Must be unique within the delivery service.
+
+Defaults to an empty string
+||
 || **SORT**
-[`integer`](../../../data-types.md) | Sorting ||
+[`integer`](../../../data-types.md) | Sorting. Defaults to `100` ||
 || **DESCRIPTION**
-[`string`](../../../data-types.md) | Description of the service ||
+[`string`](../../../data-types.md) | Description of the service. Defaults to an empty string ||
 || **PRICE**
 [`double`](../../../data-types.md) | Cost of the service in the currency of the delivery service.
 
-This field is relevant only for services of type `single service (checkbox)` and `quantitative service (quantity)`.
-||
-|| **ITEMS***
-[`object[]`](../../../data-types.md) | List of available options for selection (detailed description provided [below](#items-parameter)).
+Used for the `checkbox` and `quantity` types. Not applicable to the `enum` type.
 
-This field is relevant only for services of type `list (enum)`.
+For the `checkbox` type, defaults to `0`. For the `quantity` type, always pass `PRICE`: if the service is created without a cost, the [sale.delivery.extra.service.get](./sale-delivery-extra-service-get.md) method returns the `INTERNAL_SERVER_ERROR` error for this delivery service
+||
+|| **ITEMS**
+[`sale_delivery_extra_service_enum_item[]`](../../data-types.md#sale_delivery_extra_service_enum_item) | List of options to choose from [(detailed description)](#items).
+
+Required for the `enum` type, the list cannot be empty. Not applicable to the `checkbox` and `quantity` types
 ||
 |#
 
-### ITEMS Parameter
+### ITEMS Parameter {#items}
 
 {% include [Note on required parameters](../../../../_includes/required.md) %}
 
@@ -68,18 +81,18 @@ This field is relevant only for services of type `list (enum)`.
 || **Name**
 `type` | **Description** ||
 || **TITLE***
-[`string`](../../../data-types.md) | Name of the list option ||
+[`string`](../../../data-types.md) | Name of the option ||
 || **CODE***
-[`string`](../../../data-types.md) | Symbolic code of the list option ||
+[`string`](../../../data-types.md) | Symbolic code of the option ||
 || **PRICE**
-[`double`](../../../data-types.md) | Cost of the service when selecting this option in the currency of the delivery service ||
+[`double`](../../../data-types.md) | Cost of the service when this option is selected, in the currency of the delivery service. If not passed, `null` is saved ||
 |#
 
 ## Code Examples
 
 {% include [Note on examples](../../../../_includes/examples.md) %}
 
-Adding a service with the type `Quantitative Service`:
+Adding a single service `checkbox`:
 
 {% list tabs %}
 
@@ -89,7 +102,7 @@ Adding a service with the type `Quantitative Service`:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"DELIVERY_ID":197,"ACTIVE":"Y","CODE":"door_delivery","NAME":"Door Delivery","DESCRIPTION":"Door Delivery Description","TYPE":"checkbox","SORT":100,"PRICE":99.99}' \
+    -d '{"DELIVERY_ID":198,"ACTIVE":"Y","CODE":"door_delivery","NAME":"Door Delivery","DESCRIPTION":"Door Delivery Description","TYPE":"checkbox","SORT":100,"PRICE":99.99}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.delivery.extra.service.add
     ```
 
@@ -99,7 +112,7 @@ Adding a service with the type `Quantitative Service`:
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"DELIVERY_ID":197,"ACTIVE":"Y","CODE":"door_delivery","NAME":"Door Delivery","DESCRIPTION":"Door Delivery Description","TYPE":"checkbox","SORT":100,"PRICE":99.99,"auth":"**put_access_token_here**"}' \
+    -d '{"DELIVERY_ID":198,"ACTIVE":"Y","CODE":"door_delivery","NAME":"Door Delivery","DESCRIPTION":"Door Delivery Description","TYPE":"checkbox","SORT":100,"PRICE":99.99,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.delivery.extra.service.add
     ```
 
@@ -117,7 +130,7 @@ Adding a service with the type `Quantitative Service`:
       const response = await $b24.actions.v2.call.make<number>({
         method: 'sale.delivery.extra.service.add',
         params: {
-          DELIVERY_ID: 197,
+          DELIVERY_ID: 198,
           ACTIVE: 'Y',
           CODE: 'door_delivery',
           NAME: 'Door Delivery',
@@ -156,7 +169,7 @@ Adding a service with the type `Quantitative Service`:
           const response = await $b24.actions.v2.call.make({
             method: 'sale.delivery.extra.service.add',
             params: {
-              DELIVERY_ID: 197,
+              DELIVERY_ID: 198,
               ACTIVE: 'Y',
               CODE: 'door_delivery',
               NAME: 'Door Delivery',
@@ -193,7 +206,7 @@ Adding a service with the type `Quantitative Service`:
 
     try:
         bitrix_response = client.sale.delivery.extra.service.add(
-            delivery_id=197,
+            delivery_id=198,
             type='checkbox',
             name='Door Delivery',
             active=True,
@@ -201,7 +214,6 @@ Adding a service with the type `Quantitative Service`:
             sort=100,
             description='Door Delivery Description',
             price=99.99,
-            items='[{',
         ).response
         result = bitrix_response.result
         print(result)
@@ -227,7 +239,7 @@ Adding a service with the type `Quantitative Service`:
             ->call(
                 'sale.delivery.extra.service.add',
                 [
-                    'DELIVERY_ID'  => 197,
+                    'DELIVERY_ID'  => 198,
                     'ACTIVE'       => "Y",
                     'CODE'         => "door_delivery",
                     'NAME'         => "Door Delivery",
@@ -255,7 +267,7 @@ Adding a service with the type `Quantitative Service`:
     ```js
     BX24.callMethod(
         'sale.delivery.extra.service.add', {
-            DELIVERY_ID: 197,
+            DELIVERY_ID: 198,
             ACTIVE: "Y",
             CODE: "door_delivery",
             NAME: "Door Delivery",
@@ -280,7 +292,7 @@ Adding a service with the type `Quantitative Service`:
     require_once('crest.php');
 
     $params = [
-        'DELIVERY_ID' => 197,
+        'DELIVERY_ID' => 198,
         'ACTIVE' => 'Y',
         'CODE' => 'door_delivery',
         'NAME' => 'Door Delivery',
@@ -305,7 +317,7 @@ Adding a service with the type `Quantitative Service`:
     ```go
     // client and ctx are already created — see the Go SDK section
     res, err := client.Core().Call(ctx, "sale.delivery.extra.service.add", b24.Params{
-    	"DELIVERY_ID": 197,
+    	"DELIVERY_ID": 198,
     	"ACTIVE":      "Y",
     	"CODE":        "door_delivery",
     	"NAME":        "Door Delivery",
@@ -330,7 +342,7 @@ Adding a service with the type `Quantitative Service`:
     ```rust
     // REST v1
     let params = json!({
-        "DELIVERY_ID": 197,
+        "DELIVERY_ID": 198,
         "ACTIVE": "Y",
         "CODE": "door_delivery",
         "NAME": "Door Delivery",
@@ -344,7 +356,7 @@ Adding a service with the type `Quantitative Service`:
 
 {% endlist %}
 
-Adding a service with the type `List`:
+Adding a list service `enum`:
 
 {% list tabs %}
 
@@ -483,7 +495,7 @@ Adding a service with the type `List`:
             delivery_id=198,
             type="enum",
             name="Cargo Type",
-            active="Y",
+            active=True,
             code="cargo_type",
             sort=100,
             description="Cargo Type Description",
@@ -514,6 +526,7 @@ Adding a service with the type `List`:
     except Exception as error:
         print(f"Unexpected error: {error}")
     ```
+
 - PHP
 
     ```php
@@ -716,9 +729,9 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-[`sale_delivery_extra_service.ID`](../../data-types.md) | Identifier of the added service ||
+[`sale_delivery_extra_service.ID`](../../data-types.md#sale_delivery_extra_service) | Identifier of the added service ||
 || **time**
-[`time`](../../../data-types.md) | Information about the execution time of the request ||
+[`time`](../../../data-types.md#time) | Information about the execution time of the request ||
 |#
 
 ## Error Handling
@@ -727,8 +740,8 @@ HTTP status: **400**, **403**
 
 ```json
 {
-    "error":"ERROR_CHECK_FAILURE",
-    "error_description":"Parameter DELIVERY_ID is not defined"
+    "error": "ERROR_CHECK_FAILURE",
+    "error_description": "Parameter DELIVERY_ID is not defined"
 }
 ```
 
@@ -737,11 +750,19 @@ HTTP status: **400**, **403**
 ### Possible Error Codes
 
 #|
-|| **Code** | **Description** | **Status** ||
-|| `ERROR_CHECK_FAILURE` | Validation error of incoming parameters (details in the error description) | `400` || 
-|| `ERROR_EXTRA_SERVICE_ADD` | Error when trying to add a service | `400` || 
-|| `ERROR_DELIVERY_NOT_FOUND` | Delivery service with the specified identifier not found | `400` ||
-|| `ACCESS_DENIED` | Insufficient rights to add a delivery service | `403` ||
+|| **Status** | **Code** | **Description** | **Value** ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter DELIVERY_ID is not defined | The `DELIVERY_ID` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter NAME is not defined | The `NAME` parameter is not passed or an empty string is passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter TYPE is not defined | The `TYPE` parameter is not passed ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter TYPE is unknown | `TYPE` contains a value other than `enum`, `checkbox`, `quantity`. The value is case-sensitive ||
+|| `400` | `ERROR_CHECK_FAILURE` | Parameter ITEMS must be defined for enum type | `ITEMS` is not passed or an empty list is passed for the `enum` type ||
+|| `400` | `ERROR_CHECK_FAILURE` | Item title must be defined for enum item | An option in `ITEMS` has no `TITLE` ||
+|| `400` | `ERROR_CHECK_FAILURE` | Item code must be defined for enum item | An option in `ITEMS` has no `CODE` ||
+|| `400` | `ERROR_CHECK_FAILURE` | CODE "door_delivery" already exists for this delivery | The delivery service already has a service with this `CODE` ||
+|| `400` | `ERROR_DELIVERY_NOT_FOUND` | Delivery not found | The delivery service with the specified `DELIVERY_ID` was not found ||
+|| `400` | `ERROR_CORE` | deliveryId | A non-numeric value is passed in `DELIVERY_ID` ||
+|| `400` | `ERROR_EXTRA_SERVICE_ADD` | Core error text returned on save; multiple messages are separated by a line break | The service could not be saved to the database ||
+|| `403` | `ACCESS_DENIED` | Access denied! | The user does not have CRM administrator permissions, the delivery service is not based on a REST handler, or the handler was created by another application ||
 |#
 
 {% include [system errors](../../../../_includes/system-errors.md) %}
