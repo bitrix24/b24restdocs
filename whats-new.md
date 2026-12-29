@@ -2,6 +2,10 @@
 
 ## 2026
 
+### December 29, 2026
+
+- Updated the overview of [old invoice](./api-reference/crm/outdated/invoice/index.md) methods `crm.invoice.*`: starting December 31, 2026, old invoices automatically switch to export-only mode, and the methods return the `CRM_OLD_INVOICE_DISABLED` error. For new invoices, use the [universal methods](./api-reference/crm/universal/invoice.md)
+
 ### December 18, 2026
 
 - Added methods for retrieving the field schema `field.list` and `field.get` for the objects of [online booking in REST 3.0](./api-reference/booking/index.md#rest-v3) `booking.*` — bookings, resources and resource types, work schedules, the waitlist, their clients and related objects, client types, and available time — and for [CRM document numerators](./api-reference/crm/rest-v3/document-template-numerators/index.md): [crm.document.template.numerator.field.list](./api-reference/crm/rest-v3/document-template-numerators/crm-document-template-numerator-field-list-rest-v3.md) and [crm.document.template.numerator.field.get](./api-reference/crm/rest-v3/document-template-numerators/crm-document-template-numerator-field-get-rest-v3.md)

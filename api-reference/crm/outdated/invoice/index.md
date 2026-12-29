@@ -24,7 +24,13 @@ Please use the section [Universal Methods for Invoices](../../universal/invoice.
 
 {% note warning "" %}
 
-If old invoices in Bitrix24 are switched to export-only mode, any `crm.invoice.*` method, including `crm.invoice.recurring.*`, `crm.invoice.status.*`, and `crm.invoice.userfield.*`, returns the `CRM_OLD_INVOICE_DISABLED` error with the text `Old invoices are no longer available.` and HTTP status **403**.
+If old invoices are enabled in Bitrix24, they will automatically switch to export-only mode after the `crm` module is updated to version `26.2300.0` or later. You will no longer be able to create, open, or edit old invoices, only export them in the interface.
+
+Export-only mode takes effect on December 31, 2026. If such a version is first installed after December 1, the mode takes effect 30 days after the installation. Subsequent updates do not postpone this date.
+
+In export-only mode, any `crm.invoice.*` method, including `crm.invoice.recurring.*`, [crm.invoice.status.*](../invoice-status-old/index.md), and `crm.invoice.userfield.*`, returns the `CRM_OLD_INVOICE_DISABLED` error with the text `Old invoices are no longer available.` and HTTP status **403**.
+
+Migrate your integration to the [universal methods for invoices](../../universal/invoice.md) in advance. They work only with new invoices and cannot retrieve old ones.
 
 {% endnote %}
 

@@ -50,10 +50,11 @@ Available fields:
 - `id` — element identifier
 - `iblockId` — information block identifier
 - `name` — element name
+- `active` — element activity status. The field is available starting from module version `iblock 26.300.0`
 - `iblockSectionId` — information block section identifier
 - `properties` — element property values
 
-Default: `id`, `iblockId`, `name`, `iblockSectionId`. Without `select`, the `properties` field is returned only if the element has filled properties ||
+Default: `id`, `iblockId`, `name`, `active`, `iblockSectionId`. Without `select`, the `properties` field is returned only if the element has filled properties ||
 |#
 
 ## Code Examples
@@ -393,6 +394,8 @@ HTTP status: **200**
 [`integer`](../data-types.md) | Information block identifier ||
 || **name**
 [`string`](../data-types.md) | Element name ||
+|| **active**
+[`boolean`](../data-types.md) | Element activity status: `true` — active, `false` — inactive ||
 || **iblockSectionId**
 [`integer`](../data-types.md) | Information block section identifier. `null` if the element is not linked to a section ||
 || **properties**

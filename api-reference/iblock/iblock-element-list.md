@@ -39,7 +39,9 @@ The method works only with information blocks that have an "API symbolic code" s
 
 The filter is required and must contain an equality condition on `iblockId` with a positive information block identifier, for example `[["iblockId",14]]`. The method returns elements of this information block only.
 
-You can filter by the `id`, `iblockId`, `name`, and `iblockSectionId` fields. Filtering by `properties` and other element fields is not supported.
+You can filter by the `id`, `iblockId`, `name`, `active`, and `iblockSectionId` fields. Filtering by `properties` and other element fields is not supported.
+
+Without a condition on `active`, the method returns both active and inactive elements. To retrieve only active elements, add the condition `["active",true]`.
 
 The filter syntax is described in the [REST 3.0 overview](../rest-v3.md#filter) ||
 || **select**
@@ -50,14 +52,15 @@ Available fields:
 - `id` — element identifier
 - `iblockId` — information block identifier
 - `name` — element name
+- `active` — element activity status. The field is available starting from module version `iblock 26.300.0`
 - `iblockSectionId` — information block section identifier
 - `properties` — element property values
 
-Default: `id`, `iblockId`, `name`, `iblockSectionId`. Without `select`, the `properties` field is returned only if the element has filled properties ||
+Default: `id`, `iblockId`, `name`, `active`, `iblockSectionId`. Without `select`, the `properties` field is returned only if the element has filled properties ||
 || **order**
 [`object`](../data-types.md) | Sorting in the `{"field": "direction"}` format, for example `{"id":"ASC"}`.
 
-You can sort by the `id`, `name`, and `iblockSectionId` fields.
+You can sort by the `id`, `name`, `active`, and `iblockSectionId` fields.
 
 Possible direction values:
 
@@ -462,6 +465,8 @@ The method does not return the total number of records. If the response contains
 [`integer`](../data-types.md) | Information block identifier ||
 || **name**
 [`string`](../data-types.md) | Element name ||
+|| **active**
+[`boolean`](../data-types.md) | Element activity status: `true` — active, `false` — inactive ||
 || **iblockSectionId**
 [`integer`](../data-types.md) | Information block section identifier. `null` if the element is not linked to a section ||
 || **properties**
@@ -517,7 +522,8 @@ Error Code: `BITRIX_REST_V3_EXCEPTION_VALIDATION_REQUESTVALIDATIONEXCEPTION`
 || `iblockId` | Iblock not found. | There is no information block with this identifier. Check the `iblockId` value in the filter ||
 || `iblockId` | Unable to compile iblock entity. | The information block has no API code. Set it in the admin panel. This is not possible in cloud Bitrix24 ||
 || `iblockId` | Restricted iblock ID:`#ID#` (`#API_CODE#`) | REST access is disabled for the information block. Enable it in the admin panel ||
-|| `#FIELD#` | DTO `ElementDto` in field `#FIELD#` requires attribute `Sortable` to perform this request | Sort only by the `id`, `name`, and `iblockSectionId` fields ||
+|| `#FIELD#` | DTO `ElementDto` in field `#FIELD#` requires attribute `Sortable` to perform this request | Sort only by the `id`, `name`, `active`, and `iblockSectionId` fields ||
+|| `active` | This request requires data type `bool` in field `active` | Pass `true` or `false` in the filter, not `Y` or `N` ||
 |#
 
 #### Required Filter Field Error

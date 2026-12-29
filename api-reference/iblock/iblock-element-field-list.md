@@ -316,6 +316,12 @@ HTTP status: **200**
                 "sortable": true
             },
             {
+                "name": "active",
+                "type": "bool",
+                "filterable": true,
+                "sortable": true
+            },
+            {
                 "name": "iblockSectionId",
                 "type": "int",
                 "filterable": true,
@@ -368,10 +374,11 @@ The set of description properties depends on `select`. The table contains all pr
 - `id` — element identifier
 - `iblockId` — information block identifier
 - `name` — element name
+- `active` — element activity status. The field is available starting from module version `iblock 26.300.0`
 - `iblockSectionId` — information block section identifier
 - `properties` — element property values. The object keys are property symbolic codes ||
 || **type**
-[`string`](../data-types.md) | Type in the metadata: `int`, `string`, `array` ||
+[`string`](../data-types.md) | Type in the metadata: `int`, `string`, `bool`, `array` ||
 || **title**
 [`string`](../data-types.md) | Field title. Matches `name` ||
 || **description**

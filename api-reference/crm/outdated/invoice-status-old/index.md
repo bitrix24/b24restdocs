@@ -22,6 +22,14 @@ Please use the section [Universal Methods for Invoices](../../universal/invoice.
 >
 > Who can execute the method: any user
 
+{% note warning "" %}
+
+If old invoices are enabled in Bitrix24, the `crm.invoice.status.*` methods will stop working when the invoices automatically switch to export-only mode. The mode takes effect on December 31, 2026. If version `26.2300.0` or later of the `crm` module is first installed after December 1, the mode takes effect 30 days after the installation.
+
+In this mode, the methods return the `CRM_OLD_INVOICE_DISABLED` error with the text `Old invoices are no longer available.` and HTTP status **403**. For more information, see the [overview of old invoice methods](../invoice/index.md).
+
+{% endnote %}
+
 #|
 || **Method** | **Description** ||
 || [crm.invoice.status.add](./crm-invoice-status-add.md) | Creates a new invoice status ||

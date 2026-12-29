@@ -36,6 +36,7 @@ Available fields:
 - `id` — element identifier
 - `iblockId` — information block identifier
 - `name` — element name
+- `active` — element activity status. The field is available starting from module version `iblock 26.300.0`
 - `iblockSectionId` — information block section identifier
 - `properties` — element property values. The object keys are property symbolic codes ||
 || **select**
@@ -367,7 +368,7 @@ HTTP status: **404**
 {
     "error": {
         "code": "BITRIX_REST_V3_REALISATION_EXCEPTION_FIELDNOTFOUNDEXCEPTION",
-        "message": "Field \"active\" was not found."
+        "message": "Field \"code\" was not found."
     }
 }
 ```
@@ -391,7 +392,7 @@ Error Code: `BITRIX_REST_V3_REALISATION_EXCEPTION_FIELDNOTFOUNDEXCEPTION`
 
 #|
 || **Field** | **Error description** | **How to Fix** ||
-|| `name` | Field `#FIELD#` was not found | Pass one of the fields: `id`, `iblockId`, `name`, `iblockSectionId`, `properties` ||
+|| `name` | Field `#FIELD#` was not found | Pass one of the fields: `id`, `iblockId`, `name`, `active`, `iblockSectionId`, `properties` ||
 |#
 
 #### Access Errors

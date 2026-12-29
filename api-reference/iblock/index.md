@@ -39,7 +39,7 @@ The methods in this section belong to REST 3.0. The call specifics and response 
 - Cloud Bitrix24 has no admin panel, so the `iblock.element.get` and `iblock.element.list` methods do not work in the cloud. Retrieve universal list elements using the [lists.element.get](../lists/elements/lists-element-get.md) method, and catalog products using the [catalog.product.*](../catalog/product/index.md) methods
 - The [iblock.element.field.list](./iblock-element-field-list.md) and [iblock.element.field.get](./iblock-element-field-get.md) methods do not access the information block and work in the cloud
 - The methods only read data. Information block elements cannot be created, updated, or deleted via `iblock.element.*`
-- An element is returned with the `id`, `iblockId`, `name`, `iblockSectionId`, and `properties` fields. For a property, only the value identifier, the value, and the description are returned
+- An element is returned with the `id`, `iblockId`, `name`, `active`, `iblockSectionId`, and `properties` fields. For a property, only the value identifier, the value, and the description are returned
 - The `iblock.element.get` and `iblock.element.list` methods return only the elements the user has the permission to read. An administrator receives all elements. `iblock.element.get` does not find an element without the read permission, and `iblock.element.list` does not include it in the selection
 
 ## Connection with Other Objects
