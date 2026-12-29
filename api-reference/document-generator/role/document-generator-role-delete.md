@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the method: user with permission to modify document generator settings
+> Who can execute the method: a Bitrix24 administrator or a user with the "Edit" permission for the Document Generator settings
 
 The method `documentgenerator.role.delete` removes a role by its identifier.
 
@@ -213,8 +213,6 @@ You can obtain the identifier after [creating a role](./document-generator-role-
     	return fmt.Errorf("documentgenerator.role.delete: %w", err)
     }
 
-    // The response arrives as json.RawMessage — unmarshal it
-    // into a struct matching the response shape shown below on this page.
     fmt.Printf("%s\n", res.Result)
     ```
 
@@ -254,7 +252,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-`null` | The method deletes the role and returns `null` ||
+`null` | The method deletes the role together with its permissions and access code bindings and returns `null` ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -276,8 +274,8 @@ HTTP status: **400**, **403**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `100` | Bitrix\DocumentGenerator\Model\Role All parameters in the constructor must have real class type | Required parameter `id` not provided ||
-|| `400` | `100` | Could not construct parameter {role} | Non-existent parameter `id` provided ||
+|| `400` | `100` | Could not find value for parameter {id} | Required parameter `id` not provided ||
+|| `400` | `100` | Could not construct parameter {role} | The role with the passed `id` is not found, or `id` is not a number ||
 || `400` | `0` | You do not have permissions to modify settings | Insufficient rights to modify document generator settings ||
 || `403` | `DOCGEN_ACCESS_ERROR` | Your plan does not support this operation | The plan does not allow for permission differentiation for the document generator ||
 |#
@@ -286,6 +284,7 @@ HTTP status: **400**, **403**
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./document-generator-role-add.md)
 - [{#T}](./document-generator-role-update.md)
 - [{#T}](./document-generator-role-get.md)

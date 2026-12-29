@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with permission to modify document generator settings
+> Who can execute the method: a Bitrix24 administrator or a user with the "Edit" permission for the Document Generator settings
 
 The method `documentgenerator.role.update` updates a role by its identifier.
 
@@ -27,7 +27,9 @@ The method `documentgenerator.role.update` updates a role by its identifier.
 
 You can obtain the identifier after [creating a role](./document-generator-role-add.md) or by using the [get list of roles method](./document-generator-role-list.md) ||
 || **fields***
-[`object`](../../data-types.md) | Set of fields to update [(detailed description)](#fields) ||
+[`object`](../../data-types.md) | Set of fields to update [(detailed description)](#fields).
+
+Pass only the fields you need to change. Fields that are not passed retain their current values ||
 |#
 
 ### Parameter fields {#fields}
@@ -36,23 +38,22 @@ You can obtain the identifier after [creating a role](./document-generator-role-
 || **Name**
 `type` | **Description** ||
 || **name**
-[`string`](../../data-types.md) | New role name ||
+[`string`](../../data-types.md) | New role name. An empty string is not allowed ||
 || **code**
 [`string`](../../data-types.md) | New symbolic code for the role ||
 || **permissions**
 [`object`](../../data-types.md) | New set of role permissions [(detailed description)](#permissions).
 
-{% note warning %}
+The set replaces the current permissions entirely: an action that is not passed within `permissions` gets the `""` access level. If `permissions` is not passed, the role permissions do not change ||
+|#
 
-Keys within `permissions` are case-sensitive. Please provide them in uppercase only:
-- `SETTINGS`, `TEMPLATES`, `DOCUMENTS`
-- `MODIFY`, `VIEW`
+{% note warning "" %}
 
-If keys are provided in lowercase, the role permissions will be reset to empty values.
+Keys within `permissions` are case-sensitive: pass `SETTINGS`, `TEMPLATES`, `DOCUMENTS`, `MODIFY`, and `VIEW` in uppercase only. If keys are provided in lowercase, the role permissions will be reset to empty values.
+
+The method does not validate access level values: a value outside the list is saved as is.
 
 {% endnote %}
-||
-|#
 
 #### Object permissions {#permissions}
 
@@ -75,8 +76,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
 || **MODIFY**
 [`string`](../../data-types.md) | Access level to settings. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 #### Object templates {#permissions-templates}
@@ -89,8 +89,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
 - `""` — no access
 - `A` — only own items
 - `D` — own and department colleagues' items
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 #### Object documents {#permissions-documents}
@@ -101,13 +100,11 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
 || **MODIFY**
 [`string`](../../data-types.md) | Access level to modify documents. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 || **VIEW**
 [`string`](../../data-types.md) | Access level to view documents. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 ## Code Examples
@@ -125,7 +122,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
     -d '{
       "id": 9,
       "fields": {
-        "name": "Template Editors",
+        "name": "Own Template Editors",
         "permissions": {
           "SETTINGS": {
             "MODIFY": ""
@@ -152,7 +149,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
     -d '{
       "id": 9,
       "fields": {
-        "name": "Template Editors",
+        "name": "Own Template Editors",
         "permissions": {
           "SETTINGS": {
             "MODIFY": ""
@@ -201,7 +198,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
         params: {
           id: 9,
           fields: {
-            name: 'Editors of own templates',
+            name: 'Own Template Editors',
             permissions: {
               SETTINGS: {
                 MODIFY: '',
@@ -248,7 +245,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
             params: {
               id: 9,
               fields: {
-                name: 'Editors of own templates',
+                name: 'Own Template Editors',
                 permissions: {
                   SETTINGS: {
                     MODIFY: '',
@@ -293,7 +290,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
       bitrix_response = client.documentgenerator.role.update(
           bitrix_id=9,
           fields={
-              "name": "Editors of their own templates",
+              "name": "Own Template Editors",
               "permissions": {
                   "SETTINGS": {
                       "MODIFY": "",
@@ -332,7 +329,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
           [
               'id' => 9,
               'fields' => [
-                  'name' => 'Template Editors',
+                  'name' => 'Own Template Editors',
                   'permissions' => [
                       'SETTINGS' => [
                           'MODIFY' => '',
@@ -364,7 +361,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
       {
           id: 9,
           fields: {
-              name: 'Template Editors',
+              name: 'Own Template Editors',
               permissions: {
                   SETTINGS: {
                       MODIFY: ''
@@ -403,7 +400,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
       [
           'id' => 9,
           'fields' => [
-              'name' => 'Template Editors',
+              'name' => 'Own Template Editors',
               'permissions' => [
                   'SETTINGS' => [
                       'MODIFY' => '',
@@ -430,7 +427,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
     res, err := client.Core().Call(ctx, "documentgenerator.role.update", b24.Params{
     	"id": 9,
     	"fields": b24.Params{
-    		"name": "Template Editors",
+    		"name": "Own Template Editors",
     		"permissions": b24.Params{
     			"SETTINGS": b24.Params{
     				"MODIFY": "",
@@ -473,7 +470,7 @@ If keys are provided in lowercase, the role permissions will be reset to empty v
     let params = json!({
         "id": 9,
         "fields": {
-            "name": "Template Editors",
+            "name": "Own Template Editors",
             "permissions": {
                 "SETTINGS": {"MODIFY": ""},
                 "TEMPLATES": {"MODIFY": "A"},
@@ -495,7 +492,7 @@ HTTP status: **200**
     "result": {
         "role": {
             "id": 9,
-            "name": "Template Editors",
+            "name": "Own Template Editors",
             "code": "DOCGEN_TEMPLATE_EDITORS",
             "permissions": {
                 "settings": {
@@ -578,8 +575,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **modify**
-[`string`](../../data-types.md) | Access level to settings
-Possible values:
+[`string`](../../data-types.md) | Access level to settings. Possible values:
 - `""` — no access
 - `X` — full access ||
 |#
@@ -590,8 +586,7 @@ Possible values:
 || **Name**
 `type` | **Description** ||
 || **modify**
-[`string`](../../data-types.md) | Access level to templates
-Possible values:
+[`string`](../../data-types.md) | Access level to templates. Possible values:
 - `""` — no access
 - `A` — only own items
 - `D` — own and department colleagues' items
@@ -604,13 +599,11 @@ Possible values:
 || **Name**
 `type` | **Description** ||
 || **modify**
-[`string`](../../data-types.md) | Access level to modify documents
-Possible values:
+[`string`](../../data-types.md) | Access level to modify documents. Possible values:
 - `""` — no access
 - `X` — full access ||
 || **view**
-[`string`](../../data-types.md) | Access level to view documents
-Possible values:
+[`string`](../../data-types.md) | Access level to view documents. Possible values:
 - `""` — no access
 - `X` — full access ||
 |#
@@ -632,9 +625,10 @@ HTTP status: **400**, **403**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `100` | Bitrix\DocumentGenerator\Model\Role All parameters in the constructor must have real class type | Required parameter `id` not provided ||
-|| `400` | `100` | Could not construct parameter {role} | Non-existent parameter `id` provided ||
+|| `400` | `100` | Could not find value for parameter {id} | Required parameter `id` not provided ||
+|| `400` | `100` | Could not construct parameter {role} | The role with the passed `id` is not found, or `id` is not a number ||
 || `400` | `100` | Could not find value for parameter {fields} | Required parameter `fields` not provided or provided empty ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field NAME is required | An empty string is passed in the `name` field ||
 || `400` | `0` | You do not have permissions to modify settings | Insufficient permissions to modify document generator settings ||
 || `403` | `DOCGEN_ACCESS_ERROR` | Your plan does not support this operation | The plan does not support permission management for the document generator ||
 |#
@@ -643,6 +637,7 @@ HTTP status: **400**, **403**
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./document-generator-role-add.md)
 - [{#T}](./document-generator-role-get.md)
 - [{#T}](./document-generator-role-list.md)

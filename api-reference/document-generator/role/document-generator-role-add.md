@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the method: user with permission to modify document generator settings
+> Who can execute the method: a Bitrix24 administrator or a user with the "Edit" permission for the Document Generator settings
 
 The method `documentgenerator.role.add` adds a new role.
 
@@ -34,21 +34,22 @@ The method `documentgenerator.role.add` adds a new role.
 || **name***
 [`string`](../../data-types.md) | Role name ||
 || **code**
-[`string`](../../data-types.md) | Symbolic role code ||
+[`string`](../../data-types.md) | Symbolic role code. If not passed, an empty string is saved ||
 || **permissions**
 [`object`](../../data-types.md) | Role permissions [(detailed description)](#permissions).
 
+If `permissions` is not passed, all actions get the `""` access level. An action that is not passed within `permissions` also gets the `""` level ||
+|#
+
 {% note warning "" %}
 
-Keys within `permissions` are case-sensitive. Only pass them in uppercase:
-- `SETTINGS`, `TEMPLATES`, `DOCUMENTS`
-- `MODIFY`, `VIEW`
+Keys within `permissions` are case-sensitive: pass `SETTINGS`, `TEMPLATES`, `DOCUMENTS`, `MODIFY`, and `VIEW` in uppercase only. If keys are passed in lowercase, the role will be saved, but permissions will be empty.
 
-If keys are passed in lowercase, the role will be saved, but permissions will be empty.
+The method does not validate access level values: a value outside the list is saved as is.
+
+The created role has no effect until it is bound to users, departments, or groups using the [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method.
 
 {% endnote %}
-||
-|#
 
 #### Object permissions {#permissions}
 
@@ -71,8 +72,7 @@ If keys are passed in lowercase, the role will be saved, but permissions will be
 || **MODIFY**
 [`string`](../../data-types.md) | Access level to settings. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 #### Object templates {#permissions-templates}
@@ -85,8 +85,7 @@ If keys are passed in lowercase, the role will be saved, but permissions will be
 - `""` — no access
 - `A` — only own items
 - `D` — own and department colleagues' items
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 #### Object documents {#permissions-documents}
@@ -97,13 +96,11 @@ If keys are passed in lowercase, the role will be saved, but permissions will be
 || **MODIFY**
 [`string`](../../data-types.md) | Access level for modifying documents. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 || **VIEW**
 [`string`](../../data-types.md) | Access level for viewing documents. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 ## Code Examples
@@ -295,7 +292,7 @@ If keys are passed in lowercase, the role will be saved, but permissions will be
   try:
       bitrix_response = client.documentgenerator.role.add(
           fields={
-              "name": "Template editors",
+              "name": "Template Editors",
               "code": "DOCGEN_TEMPLATE_EDITORS",
               "permissions": {
                   "SETTINGS": {
@@ -581,8 +578,7 @@ HTTP status: **200**
 || **Name**
 `type` | **Description** ||
 || **modify**
-[`string`](../../data-types.md) | Access level to settings
-Possible values:
+[`string`](../../data-types.md) | Access level to settings. Possible values:
 - `""` — no access
 - `X` — full access ||
 |#
@@ -593,8 +589,7 @@ Possible values:
 || **Name**
 `type` | **Description** ||
 || **modify**
-[`string`](../../data-types.md) | Access level to templates
-Possible values:
+[`string`](../../data-types.md) | Access level to templates. Possible values:
 - `""` — no access
 - `A` — only own items
 - `D` — own and department colleagues' items
@@ -607,13 +602,11 @@ Possible values:
 || **Name**
 `type` | **Description** ||
 || **modify**
-[`string`](../../data-types.md) | Access level for modifying documents
-Possible values:
+[`string`](../../data-types.md) | Access level for modifying documents. Possible values:
 - `""` — no access
 - `X` — full access ||
 || **view**
-[`string`](../../data-types.md) | Access level for viewing documents
-Possible values:
+[`string`](../../data-types.md) | Access level for viewing documents. Possible values:
 - `""` — no access
 - `X` — full access ||
 |#
@@ -636,7 +629,7 @@ HTTP status: **400**, **403**
 #|
 || **Status** | **Code** | **Description** | **Value** ||
 || `400` | `100` | Could not find value for parameter {fields} | Required parameter `fields` was not provided or was empty ||
-|| `400` | `BX_EMPTY_REQUIRED` | Required field "NAME" is not filled | Required field `name` was not provided in the `fields` parameter ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field NAME is required | Required field `name` was not provided in the `fields` parameter ||
 || `400` | `0` | You do not have permissions to modify settings | Insufficient permissions to modify document generator settings ||
 || `403` | `DOCGEN_ACCESS_ERROR` | Your plan does not support this operation | The plan does not support the function of permission management for the document generator ||
 |#
@@ -645,6 +638,7 @@ HTTP status: **400**, **403**
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./document-generator-role-update.md)
 - [{#T}](./document-generator-role-get.md)
 - [{#T}](./document-generator-role-list.md)

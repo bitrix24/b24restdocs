@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the method: user with permission to modify document generator settings
+> Who can execute the method: a Bitrix24 administrator or a user with the "Edit" permission for the Document Generator settings
 
 The method `documentgenerator.role.get` returns information about the role and its access permissions.
 
@@ -270,7 +270,7 @@ HTTP Status: **200**
     "result": {
         "role": {
             "id": 9,
-            "name": "Template Editors",
+            "name": "Own Template Editors",
             "code": "DOCGEN_TEMPLATE_EDITORS",
             "permissions": {
                 "settings": {
@@ -355,8 +355,7 @@ HTTP Status: **200**
 || **modify**
 [`string`](../../data-types.md) | Access level to settings. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 #### Templates Object {#permissions-templates}
@@ -369,8 +368,7 @@ HTTP Status: **200**
 - `""` — no access
 - `A` — only own items
 - `D` — own and department colleagues
-- `X` — full access
- ||
+- `X` — full access ||
 |#
 
 #### Documents Object {#permissions-documents}
@@ -381,13 +379,11 @@ HTTP Status: **200**
 || **modify**
 [`string`](../../data-types.md) | Access level to modify documents. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 || **view**
 [`string`](../../data-types.md) | Access level to view documents. Possible values:
 - `""` — no access
-- `X` — full access
-||
+- `X` — full access ||
 |#
 
 ## Error Handling
@@ -407,8 +403,8 @@ HTTP Status: **400**, **403**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `100` | Bitrix\DocumentGenerator\Model\Role All parameters in the constructor must have real class type | Required parameter `id` not provided ||
-|| `400` | `100` | Could not construct parameter {role} | Non-existent parameter `id` provided ||
+|| `400` | `100` | Could not find value for parameter {id} | Required parameter `id` not provided ||
+|| `400` | `100` | Could not construct parameter {role} | The role with the passed `id` is not found, or `id` is not a number ||
 || `400` | `0` | You do not have permissions to modify settings | Insufficient permissions to modify document generator settings ||
 || `403` | `DOCGEN_ACCESS_ERROR` | Your plan does not support this operation | The plan does not support the function of permission delimitation for the document generator ||
 |#
@@ -417,6 +413,7 @@ HTTP Status: **400**, **403**
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./document-generator-role-add.md)
 - [{#T}](./document-generator-role-update.md)
 - [{#T}](./document-generator-role-list.md)

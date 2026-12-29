@@ -92,7 +92,7 @@ The full list of a method's errors is in the "Error Handling" section on its pag
 >
 > Who can execute methods: depends on the method group, see the [Access Permissions](#access) section for details
 
-### Documents
+### Documents {#documents}
 
 #| 
 || **Method** | **Description** ||

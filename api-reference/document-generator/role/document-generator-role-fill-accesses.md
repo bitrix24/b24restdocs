@@ -11,13 +11,13 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with permission to modify document generator settings
+> Who can execute the method: a Bitrix24 administrator or a user with the "Edit" permission for the Document Generator settings
 
-The method `documentgenerator.role.fillaccesses` completely overwrites the mapping of roles to access codes.
+The method `documentgenerator.role.fillaccesses` replaces the bindings of all roles to access codes with the passed list.
 
 {% note warning "" %}
 
-The method fully overwrites the settings.
+Before writing, the method deletes the bindings of all roles, not only the roles in `accesses`. Role methods do not return the current bindings, so pass in `accesses` the complete list of bindings for all roles that must remain assigned.
 
 {% endnote %}
 
@@ -29,10 +29,12 @@ The method fully overwrites the settings.
 || **Name**
 `type` | **Description** ||
 || **accesses**
-[`array`](../../data-types.md) | An array of role bindings to access codes [(detailed description)](#accesses) ||
+[`array`](../../data-types.md) | An array of role bindings to access codes [(detailed description)](#accesses).
+
+If the parameter is not passed or an empty array is passed, the method deletes the bindings of all roles and returns `null` ||
 |#
 
-#### Array Element accesses {#accesses}
+### Array Element accesses {#accesses}
 
 #|
 || **Name**
@@ -40,7 +42,9 @@ The method fully overwrites the settings.
 || **roleId***
 [`integer`](../../data-types.md) | Role identifier.
 
-You can obtain the identifier after [creating a role](./document-generator-role-add.md) or by using the [get list of roles](./document-generator-role-list.md) method ||
+You can obtain the identifier after [creating a role](./document-generator-role-add.md) or by using the [get list of roles](./document-generator-role-list.md) method.
+
+The method does not check whether a role with this identifier exists ||
 || **accessCode***
 [`string`](../../data-types.md) | Access code for a user, group, or department.
 
@@ -56,7 +60,8 @@ Possible values:
 - `SG{id}_A` — owner of the workgroup or project
 - `SG{id}_E` — moderators of the workgroup or project
 - `SG{id}_K` — all members of the workgroup or project
- ||
+
+The method does not check whether a user, department, or group with this code exists ||
 |#
 
 ## Code Examples
@@ -83,7 +88,11 @@ Possible values:
         },
         {
           "roleId": 9,
-          "accessCode": "UA"
+          "accessCode": "AU"
+        },
+        {
+          "roleId": 1,
+          "accessCode": "U1"
         }
       ]
     }' \
@@ -108,7 +117,11 @@ Possible values:
         },
         {
           "roleId": 9,
-          "accessCode": "UA"
+          "accessCode": "AU"
+        },
+        {
+          "roleId": 1,
+          "accessCode": "U1"
         }
       ],
       "auth": "**put_access_token_here**"
@@ -141,7 +154,11 @@ Possible values:
             },
             {
               roleId: 9,
-              accessCode: 'UA',
+              accessCode: 'AU',
+            },
+            {
+              roleId: 1,
+              accessCode: 'U1',
             },
           ],
         },
@@ -186,7 +203,11 @@ Possible values:
                 },
                 {
                   roleId: 9,
-                  accessCode: 'UA',
+                  accessCode: 'AU',
+                },
+                {
+                  roleId: 1,
+                  accessCode: 'U1',
                 },
               ],
             },
@@ -229,7 +250,11 @@ Possible values:
               },
               {
                   "roleId": 9,
-                  "accessCode": "UA",
+                  "accessCode": "AU",
+              },
+              {
+                  "roleId": 1,
+                  "accessCode": "U1",
               },
           ],
       ).response
@@ -266,7 +291,11 @@ Possible values:
                   ],
                   [
                       'roleId' => 9,
-                      'accessCode' => 'UA',
+                      'accessCode' => 'AU',
+                  ],
+                  [
+                      'roleId' => 1,
+                      'accessCode' => 'U1',
                   ],
               ],
           ]
@@ -296,7 +325,11 @@ Possible values:
               },
               {
                   roleId: 9,
-                  accessCode: 'UA'
+                  accessCode: 'AU'
+              },
+              {
+                  roleId: 1,
+                  accessCode: 'U1'
               }
           ]
       },
@@ -333,7 +366,11 @@ Possible values:
               ],
               [
                   'roleId' => 9,
-                  'accessCode' => 'UA',
+                  'accessCode' => 'AU',
+              ],
+              [
+                  'roleId' => 1,
+                  'accessCode' => 'U1',
               ],
           ],
       ]
@@ -358,7 +395,11 @@ Possible values:
     		},
     		{
     			"roleId":     9,
-    			"accessCode": "UA",
+    			"accessCode": "AU",
+    		},
+    		{
+    			"roleId":     1,
+    			"accessCode": "U1",
     		},
     	},
     })
@@ -366,8 +407,6 @@ Possible values:
     	return fmt.Errorf("documentgenerator.role.fillaccesses: %w", err)
     }
 
-    // The response arrives as json.RawMessage — unmarshal it
-    // into a struct matching the response shape shown below on this page.
     fmt.Printf("%s\n", res.Result)
     ```
 
@@ -379,7 +418,8 @@ Possible values:
         "accesses": [
             {"roleId": 9, "accessCode": "U1"},
             {"roleId": 9, "accessCode": "D1"},
-            {"roleId": 9, "accessCode": "UA"}
+            {"roleId": 9, "accessCode": "AU"},
+            {"roleId": 1, "accessCode": "U1"}
         ]
     });
     let result: Value = client.call_json("documentgenerator.role.fillaccesses", &params).await?;
@@ -413,13 +453,12 @@ HTTP Status: **200**
 || **Name**
 `type` | **Description** ||
 || **result**
-`null` | The method applies the new bindings and returns `null`.
+`null` | The method deletes the previous bindings of all roles, writes the passed ones, and returns `null`.
 
 Also returns `null` without errors:
-- if the required parameter `accesses` is not provided 
+- if the `accesses` parameter is not provided — all bindings are deleted in this case
 - if a non-existent `roleId` is provided
-- if a non-existent `accessCode` is provided 
-||
+- if a non-existent `accessCode` is provided ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the request execution time ||
 |#
@@ -441,8 +480,8 @@ HTTP Status: **400**, **403**
 
 #|
 || **Status** | **Code** | **Description** | **Value** ||
-|| `400` | `BX_EMPTY_REQUIRED` | Required field "ROLE_ID" is not filled | In one of the `accesses` elements, `roleId` is not provided ||
-|| `400` | `BX_EMPTY_REQUIRED` | Required field "ACCESS_CODE" is not filled | In one of the `accesses` elements, `accessCode` is not provided ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field ROLE_ID is required | In one of the `accesses` elements, `roleId` is not provided. By this point, the previous bindings have already been deleted, and the remaining `accesses` elements are written ||
+|| `400` | `BX_EMPTY_REQUIRED` | The field ACCESS_CODE is required | In one of the `accesses` elements, `accessCode` is not provided. By this point, the previous bindings have already been deleted, and the remaining `accesses` elements are written ||
 || `400` | `0` | You do not have permissions to modify settings | Insufficient rights to modify document generator settings ||
 || `403` | `DOCGEN_ACCESS_ERROR` | Your plan does not support this operation | The plan does not allow for permission differentiation for the document generator ||
 |#
@@ -451,6 +490,7 @@ HTTP Status: **400**, **403**
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./document-generator-role-add.md)
 - [{#T}](./document-generator-role-update.md)
 - [{#T}](./document-generator-role-get.md)

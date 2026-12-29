@@ -18,13 +18,13 @@ Roles define access permissions to settings, templates, and documents in the Doc
 1. Retrieve the list of roles using the [documentgenerator.role.list](./document-generator-role-list.md) method.
 2. If the required role is not available, create it using the [documentgenerator.role.add](./document-generator-role-add.md) method.
 3. Obtain the role's permissions composition using the [documentgenerator.role.get](./document-generator-role-get.md) method.
-4. Assign the role to users, departments, or working groups using the [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method.
+4. Assign the role to users, departments, or working groups using the [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method — the procedure is described in the [How to Assign Roles to Users and Groups](#assign-role) section.
 5. If necessary, modify the role's permissions using the [documentgenerator.role.update](./document-generator-role-update.md) method.
 6. If the role is no longer needed, delete it using the [documentgenerator.role.delete](./document-generator-role-delete.md) method.
 
 {% note info "" %}
 
-The [documentgenerator.role.list](./document-generator-role-list.md) method does not return detailed permissions for each role. Use it to get a list of roles and select the required `id`. For detailed role information and the `permissions` object, use the [documentgenerator.role.get](./document-generator-role-get.md) method.
+The [documentgenerator.role.list](./document-generator-role-list.md) method returns roles without their permissions — the `permissions` object is returned by the [documentgenerator.role.get](./document-generator-role-get.md) method.
 
 {% endnote %}
 
@@ -32,9 +32,9 @@ The [documentgenerator.role.list](./document-generator-role-list.md) method does
 
 In the `permissions` parameter, the role's permissions are grouped into three blocks:
 
-- `SETTINGS` — for modifying the document generator settings,
-- `TEMPLATES` — for working with templates,
-- `DOCUMENTS` — for modifying and viewing documents.
+- `SETTINGS` — for modifying the document generator settings
+- `TEMPLATES` — for working with templates
+- `DOCUMENTS` — for modifying and viewing documents
 
 Within these blocks, the action keys `MODIFY` and `VIEW` are used.
 
@@ -73,6 +73,7 @@ In the response from the [documentgenerator.role.get](./document-generator-role-
 ```
 
 The following access levels are used for permissions:
+
 - `""` — no access
 - `A` — only own entities
 - `D` — own and department colleagues' entities
@@ -84,11 +85,11 @@ Levels `A` and `D` apply only to `templates.modify`. For other actions, use `""`
 
 **Document Templates.** Role permissions affect the work with templates. If the application needs to create, modify, or view templates, configure the appropriate role. Then use the [documentgenerator.template.*](../templates/index.md) methods.
 
-**Documents.** Role permissions define access to documents and methods for working with documents [documentgenerator.document.*](../index.md). Document permissions are necessary for the application if it creates or reads documents.
+**Documents.** Role permissions define access to documents and methods for working with documents [documentgenerator.document.*](../index.md#documents). Document permissions are necessary for the application if it creates or reads documents. The permission that each group of Document Generator methods checks is described in the [Access Permissions](../index.md#access) section.
 
 **Document Generator Settings.** The `SETTINGS.MODIFY` permission relates to the administrative settings of the Document Generator module. If a user does not need to change module settings, this permission can be omitted even with access to templates and documents.
 
-## How to Assign Roles to Users and Groups
+## How to Assign Roles to Users and Groups {#assign-role}
 
 Role binding is performed using the [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method. In the `accesses` array, the following are passed for each binding:
 
@@ -101,26 +102,39 @@ Examples of access codes:
 - `D1` — department with identifier `1`
 - `AU` — all authorized users
 
-For a complete list of access codes, refer to the description of the [method](./document-generator-role-fill-accesses.md).
+For a complete list of access codes, refer to the description of the [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md#accesses) method.
 
-The [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method completely overwrites the role's bindings to access codes. If you need to preserve current bindings:
+The [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method overwrites the bindings of all roles, not only the roles in `accesses`: before writing, it deletes all existing bindings. If you call the method without `accesses` or with an empty array, the bindings of all roles are deleted. Role methods do not return the current bindings, so pass in `accesses` the complete list of bindings for all roles that must remain assigned:
 
-1. Retrieve the list of roles using the [documentgenerator.role.list](./document-generator-role-list.md) method and select the required `id`.
-2. Check the role's permissions using the [documentgenerator.role.get](./document-generator-role-get.md) method.
-3. Prepare a complete list of new bindings and send it to [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md).
-4. After making changes, verify the role and associated access scenarios again.
+1. Retrieve the identifiers of all roles using the [documentgenerator.role.list](./document-generator-role-list.md) method.
+2. For each role that must remain assigned, compile a list of access codes.
+3. Send all bindings in a single call to [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md).
 
 ## What to Consider When Changing Permissions
 
-If incomplete or incorrect data is passed in `accesses`, the method may return `null`, just like in a successful execution. You need to additionally ensure that correct `roleId` and `accessCode` were sent, and then check the actual result in the access workflow.
+Changing the role itself is done using the [documentgenerator.role.update](./document-generator-role-update.md) method. It updates the name, code, and permissions of the role. The `permissions` parameter replaces the entire set of permissions: an action that is not passed gets the `""` access level. Assigning the role to users and groups is modified using the [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method.
 
-Changing the role itself is done using the [documentgenerator.role.update](./document-generator-role-update.md) method. It updates the name, code, and permissions of the role. Assigning this role to users and groups is modified using the [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method.
+The [documentgenerator.role.delete](./document-generator-role-delete.md) method deletes a role together with its permissions and access code bindings.
+
+The [documentgenerator.role.add](./document-generator-role-add.md) and [documentgenerator.role.update](./document-generator-role-update.md) methods do not validate access level values in `permissions`: a value outside the list is saved as is.
+
+The [documentgenerator.role.fillaccesses](./document-generator-role-fill-accesses.md) method does not check whether `roleId` and `accessCode` exist and returns `null` for invalid values, just like in a successful execution.
+
+On failure, all role methods return the `error` and `error_description` fields. Common reasons:
+
+- the user does not have permission to modify the Document Generator settings — code `0`, text `You do not have permissions to modify settings`
+- access permission management is not available on the plan — HTTP status `403`, code `DOCGEN_ACCESS_ERROR`, text `Your plan does not support this operation`
+- the role with the passed `id` is not found — code `100`, text `Could not construct parameter {role}`
+- a required parameter is not passed — code `100`, text `Could not find value for parameter {id}` or `Could not find value for parameter {fields}`
+- the role name is not passed or is empty — code `BX_EMPTY_REQUIRED`, text `The field NAME is required`
+
+The full list of a method's errors is in the "Error Handling" section on its page. The general REST API error format is described in the [Error Codes](../../../error-codes.md) article.
 
 ## Overview of Methods {#all-methods}
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the methods: a user with permission to modify document generator settings
+> Who can execute the methods: a Bitrix24 administrator or a user with the "Edit" permission for the Document Generator settings
 
 #|
 || **Method** | **Description** ||

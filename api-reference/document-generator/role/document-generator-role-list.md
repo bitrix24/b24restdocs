@@ -11,7 +11,7 @@ Choose a tool for working with an AI agent:
 
 > Scope: [`documentgenerator`](../../scopes/permissions.md)
 >
-> Who can execute the method: a user with permission to modify document generator settings
+> Who can execute the method: a Bitrix24 administrator or a user with the "Edit" permission for the Document Generator settings
 
 The method `documentgenerator.role.list` returns a list of roles without detailing permissions.
 
@@ -29,7 +29,11 @@ To select the second page of results, you need to pass the value `50`. To select
 
 The formula for calculating the `start` parameter value:
 
-`start = (N — 1) * 50`, where `N` is the desired page number ||
+`start = (N — 1) * 50`, where `N` is the desired page number.
+
+If the value exceeds the number of roles, the method returns an empty `roles` array and `total` with the value `0`.
+
+The `next` field is not returned in the response: to get the next page, increase `start` by 50 until `roles` contains fewer than 50 records ||
 |#
 
 ## Code Examples
@@ -80,11 +84,7 @@ The formula for calculating the `start` parameter value:
   }
 
   try {
-    // documentgenerator.role.list returns a single page (max 50 records). For the whole result set
-    // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-    // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-    // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-    // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+    // documentgenerator.role.list returns one page of up to 50 roles
     const response = await $b24.actions.v2.call.make<RoleListResult>({
       method: 'documentgenerator.role.list',
       params: {
@@ -117,11 +117,7 @@ The formula for calculating the `start` parameter value:
         // Initialize the SDK inside a Bitrix24 frame
         const $b24 = await B24Js.initializeB24Frame()
 
-        // documentgenerator.role.list returns a single page (max 50 records). For the whole result set
-        // use a list helper: $b24.actions.v2.callList.make() returns every record as one
-        // array, $b24.actions.v2.fetchList.make() yields them in chunks (async generator).
-        // NOTE: the list helpers do not accept `order` (it is excluded from their params, so
-        // passing it is a TS error) — keep this call.make + `start` variant when sort matters.
+        // documentgenerator.role.list returns one page of up to 50 roles
         const response = await $b24.actions.v2.call.make({
           method: 'documentgenerator.role.list',
           params: {
@@ -195,7 +191,9 @@ The formula for calculating the `start` parameter value:
   ```js
   BX24.callMethod(
       'documentgenerator.role.list',
-      {},
+      {
+          start: 0
+      },
       function(result)
       {
           if (result.error())
@@ -205,11 +203,6 @@ The formula for calculating the `start` parameter value:
           else
           {
               console.log(result.data());
-
-              if (result.more())
-              {
-                  result.next();
-              }
           }
       }
   );
@@ -265,9 +258,7 @@ The formula for calculating the `start` parameter value:
     ```rust
     // REST v1
     let params = json!({"start": 0});
-    let page = client.call("documentgenerator.role.list", &params).await?;
-    let result: Value = page.decode()?;
-    let next = page.next;
+    let result: Value = client.call_json("documentgenerator.role.list", &params).await?;
     ```
 
 {% endlist %}
@@ -292,7 +283,7 @@ HTTP Status: **200**
             },
             {
                 "id": 9,
-                "name": "Template Editors",
+                "name": "Own Template Editors",
                 "code": "DOCGEN_TEMPLATE_EDITORS"
             }
         ]
@@ -319,7 +310,7 @@ HTTP Status: **200**
 || **result**
 [`object`](../../data-types.md) | Root element of the response [(detailed description)](#result) ||
 || **total**
-[`integer`](../../data-types.md) | Number of roles in the current selection ||
+[`integer`](../../data-types.md) | Number of roles on the current page of the selection, no more than 50. The method does not return the total number of roles ||
 || **time**
 [`time`](../../data-types.md#time) | Information about the execution time of the request ||
 |#
@@ -371,6 +362,7 @@ HTTP Status: **400**, **403**
 
 ## Continue Learning
 
+- [{#T}](./index.md)
 - [{#T}](./document-generator-role-add.md)
 - [{#T}](./document-generator-role-update.md)
 - [{#T}](./document-generator-role-get.md)
