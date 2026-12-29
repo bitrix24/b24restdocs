@@ -38,7 +38,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":id}' \
+    -d '{"id":37}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/sale.persontype.get
     ```
 
@@ -48,7 +48,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":id,"auth":"**put_access_token_here**"}' \
+    -d '{"id":37,"auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/sale.persontype.get
     ```
 
@@ -215,7 +215,7 @@ The method `sale.persontype.get` is used to access the fields of the payer type 
 
     ```rust
     // REST v1
-    let params = json!({"id": 42});
+    let params = json!({"id": 37});
     let result: Value = client.call_json("sale.persontype.get", &params).await?;
     ```
 
