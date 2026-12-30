@@ -29,7 +29,7 @@ The method `crm.product.property.delete` removes a product property.
 || **Name**
 `type` | **Description** ||
 || **id**
-[`integer`](../../../data-types.md) | Product identifier ||
+[`integer`](../../../data-types.md) | Product property identifier ||
 |#
 
 ## Code Examples
@@ -44,7 +44,7 @@ The method `crm.product.property.delete` removes a product property.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":"your_property_id"}' \ # Replace 'your_property_id' with the actual property ID
+    -d '{"id":"your_property_id"}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.product.property.delete
     ```
 
@@ -54,7 +54,7 @@ The method `crm.product.property.delete` removes a product property.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":"your_property_id","auth":"**put_access_token_here**"}' \ # Replace 'your_property_id' with the actual property ID
+    -d '{"id":"your_property_id","auth":"**put_access_token_here**"}' \
     https://**put_your_bitrix24_address**/rest/crm.product.property.delete
     ```
 
@@ -156,7 +156,9 @@ The method `crm.product.property.delete` removes a product property.
 
     ```go
     // client and ctx are already created — see the Go SDK section
-    res, err := client.Core().Call(ctx, "crm.product.property.delete", nil)
+    res, err := client.Core().Call(ctx, "crm.product.property.delete", b24.Params{
+    	"id": "your_property_id",
+    })
     if err != nil {
     	return fmt.Errorf("crm.product.property.delete: %w", err)
     }

@@ -44,7 +44,7 @@ The method `crm.product.delete` removes a product.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":"your_product_id"}' \ # Replace 'your_product_id' with the actual product ID
+    -d '{"id":"your_product_id"}' \
     https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.product.delete
     ```
 
@@ -54,8 +54,8 @@ The method `crm.product.delete` removes a product.
     curl -X POST \
     -H "Content-Type: application/json" \
     -H "Accept: application/json" \
-    -d '{"id":"your_product_id"}' \ # Replace 'your_product_id' with the actual product ID
-    https://**put_your_bitrix24_address**/rest/**put_your_user_id_here**/**put_your_webhook_here**/crm.product.delete
+    -d '{"id":"your_product_id","auth":"**put_access_token_here**"}' \
+    https://**put_your_bitrix24_address**/rest/crm.product.delete
     ```
 
 - JS
@@ -138,7 +138,9 @@ The method `crm.product.delete` removes a product.
 
     ```go
     // client and ctx are already created — see the Go SDK section
-    res, err := client.Core().Call(ctx, "crm.product.delete", nil)
+    res, err := client.Core().Call(ctx, "crm.product.delete", b24.Params{
+    	"id": "your_product_id",
+    })
     if err != nil {
     	return fmt.Errorf("crm.product.delete: %w", err)
     }

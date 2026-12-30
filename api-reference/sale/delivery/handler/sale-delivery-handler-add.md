@@ -29,7 +29,7 @@ The method `sale.delivery.handler.add` adds a delivery service handler.
 || **SORT**
 [`integer`](../../../data-types.md) | Sorting ||
 || **DESCRIPTION**
-[`integer`](../../../data-types.md) | Description of the delivery service handler ||
+[`string`](../../../data-types.md) | Description of the delivery service handler ||
 || **SETTINGS***
 [`object`](../../../data-types.md) | Object containing information about the settings of the delivery service handler (detailed description provided [below](#settings-parameter)) ||
 || **PROFILES***
